@@ -646,8 +646,11 @@ type StartSandboxSnapshotRequest struct {
 	// key and input returns the same snapshot; a different input is rejected. Retrying
 	// after an uncertain submission must reuse this key, never start another capture.
 	IdempotencyKey string `protobuf:"bytes,2,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Defaults to true. False suspends the sandbox. The snapshot becomes COMPLETED
+	// after capture is verified, the resume point is recorded, and teardown is reconciled.
+	LeaveRunning  *bool `protobuf:"varint,3,opt,name=leave_running,json=leaveRunning,proto3,oneof" json:"leave_running,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StartSandboxSnapshotRequest) Reset() {
@@ -692,6 +695,13 @@ func (x *StartSandboxSnapshotRequest) GetIdempotencyKey() string {
 		return x.IdempotencyKey
 	}
 	return ""
+}
+
+func (x *StartSandboxSnapshotRequest) GetLeaveRunning() bool {
+	if x != nil && x.LeaveRunning != nil {
+		return *x.LeaveRunning
+	}
+	return false
 }
 
 type StartSandboxSnapshotResponse struct {
@@ -1399,11 +1409,13 @@ const file_chalk_sandbox_v2_snapshot_service_proto_rawDesc = "" +
 	" \x01(\v2).chalk.sandbox.v2.SandboxSnapshotProgressR\bprogressB\x11\n" +
 	"\x0f_status_messageB\x0f\n" +
 	"\r_completed_atB\r\n" +
-	"\v_created_by\"e\n" +
+	"\v_created_by\"\xa1\x01\n" +
 	"\x1bStartSandboxSnapshotRequest\x12\x1d\n" +
 	"\n" +
 	"sandbox_id\x18\x01 \x01(\tR\tsandboxId\x12'\n" +
-	"\x0fidempotency_key\x18\x02 \x01(\tR\x0eidempotencyKey\"]\n" +
+	"\x0fidempotency_key\x18\x02 \x01(\tR\x0eidempotencyKey\x12(\n" +
+	"\rleave_running\x18\x03 \x01(\bH\x00R\fleaveRunning\x88\x01\x01B\x10\n" +
+	"\x0e_leave_running\"]\n" +
 	"\x1cStartSandboxSnapshotResponse\x12=\n" +
 	"\bsnapshot\x18\x01 \x01(\v2!.chalk.sandbox.v2.SandboxSnapshotR\bsnapshot\"=\n" +
 	"\x1cCreateSandboxSnapshotRequest\x12\x1d\n" +
@@ -1585,6 +1597,7 @@ func file_chalk_sandbox_v2_snapshot_service_proto_init() {
 		(*SandboxSnapshotSpec_HypervisorSnapshot)(nil),
 	}
 	file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[4].OneofWrappers = []any{}
+	file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[5].OneofWrappers = []any{}
 	file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[11].OneofWrappers = []any{}
 	file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[12].OneofWrappers = []any{}
 	file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[13].OneofWrappers = []any{}
