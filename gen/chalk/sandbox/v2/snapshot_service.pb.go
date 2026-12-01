@@ -1488,10 +1488,11 @@ const file_chalk_sandbox_v2_snapshot_service_proto_rawDesc = "" +
 	"\x18SandboxSnapshotSortOrder\x12+\n" +
 	"'SANDBOX_SNAPSHOT_SORT_ORDER_UNSPECIFIED\x10\x00\x12$\n" +
 	" SANDBOX_SNAPSHOT_SORT_ORDER_DESC\x10\x01\x12#\n" +
-	"\x1fSANDBOX_SNAPSHOT_SORT_ORDER_ASC\x10\x022\xaf\x06\n" +
+	"\x1fSANDBOX_SNAPSHOT_SORT_ORDER_ASC\x10\x022\xb2\x06\n" +
 	"\x16SandboxSnapshotService\x12~\n" +
-	"\x14StartSandboxSnapshot\x12-.chalk.sandbox.v2.StartSandboxSnapshotRequest\x1a..chalk.sandbox.v2.StartSandboxSnapshotResponse\"\a\x80}<\x92}\x01\f\x12\x81\x01\n" +
-	"\x15CreateSandboxSnapshot\x12..chalk.sandbox.v2.CreateSandboxSnapshotRequest\x1a/.chalk.sandbox.v2.CreateSandboxSnapshotResponse\"\a\x80}<\x92}\x01\f\x12x\n" +
+	"\x14StartSandboxSnapshot\x12-.chalk.sandbox.v2.StartSandboxSnapshotRequest\x1a..chalk.sandbox.v2.StartSandboxSnapshotResponse\"\a\x80}<\x92}\x01\f\x12\x84\x01\n" +
+	"\x15CreateSandboxSnapshot\x12..chalk.sandbox.v2.CreateSandboxSnapshotRequest\x1a/.chalk.sandbox.v2.CreateSandboxSnapshotResponse\"\n" +
+	"\x80}<\x92}\x01\f\x88\x02\x01\x12x\n" +
 	"\x12GetSandboxSnapshot\x12+.chalk.sandbox.v2.GetSandboxSnapshotRequest\x1a,.chalk.sandbox.v2.GetSandboxSnapshotResponse\"\a\x80};\x92}\x01\v\x12~\n" +
 	"\x14ListSandboxSnapshots\x12-.chalk.sandbox.v2.ListSandboxSnapshotsRequest\x1a..chalk.sandbox.v2.ListSandboxSnapshotsResponse\"\a\x80};\x92}\x01\v\x12\x81\x01\n" +
 	"\x15DeleteSandboxSnapshot\x12..chalk.sandbox.v2.DeleteSandboxSnapshotRequest\x1a/.chalk.sandbox.v2.DeleteSandboxSnapshotResponse\"\a\x80}<\x92}\x01\f\x12\x92\x01\n" +

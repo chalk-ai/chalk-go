@@ -72,6 +72,9 @@ type SandboxServiceClient interface {
 	CreateSandbox(context.Context, *connect.Request[v2.CreateSandboxRequest]) (*connect.Response[v2.CreateSandboxResponse], error)
 	GetSandbox(context.Context, *connect.Request[v2.GetSandboxRequest]) (*connect.Response[v2.GetSandboxResponse], error)
 	ListSandboxes(context.Context, *connect.Request[v2.ListSandboxesRequest]) (*connect.Response[v2.ListSandboxesResponse], error)
+	// Use StartSandboxSnapshot with leave_running = false and poll GetSandboxSnapshot.
+	//
+	// Deprecated: do not use.
 	SuspendSandbox(context.Context, *connect.Request[v2.SuspendSandboxRequest]) (*connect.Response[v2.SuspendSandboxResponse], error)
 	ResumeSandbox(context.Context, *connect.Request[v2.ResumeSandboxRequest]) (*connect.Response[v2.ResumeSandboxResponse], error)
 	RefreshSandboxCredentials(context.Context, *connect.Request[v2.RefreshSandboxCredentialsRequest]) (*connect.Response[v2.RefreshSandboxCredentialsResponse], error)
@@ -169,6 +172,8 @@ func (c *sandboxServiceClient) ListSandboxes(ctx context.Context, req *connect.R
 }
 
 // SuspendSandbox calls chalk.sandbox.v2.SandboxService.SuspendSandbox.
+//
+// Deprecated: do not use.
 func (c *sandboxServiceClient) SuspendSandbox(ctx context.Context, req *connect.Request[v2.SuspendSandboxRequest]) (*connect.Response[v2.SuspendSandboxResponse], error) {
 	return c.suspendSandbox.CallUnary(ctx, req)
 }
@@ -199,6 +204,9 @@ type SandboxServiceHandler interface {
 	CreateSandbox(context.Context, *connect.Request[v2.CreateSandboxRequest]) (*connect.Response[v2.CreateSandboxResponse], error)
 	GetSandbox(context.Context, *connect.Request[v2.GetSandboxRequest]) (*connect.Response[v2.GetSandboxResponse], error)
 	ListSandboxes(context.Context, *connect.Request[v2.ListSandboxesRequest]) (*connect.Response[v2.ListSandboxesResponse], error)
+	// Use StartSandboxSnapshot with leave_running = false and poll GetSandboxSnapshot.
+	//
+	// Deprecated: do not use.
 	SuspendSandbox(context.Context, *connect.Request[v2.SuspendSandboxRequest]) (*connect.Response[v2.SuspendSandboxResponse], error)
 	ResumeSandbox(context.Context, *connect.Request[v2.ResumeSandboxRequest]) (*connect.Response[v2.ResumeSandboxResponse], error)
 	RefreshSandboxCredentials(context.Context, *connect.Request[v2.RefreshSandboxCredentialsRequest]) (*connect.Response[v2.RefreshSandboxCredentialsResponse], error)

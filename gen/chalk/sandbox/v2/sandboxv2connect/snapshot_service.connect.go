@@ -58,6 +58,9 @@ type SandboxSnapshotServiceClient interface {
 	// Additive async entry point. Older servers reject this method as unimplemented
 	// rather than silently ignoring an async option on the synchronous method.
 	StartSandboxSnapshot(context.Context, *connect.Request[v2.StartSandboxSnapshotRequest]) (*connect.Response[v2.StartSandboxSnapshotResponse], error)
+	// Use StartSandboxSnapshot and poll GetSandboxSnapshot for completion.
+	//
+	// Deprecated: do not use.
 	CreateSandboxSnapshot(context.Context, *connect.Request[v2.CreateSandboxSnapshotRequest]) (*connect.Response[v2.CreateSandboxSnapshotResponse], error)
 	GetSandboxSnapshot(context.Context, *connect.Request[v2.GetSandboxSnapshotRequest]) (*connect.Response[v2.GetSandboxSnapshotResponse], error)
 	ListSandboxSnapshots(context.Context, *connect.Request[v2.ListSandboxSnapshotsRequest]) (*connect.Response[v2.ListSandboxSnapshotsResponse], error)
@@ -133,6 +136,8 @@ func (c *sandboxSnapshotServiceClient) StartSandboxSnapshot(ctx context.Context,
 }
 
 // CreateSandboxSnapshot calls chalk.sandbox.v2.SandboxSnapshotService.CreateSandboxSnapshot.
+//
+// Deprecated: do not use.
 func (c *sandboxSnapshotServiceClient) CreateSandboxSnapshot(ctx context.Context, req *connect.Request[v2.CreateSandboxSnapshotRequest]) (*connect.Response[v2.CreateSandboxSnapshotResponse], error) {
 	return c.createSandboxSnapshot.CallUnary(ctx, req)
 }
@@ -164,6 +169,9 @@ type SandboxSnapshotServiceHandler interface {
 	// Additive async entry point. Older servers reject this method as unimplemented
 	// rather than silently ignoring an async option on the synchronous method.
 	StartSandboxSnapshot(context.Context, *connect.Request[v2.StartSandboxSnapshotRequest]) (*connect.Response[v2.StartSandboxSnapshotResponse], error)
+	// Use StartSandboxSnapshot and poll GetSandboxSnapshot for completion.
+	//
+	// Deprecated: do not use.
 	CreateSandboxSnapshot(context.Context, *connect.Request[v2.CreateSandboxSnapshotRequest]) (*connect.Response[v2.CreateSandboxSnapshotResponse], error)
 	GetSandboxSnapshot(context.Context, *connect.Request[v2.GetSandboxSnapshotRequest]) (*connect.Response[v2.GetSandboxSnapshotResponse], error)
 	ListSandboxSnapshots(context.Context, *connect.Request[v2.ListSandboxSnapshotsRequest]) (*connect.Response[v2.ListSandboxSnapshotsResponse], error)

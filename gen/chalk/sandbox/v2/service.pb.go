@@ -1919,14 +1919,15 @@ const file_chalk_sandbox_v2_service_proto_rawDesc = "" +
 	"#SANDBOX_RESOURCE_KIND_OFFLINE_QUERY\x10\x04\x12#\n" +
 	"\x1fSANDBOX_RESOURCE_KIND_SQL_QUERY\x10\x05\x12)\n" +
 	"%SANDBOX_RESOURCE_KIND_STORED_ARTIFACT\x10\x06\x12#\n" +
-	"\x1fSANDBOX_RESOURCE_KIND_GITHUB_PR\x10\a2\xa5\b\n" +
+	"\x1fSANDBOX_RESOURCE_KIND_GITHUB_PR\x10\a2\xa8\b\n" +
 	"\x0eSandboxService\x12\xc0\x01\n" +
 	"\rCreateSandbox\x12&.chalk.sandbox.v2.CreateSandboxRequest\x1a'.chalk.sandbox.v2.CreateSandboxResponse\"^\x80}<\x92}\x01\f\x92\xd3\x0eS\n" +
 	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12`\n" +
 	"\n" +
 	"GetSandbox\x12#.chalk.sandbox.v2.GetSandboxRequest\x1a$.chalk.sandbox.v2.GetSandboxResponse\"\a\x80};\x92}\x01\v\x12i\n" +
-	"\rListSandboxes\x12&.chalk.sandbox.v2.ListSandboxesRequest\x1a'.chalk.sandbox.v2.ListSandboxesResponse\"\a\x80};\x92}\x01\v\x12l\n" +
-	"\x0eSuspendSandbox\x12'.chalk.sandbox.v2.SuspendSandboxRequest\x1a(.chalk.sandbox.v2.SuspendSandboxResponse\"\a\x80}<\x92}\x01\f\x12i\n" +
+	"\rListSandboxes\x12&.chalk.sandbox.v2.ListSandboxesRequest\x1a'.chalk.sandbox.v2.ListSandboxesResponse\"\a\x80};\x92}\x01\v\x12o\n" +
+	"\x0eSuspendSandbox\x12'.chalk.sandbox.v2.SuspendSandboxRequest\x1a(.chalk.sandbox.v2.SuspendSandboxResponse\"\n" +
+	"\x80}<\x92}\x01\f\x88\x02\x01\x12i\n" +
 	"\rResumeSandbox\x12&.chalk.sandbox.v2.ResumeSandboxRequest\x1a'.chalk.sandbox.v2.ResumeSandboxResponse\"\a\x80}<\x92}\x01\f\x12\x8d\x01\n" +
 	"\x19RefreshSandboxCredentials\x122.chalk.sandbox.v2.RefreshSandboxCredentialsRequest\x1a3.chalk.sandbox.v2.RefreshSandboxCredentialsResponse\"\a\x80}<\x92}\x01\f\x12\xa5\x01\n" +
 	"!GetSandboxCredentialRefreshStatus\x12:.chalk.sandbox.v2.GetSandboxCredentialRefreshStatusRequest\x1a;.chalk.sandbox.v2.GetSandboxCredentialRefreshStatusResponse\"\a\x80}<\x92}\x01\f\x12r\n" +
