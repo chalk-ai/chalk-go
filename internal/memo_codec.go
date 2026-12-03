@@ -125,17 +125,20 @@ func generateUnmarshalValueCodec(structType reflect.Type, arrowType arrow.DataTy
 }
 
 func generateInitFeatureFunc(fqnParts []string, structType reflect.Type, allMemo *NamespaceMemosT) (*InitFeatureFunc, reflect.Type, error) {
-	memo, err := allMemo.LoadOrStore(structType)
-	if err != nil {
-		return nil, nil, errors.Wrapf(err, "loading namespace memo for struct '%s'", structType.Name())
-	}
-
 	structFieldsLen := len(fqnParts) - 2 // first is root namespace, last is a scalar feature
 
 	structFieldIndices := make([]int, structFieldsLen)
 	structFieldIsPointer := make([]bool, structFieldsLen)
+	// The (non-pointer) type of each intermediate has-one struct, used to allocate nil pointers.
+	structFieldTypes := make([]reflect.Type, structFieldsLen)
 	currStructType := structType
 	for i, fqnPart := range fqnParts[1 : len(fqnParts)-1] { // first is namespace, last is a scalar feature
+		// Each path part is a field on the struct reached by the previous part,
+		// so look it up in that struct's memo rather than the root's.
+		memo, err := allMemo.LoadOrStore(currStructType)
+		if err != nil {
+			return nil, nil, errors.Wrapf(err, "loading namespace memo for struct '%s'", currStructType.Name())
+		}
 		indices, ok := memo.ResolvedFieldNameToIndices[fqnPart]
 		if !ok {
 			// Reaching here might mean that a new feature field was
@@ -173,6 +176,7 @@ func generateInitFeatureFunc(fqnParts []string, structType reflect.Type, allMemo
 				fqnPart, currStructType.Name(),
 			)
 		}
+		structFieldTypes[i] = firstFieldType
 		currStructType = firstFieldType
 	}
 
@@ -182,7 +186,7 @@ func generateInitFeatureFunc(fqnParts []string, structType reflect.Type, allMemo
 			innerStruct := currValue.Field(fieldIndex)
 			if structFieldIsPointer[i] {
 				if innerStruct.IsNil() {
-					innerStruct.Set(reflect.New(currStructType))
+					innerStruct.Set(reflect.New(structFieldTypes[i]))
 				}
 				innerStruct = innerStruct.Elem()
 			}
