@@ -1356,6 +1356,129 @@ func TestBulkUnmarshalExtraFeaturesInHasOne(t *testing.T) {
 	assert.Equal(t, "nested_id", *resultHolders[0].Nested.Id)
 }
 
+type nestedHasOneDeepest struct {
+	Id    *string
+	Score *float64
+}
+
+type nestedHasOneLeaf struct {
+	Id      *string
+	Rate    *float64
+	Deepest *nestedHasOneDeepest
+}
+
+type nestedHasOneMiddle struct {
+	Id       *string
+	PriceMax *float64
+	Leaf     *nestedHasOneLeaf
+}
+
+type nestedHasOneRoot struct {
+	Id     *string
+	Middle *nestedHasOneMiddle
+}
+
+func TestBulkUnmarshalNestedHasOneWithSibling(t *testing.T) {
+	// A has-one two levels deep, alongside a scalar on the intermediate has-one.
+	// Previously the nested has-one was silently dropped (left nil).
+	t.Parallel()
+	scalarsTable, err := tableFromFqnToValues(map[string]any{
+		"nested_has_one_root.id":               []string{"root_1"},
+		"nested_has_one_root.middle.price_max": []float64{2500.0},
+		"nested_has_one_root.middle.leaf.rate": []float64{0.42},
+	})
+	assert.NoError(t, err)
+	bulkRes := OnlineQueryBulkResult{ScalarsTable: scalarsTable}
+	defer bulkRes.Release()
+
+	var resultHolders []nestedHasOneRoot
+	assert.NoError(t, bulkRes.UnmarshalInto(&resultHolders))
+	assert.Equal(t, 1, len(resultHolders))
+	assert.Equal(t, "root_1", *resultHolders[0].Id)
+	assert.NotNil(t, resultHolders[0].Middle)
+	assert.Equal(t, 2500.0, *resultHolders[0].Middle.PriceMax)
+	assert.NotNil(t, resultHolders[0].Middle.Leaf)
+	assert.Equal(t, 0.42, *resultHolders[0].Middle.Leaf.Rate)
+}
+
+func TestBulkUnmarshalNestedHasOneWithoutSibling(t *testing.T) {
+	// No column initializes the intermediate has-one first, so the nested
+	// codec must allocate every struct on the path with its own type.
+	t.Parallel()
+	scalarsTable, err := tableFromFqnToValues(map[string]any{
+		"nested_has_one_root.id":               []string{"root_1", "root_2"},
+		"nested_has_one_root.middle.leaf.rate": []float64{0.42, 0.84},
+	})
+	assert.NoError(t, err)
+	bulkRes := OnlineQueryBulkResult{ScalarsTable: scalarsTable}
+	defer bulkRes.Release()
+
+	var resultHolders []nestedHasOneRoot
+	assert.NoError(t, bulkRes.UnmarshalInto(&resultHolders))
+	assert.Equal(t, 2, len(resultHolders))
+	for i, expected := range []float64{0.42, 0.84} {
+		assert.NotNil(t, resultHolders[i].Middle)
+		assert.Nil(t, resultHolders[i].Middle.PriceMax)
+		assert.NotNil(t, resultHolders[i].Middle.Leaf)
+		assert.Equal(t, expected, *resultHolders[i].Middle.Leaf.Rate)
+	}
+}
+
+func TestBulkUnmarshalNestedHasOneThreeLevels(t *testing.T) {
+	t.Parallel()
+	scalarsTable, err := tableFromFqnToValues(map[string]any{
+		"nested_has_one_root.id":                        []string{"root_1"},
+		"nested_has_one_root.middle.leaf.deepest.score": []float64{7.5},
+	})
+	assert.NoError(t, err)
+	bulkRes := OnlineQueryBulkResult{ScalarsTable: scalarsTable}
+	defer bulkRes.Release()
+
+	var resultHolders []nestedHasOneRoot
+	assert.NoError(t, bulkRes.UnmarshalInto(&resultHolders))
+	assert.Equal(t, 1, len(resultHolders))
+	assert.NotNil(t, resultHolders[0].Middle)
+	assert.NotNil(t, resultHolders[0].Middle.Leaf)
+	assert.NotNil(t, resultHolders[0].Middle.Leaf.Deepest)
+	assert.Equal(t, 7.5, *resultHolders[0].Middle.Leaf.Deepest.Score)
+}
+
+func TestBulkUnmarshalExtraFeaturesInNestedHasOne(t *testing.T) {
+	// Forward compatibility still holds for nested has-ones: an unknown
+	// nested has-one is skipped without erring.
+	t.Parallel()
+	scalarsTable, err := tableFromFqnToValues(map[string]any{
+		"nested_has_one_root.id":                        []string{"root_1"},
+		"nested_has_one_root.middle.leaf.rate":          []float64{0.42},
+		"nested_has_one_root.middle.not_in_struct.rate": []float64{1.0},
+	})
+	assert.NoError(t, err)
+	bulkRes := OnlineQueryBulkResult{ScalarsTable: scalarsTable}
+	defer bulkRes.Release()
+
+	var resultHolders []nestedHasOneRoot
+	assert.NoError(t, bulkRes.UnmarshalInto(&resultHolders))
+	assert.Equal(t, 1, len(resultHolders))
+	assert.NotNil(t, resultHolders[0].Middle)
+	assert.NotNil(t, resultHolders[0].Middle.Leaf)
+	assert.Equal(t, 0.42, *resultHolders[0].Middle.Leaf.Rate)
+}
+
+func TestUnmarshalNestedHasOne(t *testing.T) {
+	t.Parallel()
+	result := OnlineQueryResult{
+		Data: []FeatureResult{
+			{Field: "nested_has_one_root.id", Value: "root_1"},
+			{Field: "nested_has_one_root.middle.leaf.rate", Value: 0.42},
+		},
+	}
+	var root nestedHasOneRoot
+	assert.NoError(t, result.UnmarshalInto(&root))
+	assert.NotNil(t, root.Middle)
+	assert.NotNil(t, root.Middle.Leaf)
+	assert.Equal(t, 0.42, *root.Middle.Leaf.Rate)
+}
+
 func TestBulkUnmarshalExtraFieldsInHasMany(t *testing.T) {
 	// For forward compatibility, i.e. when users add
 	// more features to their has-manys in chalkpy, we want
