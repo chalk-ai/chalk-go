@@ -405,8 +405,13 @@ type Deployment struct {
 	// the deployment uses this reference in place of the environment's own engine repository,
 	// and no build workflow ran to produce it.
 	PrebuiltEngineImage *string `protobuf:"bytes,40,opt,name=prebuilt_engine_image,json=prebuiltEngineImage,proto3,oneof" json:"prebuilt_engine_image,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Customer-safe message describing the current status, such as why the deployment is
+	// BOOT_ERRORS. Every status change replaces it, so it never describes an earlier status.
+	// Unset when the status was written without a message, including all deployments that
+	// predate this field.
+	StatusMessage *string `protobuf:"bytes,41,opt,name=status_message,json=statusMessage,proto3,oneof" json:"status_message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Deployment) Reset() {
@@ -721,6 +726,13 @@ func (x *Deployment) GetPrebuiltEngineImage() string {
 	return ""
 }
 
+func (x *Deployment) GetStatusMessage() string {
+	if x != nil && x.StatusMessage != nil {
+		return *x.StatusMessage
+	}
+	return ""
+}
+
 var File_chalk_server_v1_deployment_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_deployment_proto_rawDesc = "" +
@@ -744,7 +756,7 @@ const file_chalk_server_v1_deployment_proto_rawDesc = "" +
 	"\n" +
 	"SpecsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x126\n" +
-	"\x05value\x18\x02 \x01(\v2 .chalk.server.v1.SourceImageSpecR\x05value:\x028\x01\"\xca\x13\n" +
+	"\x05value\x18\x02 \x01(\v2 .chalk.server.v1.SourceImageSpecR\x05value:\x028\x01\"\x89\x14\n" +
 	"\n" +
 	"Deployment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12%\n" +
@@ -792,7 +804,8 @@ const file_chalk_server_v1_deployment_proto_rawDesc = "" +
 	"\rbuild_options\x18% \x03(\v2-.chalk.server.v1.Deployment.BuildOptionsEntryR\fbuildOptions\x12:\n" +
 	"\x17resolved_base_image_tag\x18& \x01(\tH\x10R\x14resolvedBaseImageTag\x88\x01\x01\x12-\n" +
 	"\x10source_code_hash\x18' \x01(\tH\x11R\x0esourceCodeHash\x88\x01\x01\x127\n" +
-	"\x15prebuilt_engine_image\x18( \x01(\tH\x12R\x13prebuiltEngineImage\x88\x01\x01\x1a?\n" +
+	"\x15prebuilt_engine_image\x18( \x01(\tH\x12R\x13prebuiltEngineImage\x88\x01\x01\x12*\n" +
+	"\x0estatus_message\x18) \x01(\tH\x13R\rstatusMessage\x88\x01\x01\x1a?\n" +
 	"\x11BuildOptionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x18\n" +
@@ -815,7 +828,8 @@ const file_chalk_server_v1_deployment_proto_rawDesc = "" +
 	"\x13_git_commit_messageB\x1a\n" +
 	"\x18_resolved_base_image_tagB\x13\n" +
 	"\x11_source_code_hashB\x18\n" +
-	"\x16_prebuilt_engine_image*\xde\x03\n" +
+	"\x16_prebuilt_engine_imageB\x11\n" +
+	"\x0f_status_message*\xde\x03\n" +
 	"\x10DeploymentStatus\x12!\n" +
 	"\x1dDEPLOYMENT_STATUS_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19DEPLOYMENT_STATUS_UNKNOWN\x10\x01\x12\x1d\n" +
