@@ -1009,9 +1009,16 @@ type CreateAggregateBackfillV2Request struct {
 	// exactly where the active deployment's own backfills write them. This deliberately lets branch
 	// code overwrite the tiles that serve production queries. When unset, the X-Chalk-Branch-Id
 	// header is used instead, so a client's global branch setting selects it too.
-	Branch        *string `protobuf:"bytes,20,opt,name=branch,proto3,oneof" json:"branch,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Branch *string `protobuf:"bytes,20,opt,name=branch,proto3,oneof" json:"branch,omitempty"`
+	// With a branch: write the branch's tiles as an overlay instead of overwriting the primary's.
+	// Offline tiles publish under branch-keyed manifests and summaries go to a branch-scoped
+	// namespace and branch-named tables, so the environment's primary tiles are untouched; the
+	// branch's own queries read its tiles over the primary's wherever it has backfilled. Nothing is
+	// written to the online store, so store_online and include_partial_bucket are rejected, and an
+	// unset store_online stays off.
+	OverlayBranchTiles *bool `protobuf:"varint,21,opt,name=overlay_branch_tiles,json=overlayBranchTiles,proto3,oneof" json:"overlay_branch_tiles,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CreateAggregateBackfillV2Request) Reset() {
@@ -1182,6 +1189,13 @@ func (x *CreateAggregateBackfillV2Request) GetBranch() string {
 		return *x.Branch
 	}
 	return ""
+}
+
+func (x *CreateAggregateBackfillV2Request) GetOverlayBranchTiles() bool {
+	if x != nil && x.OverlayBranchTiles != nil {
+		return *x.OverlayBranchTiles
+	}
+	return false
 }
 
 type BackfillTileSeriesGapsRequest struct {
@@ -1449,7 +1463,7 @@ const file_chalk_aggregate_v1_service_proto_rawDesc = "" +
 	"\"CreateAggregateBackfillJobResponse\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x1a\n" +
 	"\bfeatures\x18\x02 \x03(\tR\bfeatures\x123\n" +
-	"\x06errors\x18\x03 \x03(\v2\x1b.chalk.common.v1.ChalkErrorR\x06errors\"\x8c\n" +
+	"\x06errors\x18\x03 \x03(\v2\x1b.chalk.common.v1.ChalkErrorR\x06errors\"\xdc\n" +
 	"\n" +
 	" CreateAggregateBackfillV2Request\x12\x1a\n" +
 	"\bfeatures\x18\x01 \x03(\tR\bfeatures\x12\x1f\n" +
@@ -1476,7 +1490,8 @@ const file_chalk_aggregate_v1_service_proto_rawDesc = "" +
 	"\x0fuse_metaplanner\x18\x12 \x01(\bH\n" +
 	"R\x0euseMetaplanner\x88\x01\x01\x129\n" +
 	"\x16include_partial_bucket\x18\x13 \x01(\bH\vR\x14includePartialBucket\x88\x01\x01\x12\x1b\n" +
-	"\x06branch\x18\x14 \x01(\tH\fR\x06branch\x88\x01\x01\x1aA\n" +
+	"\x06branch\x18\x14 \x01(\tH\fR\x06branch\x88\x01\x01\x125\n" +
+	"\x14overlay_branch_tiles\x18\x15 \x01(\bH\rR\x12overlayBranchTiles\x88\x01\x01\x1aA\n" +
 	"\x13PlannerOptionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\v\n" +
@@ -1493,7 +1508,8 @@ const file_chalk_aggregate_v1_service_proto_rawDesc = "" +
 	"\x1a_override_target_image_tagB\x12\n" +
 	"\x10_use_metaplannerB\x19\n" +
 	"\x17_include_partial_bucketB\t\n" +
-	"\a_branch\"\xd4\x01\n" +
+	"\a_branchB\x17\n" +
+	"\x15_overlay_branch_tiles\"\xd4\x01\n" +
 	"\x1dBackfillTileSeriesGapsRequest\x125\n" +
 	"\x04gaps\x18\x01 \x03(\v2!.chalk.aggregate.v1.TileSeriesGapR\x04gaps\x12*\n" +
 	"\x0eresource_group\x18\x02 \x01(\tH\x00R\rresourceGroup\x88\x01\x01\x12=\n" +
