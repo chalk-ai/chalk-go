@@ -7,9 +7,40 @@ import (
 	"reflect"
 )
 
-type CodecMemoT = MemosT[string, Codec]
+// codecMemoKey holds everything a Codec is built from. A Codec stores the
+// indices of the Go struct fields it writes to, and reads struct children by
+// position in the Arrow type it was built for. So it can only be reused for
+// the same struct type and the same Arrow type, not just the same column name.
+type codecMemoKey struct {
+	structType       reflect.Type
+	columnName       string
+	arrowFingerprint string
+}
+
+type CodecMemoT = MemosT[codecMemoKey, Codec]
 
 var CodecMemo = &CodecMemoT{}
+
+// loadOrStoreCodec returns the cached Codec for decoding column into
+// structType, calling generate to build it on first use.
+func loadOrStoreCodec(
+	memo *CodecMemoT,
+	structType reflect.Type,
+	column arrow.Field,
+	generate func() (*Codec, error),
+) (*Codec, error) {
+	fingerprint := column.Type.Fingerprint()
+	if fingerprint == "" {
+		// Arrow can't fingerprint this type, so there is no way to tell
+		// whether a cached Codec was built for it. Build a fresh one.
+		return generate()
+	}
+	return memo.LoadOrStore(codecMemoKey{
+		structType:       structType,
+		columnName:       column.Name,
+		arrowFingerprint: fingerprint,
+	}, generate)
+}
 
 type Codec func(structValue reflect.Value, arr arrow.Array, arrIdx int) error
 

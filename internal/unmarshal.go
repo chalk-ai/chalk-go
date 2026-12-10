@@ -978,7 +978,7 @@ func UnmarshalTableInto(table arrow.Table, resultHolders any) (returnErr error) 
 		colToCodec := make([]Codec, len(includedColIndices))
 		for k, colIdx := range includedColIndices {
 			column := fields[colIdx]
-			codec, err := codecMemo.LoadOrStore(column.Name, func() (*Codec, error) {
+			codec, err := loadOrStoreCodec(codecMemo, structType, column, func() (*Codec, error) {
 				return generateUnmarshalValueCodec(
 					// Taking the first field's type because multiple field indices for the same column
 					// means they are just versioned features, which are all the same type.
@@ -1057,7 +1057,7 @@ func UnmarshalTableInto(table arrow.Table, resultHolders any) (returnErr error) 
 
 			for _, colIdx := range includedColIndices {
 				column := fields[colIdx]
-				codec, err := codecMemo.LoadOrStore(column.Name, func() (*Codec, error) {
+				codec, err := loadOrStoreCodec(codecMemo, innerStructType, column, func() (*Codec, error) {
 					return generateUnmarshalValueCodec(
 						// Taking the first field's type because multiple field indices for the same column
 						// means they are just versioned features, which are all the same type.
