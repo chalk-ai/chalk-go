@@ -119,9 +119,6 @@ const (
 	// BuilderServiceListClusterBackgroundPersistenceDeploymentsProcedure is the fully-qualified name of
 	// the BuilderService's ListClusterBackgroundPersistenceDeployments RPC.
 	BuilderServiceListClusterBackgroundPersistenceDeploymentsProcedure = "/chalk.server.v1.BuilderService/ListClusterBackgroundPersistenceDeployments"
-	// BuilderServiceListStreamingKafkaKedaConfigsProcedure is the fully-qualified name of the
-	// BuilderService's ListStreamingKafkaKedaConfigs RPC.
-	BuilderServiceListStreamingKafkaKedaConfigsProcedure = "/chalk.server.v1.BuilderService/ListStreamingKafkaKedaConfigs"
 	// BuilderServiceCreateClusterTimescaleDBProcedure is the fully-qualified name of the
 	// BuilderService's CreateClusterTimescaleDB RPC.
 	BuilderServiceCreateClusterTimescaleDBProcedure = "/chalk.server.v1.BuilderService/CreateClusterTimescaleDB"
@@ -167,12 +164,6 @@ const (
 	// BuilderServiceCreateClusterBackgroundPersistenceProcedure is the fully-qualified name of the
 	// BuilderService's CreateClusterBackgroundPersistence RPC.
 	BuilderServiceCreateClusterBackgroundPersistenceProcedure = "/chalk.server.v1.BuilderService/CreateClusterBackgroundPersistence"
-	// BuilderServiceUpdateStreamingKafkaKedaConfigProcedure is the fully-qualified name of the
-	// BuilderService's UpdateStreamingKafkaKedaConfig RPC.
-	BuilderServiceUpdateStreamingKafkaKedaConfigProcedure = "/chalk.server.v1.BuilderService/UpdateStreamingKafkaKedaConfig"
-	// BuilderServiceUpdateEnvironmentVariablesProcedure is the fully-qualified name of the
-	// BuilderService's UpdateEnvironmentVariables RPC.
-	BuilderServiceUpdateEnvironmentVariablesProcedure = "/chalk.server.v1.BuilderService/UpdateEnvironmentVariables"
 	// BuilderServiceStartBranchProcedure is the fully-qualified name of the BuilderService's
 	// StartBranch RPC.
 	BuilderServiceStartBranchProcedure = "/chalk.server.v1.BuilderService/StartBranch"
@@ -263,6 +254,9 @@ const (
 	// BuilderServiceDeleteTelemetryDeploymentProcedure is the fully-qualified name of the
 	// BuilderService's DeleteTelemetryDeployment RPC.
 	BuilderServiceDeleteTelemetryDeploymentProcedure = "/chalk.server.v1.BuilderService/DeleteTelemetryDeployment"
+	// BuilderServiceSetTelemetryDeploymentManagementModeProcedure is the fully-qualified name of the
+	// BuilderService's SetTelemetryDeploymentManagementMode RPC.
+	BuilderServiceSetTelemetryDeploymentManagementModeProcedure = "/chalk.server.v1.BuilderService/SetTelemetryDeploymentManagementMode"
 	// BuilderServiceMigrateTelemetryDeploymentProcedure is the fully-qualified name of the
 	// BuilderService's MigrateTelemetryDeployment RPC.
 	BuilderServiceMigrateTelemetryDeploymentProcedure = "/chalk.server.v1.BuilderService/MigrateTelemetryDeployment"
@@ -296,6 +290,12 @@ const (
 	// BuilderServiceGetClusterNodepoolsProcedure is the fully-qualified name of the BuilderService's
 	// GetClusterNodepools RPC.
 	BuilderServiceGetClusterNodepoolsProcedure = "/chalk.server.v1.BuilderService/GetClusterNodepools"
+	// BuilderServiceStartClickhouseSystemLogCleanupProcedure is the fully-qualified name of the
+	// BuilderService's StartClickhouseSystemLogCleanup RPC.
+	BuilderServiceStartClickhouseSystemLogCleanupProcedure = "/chalk.server.v1.BuilderService/StartClickhouseSystemLogCleanup"
+	// BuilderServiceGetClickhouseSystemLogCleanupProcedure is the fully-qualified name of the
+	// BuilderService's GetClickhouseSystemLogCleanup RPC.
+	BuilderServiceGetClickhouseSystemLogCleanupProcedure = "/chalk.server.v1.BuilderService/GetClickhouseSystemLogCleanup"
 	// ClusterBuilderServiceCreateKafkaTopicsProcedure is the fully-qualified name of the
 	// ClusterBuilderService's CreateKafkaTopics RPC.
 	ClusterBuilderServiceCreateKafkaTopicsProcedure = "/chalk.server.v1.ClusterBuilderService/CreateKafkaTopics"
@@ -352,8 +352,6 @@ type BuilderServiceClient interface {
 	GetClusterGatewayDefault(context.Context, *connect.Request[v1.GetClusterGatewayDefaultRequest]) (*connect.Response[v1.GetClusterGatewayDefaultResponse], error)
 	GetClusterBackgroundPersistence(context.Context, *connect.Request[v1.GetClusterBackgroundPersistenceRequest]) (*connect.Response[v1.GetClusterBackgroundPersistenceResponse], error)
 	ListClusterBackgroundPersistenceDeployments(context.Context, *connect.Request[v1.ListClusterBackgroundPersistenceDeploymentsRequest]) (*connect.Response[v1.ListClusterBackgroundPersistenceDeploymentsResponse], error)
-	// Deprecated: do not use.
-	ListStreamingKafkaKedaConfigs(context.Context, *connect.Request[v1.ListStreamingKafkaKedaConfigsRequest]) (*connect.Response[v1.ListStreamingKafkaKedaConfigsResponse], error)
 	CreateClusterTimescaleDB(context.Context, *connect.Request[v1.CreateClusterTimescaleDBRequest]) (*connect.Response[v1.CreateClusterTimescaleDBResponse], error)
 	UpdateClusterTimescaleDB(context.Context, *connect.Request[v1.UpdateClusterTimescaleDBRequest]) (*connect.Response[v1.UpdateClusterTimescaleDBResponse], error)
 	GetClusterTimescaleDefault(context.Context, *connect.Request[v1.GetClusterTimescaleDefaultRequest]) (*connect.Response[v1.GetClusterTimescaleDefaultResponse], error)
@@ -372,10 +370,6 @@ type BuilderServiceClient interface {
 	MigrateClusterWorkflowOrchestrator(context.Context, *connect.Request[v1.MigrateClusterWorkflowOrchestratorRequest]) (*connect.Response[v1.MigrateClusterWorkflowOrchestratorResponse], error)
 	CreateClusterGateway(context.Context, *connect.Request[v1.CreateClusterGatewayRequest]) (*connect.Response[v1.CreateClusterGatewayResponse], error)
 	CreateClusterBackgroundPersistence(context.Context, *connect.Request[v1.CreateClusterBackgroundPersistenceRequest]) (*connect.Response[v1.CreateClusterBackgroundPersistenceResponse], error)
-	// Deprecated: do not use.
-	UpdateStreamingKafkaKedaConfig(context.Context, *connect.Request[v1.UpdateStreamingKafkaKedaConfigRequest]) (*connect.Response[v1.UpdateStreamingKafkaKedaConfigResponse], error)
-	// Deprecated: do not use.
-	UpdateEnvironmentVariables(context.Context, *connect.Request[v1.UpdateEnvironmentVariablesRequest]) (*connect.Response[v1.UpdateEnvironmentVariablesResponse], error)
 	// Initiates the branch server for the environment if it isn't already running.
 	// If the branch server isn't running, it starts the branch server and returns
 	// a state of IN_PROGRESS. This endpoint should be polled until the state
@@ -421,6 +415,9 @@ type BuilderServiceClient interface {
 	CreateTelemetryDeployment(context.Context, *connect.Request[v1.CreateTelemetryDeploymentRequest]) (*connect.Response[v1.CreateTelemetryDeploymentResponse], error)
 	UpdateTelemetryDeployment(context.Context, *connect.Request[v1.UpdateTelemetryDeploymentRequest]) (*connect.Response[v1.UpdateTelemetryDeploymentResponse], error)
 	DeleteTelemetryDeployment(context.Context, *connect.Request[v1.DeleteTelemetryDeploymentRequest]) (*connect.Response[v1.DeleteTelemetryDeploymentResponse], error)
+	// Records a telemetry deployment's management mode. It takes effect on the
+	// deployment's next telemetry deploy.
+	SetTelemetryDeploymentManagementMode(context.Context, *connect.Request[v1.SetTelemetryDeploymentManagementModeRequest]) (*connect.Response[v1.SetTelemetryDeploymentManagementModeResponse], error)
 	MigrateTelemetryDeployment(context.Context, *connect.Request[v1.MigrateTelemetryDeploymentRequest]) (*connect.Response[v1.MigrateTelemetryDeploymentResponse], error)
 	GetEnvironmentKubeClusters(context.Context, *connect.Request[v1.GetEnvironmentKubeClustersRequest]) (*connect.Response[v1.GetEnvironmentKubeClustersResponse], error)
 	SuspendEnvironment(context.Context, *connect.Request[v1.SuspendEnvironmentRequest]) (*connect.Response[v1.SuspendEnvironmentResponse], error)
@@ -432,6 +429,8 @@ type BuilderServiceClient interface {
 	DeleteClusterGateway(context.Context, *connect.Request[v1.DeleteClusterGatewayRequest]) (*connect.Response[v1.DeleteClusterGatewayResponse], error)
 	DeleteClusterBackgroundPersistence(context.Context, *connect.Request[v1.DeleteClusterBackgroundPersistenceRequest]) (*connect.Response[v1.DeleteClusterBackgroundPersistenceResponse], error)
 	GetClusterNodepools(context.Context, *connect.Request[v1.GetClusterNodepoolsRequest]) (*connect.Response[v1.GetClusterNodepoolsResponse], error)
+	StartClickhouseSystemLogCleanup(context.Context, *connect.Request[v1.StartClickhouseSystemLogCleanupRequest]) (*connect.Response[v1.StartClickhouseSystemLogCleanupResponse], error)
+	GetClickhouseSystemLogCleanup(context.Context, *connect.Request[v1.GetClickhouseSystemLogCleanupRequest]) (*connect.Response[v1.GetClickhouseSystemLogCleanupResponse], error)
 }
 
 // NewBuilderServiceClient constructs a client for the chalk.server.v1.BuilderService service. By
@@ -621,13 +620,6 @@ func NewBuilderServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
-		listStreamingKafkaKedaConfigs: connect.NewClient[v1.ListStreamingKafkaKedaConfigsRequest, v1.ListStreamingKafkaKedaConfigsResponse](
-			httpClient,
-			baseURL+BuilderServiceListStreamingKafkaKedaConfigsProcedure,
-			connect.WithSchema(builderServiceMethods.ByName("ListStreamingKafkaKedaConfigs")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
 		createClusterTimescaleDB: connect.NewClient[v1.CreateClusterTimescaleDBRequest, v1.CreateClusterTimescaleDBResponse](
 			httpClient,
 			baseURL+BuilderServiceCreateClusterTimescaleDBProcedure,
@@ -716,18 +708,6 @@ func NewBuilderServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			httpClient,
 			baseURL+BuilderServiceCreateClusterBackgroundPersistenceProcedure,
 			connect.WithSchema(builderServiceMethods.ByName("CreateClusterBackgroundPersistence")),
-			connect.WithClientOptions(opts...),
-		),
-		updateStreamingKafkaKedaConfig: connect.NewClient[v1.UpdateStreamingKafkaKedaConfigRequest, v1.UpdateStreamingKafkaKedaConfigResponse](
-			httpClient,
-			baseURL+BuilderServiceUpdateStreamingKafkaKedaConfigProcedure,
-			connect.WithSchema(builderServiceMethods.ByName("UpdateStreamingKafkaKedaConfig")),
-			connect.WithClientOptions(opts...),
-		),
-		updateEnvironmentVariables: connect.NewClient[v1.UpdateEnvironmentVariablesRequest, v1.UpdateEnvironmentVariablesResponse](
-			httpClient,
-			baseURL+BuilderServiceUpdateEnvironmentVariablesProcedure,
-			connect.WithSchema(builderServiceMethods.ByName("UpdateEnvironmentVariables")),
 			connect.WithClientOptions(opts...),
 		),
 		startBranch: connect.NewClient[v1.StartBranchRequest, v1.StartBranchResponse](
@@ -920,6 +900,12 @@ func NewBuilderServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(builderServiceMethods.ByName("DeleteTelemetryDeployment")),
 			connect.WithClientOptions(opts...),
 		),
+		setTelemetryDeploymentManagementMode: connect.NewClient[v1.SetTelemetryDeploymentManagementModeRequest, v1.SetTelemetryDeploymentManagementModeResponse](
+			httpClient,
+			baseURL+BuilderServiceSetTelemetryDeploymentManagementModeProcedure,
+			connect.WithSchema(builderServiceMethods.ByName("SetTelemetryDeploymentManagementMode")),
+			connect.WithClientOptions(opts...),
+		),
 		migrateTelemetryDeployment: connect.NewClient[v1.MigrateTelemetryDeploymentRequest, v1.MigrateTelemetryDeploymentResponse](
 			httpClient,
 			baseURL+BuilderServiceMigrateTelemetryDeploymentProcedure,
@@ -988,6 +974,19 @@ func NewBuilderServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		startClickhouseSystemLogCleanup: connect.NewClient[v1.StartClickhouseSystemLogCleanupRequest, v1.StartClickhouseSystemLogCleanupResponse](
+			httpClient,
+			baseURL+BuilderServiceStartClickhouseSystemLogCleanupProcedure,
+			connect.WithSchema(builderServiceMethods.ByName("StartClickhouseSystemLogCleanup")),
+			connect.WithClientOptions(opts...),
+		),
+		getClickhouseSystemLogCleanup: connect.NewClient[v1.GetClickhouseSystemLogCleanupRequest, v1.GetClickhouseSystemLogCleanupResponse](
+			httpClient,
+			baseURL+BuilderServiceGetClickhouseSystemLogCleanupProcedure,
+			connect.WithSchema(builderServiceMethods.ByName("GetClickhouseSystemLogCleanup")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -1021,7 +1020,6 @@ type builderServiceClient struct {
 	getClusterGatewayDefault                    *connect.Client[v1.GetClusterGatewayDefaultRequest, v1.GetClusterGatewayDefaultResponse]
 	getClusterBackgroundPersistence             *connect.Client[v1.GetClusterBackgroundPersistenceRequest, v1.GetClusterBackgroundPersistenceResponse]
 	listClusterBackgroundPersistenceDeployments *connect.Client[v1.ListClusterBackgroundPersistenceDeploymentsRequest, v1.ListClusterBackgroundPersistenceDeploymentsResponse]
-	listStreamingKafkaKedaConfigs               *connect.Client[v1.ListStreamingKafkaKedaConfigsRequest, v1.ListStreamingKafkaKedaConfigsResponse]
 	createClusterTimescaleDB                    *connect.Client[v1.CreateClusterTimescaleDBRequest, v1.CreateClusterTimescaleDBResponse]
 	updateClusterTimescaleDB                    *connect.Client[v1.UpdateClusterTimescaleDBRequest, v1.UpdateClusterTimescaleDBResponse]
 	getClusterTimescaleDefault                  *connect.Client[v1.GetClusterTimescaleDefaultRequest, v1.GetClusterTimescaleDefaultResponse]
@@ -1037,8 +1035,6 @@ type builderServiceClient struct {
 	migrateClusterWorkflowOrchestrator          *connect.Client[v1.MigrateClusterWorkflowOrchestratorRequest, v1.MigrateClusterWorkflowOrchestratorResponse]
 	createClusterGateway                        *connect.Client[v1.CreateClusterGatewayRequest, v1.CreateClusterGatewayResponse]
 	createClusterBackgroundPersistence          *connect.Client[v1.CreateClusterBackgroundPersistenceRequest, v1.CreateClusterBackgroundPersistenceResponse]
-	updateStreamingKafkaKedaConfig              *connect.Client[v1.UpdateStreamingKafkaKedaConfigRequest, v1.UpdateStreamingKafkaKedaConfigResponse]
-	updateEnvironmentVariables                  *connect.Client[v1.UpdateEnvironmentVariablesRequest, v1.UpdateEnvironmentVariablesResponse]
 	startBranch                                 *connect.Client[v1.StartBranchRequest, v1.StartBranchResponse]
 	scaleBranch                                 *connect.Client[v1.ScaleBranchRequest, v1.ScaleBranchResponse]
 	getBranchProfile                            *connect.Client[v1.GetBranchProfileRequest, v1.GetBranchProfileResponse]
@@ -1069,6 +1065,7 @@ type builderServiceClient struct {
 	createTelemetryDeployment                   *connect.Client[v1.CreateTelemetryDeploymentRequest, v1.CreateTelemetryDeploymentResponse]
 	updateTelemetryDeployment                   *connect.Client[v1.UpdateTelemetryDeploymentRequest, v1.UpdateTelemetryDeploymentResponse]
 	deleteTelemetryDeployment                   *connect.Client[v1.DeleteTelemetryDeploymentRequest, v1.DeleteTelemetryDeploymentResponse]
+	setTelemetryDeploymentManagementMode        *connect.Client[v1.SetTelemetryDeploymentManagementModeRequest, v1.SetTelemetryDeploymentManagementModeResponse]
 	migrateTelemetryDeployment                  *connect.Client[v1.MigrateTelemetryDeploymentRequest, v1.MigrateTelemetryDeploymentResponse]
 	getEnvironmentKubeClusters                  *connect.Client[v1.GetEnvironmentKubeClustersRequest, v1.GetEnvironmentKubeClustersResponse]
 	suspendEnvironment                          *connect.Client[v1.SuspendEnvironmentRequest, v1.SuspendEnvironmentResponse]
@@ -1080,6 +1077,8 @@ type builderServiceClient struct {
 	deleteClusterGateway                        *connect.Client[v1.DeleteClusterGatewayRequest, v1.DeleteClusterGatewayResponse]
 	deleteClusterBackgroundPersistence          *connect.Client[v1.DeleteClusterBackgroundPersistenceRequest, v1.DeleteClusterBackgroundPersistenceResponse]
 	getClusterNodepools                         *connect.Client[v1.GetClusterNodepoolsRequest, v1.GetClusterNodepoolsResponse]
+	startClickhouseSystemLogCleanup             *connect.Client[v1.StartClickhouseSystemLogCleanupRequest, v1.StartClickhouseSystemLogCleanupResponse]
+	getClickhouseSystemLogCleanup               *connect.Client[v1.GetClickhouseSystemLogCleanupRequest, v1.GetClickhouseSystemLogCleanupResponse]
 }
 
 // GetSearchConfig calls chalk.server.v1.BuilderService.GetSearchConfig.
@@ -1227,13 +1226,6 @@ func (c *builderServiceClient) ListClusterBackgroundPersistenceDeployments(ctx c
 	return c.listClusterBackgroundPersistenceDeployments.CallUnary(ctx, req)
 }
 
-// ListStreamingKafkaKedaConfigs calls chalk.server.v1.BuilderService.ListStreamingKafkaKedaConfigs.
-//
-// Deprecated: do not use.
-func (c *builderServiceClient) ListStreamingKafkaKedaConfigs(ctx context.Context, req *connect.Request[v1.ListStreamingKafkaKedaConfigsRequest]) (*connect.Response[v1.ListStreamingKafkaKedaConfigsResponse], error) {
-	return c.listStreamingKafkaKedaConfigs.CallUnary(ctx, req)
-}
-
 // CreateClusterTimescaleDB calls chalk.server.v1.BuilderService.CreateClusterTimescaleDB.
 func (c *builderServiceClient) CreateClusterTimescaleDB(ctx context.Context, req *connect.Request[v1.CreateClusterTimescaleDBRequest]) (*connect.Response[v1.CreateClusterTimescaleDBResponse], error) {
 	return c.createClusterTimescaleDB.CallUnary(ctx, req)
@@ -1316,21 +1308,6 @@ func (c *builderServiceClient) CreateClusterGateway(ctx context.Context, req *co
 // chalk.server.v1.BuilderService.CreateClusterBackgroundPersistence.
 func (c *builderServiceClient) CreateClusterBackgroundPersistence(ctx context.Context, req *connect.Request[v1.CreateClusterBackgroundPersistenceRequest]) (*connect.Response[v1.CreateClusterBackgroundPersistenceResponse], error) {
 	return c.createClusterBackgroundPersistence.CallUnary(ctx, req)
-}
-
-// UpdateStreamingKafkaKedaConfig calls
-// chalk.server.v1.BuilderService.UpdateStreamingKafkaKedaConfig.
-//
-// Deprecated: do not use.
-func (c *builderServiceClient) UpdateStreamingKafkaKedaConfig(ctx context.Context, req *connect.Request[v1.UpdateStreamingKafkaKedaConfigRequest]) (*connect.Response[v1.UpdateStreamingKafkaKedaConfigResponse], error) {
-	return c.updateStreamingKafkaKedaConfig.CallUnary(ctx, req)
-}
-
-// UpdateEnvironmentVariables calls chalk.server.v1.BuilderService.UpdateEnvironmentVariables.
-//
-// Deprecated: do not use.
-func (c *builderServiceClient) UpdateEnvironmentVariables(ctx context.Context, req *connect.Request[v1.UpdateEnvironmentVariablesRequest]) (*connect.Response[v1.UpdateEnvironmentVariablesResponse], error) {
-	return c.updateEnvironmentVariables.CallUnary(ctx, req)
 }
 
 // StartBranch calls chalk.server.v1.BuilderService.StartBranch.
@@ -1495,6 +1472,12 @@ func (c *builderServiceClient) DeleteTelemetryDeployment(ctx context.Context, re
 	return c.deleteTelemetryDeployment.CallUnary(ctx, req)
 }
 
+// SetTelemetryDeploymentManagementMode calls
+// chalk.server.v1.BuilderService.SetTelemetryDeploymentManagementMode.
+func (c *builderServiceClient) SetTelemetryDeploymentManagementMode(ctx context.Context, req *connect.Request[v1.SetTelemetryDeploymentManagementModeRequest]) (*connect.Response[v1.SetTelemetryDeploymentManagementModeResponse], error) {
+	return c.setTelemetryDeploymentManagementMode.CallUnary(ctx, req)
+}
+
 // MigrateTelemetryDeployment calls chalk.server.v1.BuilderService.MigrateTelemetryDeployment.
 func (c *builderServiceClient) MigrateTelemetryDeployment(ctx context.Context, req *connect.Request[v1.MigrateTelemetryDeploymentRequest]) (*connect.Response[v1.MigrateTelemetryDeploymentResponse], error) {
 	return c.migrateTelemetryDeployment.CallUnary(ctx, req)
@@ -1553,6 +1536,17 @@ func (c *builderServiceClient) GetClusterNodepools(ctx context.Context, req *con
 	return c.getClusterNodepools.CallUnary(ctx, req)
 }
 
+// StartClickhouseSystemLogCleanup calls
+// chalk.server.v1.BuilderService.StartClickhouseSystemLogCleanup.
+func (c *builderServiceClient) StartClickhouseSystemLogCleanup(ctx context.Context, req *connect.Request[v1.StartClickhouseSystemLogCleanupRequest]) (*connect.Response[v1.StartClickhouseSystemLogCleanupResponse], error) {
+	return c.startClickhouseSystemLogCleanup.CallUnary(ctx, req)
+}
+
+// GetClickhouseSystemLogCleanup calls chalk.server.v1.BuilderService.GetClickhouseSystemLogCleanup.
+func (c *builderServiceClient) GetClickhouseSystemLogCleanup(ctx context.Context, req *connect.Request[v1.GetClickhouseSystemLogCleanupRequest]) (*connect.Response[v1.GetClickhouseSystemLogCleanupResponse], error) {
+	return c.getClickhouseSystemLogCleanup.CallUnary(ctx, req)
+}
+
 // BuilderServiceHandler is an implementation of the chalk.server.v1.BuilderService service.
 type BuilderServiceHandler interface {
 	GetSearchConfig(context.Context, *connect.Request[v1.GetSearchConfigRequest]) (*connect.Response[v1.GetSearchConfigResponse], error)
@@ -1601,8 +1595,6 @@ type BuilderServiceHandler interface {
 	GetClusterGatewayDefault(context.Context, *connect.Request[v1.GetClusterGatewayDefaultRequest]) (*connect.Response[v1.GetClusterGatewayDefaultResponse], error)
 	GetClusterBackgroundPersistence(context.Context, *connect.Request[v1.GetClusterBackgroundPersistenceRequest]) (*connect.Response[v1.GetClusterBackgroundPersistenceResponse], error)
 	ListClusterBackgroundPersistenceDeployments(context.Context, *connect.Request[v1.ListClusterBackgroundPersistenceDeploymentsRequest]) (*connect.Response[v1.ListClusterBackgroundPersistenceDeploymentsResponse], error)
-	// Deprecated: do not use.
-	ListStreamingKafkaKedaConfigs(context.Context, *connect.Request[v1.ListStreamingKafkaKedaConfigsRequest]) (*connect.Response[v1.ListStreamingKafkaKedaConfigsResponse], error)
 	CreateClusterTimescaleDB(context.Context, *connect.Request[v1.CreateClusterTimescaleDBRequest]) (*connect.Response[v1.CreateClusterTimescaleDBResponse], error)
 	UpdateClusterTimescaleDB(context.Context, *connect.Request[v1.UpdateClusterTimescaleDBRequest]) (*connect.Response[v1.UpdateClusterTimescaleDBResponse], error)
 	GetClusterTimescaleDefault(context.Context, *connect.Request[v1.GetClusterTimescaleDefaultRequest]) (*connect.Response[v1.GetClusterTimescaleDefaultResponse], error)
@@ -1621,10 +1613,6 @@ type BuilderServiceHandler interface {
 	MigrateClusterWorkflowOrchestrator(context.Context, *connect.Request[v1.MigrateClusterWorkflowOrchestratorRequest]) (*connect.Response[v1.MigrateClusterWorkflowOrchestratorResponse], error)
 	CreateClusterGateway(context.Context, *connect.Request[v1.CreateClusterGatewayRequest]) (*connect.Response[v1.CreateClusterGatewayResponse], error)
 	CreateClusterBackgroundPersistence(context.Context, *connect.Request[v1.CreateClusterBackgroundPersistenceRequest]) (*connect.Response[v1.CreateClusterBackgroundPersistenceResponse], error)
-	// Deprecated: do not use.
-	UpdateStreamingKafkaKedaConfig(context.Context, *connect.Request[v1.UpdateStreamingKafkaKedaConfigRequest]) (*connect.Response[v1.UpdateStreamingKafkaKedaConfigResponse], error)
-	// Deprecated: do not use.
-	UpdateEnvironmentVariables(context.Context, *connect.Request[v1.UpdateEnvironmentVariablesRequest]) (*connect.Response[v1.UpdateEnvironmentVariablesResponse], error)
 	// Initiates the branch server for the environment if it isn't already running.
 	// If the branch server isn't running, it starts the branch server and returns
 	// a state of IN_PROGRESS. This endpoint should be polled until the state
@@ -1670,6 +1658,9 @@ type BuilderServiceHandler interface {
 	CreateTelemetryDeployment(context.Context, *connect.Request[v1.CreateTelemetryDeploymentRequest]) (*connect.Response[v1.CreateTelemetryDeploymentResponse], error)
 	UpdateTelemetryDeployment(context.Context, *connect.Request[v1.UpdateTelemetryDeploymentRequest]) (*connect.Response[v1.UpdateTelemetryDeploymentResponse], error)
 	DeleteTelemetryDeployment(context.Context, *connect.Request[v1.DeleteTelemetryDeploymentRequest]) (*connect.Response[v1.DeleteTelemetryDeploymentResponse], error)
+	// Records a telemetry deployment's management mode. It takes effect on the
+	// deployment's next telemetry deploy.
+	SetTelemetryDeploymentManagementMode(context.Context, *connect.Request[v1.SetTelemetryDeploymentManagementModeRequest]) (*connect.Response[v1.SetTelemetryDeploymentManagementModeResponse], error)
 	MigrateTelemetryDeployment(context.Context, *connect.Request[v1.MigrateTelemetryDeploymentRequest]) (*connect.Response[v1.MigrateTelemetryDeploymentResponse], error)
 	GetEnvironmentKubeClusters(context.Context, *connect.Request[v1.GetEnvironmentKubeClustersRequest]) (*connect.Response[v1.GetEnvironmentKubeClustersResponse], error)
 	SuspendEnvironment(context.Context, *connect.Request[v1.SuspendEnvironmentRequest]) (*connect.Response[v1.SuspendEnvironmentResponse], error)
@@ -1681,6 +1672,8 @@ type BuilderServiceHandler interface {
 	DeleteClusterGateway(context.Context, *connect.Request[v1.DeleteClusterGatewayRequest]) (*connect.Response[v1.DeleteClusterGatewayResponse], error)
 	DeleteClusterBackgroundPersistence(context.Context, *connect.Request[v1.DeleteClusterBackgroundPersistenceRequest]) (*connect.Response[v1.DeleteClusterBackgroundPersistenceResponse], error)
 	GetClusterNodepools(context.Context, *connect.Request[v1.GetClusterNodepoolsRequest]) (*connect.Response[v1.GetClusterNodepoolsResponse], error)
+	StartClickhouseSystemLogCleanup(context.Context, *connect.Request[v1.StartClickhouseSystemLogCleanupRequest]) (*connect.Response[v1.StartClickhouseSystemLogCleanupResponse], error)
+	GetClickhouseSystemLogCleanup(context.Context, *connect.Request[v1.GetClickhouseSystemLogCleanupRequest]) (*connect.Response[v1.GetClickhouseSystemLogCleanupResponse], error)
 }
 
 // NewBuilderServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -1866,13 +1859,6 @@ func NewBuilderServiceHandler(svc BuilderServiceHandler, opts ...connect.Handler
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
-	builderServiceListStreamingKafkaKedaConfigsHandler := connect.NewUnaryHandler(
-		BuilderServiceListStreamingKafkaKedaConfigsProcedure,
-		svc.ListStreamingKafkaKedaConfigs,
-		connect.WithSchema(builderServiceMethods.ByName("ListStreamingKafkaKedaConfigs")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
 	builderServiceCreateClusterTimescaleDBHandler := connect.NewUnaryHandler(
 		BuilderServiceCreateClusterTimescaleDBProcedure,
 		svc.CreateClusterTimescaleDB,
@@ -1961,18 +1947,6 @@ func NewBuilderServiceHandler(svc BuilderServiceHandler, opts ...connect.Handler
 		BuilderServiceCreateClusterBackgroundPersistenceProcedure,
 		svc.CreateClusterBackgroundPersistence,
 		connect.WithSchema(builderServiceMethods.ByName("CreateClusterBackgroundPersistence")),
-		connect.WithHandlerOptions(opts...),
-	)
-	builderServiceUpdateStreamingKafkaKedaConfigHandler := connect.NewUnaryHandler(
-		BuilderServiceUpdateStreamingKafkaKedaConfigProcedure,
-		svc.UpdateStreamingKafkaKedaConfig,
-		connect.WithSchema(builderServiceMethods.ByName("UpdateStreamingKafkaKedaConfig")),
-		connect.WithHandlerOptions(opts...),
-	)
-	builderServiceUpdateEnvironmentVariablesHandler := connect.NewUnaryHandler(
-		BuilderServiceUpdateEnvironmentVariablesProcedure,
-		svc.UpdateEnvironmentVariables,
-		connect.WithSchema(builderServiceMethods.ByName("UpdateEnvironmentVariables")),
 		connect.WithHandlerOptions(opts...),
 	)
 	builderServiceStartBranchHandler := connect.NewUnaryHandler(
@@ -2165,6 +2139,12 @@ func NewBuilderServiceHandler(svc BuilderServiceHandler, opts ...connect.Handler
 		connect.WithSchema(builderServiceMethods.ByName("DeleteTelemetryDeployment")),
 		connect.WithHandlerOptions(opts...),
 	)
+	builderServiceSetTelemetryDeploymentManagementModeHandler := connect.NewUnaryHandler(
+		BuilderServiceSetTelemetryDeploymentManagementModeProcedure,
+		svc.SetTelemetryDeploymentManagementMode,
+		connect.WithSchema(builderServiceMethods.ByName("SetTelemetryDeploymentManagementMode")),
+		connect.WithHandlerOptions(opts...),
+	)
 	builderServiceMigrateTelemetryDeploymentHandler := connect.NewUnaryHandler(
 		BuilderServiceMigrateTelemetryDeploymentProcedure,
 		svc.MigrateTelemetryDeployment,
@@ -2233,6 +2213,19 @@ func NewBuilderServiceHandler(svc BuilderServiceHandler, opts ...connect.Handler
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	builderServiceStartClickhouseSystemLogCleanupHandler := connect.NewUnaryHandler(
+		BuilderServiceStartClickhouseSystemLogCleanupProcedure,
+		svc.StartClickhouseSystemLogCleanup,
+		connect.WithSchema(builderServiceMethods.ByName("StartClickhouseSystemLogCleanup")),
+		connect.WithHandlerOptions(opts...),
+	)
+	builderServiceGetClickhouseSystemLogCleanupHandler := connect.NewUnaryHandler(
+		BuilderServiceGetClickhouseSystemLogCleanupProcedure,
+		svc.GetClickhouseSystemLogCleanup,
+		connect.WithSchema(builderServiceMethods.ByName("GetClickhouseSystemLogCleanup")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/chalk.server.v1.BuilderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case BuilderServiceGetSearchConfigProcedure:
@@ -2291,8 +2284,6 @@ func NewBuilderServiceHandler(svc BuilderServiceHandler, opts ...connect.Handler
 			builderServiceGetClusterBackgroundPersistenceHandler.ServeHTTP(w, r)
 		case BuilderServiceListClusterBackgroundPersistenceDeploymentsProcedure:
 			builderServiceListClusterBackgroundPersistenceDeploymentsHandler.ServeHTTP(w, r)
-		case BuilderServiceListStreamingKafkaKedaConfigsProcedure:
-			builderServiceListStreamingKafkaKedaConfigsHandler.ServeHTTP(w, r)
 		case BuilderServiceCreateClusterTimescaleDBProcedure:
 			builderServiceCreateClusterTimescaleDBHandler.ServeHTTP(w, r)
 		case BuilderServiceUpdateClusterTimescaleDBProcedure:
@@ -2323,10 +2314,6 @@ func NewBuilderServiceHandler(svc BuilderServiceHandler, opts ...connect.Handler
 			builderServiceCreateClusterGatewayHandler.ServeHTTP(w, r)
 		case BuilderServiceCreateClusterBackgroundPersistenceProcedure:
 			builderServiceCreateClusterBackgroundPersistenceHandler.ServeHTTP(w, r)
-		case BuilderServiceUpdateStreamingKafkaKedaConfigProcedure:
-			builderServiceUpdateStreamingKafkaKedaConfigHandler.ServeHTTP(w, r)
-		case BuilderServiceUpdateEnvironmentVariablesProcedure:
-			builderServiceUpdateEnvironmentVariablesHandler.ServeHTTP(w, r)
 		case BuilderServiceStartBranchProcedure:
 			builderServiceStartBranchHandler.ServeHTTP(w, r)
 		case BuilderServiceScaleBranchProcedure:
@@ -2387,6 +2374,8 @@ func NewBuilderServiceHandler(svc BuilderServiceHandler, opts ...connect.Handler
 			builderServiceUpdateTelemetryDeploymentHandler.ServeHTTP(w, r)
 		case BuilderServiceDeleteTelemetryDeploymentProcedure:
 			builderServiceDeleteTelemetryDeploymentHandler.ServeHTTP(w, r)
+		case BuilderServiceSetTelemetryDeploymentManagementModeProcedure:
+			builderServiceSetTelemetryDeploymentManagementModeHandler.ServeHTTP(w, r)
 		case BuilderServiceMigrateTelemetryDeploymentProcedure:
 			builderServiceMigrateTelemetryDeploymentHandler.ServeHTTP(w, r)
 		case BuilderServiceGetEnvironmentKubeClustersProcedure:
@@ -2409,6 +2398,10 @@ func NewBuilderServiceHandler(svc BuilderServiceHandler, opts ...connect.Handler
 			builderServiceDeleteClusterBackgroundPersistenceHandler.ServeHTTP(w, r)
 		case BuilderServiceGetClusterNodepoolsProcedure:
 			builderServiceGetClusterNodepoolsHandler.ServeHTTP(w, r)
+		case BuilderServiceStartClickhouseSystemLogCleanupProcedure:
+			builderServiceStartClickhouseSystemLogCleanupHandler.ServeHTTP(w, r)
+		case BuilderServiceGetClickhouseSystemLogCleanupProcedure:
+			builderServiceGetClickhouseSystemLogCleanupHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -2530,10 +2523,6 @@ func (UnimplementedBuilderServiceHandler) ListClusterBackgroundPersistenceDeploy
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.ListClusterBackgroundPersistenceDeployments is not implemented"))
 }
 
-func (UnimplementedBuilderServiceHandler) ListStreamingKafkaKedaConfigs(context.Context, *connect.Request[v1.ListStreamingKafkaKedaConfigsRequest]) (*connect.Response[v1.ListStreamingKafkaKedaConfigsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.ListStreamingKafkaKedaConfigs is not implemented"))
-}
-
 func (UnimplementedBuilderServiceHandler) CreateClusterTimescaleDB(context.Context, *connect.Request[v1.CreateClusterTimescaleDBRequest]) (*connect.Response[v1.CreateClusterTimescaleDBResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.CreateClusterTimescaleDB is not implemented"))
 }
@@ -2592,14 +2581,6 @@ func (UnimplementedBuilderServiceHandler) CreateClusterGateway(context.Context, 
 
 func (UnimplementedBuilderServiceHandler) CreateClusterBackgroundPersistence(context.Context, *connect.Request[v1.CreateClusterBackgroundPersistenceRequest]) (*connect.Response[v1.CreateClusterBackgroundPersistenceResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.CreateClusterBackgroundPersistence is not implemented"))
-}
-
-func (UnimplementedBuilderServiceHandler) UpdateStreamingKafkaKedaConfig(context.Context, *connect.Request[v1.UpdateStreamingKafkaKedaConfigRequest]) (*connect.Response[v1.UpdateStreamingKafkaKedaConfigResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.UpdateStreamingKafkaKedaConfig is not implemented"))
-}
-
-func (UnimplementedBuilderServiceHandler) UpdateEnvironmentVariables(context.Context, *connect.Request[v1.UpdateEnvironmentVariablesRequest]) (*connect.Response[v1.UpdateEnvironmentVariablesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.UpdateEnvironmentVariables is not implemented"))
 }
 
 func (UnimplementedBuilderServiceHandler) StartBranch(context.Context, *connect.Request[v1.StartBranchRequest]) (*connect.Response[v1.StartBranchResponse], error) {
@@ -2722,6 +2703,10 @@ func (UnimplementedBuilderServiceHandler) DeleteTelemetryDeployment(context.Cont
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.DeleteTelemetryDeployment is not implemented"))
 }
 
+func (UnimplementedBuilderServiceHandler) SetTelemetryDeploymentManagementMode(context.Context, *connect.Request[v1.SetTelemetryDeploymentManagementModeRequest]) (*connect.Response[v1.SetTelemetryDeploymentManagementModeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.SetTelemetryDeploymentManagementMode is not implemented"))
+}
+
 func (UnimplementedBuilderServiceHandler) MigrateTelemetryDeployment(context.Context, *connect.Request[v1.MigrateTelemetryDeploymentRequest]) (*connect.Response[v1.MigrateTelemetryDeploymentResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.MigrateTelemetryDeployment is not implemented"))
 }
@@ -2764,6 +2749,14 @@ func (UnimplementedBuilderServiceHandler) DeleteClusterBackgroundPersistence(con
 
 func (UnimplementedBuilderServiceHandler) GetClusterNodepools(context.Context, *connect.Request[v1.GetClusterNodepoolsRequest]) (*connect.Response[v1.GetClusterNodepoolsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.GetClusterNodepools is not implemented"))
+}
+
+func (UnimplementedBuilderServiceHandler) StartClickhouseSystemLogCleanup(context.Context, *connect.Request[v1.StartClickhouseSystemLogCleanupRequest]) (*connect.Response[v1.StartClickhouseSystemLogCleanupResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.StartClickhouseSystemLogCleanup is not implemented"))
+}
+
+func (UnimplementedBuilderServiceHandler) GetClickhouseSystemLogCleanup(context.Context, *connect.Request[v1.GetClickhouseSystemLogCleanupRequest]) (*connect.Response[v1.GetClickhouseSystemLogCleanupResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.BuilderService.GetClickhouseSystemLogCleanup is not implemented"))
 }
 
 // ClusterBuilderServiceClient is a client for the chalk.server.v1.ClusterBuilderService service.

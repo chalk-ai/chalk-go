@@ -64,6 +64,12 @@ const (
 	// CustomImageServiceStreamCustomImageBuildUpdatesProcedure is the fully-qualified name of the
 	// CustomImageService's StreamCustomImageBuildUpdates RPC.
 	CustomImageServiceStreamCustomImageBuildUpdatesProcedure = "/chalk.sandbox.v1.CustomImageService/StreamCustomImageBuildUpdates"
+	// CustomImageServicePublishImageTagsProcedure is the fully-qualified name of the
+	// CustomImageService's PublishImageTags RPC.
+	CustomImageServicePublishImageTagsProcedure = "/chalk.sandbox.v1.CustomImageService/PublishImageTags"
+	// CustomImageServiceRemoveImageTagsProcedure is the fully-qualified name of the
+	// CustomImageService's RemoveImageTags RPC.
+	CustomImageServiceRemoveImageTagsProcedure = "/chalk.sandbox.v1.CustomImageService/RemoveImageTags"
 	// CustomImageServiceListCustomImageBuildsProcedure is the fully-qualified name of the
 	// CustomImageService's ListCustomImageBuilds RPC.
 	CustomImageServiceListCustomImageBuildsProcedure = "/chalk.sandbox.v1.CustomImageService/ListCustomImageBuilds"
@@ -287,6 +293,11 @@ type CustomImageServiceClient interface {
 	// StreamCustomImageBuildUpdates streams build status updates for a given build ID
 	// by polling the underlying Argo workflow until it reaches a terminal state.
 	StreamCustomImageBuildUpdates(context.Context, *connect.Request[v1.StreamCustomImageBuildUpdatesRequest]) (*connect.ServerStreamForClient[v1.StreamCustomImageBuildUpdatesResponse], error)
+	// PublishImageTags assigns references atomically to a built image. Publishing an
+	// existing reference moves only that reference; other names are unchanged.
+	PublishImageTags(context.Context, *connect.Request[v1.PublishImageTagsRequest]) (*connect.Response[v1.PublishImageTagsResponse], error)
+	// RemoveImageTags atomically removes selected associations, retaining images.
+	RemoveImageTags(context.Context, *connect.Request[v1.RemoveImageTagsRequest]) (*connect.Response[v1.RemoveImageTagsResponse], error)
 	// ListCustomImageBuilds lists the custom images the calling environment
 	// references (from the per-environment custom_image_refs index), newest first.
 	ListCustomImageBuilds(context.Context, *connect.Request[v1.ListCustomImageBuildsRequest]) (*connect.Response[v1.ListCustomImageBuildsResponse], error)
@@ -352,6 +363,18 @@ func NewCustomImageServiceClient(httpClient connect.HTTPClient, baseURL string, 
 			connect.WithSchema(customImageServiceMethods.ByName("StreamCustomImageBuildUpdates")),
 			connect.WithClientOptions(opts...),
 		),
+		publishImageTags: connect.NewClient[v1.PublishImageTagsRequest, v1.PublishImageTagsResponse](
+			httpClient,
+			baseURL+CustomImageServicePublishImageTagsProcedure,
+			connect.WithSchema(customImageServiceMethods.ByName("PublishImageTags")),
+			connect.WithClientOptions(opts...),
+		),
+		removeImageTags: connect.NewClient[v1.RemoveImageTagsRequest, v1.RemoveImageTagsResponse](
+			httpClient,
+			baseURL+CustomImageServiceRemoveImageTagsProcedure,
+			connect.WithSchema(customImageServiceMethods.ByName("RemoveImageTags")),
+			connect.WithClientOptions(opts...),
+		),
 		listCustomImageBuilds: connect.NewClient[v1.ListCustomImageBuildsRequest, v1.ListCustomImageBuildsResponse](
 			httpClient,
 			baseURL+CustomImageServiceListCustomImageBuildsProcedure,
@@ -398,6 +421,8 @@ type customImageServiceClient struct {
 	getCustomImage                *connect.Client[v1.GetCustomImageRequest, v1.GetCustomImageResponse]
 	getOrBuildCustomImage         *connect.Client[v1.GetOrBuildCustomImageRequest, v1.GetOrBuildCustomImageResponse]
 	streamCustomImageBuildUpdates *connect.Client[v1.StreamCustomImageBuildUpdatesRequest, v1.StreamCustomImageBuildUpdatesResponse]
+	publishImageTags              *connect.Client[v1.PublishImageTagsRequest, v1.PublishImageTagsResponse]
+	removeImageTags               *connect.Client[v1.RemoveImageTagsRequest, v1.RemoveImageTagsResponse]
 	listCustomImageBuilds         *connect.Client[v1.ListCustomImageBuildsRequest, v1.ListCustomImageBuildsResponse]
 	listImageFacets               *connect.Client[v1.ListImageFacetsRequest, v1.ListImageFacetsResponse]
 	getCustomImageBuild           *connect.Client[v1.GetCustomImageBuildRequest, v1.GetCustomImageBuildResponse]
@@ -430,6 +455,16 @@ func (c *customImageServiceClient) GetOrBuildCustomImage(ctx context.Context, re
 // chalk.sandbox.v1.CustomImageService.StreamCustomImageBuildUpdates.
 func (c *customImageServiceClient) StreamCustomImageBuildUpdates(ctx context.Context, req *connect.Request[v1.StreamCustomImageBuildUpdatesRequest]) (*connect.ServerStreamForClient[v1.StreamCustomImageBuildUpdatesResponse], error) {
 	return c.streamCustomImageBuildUpdates.CallServerStream(ctx, req)
+}
+
+// PublishImageTags calls chalk.sandbox.v1.CustomImageService.PublishImageTags.
+func (c *customImageServiceClient) PublishImageTags(ctx context.Context, req *connect.Request[v1.PublishImageTagsRequest]) (*connect.Response[v1.PublishImageTagsResponse], error) {
+	return c.publishImageTags.CallUnary(ctx, req)
+}
+
+// RemoveImageTags calls chalk.sandbox.v1.CustomImageService.RemoveImageTags.
+func (c *customImageServiceClient) RemoveImageTags(ctx context.Context, req *connect.Request[v1.RemoveImageTagsRequest]) (*connect.Response[v1.RemoveImageTagsResponse], error) {
+	return c.removeImageTags.CallUnary(ctx, req)
 }
 
 // ListCustomImageBuilds calls chalk.sandbox.v1.CustomImageService.ListCustomImageBuilds.
@@ -477,6 +512,11 @@ type CustomImageServiceHandler interface {
 	// StreamCustomImageBuildUpdates streams build status updates for a given build ID
 	// by polling the underlying Argo workflow until it reaches a terminal state.
 	StreamCustomImageBuildUpdates(context.Context, *connect.Request[v1.StreamCustomImageBuildUpdatesRequest], *connect.ServerStream[v1.StreamCustomImageBuildUpdatesResponse]) error
+	// PublishImageTags assigns references atomically to a built image. Publishing an
+	// existing reference moves only that reference; other names are unchanged.
+	PublishImageTags(context.Context, *connect.Request[v1.PublishImageTagsRequest]) (*connect.Response[v1.PublishImageTagsResponse], error)
+	// RemoveImageTags atomically removes selected associations, retaining images.
+	RemoveImageTags(context.Context, *connect.Request[v1.RemoveImageTagsRequest]) (*connect.Response[v1.RemoveImageTagsResponse], error)
 	// ListCustomImageBuilds lists the custom images the calling environment
 	// references (from the per-environment custom_image_refs index), newest first.
 	ListCustomImageBuilds(context.Context, *connect.Request[v1.ListCustomImageBuildsRequest]) (*connect.Response[v1.ListCustomImageBuildsResponse], error)
@@ -538,6 +578,18 @@ func NewCustomImageServiceHandler(svc CustomImageServiceHandler, opts ...connect
 		connect.WithSchema(customImageServiceMethods.ByName("StreamCustomImageBuildUpdates")),
 		connect.WithHandlerOptions(opts...),
 	)
+	customImageServicePublishImageTagsHandler := connect.NewUnaryHandler(
+		CustomImageServicePublishImageTagsProcedure,
+		svc.PublishImageTags,
+		connect.WithSchema(customImageServiceMethods.ByName("PublishImageTags")),
+		connect.WithHandlerOptions(opts...),
+	)
+	customImageServiceRemoveImageTagsHandler := connect.NewUnaryHandler(
+		CustomImageServiceRemoveImageTagsProcedure,
+		svc.RemoveImageTags,
+		connect.WithSchema(customImageServiceMethods.ByName("RemoveImageTags")),
+		connect.WithHandlerOptions(opts...),
+	)
 	customImageServiceListCustomImageBuildsHandler := connect.NewUnaryHandler(
 		CustomImageServiceListCustomImageBuildsProcedure,
 		svc.ListCustomImageBuilds,
@@ -586,6 +638,10 @@ func NewCustomImageServiceHandler(svc CustomImageServiceHandler, opts ...connect
 			customImageServiceGetOrBuildCustomImageHandler.ServeHTTP(w, r)
 		case CustomImageServiceStreamCustomImageBuildUpdatesProcedure:
 			customImageServiceStreamCustomImageBuildUpdatesHandler.ServeHTTP(w, r)
+		case CustomImageServicePublishImageTagsProcedure:
+			customImageServicePublishImageTagsHandler.ServeHTTP(w, r)
+		case CustomImageServiceRemoveImageTagsProcedure:
+			customImageServiceRemoveImageTagsHandler.ServeHTTP(w, r)
 		case CustomImageServiceListCustomImageBuildsProcedure:
 			customImageServiceListCustomImageBuildsHandler.ServeHTTP(w, r)
 		case CustomImageServiceListImageFacetsProcedure:
@@ -625,6 +681,14 @@ func (UnimplementedCustomImageServiceHandler) GetOrBuildCustomImage(context.Cont
 
 func (UnimplementedCustomImageServiceHandler) StreamCustomImageBuildUpdates(context.Context, *connect.Request[v1.StreamCustomImageBuildUpdatesRequest], *connect.ServerStream[v1.StreamCustomImageBuildUpdatesResponse]) error {
 	return connect.NewError(connect.CodeUnimplemented, errors.New("chalk.sandbox.v1.CustomImageService.StreamCustomImageBuildUpdates is not implemented"))
+}
+
+func (UnimplementedCustomImageServiceHandler) PublishImageTags(context.Context, *connect.Request[v1.PublishImageTagsRequest]) (*connect.Response[v1.PublishImageTagsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.sandbox.v1.CustomImageService.PublishImageTags is not implemented"))
+}
+
+func (UnimplementedCustomImageServiceHandler) RemoveImageTags(context.Context, *connect.Request[v1.RemoveImageTagsRequest]) (*connect.Response[v1.RemoveImageTagsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.sandbox.v1.CustomImageService.RemoveImageTags is not implemented"))
 }
 
 func (UnimplementedCustomImageServiceHandler) ListCustomImageBuilds(context.Context, *connect.Request[v1.ListCustomImageBuildsRequest]) (*connect.Response[v1.ListCustomImageBuildsResponse], error) {

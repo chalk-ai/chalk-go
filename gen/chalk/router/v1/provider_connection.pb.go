@@ -156,6 +156,7 @@ type ProviderConnection struct {
 	// Set once the connection is deleted; its credential is purged and the row
 	// is retained read-only.
 	ArchivedAt    *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=archived_at,json=archivedAt,proto3" json:"archived_at,omitempty"`
+	ArchivedBy    *string                `protobuf:"bytes,13,opt,name=archived_by,json=archivedBy,proto3,oneof" json:"archived_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -272,6 +273,13 @@ func (x *ProviderConnection) GetArchivedAt() *timestamppb.Timestamp {
 		return x.ArchivedAt
 	}
 	return nil
+}
+
+func (x *ProviderConnection) GetArchivedBy() string {
+	if x != nil && x.ArchivedBy != nil {
+		return *x.ArchivedBy
+	}
+	return ""
 }
 
 type ProviderConnectionDraft struct {
@@ -1423,7 +1431,7 @@ const file_chalk_router_v1_provider_connection_proto_rawDesc = "" +
 	"unreadable\x12\x1d\n" +
 	"\ahealthy\x18\x03 \x01(\bH\x00R\ahealthy\x88\x01\x01B\n" +
 	"\n" +
-	"\b_healthy\"\xd1\x04\n" +
+	"\b_healthy\"\x87\x05\n" +
 	"\x12ProviderConnection\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
@@ -1440,9 +1448,12 @@ const file_chalk_router_v1_provider_connection_proto_rawDesc = "" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12L\n" +
 	"\x15declared_capabilities\x18\v \x01(\v2\x17.google.protobuf.StructR\x14declaredCapabilities\x12;\n" +
 	"\varchived_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"archivedAtB\v\n" +
+	"archivedAt\x12$\n" +
+	"\varchived_by\x18\r \x01(\tH\x02R\n" +
+	"archivedBy\x88\x01\x01B\v\n" +
 	"\t_base_urlB\t\n" +
-	"\a_prefix\"\xef\x01\n" +
+	"\a_prefixB\x0e\n" +
+	"\f_archived_by\"\xef\x01\n" +
 	"\x17ProviderConnectionDraft\x12#\n" +
 	"\rprovider_kind\x18\x01 \x01(\tR\fproviderKind\x12\x1e\n" +
 	"\bbase_url\x18\x02 \x01(\tH\x00R\abaseUrl\x88\x01\x01\x12\x1b\n" +
@@ -1546,18 +1557,16 @@ const file_chalk_router_v1_provider_connection_proto_rawDesc = "" +
 	"\x1bEXPOSURE_POLICY_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17EXPOSURE_POLICY_DYNAMIC\x10\x01\x12\x1c\n" +
 	"\x18EXPOSURE_POLICY_UNLISTED\x10\x02\x12\x1c\n" +
-	"\x18EXPOSURE_POLICY_EXPLICIT\x10\x032\xa4\b\n" +
-	"\x19ProviderConnectionService\x12\x7f\n" +
-	"\x15GetProviderConnection\x12-.chalk.router.v1.GetProviderConnectionRequest\x1a..chalk.router.v1.GetProviderConnectionResponse\"\a\x80}K\x92}\x01\x02\x12\x88\x01\n" +
-	"\x17ListProviderConnections\x12/.chalk.router.v1.ListProviderConnectionsRequest\x1a0.chalk.router.v1.ListProviderConnectionsResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12\x97\x01\n" +
-	"\x1cListProviderConnectionModels\x124.chalk.router.v1.ListProviderConnectionModelsRequest\x1a5.chalk.router.v1.ListProviderConnectionModelsResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12\xc5\x01\n" +
-	"\x18CreateProviderConnection\x120.chalk.router.v1.CreateProviderConnectionRequest\x1a1.chalk.router.v1.CreateProviderConnectionResponse\"D\x80}L\x92}\x01\x02\x92\xd3\x0e9\n" +
-	"\x0erouter_enabled\x12'Enables LLM Gateway routing management.\x12\x88\x01\n" +
-	"\x18UpdateProviderConnection\x120.chalk.router.v1.UpdateProviderConnectionRequest\x1a1.chalk.router.v1.UpdateProviderConnectionResponse\"\a\x80}L\x92}\x01\x02\x12\x88\x01\n" +
-	"\x18DeleteProviderConnection\x120.chalk.router.v1.DeleteProviderConnectionRequest\x1a1.chalk.router.v1.DeleteProviderConnectionResponse\"\a\x80}L\x92}\x01\x02\x12\x82\x01\n" +
-	"\x16TestProviderConnection\x12..chalk.router.v1.TestProviderConnectionRequest\x1a/.chalk.router.v1.TestProviderConnectionResponse\"\a\x80}L\x92}\x01\x02B\xc7\x01\n" +
+	"\x18EXPOSURE_POLICY_EXPLICIT\x10\x032\x87\b\n" +
+	"\x19ProviderConnectionService\x12{\n" +
+	"\x15GetProviderConnection\x12-.chalk.router.v1.GetProviderConnectionRequest\x1a..chalk.router.v1.GetProviderConnectionResponse\"\x03\x80}K\x12\x84\x01\n" +
+	"\x17ListProviderConnections\x12/.chalk.router.v1.ListProviderConnectionsRequest\x1a0.chalk.router.v1.ListProviderConnectionsResponse\"\x06\x80}K\x90\x02\x01\x12\x93\x01\n" +
+	"\x1cListProviderConnectionModels\x124.chalk.router.v1.ListProviderConnectionModelsRequest\x1a5.chalk.router.v1.ListProviderConnectionModelsResponse\"\x06\x80}K\x90\x02\x01\x12\xc1\x01\n" +
+	"\x18CreateProviderConnection\x120.chalk.router.v1.CreateProviderConnectionRequest\x1a1.chalk.router.v1.CreateProviderConnectionResponse\"@\x80}L\x92\xd3\x0e9\n" +
+	"\x0erouter_enabled\x12'Enables LLM Gateway routing management.\x12\x84\x01\n" +
+	"\x18UpdateProviderConnection\x120.chalk.router.v1.UpdateProviderConnectionRequest\x1a1.chalk.router.v1.UpdateProviderConnectionResponse\"\x03\x80}L\x12\x84\x01\n" +
+	"\x18DeleteProviderConnection\x120.chalk.router.v1.DeleteProviderConnectionRequest\x1a1.chalk.router.v1.DeleteProviderConnectionResponse\"\x03\x80}L\x12~\n" +
+	"\x16TestProviderConnection\x12..chalk.router.v1.TestProviderConnectionRequest\x1a/.chalk.router.v1.TestProviderConnectionResponse\"\x03\x80}LB\xc7\x01\n" +
 	"\x13com.chalk.router.v1B\x17ProviderConnectionProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/router/v1;routerv1\xa2\x02\x03CRX\xaa\x02\x0fChalk.Router.V1\xca\x02\x0fChalk\\Router\\V1\xe2\x02\x1bChalk\\Router\\V1\\GPBMetadata\xea\x02\x11Chalk::Router::V1b\x06proto3"
 
 var (

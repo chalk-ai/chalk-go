@@ -836,9 +836,10 @@ type RequestQuotaIncreaseRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Resource       *QuotaResource         `protobuf:"bytes,1,opt,name=resource,proto3" json:"resource,omitempty"`
 	RequestedLimit *QuotaLimit            `protobuf:"bytes,2,opt,name=requested_limit,json=requestedLimit,proto3" json:"requested_limit,omitempty"`
-	Comment        string                 `protobuf:"bytes,3,opt,name=comment,proto3" json:"comment,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Optional.
+	Comment       string `protobuf:"bytes,3,opt,name=comment,proto3" json:"comment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RequestQuotaIncreaseRequest) Reset() {
@@ -975,12 +976,11 @@ const file_chalk_quota_v1_service_proto_rawDesc = "" +
 	"\x05quota\x18\x01 \x01(\v2\x15.chalk.quota.v1.QuotaR\x05quota\"V\n" +
 	"\x11ClearQuotaRequest\x12A\n" +
 	"\bresource\x18\x01 \x01(\v2\x1d.chalk.quota.v1.QuotaResourceB\x06\xbaH\x03\xc8\x01\x01R\bresource\"\x14\n" +
-	"\x12ClearQuotaResponse\"\xd3\x01\n" +
+	"\x12ClearQuotaResponse\"\xd1\x01\n" +
 	"\x1bRequestQuotaIncreaseRequest\x12A\n" +
 	"\bresource\x18\x01 \x01(\v2\x1d.chalk.quota.v1.QuotaResourceB\x06\xbaH\x03\xc8\x01\x01R\bresource\x12K\n" +
-	"\x0frequested_limit\x18\x02 \x01(\v2\x1a.chalk.quota.v1.QuotaLimitB\x06\xbaH\x03\xc8\x01\x01R\x0erequestedLimit\x12$\n" +
-	"\acomment\x18\x03 \x01(\tB\n" +
-	"\xbaH\ar\x05\x10\x01\x18\xa0\x1fR\acomment\"\x1e\n" +
+	"\x0frequested_limit\x18\x02 \x01(\v2\x1a.chalk.quota.v1.QuotaLimitB\x06\xbaH\x03\xc8\x01\x01R\x0erequestedLimit\x12\"\n" +
+	"\acomment\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xa0\x1fR\acomment\"\x1e\n" +
 	"\x1cRequestQuotaIncreaseResponse*\xa1\x03\n" +
 	"\x11QuotaResourceKind\x12#\n" +
 	"\x1fQUOTA_RESOURCE_KIND_UNSPECIFIED\x10\x00\x12&\n" +

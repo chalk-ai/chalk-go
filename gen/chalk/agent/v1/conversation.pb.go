@@ -303,9 +303,13 @@ func (AgentConversationContentState) EnumDescriptor() ([]byte, []int) {
 type AgentArtifactKind int32
 
 const (
-	AgentArtifactKind_AGENT_ARTIFACT_KIND_UNSPECIFIED AgentArtifactKind = 0
-	AgentArtifactKind_AGENT_ARTIFACT_KIND_NOTEBOOK    AgentArtifactKind = 1
-	AgentArtifactKind_AGENT_ARTIFACT_KIND_SANDBOX     AgentArtifactKind = 2
+	AgentArtifactKind_AGENT_ARTIFACT_KIND_UNSPECIFIED         AgentArtifactKind = 0
+	AgentArtifactKind_AGENT_ARTIFACT_KIND_NOTEBOOK            AgentArtifactKind = 1
+	AgentArtifactKind_AGENT_ARTIFACT_KIND_SANDBOX             AgentArtifactKind = 2
+	AgentArtifactKind_AGENT_ARTIFACT_KIND_DASHBOARD           AgentArtifactKind = 3
+	AgentArtifactKind_AGENT_ARTIFACT_KIND_MONITOR             AgentArtifactKind = 4
+	AgentArtifactKind_AGENT_ARTIFACT_KIND_VOLUME              AgentArtifactKind = 5
+	AgentArtifactKind_AGENT_ARTIFACT_KIND_GITHUB_PULL_REQUEST AgentArtifactKind = 6
 )
 
 // Enum value maps for AgentArtifactKind.
@@ -314,11 +318,19 @@ var (
 		0: "AGENT_ARTIFACT_KIND_UNSPECIFIED",
 		1: "AGENT_ARTIFACT_KIND_NOTEBOOK",
 		2: "AGENT_ARTIFACT_KIND_SANDBOX",
+		3: "AGENT_ARTIFACT_KIND_DASHBOARD",
+		4: "AGENT_ARTIFACT_KIND_MONITOR",
+		5: "AGENT_ARTIFACT_KIND_VOLUME",
+		6: "AGENT_ARTIFACT_KIND_GITHUB_PULL_REQUEST",
 	}
 	AgentArtifactKind_value = map[string]int32{
-		"AGENT_ARTIFACT_KIND_UNSPECIFIED": 0,
-		"AGENT_ARTIFACT_KIND_NOTEBOOK":    1,
-		"AGENT_ARTIFACT_KIND_SANDBOX":     2,
+		"AGENT_ARTIFACT_KIND_UNSPECIFIED":         0,
+		"AGENT_ARTIFACT_KIND_NOTEBOOK":            1,
+		"AGENT_ARTIFACT_KIND_SANDBOX":             2,
+		"AGENT_ARTIFACT_KIND_DASHBOARD":           3,
+		"AGENT_ARTIFACT_KIND_MONITOR":             4,
+		"AGENT_ARTIFACT_KIND_VOLUME":              5,
+		"AGENT_ARTIFACT_KIND_GITHUB_PULL_REQUEST": 6,
 	}
 )
 
@@ -3647,11 +3659,15 @@ const file_chalk_agent_v1_conversation_proto_rawDesc = "" +
 	"-AGENT_CONVERSATION_CONTENT_STATE_PROVISIONING\x10\x01\x12*\n" +
 	"&AGENT_CONVERSATION_CONTENT_STATE_READY\x10\x02\x12-\n" +
 	")AGENT_CONVERSATION_CONTENT_STATE_DELETING\x10\x03\x124\n" +
-	"0AGENT_CONVERSATION_CONTENT_STATE_REPAIR_REQUIRED\x10\x04*{\n" +
+	"0AGENT_CONVERSATION_CONTENT_STATE_REPAIR_REQUIRED\x10\x04*\x8c\x02\n" +
 	"\x11AgentArtifactKind\x12#\n" +
 	"\x1fAGENT_ARTIFACT_KIND_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cAGENT_ARTIFACT_KIND_NOTEBOOK\x10\x01\x12\x1f\n" +
-	"\x1bAGENT_ARTIFACT_KIND_SANDBOX\x10\x02*\xc4\x02\n" +
+	"\x1bAGENT_ARTIFACT_KIND_SANDBOX\x10\x02\x12!\n" +
+	"\x1dAGENT_ARTIFACT_KIND_DASHBOARD\x10\x03\x12\x1f\n" +
+	"\x1bAGENT_ARTIFACT_KIND_MONITOR\x10\x04\x12\x1e\n" +
+	"\x1aAGENT_ARTIFACT_KIND_VOLUME\x10\x05\x12+\n" +
+	"'AGENT_ARTIFACT_KIND_GITHUB_PULL_REQUEST\x10\x06*\xc4\x02\n" +
 	"\x13AgentToolCallStatus\x12&\n" +
 	"\"AGENT_TOOL_CALL_STATUS_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1eAGENT_TOOL_CALL_STATUS_PENDING\x10\x01\x12\"\n" +

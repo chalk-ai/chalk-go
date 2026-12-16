@@ -247,6 +247,69 @@ func (x *ChalkException) GetInternalStacktrace() string {
 	return ""
 }
 
+// Location reported by the SQL parser in the submitted query text.
+type SqlParseLocation struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// One-based source line and Unicode scalar column.
+	Line   uint32 `protobuf:"varint,1,opt,name=line,proto3" json:"line,omitempty"`
+	Column uint32 `protobuf:"varint,2,opt,name=column,proto3" json:"column,omitempty"`
+	// Zero-based UTF-8 byte offset.
+	ByteOffset    uint32 `protobuf:"varint,3,opt,name=byte_offset,json=byteOffset,proto3" json:"byte_offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SqlParseLocation) Reset() {
+	*x = SqlParseLocation{}
+	mi := &file_chalk_common_v1_chalk_error_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SqlParseLocation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SqlParseLocation) ProtoMessage() {}
+
+func (x *SqlParseLocation) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_common_v1_chalk_error_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SqlParseLocation.ProtoReflect.Descriptor instead.
+func (*SqlParseLocation) Descriptor() ([]byte, []int) {
+	return file_chalk_common_v1_chalk_error_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *SqlParseLocation) GetLine() uint32 {
+	if x != nil {
+		return x.Line
+	}
+	return 0
+}
+
+func (x *SqlParseLocation) GetColumn() uint32 {
+	if x != nil {
+		return x.Column
+	}
+	return 0
+}
+
+func (x *SqlParseLocation) GetByteOffset() uint32 {
+	if x != nil {
+		return x.ByteOffset
+	}
+	return 0
+}
+
 type ChalkError struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Code     ErrorCode              `protobuf:"varint,1,opt,name=code,proto3,enum=chalk.common.v1.ErrorCode" json:"code,omitempty"`
@@ -262,14 +325,16 @@ type ChalkError struct {
 	// The fully qualified name of the failing feature, e.g. `user.identity.has_voip_phone`.
 	Feature *string `protobuf:"bytes,104,opt,name=feature,proto3,oneof" json:"feature,omitempty"`
 	// The fully qualified name of the failing resolver, e.g. `my.project.get_fraud_score`.
-	Resolver      *string `protobuf:"bytes,105,opt,name=resolver,proto3,oneof" json:"resolver,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Resolver *string `protobuf:"bytes,105,opt,name=resolver,proto3,oneof" json:"resolver,omitempty"`
+	// Present for SQL parse errors with a source position.
+	SqlParseLocation *SqlParseLocation `protobuf:"bytes,106,opt,name=sql_parse_location,json=sqlParseLocation,proto3" json:"sql_parse_location,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ChalkError) Reset() {
 	*x = ChalkError{}
-	mi := &file_chalk_common_v1_chalk_error_proto_msgTypes[1]
+	mi := &file_chalk_common_v1_chalk_error_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -281,7 +346,7 @@ func (x *ChalkError) String() string {
 func (*ChalkError) ProtoMessage() {}
 
 func (x *ChalkError) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_common_v1_chalk_error_proto_msgTypes[1]
+	mi := &file_chalk_common_v1_chalk_error_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -294,7 +359,7 @@ func (x *ChalkError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChalkError.ProtoReflect.Descriptor instead.
 func (*ChalkError) Descriptor() ([]byte, []int) {
-	return file_chalk_common_v1_chalk_error_proto_rawDescGZIP(), []int{1}
+	return file_chalk_common_v1_chalk_error_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ChalkError) GetCode() ErrorCode {
@@ -353,6 +418,13 @@ func (x *ChalkError) GetResolver() string {
 	return ""
 }
 
+func (x *ChalkError) GetSqlParseLocation() *SqlParseLocation {
+	if x != nil {
+		return x.SqlParseLocation
+	}
+	return nil
+}
+
 var File_chalk_common_v1_chalk_error_proto protoreflect.FileDescriptor
 
 const file_chalk_common_v1_chalk_error_proto_rawDesc = "" +
@@ -364,7 +436,12 @@ const file_chalk_common_v1_chalk_error_proto_rawDesc = "" +
 	"\n" +
 	"stacktrace\x18\x03 \x01(\tR\n" +
 	"stacktrace\x12/\n" +
-	"\x13internal_stacktrace\x18\x04 \x01(\tR\x12internalStacktrace\"\xe6\x03\n" +
+	"\x13internal_stacktrace\x18\x04 \x01(\tR\x12internalStacktrace\"_\n" +
+	"\x10SqlParseLocation\x12\x12\n" +
+	"\x04line\x18\x01 \x01(\rR\x04line\x12\x16\n" +
+	"\x06column\x18\x02 \x01(\rR\x06column\x12\x1f\n" +
+	"\vbyte_offset\x18\x03 \x01(\rR\n" +
+	"byteOffset\"\xb7\x04\n" +
 	"\n" +
 	"ChalkError\x12.\n" +
 	"\x04code\x18\x01 \x01(\x0e2\x1a.chalk.common.v1.ErrorCodeR\x04code\x12>\n" +
@@ -374,7 +451,8 @@ const file_chalk_common_v1_chalk_error_proto_rawDesc = "" +
 	"\x17display_primary_key_fqn\x18f \x01(\tH\x01R\x14displayPrimaryKeyFqn\x88\x01\x01\x12B\n" +
 	"\texception\x18g \x01(\v2\x1f.chalk.common.v1.ChalkExceptionH\x02R\texception\x88\x01\x01\x12\x1d\n" +
 	"\afeature\x18h \x01(\tH\x03R\afeature\x88\x01\x01\x12\x1f\n" +
-	"\bresolver\x18i \x01(\tH\x04R\bresolver\x88\x01\x01B\x16\n" +
+	"\bresolver\x18i \x01(\tH\x04R\bresolver\x88\x01\x01\x12O\n" +
+	"\x12sql_parse_location\x18j \x01(\v2!.chalk.common.v1.SqlParseLocationR\x10sqlParseLocationB\x16\n" +
 	"\x14_display_primary_keyB\x1a\n" +
 	"\x18_display_primary_key_fqnB\f\n" +
 	"\n" +
@@ -415,22 +493,24 @@ func file_chalk_common_v1_chalk_error_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_common_v1_chalk_error_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_chalk_common_v1_chalk_error_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_chalk_common_v1_chalk_error_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_chalk_common_v1_chalk_error_proto_goTypes = []any{
-	(ErrorCode)(0),         // 0: chalk.common.v1.ErrorCode
-	(ErrorCodeCategory)(0), // 1: chalk.common.v1.ErrorCodeCategory
-	(*ChalkException)(nil), // 2: chalk.common.v1.ChalkException
-	(*ChalkError)(nil),     // 3: chalk.common.v1.ChalkError
+	(ErrorCode)(0),           // 0: chalk.common.v1.ErrorCode
+	(ErrorCodeCategory)(0),   // 1: chalk.common.v1.ErrorCodeCategory
+	(*ChalkException)(nil),   // 2: chalk.common.v1.ChalkException
+	(*SqlParseLocation)(nil), // 3: chalk.common.v1.SqlParseLocation
+	(*ChalkError)(nil),       // 4: chalk.common.v1.ChalkError
 }
 var file_chalk_common_v1_chalk_error_proto_depIdxs = []int32{
 	0, // 0: chalk.common.v1.ChalkError.code:type_name -> chalk.common.v1.ErrorCode
 	1, // 1: chalk.common.v1.ChalkError.category:type_name -> chalk.common.v1.ErrorCodeCategory
 	2, // 2: chalk.common.v1.ChalkError.exception:type_name -> chalk.common.v1.ChalkException
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	3, // 3: chalk.common.v1.ChalkError.sql_parse_location:type_name -> chalk.common.v1.SqlParseLocation
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_chalk_common_v1_chalk_error_proto_init() }
@@ -438,14 +518,14 @@ func file_chalk_common_v1_chalk_error_proto_init() {
 	if File_chalk_common_v1_chalk_error_proto != nil {
 		return
 	}
-	file_chalk_common_v1_chalk_error_proto_msgTypes[1].OneofWrappers = []any{}
+	file_chalk_common_v1_chalk_error_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_common_v1_chalk_error_proto_rawDesc), len(file_chalk_common_v1_chalk_error_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   2,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

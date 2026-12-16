@@ -10,6 +10,7 @@ import (
 	_ "github.com/chalk-ai/chalk-go/gen/chalk/auth/v1"
 	v11 "github.com/chalk-ai/chalk-go/gen/chalk/chart/v1"
 	v1 "github.com/chalk-ai/chalk-go/gen/chalk/searchaggregates/v1"
+	_ "github.com/chalk-ai/chalk-go/gen/chalk/utils/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -239,6 +240,7 @@ type AccessLogEntry struct {
 	GrpcStatusNumber        *int32                 `protobuf:"varint,11,opt,name=grpc_status_number,json=grpcStatusNumber,proto3,oneof" json:"grpc_status_number,omitempty"` // gRPC status number (0-16)
 	GrpcStatus              *string                `protobuf:"bytes,12,opt,name=grpc_status,json=grpcStatus,proto3,oneof" json:"grpc_status,omitempty"`                      // gRPC status string (e.g., "OK", "CANCELLED")
 	Attributes              map[string]string      `protobuf:"bytes,13,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	ResponseOutcome         string                 `protobuf:"bytes,14,opt,name=response_outcome,json=responseOutcome,proto3" json:"response_outcome,omitempty"` // One of ok, client_error, server_error, proxy_error, no_response.
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -364,6 +366,13 @@ func (x *AccessLogEntry) GetAttributes() map[string]string {
 	return nil
 }
 
+func (x *AccessLogEntry) GetResponseOutcome() string {
+	if x != nil {
+		return x.ResponseOutcome
+	}
+	return ""
+}
+
 type SearchLogEntriesPageToken struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	NextPageToken string                 `protobuf:"bytes,1,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
@@ -453,7 +462,9 @@ func (x *SearchAccessLogEntriesPageToken) GetNextPageToken() string {
 }
 
 type SearchLogEntriesRequest struct {
-	state     protoimpl.MessageState     `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Faceted search, e.g. severity:ERROR AND service:worker. Use * for a wildcard.
+	// Other keys can match log or resource attributes. Availability depends on the backend.
 	Query     *string                    `protobuf:"bytes,1,opt,name=query,proto3,oneof" json:"query,omitempty"`
 	PageToken *SearchLogEntriesPageToken `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3,oneof" json:"page_token,omitempty"`
 	StartTime *timestamppb.Timestamp     `protobuf:"bytes,3,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
@@ -590,7 +601,9 @@ func (x *SearchLogEntriesResponse) GetLoggingClient() string {
 }
 
 type SearchAccessLogEntriesRequest struct {
-	state     protoimpl.MessageState           `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Faceted search, e.g. method:POST AND min_duration:100ms. Use * for a wildcard.
+	// Other keys can match log or resource attributes. Availability depends on the deployment.
 	Query     *string                          `protobuf:"bytes,1,opt,name=query,proto3,oneof" json:"query,omitempty"`
 	PageToken *SearchAccessLogEntriesPageToken `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3,oneof" json:"page_token,omitempty"`
 	StartTime *timestamppb.Timestamp           `protobuf:"bytes,3,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
@@ -2512,7 +2525,7 @@ var File_chalk_server_v1_log_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"\n" +
-	"\x19chalk/server/v1/log.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a)chalk/chart/v1/densetimeserieschart.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a\x1bchalk/server/v1/chart.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xce\x05\n" +
+	"\x19chalk/server/v1/log.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a)chalk/chart/v1/densetimeserieschart.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a\x1bchalk/server/v1/chart.proto\x1a\x1bchalk/utils/v1/filter.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xce\x05\n" +
 	"\bLogEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
 	"\bseverity\x18\x02 \x01(\tH\x00R\bseverity\x88\x01\x01\x128\n" +
@@ -2541,7 +2554,7 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"\x0f_is_user_loggerB\v\n" +
 	"\t_trace_idB\n" +
 	"\n" +
-	"\b_span_id\"\xab\x05\n" +
+	"\b_span_id\"\xd6\x05\n" +
 	"\x0eAccessLogEntry\x128\n" +
 	"\ttimestamp\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12\x19\n" +
 	"\btrace_id\x18\x02 \x01(\tR\atraceId\x12\x1c\n" +
@@ -2560,7 +2573,8 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"grpcStatus\x88\x01\x01\x12O\n" +
 	"\n" +
 	"attributes\x18\r \x03(\v2/.chalk.server.v1.AccessLogEntry.AttributesEntryR\n" +
-	"attributes\x1a=\n" +
+	"attributes\x12)\n" +
+	"\x10response_outcome\x18\x0e \x01(\tR\x0fresponseOutcome\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x15\n" +
@@ -2569,9 +2583,57 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"\x19SearchLogEntriesPageToken\x12&\n" +
 	"\x0fnext_page_token\x18\x01 \x01(\tR\rnextPageToken\"I\n" +
 	"\x1fSearchAccessLogEntriesPageToken\x12&\n" +
-	"\x0fnext_page_token\x18\x01 \x01(\tR\rnextPageToken\"\xc2\x02\n" +
-	"\x17SearchLogEntriesRequest\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tH\x00R\x05query\x88\x01\x01\x12N\n" +
+	"\x0fnext_page_token\x18\x01 \x01(\tR\rnextPageToken\"\xba\n" +
+	"\n" +
+	"\x17SearchLogEntriesRequest\x12\x90\b\n" +
+	"\x05query\x18\x01 \x01(\tB\xf4\a\xf2\xa1'\xef\a\n" +
+	"N\n" +
+	"\amessage\x12ASubstring of the log message. Bare terms also search the message.\x18\x01\n" +
+	"=\n" +
+	"\bseverity\x12/Log level, such as DEBUG, INFO, WARN, or ERROR.\x18\x01\n" +
+	"R\n" +
+	"\aservice\x12EService name. Also accepts service_name or ServiceName in ClickHouse.\x18\x01\n" +
+	"\x1e\n" +
+	"\tcomponent\x12\x0fComponent name.\x18\x01\n" +
+	"\x1a\n" +
+	"\x03app\x12\x11Application name.\x18\x01\n" +
+	"\"\n" +
+	"\bpod_name\x12\x14Kubernetes pod name.\x18\x01\n" +
+	":\n" +
+	"\rdeployment_id\x12'Deployment ID. Also accepts deployment.\x18\x01\n" +
+	"(\n" +
+	"\x0eresource_group\x12\x14Resource group name.\x18\x01\n" +
+	",\n" +
+	"\rscaling_group\x12\x19Scaling group name or ID.\x18\x01\n" +
+	"\x1c\n" +
+	"\tcontainer\x12\rContainer ID.\x18\x01\n" +
+	"#\n" +
+	"\x0econtainer_name\x12\x0fContainer name.\x18\x01\n" +
+	"6\n" +
+	"\bresolver\x12(Resolver FQN. Also accepts resolver_fqn.\x18\x01\n" +
+	"%\n" +
+	"\x0fresolver_filter\x12\x10Resolver search.\x18\x01\n" +
+	"\x1b\n" +
+	"\n" +
+	"query_name\x12\vQuery name.\x18\x01\n" +
+	"\"\n" +
+	"\vuser_logger\x12\x11User logger name.\x18\x01\n" +
+	"-\n" +
+	"\x13response_code_class\x12\x14Response code class.\x18\x01\n" +
+	"\x19\n" +
+	"\thttp_path\x12\n" +
+	"HTTP path.\x18\x01\n" +
+	"\x1f\n" +
+	"\foperation_id\x12\rOperation ID.\x18\x01\n" +
+	"#\n" +
+	"\x0ecorrelation_id\x12\x0fCorrelation ID.\x18\x01\n" +
+	"\x17\n" +
+	"\btrace_id\x12\tTrace ID.\x18\x01\n" +
+	"1\n" +
+	"\x15workflow_execution_id\x12\x16Workflow execution ID.\x18\x01\n" +
+	"W\n" +
+	"\n" +
+	"all_filter\x12GSearch resolver, operation ID, query name, message, and correlation ID.\x18\x01H\x00R\x05query\x88\x01\x01\x12N\n" +
 	"\n" +
 	"page_token\x18\x02 \x01(\v2*.chalk.server.v1.SearchLogEntriesPageTokenH\x01R\tpageToken\x88\x01\x01\x129\n" +
 	"\n" +
@@ -2587,9 +2649,83 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"logEntries\x12W\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\v2*.chalk.server.v1.SearchLogEntriesPageTokenH\x00R\rnextPageToken\x88\x01\x01\x12%\n" +
 	"\x0elogging_client\x18\x03 \x01(\tR\rloggingClientB\x12\n" +
-	"\x10_next_page_token\"\xcb\x03\n" +
-	"\x1dSearchAccessLogEntriesRequest\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tH\x00R\x05query\x88\x01\x01\x12T\n" +
+	"\x10_next_page_token\"\xd3\x14\n" +
+	"\x1dSearchAccessLogEntriesRequest\x12\xa0\x11\n" +
+	"\x05query\x18\x01 \x01(\tB\x84\x11\xf2\xa1'\xff\x10\n" +
+	"!\n" +
+	"\tauthority\x12\x12Request authority.\x18\x01\n" +
+	"H\n" +
+	"\thttp_path\x129HTTP path. Also accepts path. Bare terms search the path.\x18\x01\n" +
+	"b\n" +
+	"\aoutcome\x12URequest outcome, such as ok, client_error, server_error, proxy_error, or no_response.\x18\x01\n" +
+	"K\n" +
+	"\vstatus_code\x12:HTTP status code, such as 200. Also accepts response_code.\x18\x01\n" +
+	"\"\n" +
+	"\vgrpc_status\x12\x11gRPC status name.\x18\x01\n" +
+	")\n" +
+	"\x12grpc_status_number\x12\x11gRPC status code.\x18\x01\n" +
+	")\n" +
+	"\x0eresponse_flags\x12\x15Envoy response flags.\x18\x01\n" +
+	"&\n" +
+	"\x06method\x12\x1aHTTP method, such as POST.\x18\x01\n" +
+	"\x1f\n" +
+	"\bprotocol\x12\x11Request protocol.\x18\x01\n" +
+	"!\n" +
+	"\rupstream_host\x12\x0eUpstream host.\x18\x01\n" +
+	"'\n" +
+	"\x10upstream_cluster\x12\x11Upstream cluster.\x18\x01\n" +
+	"!\n" +
+	"\n" +
+	"route_name\x12\x11Envoy route name.\x18\x01\n" +
+	"\"\n" +
+	"\bpod_name\x12\x14Kubernetes pod name.\x18\x01\n" +
+	"W\n" +
+	"\x19downstream_remote_address\x128Client address. Availability depends on deployment type.\x18\x01\n" +
+	"4\n" +
+	"\n" +
+	"user_agent\x12$User agent. Also accepts user-agent.\x18\x01\n" +
+	"6\n" +
+	"\n" +
+	"request_id\x12&Request ID. Also accepts x-request-id.\x18\x01\n" +
+	"\x17\n" +
+	"\btrace_id\x12\tTrace ID.\x18\x01\n" +
+	"6\n" +
+	"\ttimestamp\x12'Log timestamp as stored by the backend.\x18\x01\n" +
+	"<\n" +
+	"\n" +
+	"start_time\x12,Request start time as stored by the backend.\x18\x01\n" +
+	"G\n" +
+	"\rscaling_group\x124Scaling group name. Also accepts scaling_group_name.\x18\x01\n" +
+	"'\n" +
+	"\x10scaling_group_id\x12\x11Scaling group ID.\x18\x01\n" +
+	";\n" +
+	"\tcontainer\x12,Container name. Also accepts container_name.\x18\x01\n" +
+	"\x1f\n" +
+	"\fcontainer_id\x12\rContainer ID.\x18\x01\n" +
+	"B\n" +
+	"\bduration\x124Total request time. Use a duration like 100ms or 5s.\x18\x01\n" +
+	"M\n" +
+	"\fmin_duration\x12;Inclusive lower bound on total request time, such as 100ms.\x18\x01\n" +
+	"J\n" +
+	"\fmax_duration\x128Inclusive upper bound on total request time, such as 5s.\x18\x01\n" +
+	"K\n" +
+	"\x10request_duration\x125Request upload time. Use a duration like 100ms or 5s.\x18\x01\n" +
+	"V\n" +
+	"\x14min_request_duration\x12<Inclusive lower bound on request upload time, such as 100ms.\x18\x01\n" +
+	"S\n" +
+	"\x14max_request_duration\x129Inclusive upper bound on request upload time, such as 5s.\x18\x01\n" +
+	"K\n" +
+	"\x11response_duration\x124Time to first byte. Use a duration like 100ms or 5s.\x18\x01\n" +
+	"V\n" +
+	"\x15min_response_duration\x12;Inclusive lower bound on time to first byte, such as 100ms.\x18\x01\n" +
+	"S\n" +
+	"\x15max_response_duration\x128Inclusive upper bound on time to first byte, such as 5s.\x18\x01\n" +
+	"S\n" +
+	"\x14response_tx_duration\x129Response streaming time. Use a duration like 100ms or 5s.\x18\x01\n" +
+	"^\n" +
+	"\x18min_response_tx_duration\x12@Inclusive lower bound on response streaming time, such as 100ms.\x18\x01\n" +
+	"[\n" +
+	"\x18max_response_tx_duration\x12=Inclusive upper bound on response streaming time, such as 5s.\x18\x01H\x00R\x05query\x88\x01\x01\x12T\n" +
 	"\n" +
 	"page_token\x18\x02 \x01(\v20.chalk.server.v1.SearchAccessLogEntriesPageTokenH\x01R\tpageToken\x88\x01\x01\x129\n" +
 	"\n" +
@@ -2607,9 +2743,9 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"\x1eSearchAccessLogEntriesResponse\x12M\n" +
 	"\x12access_log_entries\x18\x01 \x03(\v2\x1f.chalk.server.v1.AccessLogEntryR\x10accessLogEntries\x12]\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\v20.chalk.server.v1.SearchAccessLogEntriesPageTokenH\x00R\rnextPageToken\x88\x01\x01B\x12\n" +
-	"\x10_next_page_token\"\x95\x02\n" +
-	"\x1dStreamSearchLogEntriesRequest\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tH\x00R\x05query\x88\x01\x01\x12N\n" +
+	"\x10_next_page_token\"\xca\x02\n" +
+	"\x1dStreamSearchLogEntriesRequest\x12N\n" +
+	"\x05query\x18\x01 \x01(\tB3\xf2\xa1'/\x12-chalk.server.v1.SearchLogEntriesRequest.queryH\x00R\x05query\x88\x01\x01\x12N\n" +
 	"\n" +
 	"page_token\x18\x02 \x01(\v2*.chalk.server.v1.SearchLogEntriesPageTokenH\x01R\tpageToken\x88\x01\x01\x129\n" +
 	"\n" +
@@ -2622,9 +2758,9 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"logEntries\x12W\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\v2*.chalk.server.v1.SearchLogEntriesPageTokenH\x00R\rnextPageToken\x88\x01\x01\x12%\n" +
 	"\x0elogging_client\x18\x03 \x01(\tR\rloggingClientB\x12\n" +
-	"\x10_next_page_token\"\x9e\x03\n" +
-	"#StreamSearchAccessLogEntriesRequest\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tH\x00R\x05query\x88\x01\x01\x12T\n" +
+	"\x10_next_page_token\"\xd9\x03\n" +
+	"#StreamSearchAccessLogEntriesRequest\x12T\n" +
+	"\x05query\x18\x01 \x01(\tB9\xf2\xa1'5\x123chalk.server.v1.SearchAccessLogEntriesRequest.queryH\x00R\x05query\x88\x01\x01\x12T\n" +
 	"\n" +
 	"page_token\x18\x02 \x01(\v20.chalk.server.v1.SearchAccessLogEntriesPageTokenH\x01R\tpageToken\x88\x01\x01\x129\n" +
 	"\n" +
@@ -2639,9 +2775,9 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"$StreamSearchAccessLogEntriesResponse\x12M\n" +
 	"\x12access_log_entries\x18\x01 \x03(\v2\x1f.chalk.server.v1.AccessLogEntryR\x10accessLogEntries\x12]\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\v20.chalk.server.v1.SearchAccessLogEntriesPageTokenH\x00R\rnextPageToken\x88\x01\x01B\x12\n" +
-	"\x10_next_page_token\"\xb9\x03\n" +
-	"!SearchLogEntriesAggregatedRequest\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tH\x00R\x05query\x88\x01\x01\x129\n" +
+	"\x10_next_page_token\"\xee\x03\n" +
+	"!SearchLogEntriesAggregatedRequest\x12N\n" +
+	"\x05query\x18\x01 \x01(\tB3\xf2\xa1'/\x12-chalk.server.v1.SearchLogEntriesRequest.queryH\x00R\x05query\x88\x01\x01\x129\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
 	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12>\n" +
@@ -2668,14 +2804,14 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"\tgroupable\x18\x04 \x01(\bR\tgroupable\x12e\n" +
 	"\x16supported_aggregations\x18\x05 \x03(\x0e2..chalk.searchaggregates.v1.AggregationFunctionR\x15supportedAggregations\"I\n" +
 	"\x14GetLogFacetsResponse\x121\n" +
-	"\x06facets\x18\x01 \x03(\v2\x19.chalk.server.v1.LogFacetR\x06facets\"\xb1\x03\n" +
+	"\x06facets\x18\x01 \x03(\v2\x19.chalk.server.v1.LogFacetR\x06facets\"\xe6\x03\n" +
 	"\x18GetLogFacetValuesRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12>\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
 	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12\x19\n" +
-	"\x05limit\x18\x04 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x05 \x01(\tH\x03R\x05query\x88\x01\x01\x129\n" +
+	"\x05limit\x18\x04 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12N\n" +
+	"\x05query\x18\x05 \x01(\tB3\xf2\xa1'/\x12-chalk.server.v1.SearchLogEntriesRequest.queryH\x03R\x05query\x88\x01\x01\x129\n" +
 	"\x16include_synthetic_rows\x18\x06 \x01(\bH\x04R\x14includeSyntheticRows\x88\x01\x01\x12\x16\n" +
 	"\x06facets\x18\a \x03(\tR\x06facets\x12\"\n" +
 	"\n" +
@@ -2691,9 +2827,9 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"\x05count\x18\x02 \x01(\x03R\x05count\x12\x16\n" +
 	"\x06values\x18\x03 \x03(\tR\x06values\"S\n" +
 	"\x19GetLogFacetValuesResponse\x126\n" +
-	"\x06values\x18\x01 \x03(\v2\x1e.chalk.server.v1.LogFacetValueR\x06values\"\xbc\x04\n" +
-	"'SearchAccessLogEntriesAggregatedRequest\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tH\x00R\x05query\x88\x01\x01\x129\n" +
+	"\x06values\x18\x01 \x03(\v2\x1e.chalk.server.v1.LogFacetValueR\x06values\"\xf7\x04\n" +
+	"'SearchAccessLogEntriesAggregatedRequest\x12T\n" +
+	"\x05query\x18\x01 \x01(\tB9\xf2\xa1'5\x123chalk.server.v1.SearchAccessLogEntriesRequest.queryH\x00R\x05query\x88\x01\x01\x129\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
 	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12>\n" +
@@ -2718,14 +2854,14 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"cluster_id\x18\x01 \x01(\tH\x00R\tclusterId\x88\x01\x01B\r\n" +
 	"\v_cluster_id\"O\n" +
 	"\x1aGetAccessLogFacetsResponse\x121\n" +
-	"\x06facets\x18\x01 \x03(\v2\x19.chalk.server.v1.LogFacetR\x06facets\"\xb4\x04\n" +
+	"\x06facets\x18\x01 \x03(\v2\x19.chalk.server.v1.LogFacetR\x06facets\"\xef\x04\n" +
 	"\x1eGetAccessLogFacetValuesRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12>\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
 	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12\x19\n" +
-	"\x05limit\x18\x04 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x05 \x01(\tH\x03R\x05query\x88\x01\x01\x12-\n" +
+	"\x05limit\x18\x04 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12T\n" +
+	"\x05query\x18\x05 \x01(\tB9\xf2\xa1'5\x123chalk.server.v1.SearchAccessLogEntriesRequest.queryH\x03R\x05query\x88\x01\x01\x12-\n" +
 	"\x10scaling_group_id\x18\x06 \x01(\tH\x04R\x0escalingGroupId\x88\x01\x01\x12&\n" +
 	"\fcontainer_id\x18\a \x01(\tH\x05R\vcontainerId\x88\x01\x01\x129\n" +
 	"\x16include_synthetic_rows\x18\b \x01(\bH\x06R\x14includeSyntheticRows\x88\x01\x01\x12\x16\n" +
@@ -2742,12 +2878,12 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"\x17_include_synthetic_rowsB\r\n" +
 	"\v_cluster_id\"Y\n" +
 	"\x1fGetAccessLogFacetValuesResponse\x126\n" +
-	"\x06values\x18\x01 \x03(\v2\x1e.chalk.server.v1.LogFacetValueR\x06values\"\xd3\x03\n" +
+	"\x06values\x18\x01 \x03(\v2\x1e.chalk.server.v1.LogFacetValueR\x06values\"\x8e\x04\n" +
 	"\x1dGetAccessLogAggregatesRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
-	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x03 \x01(\tH\x02R\x05query\x88\x01\x01\x12-\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12T\n" +
+	"\x05query\x18\x03 \x01(\tB9\xf2\xa1'5\x123chalk.server.v1.SearchAccessLogEntriesRequest.queryH\x02R\x05query\x88\x01\x01\x12-\n" +
 	"\x10scaling_group_id\x18\x04 \x01(\tH\x03R\x0escalingGroupId\x88\x01\x01\x12&\n" +
 	"\fcontainer_id\x18\x05 \x01(\tH\x04R\vcontainerId\x88\x01\x01\x12E\n" +
 	"\aoptions\x18\x06 \x01(\v2+.chalk.searchaggregates.v1.AggregateOptionsR\aoptions\x12\"\n" +
@@ -2760,12 +2896,12 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"\r_container_idB\r\n" +
 	"\v_cluster_id\"a\n" +
 	"\x1eGetAccessLogAggregatesResponse\x12?\n" +
-	"\x05table\x18\x01 \x01(\v2).chalk.searchaggregates.v1.AggregateTableR\x05table\"\xd0\x02\n" +
+	"\x05table\x18\x01 \x01(\v2).chalk.searchaggregates.v1.AggregateTableR\x05table\"\x85\x03\n" +
 	"\x17GetLogAggregatesRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
-	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x03 \x01(\tH\x02R\x05query\x88\x01\x01\x12E\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12N\n" +
+	"\x05query\x18\x03 \x01(\tB3\xf2\xa1'/\x12-chalk.server.v1.SearchLogEntriesRequest.queryH\x02R\x05query\x88\x01\x01\x12E\n" +
 	"\aoptions\x18\x04 \x01(\v2+.chalk.searchaggregates.v1.AggregateOptionsR\aoptions\x12\"\n" +
 	"\n" +
 	"cluster_id\x18\x05 \x01(\tH\x03R\tclusterId\x88\x01\x01B\r\n" +
@@ -2774,9 +2910,9 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"\x06_queryB\r\n" +
 	"\v_cluster_id\"[\n" +
 	"\x18GetLogAggregatesResponse\x12?\n" +
-	"\x05table\x18\x01 \x01(\v2).chalk.searchaggregates.v1.AggregateTableR\x05table\"\xe7\x03\n" +
-	"\x11GetLogStatRequest\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tH\x00R\x05query\x88\x01\x01\x129\n" +
+	"\x05table\x18\x01 \x01(\v2).chalk.searchaggregates.v1.AggregateTableR\x05table\"\x9c\x04\n" +
+	"\x11GetLogStatRequest\x12N\n" +
+	"\x05query\x18\x01 \x01(\tB3\xf2\xa1'/\x12-chalk.server.v1.SearchLogEntriesRequest.queryH\x00R\x05query\x88\x01\x01\x129\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
 	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12\\\n" +
@@ -2788,9 +2924,9 @@ const file_chalk_server_v1_log_proto_rawDesc = "" +
 	"\f_aggregationB\x0f\n" +
 	"\r_rate_options\"N\n" +
 	"\x12GetLogStatResponse\x128\n" +
-	"\x06result\x18\x01 \x01(\v2 .chalk.server.v1.StatisticResultR\x06result\"\xea\x04\n" +
-	"\x17GetAccessLogStatRequest\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tH\x00R\x05query\x88\x01\x01\x129\n" +
+	"\x06result\x18\x01 \x01(\v2 .chalk.server.v1.StatisticResultR\x06result\"\xa5\x05\n" +
+	"\x17GetAccessLogStatRequest\x12T\n" +
+	"\x05query\x18\x01 \x01(\tB9\xf2\xa1'5\x123chalk.server.v1.SearchAccessLogEntriesRequest.queryH\x00R\x05query\x88\x01\x01\x129\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
 	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12\\\n" +

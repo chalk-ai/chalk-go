@@ -7,6 +7,8 @@
 package serverv2
 
 import (
+	v3 "github.com/chalk-ai/chalk-go/gen/chalk/chart/v3"
+	v11 "github.com/chalk-ai/chalk-go/gen/chalk/kubernetes/v1"
 	v1 "github.com/chalk-ai/chalk-go/gen/chalk/server/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -69,7 +71,9 @@ func (x *MetricIncidentBody) GetGroups() []*v1.IncidentGroup {
 }
 
 type HealthcheckIncidentBody struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The health check's metadata from the evaluation that opened the incident.
+	Metadata      map[string]string `protobuf:"bytes,1,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -102,6 +106,13 @@ func (x *HealthcheckIncidentBody) ProtoReflect() protoreflect.Message {
 // Deprecated: Use HealthcheckIncidentBody.ProtoReflect.Descriptor instead.
 func (*HealthcheckIncidentBody) Descriptor() ([]byte, []int) {
 	return file_chalk_server_v2_incident_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *HealthcheckIncidentBody) GetMetadata() map[string]string {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
 }
 
 type LogsIncidentBody struct {
@@ -177,9 +188,14 @@ func (*SqlBadRowsIncidentBody) Descriptor() ([]byte, []int) {
 }
 
 type DataSourceIncidentBody struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The connection test's one-line verdict, or the error that kept it from running, from the
+	// evaluation that opened the incident.
+	Summary *string `protobuf:"bytes,1,opt,name=summary,proto3,oneof" json:"summary,omitempty"`
+	// The message of every ERROR finding from that evaluation, in check order.
+	FailingFindings []string `protobuf:"bytes,2,rep,name=failing_findings,json=failingFindings,proto3" json:"failing_findings,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *DataSourceIncidentBody) Reset() {
@@ -212,15 +228,98 @@ func (*DataSourceIncidentBody) Descriptor() ([]byte, []int) {
 	return file_chalk_server_v2_incident_proto_rawDescGZIP(), []int{4}
 }
 
+func (x *DataSourceIncidentBody) GetSummary() string {
+	if x != nil && x.Summary != nil {
+		return *x.Summary
+	}
+	return ""
+}
+
+func (x *DataSourceIncidentBody) GetFailingFindings() []string {
+	if x != nil {
+		return x.FailingFindings
+	}
+	return nil
+}
+
+// One point on a feature's empirical CDF when a drift incident opened.
+type FeatureDriftCdfPoint struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Value float64                `protobuf:"fixed64,1,opt,name=value,proto3" json:"value,omitempty"`
+	// Share of observations at or below value, in [0, 1].
+	CumulativeProbability float64 `protobuf:"fixed64,2,opt,name=cumulative_probability,json=cumulativeProbability,proto3" json:"cumulative_probability,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *FeatureDriftCdfPoint) Reset() {
+	*x = FeatureDriftCdfPoint{}
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FeatureDriftCdfPoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FeatureDriftCdfPoint) ProtoMessage() {}
+
+func (x *FeatureDriftCdfPoint) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FeatureDriftCdfPoint.ProtoReflect.Descriptor instead.
+func (*FeatureDriftCdfPoint) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v2_incident_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *FeatureDriftCdfPoint) GetValue() float64 {
+	if x != nil {
+		return x.Value
+	}
+	return 0
+}
+
+func (x *FeatureDriftCdfPoint) GetCumulativeProbability() float64 {
+	if x != nil {
+		return x.CumulativeProbability
+	}
+	return 0
+}
+
 type FeatureDriftIncidentBody struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The monitor value that failed: the KS statistic for a KS drift monitor.
+	FailingValue *float64 `protobuf:"fixed64,1,opt,name=failing_value,json=failingValue,proto3,oneof" json:"failing_value,omitempty"`
+	// The observed feature distribution from the evaluation that opened the incident.
+	ObservedCdf []*FeatureDriftCdfPoint `protobuf:"bytes,2,rep,name=observed_cdf,json=observedCdf,proto3" json:"observed_cdf,omitempty"`
+	// The KS test's p-value from the evaluation that opened the incident.
+	PValue *float64 `protobuf:"fixed64,3,opt,name=p_value,json=pValue,proto3,oneof" json:"p_value,omitempty"`
+	// The dataset feature distribution used as the KS test's reference sample.
+	BaselineCdf []*FeatureDriftCdfPoint `protobuf:"bytes,4,rep,name=baseline_cdf,json=baselineCdf,proto3" json:"baseline_cdf,omitempty"`
+	// Number of feature observations in the evaluated window.
+	WindowSampleCount *int64 `protobuf:"varint,5,opt,name=window_sample_count,json=windowSampleCount,proto3,oneof" json:"window_sample_count,omitempty"`
+	// Number of feature observations in the dataset baseline used for the test.
+	BaselineSampleCount *int64 `protobuf:"varint,6,opt,name=baseline_sample_count,json=baselineSampleCount,proto3,oneof" json:"baseline_sample_count,omitempty"`
+	// Comparison of the two saved CDFs, populated on incident detail reads when both
+	// curves are available. The chart is derived from the snapshot at read time.
+	CdfChart      *v3.TabularChart `protobuf:"bytes,7,opt,name=cdf_chart,json=cdfChart,proto3" json:"cdf_chart,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *FeatureDriftIncidentBody) Reset() {
 	*x = FeatureDriftIncidentBody{}
-	mi := &file_chalk_server_v2_incident_proto_msgTypes[5]
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -232,7 +331,7 @@ func (x *FeatureDriftIncidentBody) String() string {
 func (*FeatureDriftIncidentBody) ProtoMessage() {}
 
 func (x *FeatureDriftIncidentBody) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v2_incident_proto_msgTypes[5]
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -245,7 +344,392 @@ func (x *FeatureDriftIncidentBody) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeatureDriftIncidentBody.ProtoReflect.Descriptor instead.
 func (*FeatureDriftIncidentBody) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v2_incident_proto_rawDescGZIP(), []int{5}
+	return file_chalk_server_v2_incident_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *FeatureDriftIncidentBody) GetFailingValue() float64 {
+	if x != nil && x.FailingValue != nil {
+		return *x.FailingValue
+	}
+	return 0
+}
+
+func (x *FeatureDriftIncidentBody) GetObservedCdf() []*FeatureDriftCdfPoint {
+	if x != nil {
+		return x.ObservedCdf
+	}
+	return nil
+}
+
+func (x *FeatureDriftIncidentBody) GetPValue() float64 {
+	if x != nil && x.PValue != nil {
+		return *x.PValue
+	}
+	return 0
+}
+
+func (x *FeatureDriftIncidentBody) GetBaselineCdf() []*FeatureDriftCdfPoint {
+	if x != nil {
+		return x.BaselineCdf
+	}
+	return nil
+}
+
+func (x *FeatureDriftIncidentBody) GetWindowSampleCount() int64 {
+	if x != nil && x.WindowSampleCount != nil {
+		return *x.WindowSampleCount
+	}
+	return 0
+}
+
+func (x *FeatureDriftIncidentBody) GetBaselineSampleCount() int64 {
+	if x != nil && x.BaselineSampleCount != nil {
+		return *x.BaselineSampleCount
+	}
+	return 0
+}
+
+func (x *FeatureDriftIncidentBody) GetCdfChart() *v3.TabularChart {
+	if x != nil {
+		return x.CdfChart
+	}
+	return nil
+}
+
+// Static details of an incident as of when it opened, stored as proto JSON in the
+// Incident.snapshot column. Rows are written with proto field names and read discarding unknown
+// fields, so renaming a field silently drops it from existing rows.
+type IncidentSnapshot struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Body:
+	//
+	//	*IncidentSnapshot_MetricMonitor
+	//	*IncidentSnapshot_HealthcheckMonitor
+	//	*IncidentSnapshot_DataSourceMonitor
+	//	*IncidentSnapshot_FeatureDriftMonitor
+	Body isIncidentSnapshot_Body `protobuf_oneof:"body"`
+	// The environment's active deployment when the incident opened, so readers can show the code
+	// that was running then. Unset for incidents opened before it was recorded, or in an
+	// environment with no active deployment.
+	ActiveDeploymentId *string                  `protobuf:"bytes,2,opt,name=active_deployment_id,json=activeDeploymentId,proto3,oneof" json:"active_deployment_id,omitempty"`
+	ClusterSnapshot    *IncidentClusterSnapshot `protobuf:"bytes,3,opt,name=cluster_snapshot,json=clusterSnapshot,proto3,oneof" json:"cluster_snapshot,omitempty"`
+	// Versioned entities the incident links to, as they were when it opened. Empty for incidents
+	// opened before they were recorded.
+	Items         []*IncidentSnapshotItem `protobuf:"bytes,4,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IncidentSnapshot) Reset() {
+	*x = IncidentSnapshot{}
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IncidentSnapshot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IncidentSnapshot) ProtoMessage() {}
+
+func (x *IncidentSnapshot) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IncidentSnapshot.ProtoReflect.Descriptor instead.
+func (*IncidentSnapshot) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v2_incident_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *IncidentSnapshot) GetBody() isIncidentSnapshot_Body {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
+func (x *IncidentSnapshot) GetMetricMonitor() *MetricIncidentBody {
+	if x != nil {
+		if x, ok := x.Body.(*IncidentSnapshot_MetricMonitor); ok {
+			return x.MetricMonitor
+		}
+	}
+	return nil
+}
+
+func (x *IncidentSnapshot) GetHealthcheckMonitor() *HealthcheckIncidentBody {
+	if x != nil {
+		if x, ok := x.Body.(*IncidentSnapshot_HealthcheckMonitor); ok {
+			return x.HealthcheckMonitor
+		}
+	}
+	return nil
+}
+
+func (x *IncidentSnapshot) GetDataSourceMonitor() *DataSourceIncidentBody {
+	if x != nil {
+		if x, ok := x.Body.(*IncidentSnapshot_DataSourceMonitor); ok {
+			return x.DataSourceMonitor
+		}
+	}
+	return nil
+}
+
+func (x *IncidentSnapshot) GetFeatureDriftMonitor() *FeatureDriftIncidentBody {
+	if x != nil {
+		if x, ok := x.Body.(*IncidentSnapshot_FeatureDriftMonitor); ok {
+			return x.FeatureDriftMonitor
+		}
+	}
+	return nil
+}
+
+func (x *IncidentSnapshot) GetActiveDeploymentId() string {
+	if x != nil && x.ActiveDeploymentId != nil {
+		return *x.ActiveDeploymentId
+	}
+	return ""
+}
+
+func (x *IncidentSnapshot) GetClusterSnapshot() *IncidentClusterSnapshot {
+	if x != nil {
+		return x.ClusterSnapshot
+	}
+	return nil
+}
+
+func (x *IncidentSnapshot) GetItems() []*IncidentSnapshotItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type isIncidentSnapshot_Body interface {
+	isIncidentSnapshot_Body()
+}
+
+type IncidentSnapshot_MetricMonitor struct {
+	MetricMonitor *MetricIncidentBody `protobuf:"bytes,1,opt,name=metric_monitor,json=metricMonitor,proto3,oneof"`
+}
+
+type IncidentSnapshot_HealthcheckMonitor struct {
+	HealthcheckMonitor *HealthcheckIncidentBody `protobuf:"bytes,5,opt,name=healthcheck_monitor,json=healthcheckMonitor,proto3,oneof"`
+}
+
+type IncidentSnapshot_DataSourceMonitor struct {
+	DataSourceMonitor *DataSourceIncidentBody `protobuf:"bytes,6,opt,name=data_source_monitor,json=dataSourceMonitor,proto3,oneof"`
+}
+
+type IncidentSnapshot_FeatureDriftMonitor struct {
+	FeatureDriftMonitor *FeatureDriftIncidentBody `protobuf:"bytes,7,opt,name=feature_drift_monitor,json=featureDriftMonitor,proto3,oneof"`
+}
+
+func (*IncidentSnapshot_MetricMonitor) isIncidentSnapshot_Body() {}
+
+func (*IncidentSnapshot_HealthcheckMonitor) isIncidentSnapshot_Body() {}
+
+func (*IncidentSnapshot_DataSourceMonitor) isIncidentSnapshot_Body() {}
+
+func (*IncidentSnapshot_FeatureDriftMonitor) isIncidentSnapshot_Body() {}
+
+// One versioned entity an incident links to, as it was when the incident opened.
+type IncidentSnapshotItem struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Item:
+	//
+	//	*IncidentSnapshotItem_ExternalFunction
+	Item          isIncidentSnapshotItem_Item `protobuf_oneof:"item"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IncidentSnapshotItem) Reset() {
+	*x = IncidentSnapshotItem{}
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IncidentSnapshotItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IncidentSnapshotItem) ProtoMessage() {}
+
+func (x *IncidentSnapshotItem) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IncidentSnapshotItem.ProtoReflect.Descriptor instead.
+func (*IncidentSnapshotItem) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v2_incident_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *IncidentSnapshotItem) GetItem() isIncidentSnapshotItem_Item {
+	if x != nil {
+		return x.Item
+	}
+	return nil
+}
+
+func (x *IncidentSnapshotItem) GetExternalFunction() *IncidentExternalFunctionSnapshotItem {
+	if x != nil {
+		if x, ok := x.Item.(*IncidentSnapshotItem_ExternalFunction); ok {
+			return x.ExternalFunction
+		}
+	}
+	return nil
+}
+
+type isIncidentSnapshotItem_Item interface {
+	isIncidentSnapshotItem_Item()
+}
+
+type IncidentSnapshotItem_ExternalFunction struct {
+	ExternalFunction *IncidentExternalFunctionSnapshotItem `protobuf:"bytes,1,opt,name=external_function,json=externalFunction,proto3,oneof"`
+}
+
+func (*IncidentSnapshotItem_ExternalFunction) isIncidentSnapshotItem_Item() {}
+
+// An external function the incident links to and its active version when the incident opened.
+type IncidentExternalFunctionSnapshotItem struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The active version's ID. A version ID rather than a version number, because function names
+	// can be reused after deletion.
+	VersionId string `protobuf:"bytes,1,opt,name=version_id,json=versionId,proto3" json:"version_id,omitempty"`
+	// The function's name: the entity_id of the incident's FUNCTION linked entity.
+	FunctionName  string `protobuf:"bytes,2,opt,name=function_name,json=functionName,proto3" json:"function_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IncidentExternalFunctionSnapshotItem) Reset() {
+	*x = IncidentExternalFunctionSnapshotItem{}
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IncidentExternalFunctionSnapshotItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IncidentExternalFunctionSnapshotItem) ProtoMessage() {}
+
+func (x *IncidentExternalFunctionSnapshotItem) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IncidentExternalFunctionSnapshotItem.ProtoReflect.Descriptor instead.
+func (*IncidentExternalFunctionSnapshotItem) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v2_incident_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *IncidentExternalFunctionSnapshotItem) GetVersionId() string {
+	if x != nil {
+		return x.VersionId
+	}
+	return ""
+}
+
+func (x *IncidentExternalFunctionSnapshotItem) GetFunctionName() string {
+	if x != nil {
+		return x.FunctionName
+	}
+	return ""
+}
+
+// The failing and restarted Kubernetes pods an incident's links point at when it opened, and the
+// nodes they were scheduled on. Not stored when no matching pod is failing or restarted.
+type IncidentClusterSnapshot struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Only nodes hosting one of pods.
+	Nodes []*v11.KubernetesNodeData `protobuf:"bytes,1,rep,name=nodes,proto3" json:"nodes,omitempty"`
+	// At most a fixed number of the matching failing or restarted pods, failing pods first. Healthy
+	// pods are omitted, as are container env vars.
+	Pods []*v11.KubernetesPodData `protobuf:"bytes,2,rep,name=pods,proto3" json:"pods,omitempty"`
+	// How many matching pods were failing or restarted before pods was capped; larger than
+	// len(pods) when pods is truncated.
+	TotalPods     int32 `protobuf:"varint,3,opt,name=total_pods,json=totalPods,proto3" json:"total_pods,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IncidentClusterSnapshot) Reset() {
+	*x = IncidentClusterSnapshot{}
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IncidentClusterSnapshot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IncidentClusterSnapshot) ProtoMessage() {}
+
+func (x *IncidentClusterSnapshot) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IncidentClusterSnapshot.ProtoReflect.Descriptor instead.
+func (*IncidentClusterSnapshot) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v2_incident_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *IncidentClusterSnapshot) GetNodes() []*v11.KubernetesNodeData {
+	if x != nil {
+		return x.Nodes
+	}
+	return nil
+}
+
+func (x *IncidentClusterSnapshot) GetPods() []*v11.KubernetesPodData {
+	if x != nil {
+		return x.Pods
+	}
+	return nil
+}
+
+func (x *IncidentClusterSnapshot) GetTotalPods() int32 {
+	if x != nil {
+		return x.TotalPods
+	}
+	return 0
 }
 
 // supercedes chalk.server.v1.MetricIncident
@@ -271,7 +755,7 @@ type MonitorIncident struct {
 	Name *string `protobuf:"bytes,12,opt,name=name,proto3,oneof" json:"name,omitempty"`
 	// Static details of the incident as of when it opened. Unset for incidents opened before
 	// snapshots were recorded.
-	Snapshot *v1.IncidentSnapshot `protobuf:"bytes,13,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	Snapshot *IncidentSnapshot `protobuf:"bytes,13,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
 	// When the incident was deleted. Unset for incidents that have not been deleted.
 	ArchivedAt    *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=archived_at,json=archivedAt,proto3,oneof" json:"archived_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -280,7 +764,7 @@ type MonitorIncident struct {
 
 func (x *MonitorIncident) Reset() {
 	*x = MonitorIncident{}
-	mi := &file_chalk_server_v2_incident_proto_msgTypes[6]
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -292,7 +776,7 @@ func (x *MonitorIncident) String() string {
 func (*MonitorIncident) ProtoMessage() {}
 
 func (x *MonitorIncident) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v2_incident_proto_msgTypes[6]
+	mi := &file_chalk_server_v2_incident_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -305,7 +789,7 @@ func (x *MonitorIncident) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MonitorIncident.ProtoReflect.Descriptor instead.
 func (*MonitorIncident) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v2_incident_proto_rawDescGZIP(), []int{6}
+	return file_chalk_server_v2_incident_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *MonitorIncident) GetId() string {
@@ -418,7 +902,7 @@ func (x *MonitorIncident) GetName() string {
 	return ""
 }
 
-func (x *MonitorIncident) GetSnapshot() *v1.IncidentSnapshot {
+func (x *MonitorIncident) GetSnapshot() *IncidentSnapshot {
 	if x != nil {
 		return x.Snapshot
 	}
@@ -476,14 +960,60 @@ var File_chalk_server_v2_incident_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v2_incident_proto_rawDesc = "" +
 	"\n" +
-	"\x1echalk/server/v2/incident.proto\x12\x0fchalk.server.v2\x1a\x1echalk/server/v1/incident.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"L\n" +
+	"\x1echalk/server/v2/incident.proto\x12\x0fchalk.server.v2\x1a\x1achalk/chart/v3/chart.proto\x1a\x1fchalk/kubernetes/v1/nodes.proto\x1a\x1echalk/kubernetes/v1/pods.proto\x1a\x1echalk/server/v1/incident.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"L\n" +
 	"\x12MetricIncidentBody\x126\n" +
-	"\x06groups\x18\x01 \x03(\v2\x1e.chalk.server.v1.IncidentGroupR\x06groups\"\x19\n" +
-	"\x17HealthcheckIncidentBody\"\x12\n" +
+	"\x06groups\x18\x01 \x03(\v2\x1e.chalk.server.v1.IncidentGroupR\x06groups\"\xaa\x01\n" +
+	"\x17HealthcheckIncidentBody\x12R\n" +
+	"\bmetadata\x18\x01 \x03(\v26.chalk.server.v2.HealthcheckIncidentBody.MetadataEntryR\bmetadata\x1a;\n" +
+	"\rMetadataEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x12\n" +
 	"\x10LogsIncidentBody\"\x18\n" +
-	"\x16SqlBadRowsIncidentBody\"\x18\n" +
-	"\x16DataSourceIncidentBody\"\x1a\n" +
-	"\x18FeatureDriftIncidentBody\"\x87\b\n" +
+	"\x16SqlBadRowsIncidentBody\"n\n" +
+	"\x16DataSourceIncidentBody\x12\x1d\n" +
+	"\asummary\x18\x01 \x01(\tH\x00R\asummary\x88\x01\x01\x12)\n" +
+	"\x10failing_findings\x18\x02 \x03(\tR\x0ffailingFindingsB\n" +
+	"\n" +
+	"\b_summary\"c\n" +
+	"\x14FeatureDriftCdfPoint\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\x01R\x05value\x125\n" +
+	"\x16cumulative_probability\x18\x02 \x01(\x01R\x15cumulativeProbability\"\xef\x03\n" +
+	"\x18FeatureDriftIncidentBody\x12(\n" +
+	"\rfailing_value\x18\x01 \x01(\x01H\x00R\ffailingValue\x88\x01\x01\x12H\n" +
+	"\fobserved_cdf\x18\x02 \x03(\v2%.chalk.server.v2.FeatureDriftCdfPointR\vobservedCdf\x12\x1c\n" +
+	"\ap_value\x18\x03 \x01(\x01H\x01R\x06pValue\x88\x01\x01\x12H\n" +
+	"\fbaseline_cdf\x18\x04 \x03(\v2%.chalk.server.v2.FeatureDriftCdfPointR\vbaselineCdf\x123\n" +
+	"\x13window_sample_count\x18\x05 \x01(\x03H\x02R\x11windowSampleCount\x88\x01\x01\x127\n" +
+	"\x15baseline_sample_count\x18\x06 \x01(\x03H\x03R\x13baselineSampleCount\x88\x01\x01\x129\n" +
+	"\tcdf_chart\x18\a \x01(\v2\x1c.chalk.chart.v3.TabularChartR\bcdfChartB\x10\n" +
+	"\x0e_failing_valueB\n" +
+	"\n" +
+	"\b_p_valueB\x16\n" +
+	"\x14_window_sample_countB\x18\n" +
+	"\x16_baseline_sample_count\"\xfd\x04\n" +
+	"\x10IncidentSnapshot\x12L\n" +
+	"\x0emetric_monitor\x18\x01 \x01(\v2#.chalk.server.v2.MetricIncidentBodyH\x00R\rmetricMonitor\x12[\n" +
+	"\x13healthcheck_monitor\x18\x05 \x01(\v2(.chalk.server.v2.HealthcheckIncidentBodyH\x00R\x12healthcheckMonitor\x12Y\n" +
+	"\x13data_source_monitor\x18\x06 \x01(\v2'.chalk.server.v2.DataSourceIncidentBodyH\x00R\x11dataSourceMonitor\x12_\n" +
+	"\x15feature_drift_monitor\x18\a \x01(\v2).chalk.server.v2.FeatureDriftIncidentBodyH\x00R\x13featureDriftMonitor\x125\n" +
+	"\x14active_deployment_id\x18\x02 \x01(\tH\x01R\x12activeDeploymentId\x88\x01\x01\x12X\n" +
+	"\x10cluster_snapshot\x18\x03 \x01(\v2(.chalk.server.v2.IncidentClusterSnapshotH\x02R\x0fclusterSnapshot\x88\x01\x01\x12;\n" +
+	"\x05items\x18\x04 \x03(\v2%.chalk.server.v2.IncidentSnapshotItemR\x05itemsB\x06\n" +
+	"\x04bodyB\x17\n" +
+	"\x15_active_deployment_idB\x13\n" +
+	"\x11_cluster_snapshot\"\x84\x01\n" +
+	"\x14IncidentSnapshotItem\x12d\n" +
+	"\x11external_function\x18\x01 \x01(\v25.chalk.server.v2.IncidentExternalFunctionSnapshotItemH\x00R\x10externalFunctionB\x06\n" +
+	"\x04item\"j\n" +
+	"$IncidentExternalFunctionSnapshotItem\x12\x1d\n" +
+	"\n" +
+	"version_id\x18\x01 \x01(\tR\tversionId\x12#\n" +
+	"\rfunction_name\x18\x02 \x01(\tR\ffunctionName\"\xb3\x01\n" +
+	"\x17IncidentClusterSnapshot\x12=\n" +
+	"\x05nodes\x18\x01 \x03(\v2'.chalk.kubernetes.v1.KubernetesNodeDataR\x05nodes\x12:\n" +
+	"\x04pods\x18\x02 \x03(\v2&.chalk.kubernetes.v1.KubernetesPodDataR\x04pods\x12\x1d\n" +
+	"\n" +
+	"total_pods\x18\x03 \x01(\x05R\ttotalPods\"\x87\b\n" +
 	"\x0fMonitorIncident\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -502,7 +1032,7 @@ const file_chalk_server_v2_incident_proto_rawDesc = "" +
 	"\x14data_source_incident\x18\v \x01(\v2'.chalk.server.v2.DataSourceIncidentBodyH\x00R\x12dataSourceIncident\x12a\n" +
 	"\x16feature_drift_incident\x18\x0f \x01(\v2).chalk.server.v2.FeatureDriftIncidentBodyH\x00R\x14featureDriftIncident\x12\x17\n" +
 	"\x04name\x18\f \x01(\tH\x02R\x04name\x88\x01\x01\x12=\n" +
-	"\bsnapshot\x18\r \x01(\v2!.chalk.server.v1.IncidentSnapshotR\bsnapshot\x12@\n" +
+	"\bsnapshot\x18\r \x01(\v2!.chalk.server.v2.IncidentSnapshotR\bsnapshot\x12@\n" +
 	"\varchived_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampH\x03R\n" +
 	"archivedAt\x88\x01\x01B\x0f\n" +
 	"\rincident_bodyB\f\n" +
@@ -524,38 +1054,59 @@ func file_chalk_server_v2_incident_proto_rawDescGZIP() []byte {
 	return file_chalk_server_v2_incident_proto_rawDescData
 }
 
-var file_chalk_server_v2_incident_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_chalk_server_v2_incident_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_chalk_server_v2_incident_proto_goTypes = []any{
-	(*MetricIncidentBody)(nil),       // 0: chalk.server.v2.MetricIncidentBody
-	(*HealthcheckIncidentBody)(nil),  // 1: chalk.server.v2.HealthcheckIncidentBody
-	(*LogsIncidentBody)(nil),         // 2: chalk.server.v2.LogsIncidentBody
-	(*SqlBadRowsIncidentBody)(nil),   // 3: chalk.server.v2.SqlBadRowsIncidentBody
-	(*DataSourceIncidentBody)(nil),   // 4: chalk.server.v2.DataSourceIncidentBody
-	(*FeatureDriftIncidentBody)(nil), // 5: chalk.server.v2.FeatureDriftIncidentBody
-	(*MonitorIncident)(nil),          // 6: chalk.server.v2.MonitorIncident
-	(*v1.IncidentGroup)(nil),         // 7: chalk.server.v1.IncidentGroup
-	(*timestamppb.Timestamp)(nil),    // 8: google.protobuf.Timestamp
-	(*v1.IncidentLinkedEntity)(nil),  // 9: chalk.server.v1.IncidentLinkedEntity
-	(*v1.IncidentSnapshot)(nil),      // 10: chalk.server.v1.IncidentSnapshot
+	(*MetricIncidentBody)(nil),                   // 0: chalk.server.v2.MetricIncidentBody
+	(*HealthcheckIncidentBody)(nil),              // 1: chalk.server.v2.HealthcheckIncidentBody
+	(*LogsIncidentBody)(nil),                     // 2: chalk.server.v2.LogsIncidentBody
+	(*SqlBadRowsIncidentBody)(nil),               // 3: chalk.server.v2.SqlBadRowsIncidentBody
+	(*DataSourceIncidentBody)(nil),               // 4: chalk.server.v2.DataSourceIncidentBody
+	(*FeatureDriftCdfPoint)(nil),                 // 5: chalk.server.v2.FeatureDriftCdfPoint
+	(*FeatureDriftIncidentBody)(nil),             // 6: chalk.server.v2.FeatureDriftIncidentBody
+	(*IncidentSnapshot)(nil),                     // 7: chalk.server.v2.IncidentSnapshot
+	(*IncidentSnapshotItem)(nil),                 // 8: chalk.server.v2.IncidentSnapshotItem
+	(*IncidentExternalFunctionSnapshotItem)(nil), // 9: chalk.server.v2.IncidentExternalFunctionSnapshotItem
+	(*IncidentClusterSnapshot)(nil),              // 10: chalk.server.v2.IncidentClusterSnapshot
+	(*MonitorIncident)(nil),                      // 11: chalk.server.v2.MonitorIncident
+	nil,                                          // 12: chalk.server.v2.HealthcheckIncidentBody.MetadataEntry
+	(*v1.IncidentGroup)(nil),                     // 13: chalk.server.v1.IncidentGroup
+	(*v3.TabularChart)(nil),                      // 14: chalk.chart.v3.TabularChart
+	(*v11.KubernetesNodeData)(nil),               // 15: chalk.kubernetes.v1.KubernetesNodeData
+	(*v11.KubernetesPodData)(nil),                // 16: chalk.kubernetes.v1.KubernetesPodData
+	(*timestamppb.Timestamp)(nil),                // 17: google.protobuf.Timestamp
+	(*v1.IncidentLinkedEntity)(nil),              // 18: chalk.server.v1.IncidentLinkedEntity
 }
 var file_chalk_server_v2_incident_proto_depIdxs = []int32{
-	7,  // 0: chalk.server.v2.MetricIncidentBody.groups:type_name -> chalk.server.v1.IncidentGroup
-	8,  // 1: chalk.server.v2.MonitorIncident.started_at:type_name -> google.protobuf.Timestamp
-	8,  // 2: chalk.server.v2.MonitorIncident.closed_at:type_name -> google.protobuf.Timestamp
-	9,  // 3: chalk.server.v2.MonitorIncident.linked_entities:type_name -> chalk.server.v1.IncidentLinkedEntity
-	0,  // 4: chalk.server.v2.MonitorIncident.metric_incident:type_name -> chalk.server.v2.MetricIncidentBody
-	1,  // 5: chalk.server.v2.MonitorIncident.health_incident:type_name -> chalk.server.v2.HealthcheckIncidentBody
-	2,  // 6: chalk.server.v2.MonitorIncident.logs_incident:type_name -> chalk.server.v2.LogsIncidentBody
-	3,  // 7: chalk.server.v2.MonitorIncident.sql_bad_rows_incident:type_name -> chalk.server.v2.SqlBadRowsIncidentBody
-	4,  // 8: chalk.server.v2.MonitorIncident.data_source_incident:type_name -> chalk.server.v2.DataSourceIncidentBody
-	5,  // 9: chalk.server.v2.MonitorIncident.feature_drift_incident:type_name -> chalk.server.v2.FeatureDriftIncidentBody
-	10, // 10: chalk.server.v2.MonitorIncident.snapshot:type_name -> chalk.server.v1.IncidentSnapshot
-	8,  // 11: chalk.server.v2.MonitorIncident.archived_at:type_name -> google.protobuf.Timestamp
-	12, // [12:12] is the sub-list for method output_type
-	12, // [12:12] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	13, // 0: chalk.server.v2.MetricIncidentBody.groups:type_name -> chalk.server.v1.IncidentGroup
+	12, // 1: chalk.server.v2.HealthcheckIncidentBody.metadata:type_name -> chalk.server.v2.HealthcheckIncidentBody.MetadataEntry
+	5,  // 2: chalk.server.v2.FeatureDriftIncidentBody.observed_cdf:type_name -> chalk.server.v2.FeatureDriftCdfPoint
+	5,  // 3: chalk.server.v2.FeatureDriftIncidentBody.baseline_cdf:type_name -> chalk.server.v2.FeatureDriftCdfPoint
+	14, // 4: chalk.server.v2.FeatureDriftIncidentBody.cdf_chart:type_name -> chalk.chart.v3.TabularChart
+	0,  // 5: chalk.server.v2.IncidentSnapshot.metric_monitor:type_name -> chalk.server.v2.MetricIncidentBody
+	1,  // 6: chalk.server.v2.IncidentSnapshot.healthcheck_monitor:type_name -> chalk.server.v2.HealthcheckIncidentBody
+	4,  // 7: chalk.server.v2.IncidentSnapshot.data_source_monitor:type_name -> chalk.server.v2.DataSourceIncidentBody
+	6,  // 8: chalk.server.v2.IncidentSnapshot.feature_drift_monitor:type_name -> chalk.server.v2.FeatureDriftIncidentBody
+	10, // 9: chalk.server.v2.IncidentSnapshot.cluster_snapshot:type_name -> chalk.server.v2.IncidentClusterSnapshot
+	8,  // 10: chalk.server.v2.IncidentSnapshot.items:type_name -> chalk.server.v2.IncidentSnapshotItem
+	9,  // 11: chalk.server.v2.IncidentSnapshotItem.external_function:type_name -> chalk.server.v2.IncidentExternalFunctionSnapshotItem
+	15, // 12: chalk.server.v2.IncidentClusterSnapshot.nodes:type_name -> chalk.kubernetes.v1.KubernetesNodeData
+	16, // 13: chalk.server.v2.IncidentClusterSnapshot.pods:type_name -> chalk.kubernetes.v1.KubernetesPodData
+	17, // 14: chalk.server.v2.MonitorIncident.started_at:type_name -> google.protobuf.Timestamp
+	17, // 15: chalk.server.v2.MonitorIncident.closed_at:type_name -> google.protobuf.Timestamp
+	18, // 16: chalk.server.v2.MonitorIncident.linked_entities:type_name -> chalk.server.v1.IncidentLinkedEntity
+	0,  // 17: chalk.server.v2.MonitorIncident.metric_incident:type_name -> chalk.server.v2.MetricIncidentBody
+	1,  // 18: chalk.server.v2.MonitorIncident.health_incident:type_name -> chalk.server.v2.HealthcheckIncidentBody
+	2,  // 19: chalk.server.v2.MonitorIncident.logs_incident:type_name -> chalk.server.v2.LogsIncidentBody
+	3,  // 20: chalk.server.v2.MonitorIncident.sql_bad_rows_incident:type_name -> chalk.server.v2.SqlBadRowsIncidentBody
+	4,  // 21: chalk.server.v2.MonitorIncident.data_source_incident:type_name -> chalk.server.v2.DataSourceIncidentBody
+	6,  // 22: chalk.server.v2.MonitorIncident.feature_drift_incident:type_name -> chalk.server.v2.FeatureDriftIncidentBody
+	7,  // 23: chalk.server.v2.MonitorIncident.snapshot:type_name -> chalk.server.v2.IncidentSnapshot
+	17, // 24: chalk.server.v2.MonitorIncident.archived_at:type_name -> google.protobuf.Timestamp
+	25, // [25:25] is the sub-list for method output_type
+	25, // [25:25] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v2_incident_proto_init() }
@@ -563,7 +1114,18 @@ func file_chalk_server_v2_incident_proto_init() {
 	if File_chalk_server_v2_incident_proto != nil {
 		return
 	}
-	file_chalk_server_v2_incident_proto_msgTypes[6].OneofWrappers = []any{
+	file_chalk_server_v2_incident_proto_msgTypes[4].OneofWrappers = []any{}
+	file_chalk_server_v2_incident_proto_msgTypes[6].OneofWrappers = []any{}
+	file_chalk_server_v2_incident_proto_msgTypes[7].OneofWrappers = []any{
+		(*IncidentSnapshot_MetricMonitor)(nil),
+		(*IncidentSnapshot_HealthcheckMonitor)(nil),
+		(*IncidentSnapshot_DataSourceMonitor)(nil),
+		(*IncidentSnapshot_FeatureDriftMonitor)(nil),
+	}
+	file_chalk_server_v2_incident_proto_msgTypes[8].OneofWrappers = []any{
+		(*IncidentSnapshotItem_ExternalFunction)(nil),
+	}
+	file_chalk_server_v2_incident_proto_msgTypes[11].OneofWrappers = []any{
 		(*MonitorIncident_MetricIncident)(nil),
 		(*MonitorIncident_HealthIncident)(nil),
 		(*MonitorIncident_LogsIncident)(nil),
@@ -577,7 +1139,7 @@ func file_chalk_server_v2_incident_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v2_incident_proto_rawDesc), len(file_chalk_server_v2_incident_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

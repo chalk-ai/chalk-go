@@ -140,6 +140,7 @@ type RateLimitPolicy struct {
 	Models        []string               `protobuf:"bytes,8,rep,name=models,proto3" json:"models,omitempty"`
 	Enabled       bool                   `protobuf:"varint,9,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	ArchivedBy    *string                `protobuf:"bytes,11,opt,name=archived_by,json=archivedBy,proto3,oneof" json:"archived_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -242,6 +243,13 @@ func (x *RateLimitPolicy) GetCreatedAt() *timestamppb.Timestamp {
 		return x.CreatedAt
 	}
 	return nil
+}
+
+func (x *RateLimitPolicy) GetArchivedBy() string {
+	if x != nil && x.ArchivedBy != nil {
+		return *x.ArchivedBy
+	}
+	return ""
 }
 
 type CreateRateLimitRequest struct {
@@ -878,7 +886,7 @@ const file_chalk_router_v1_rate_limit_proto_rawDesc = "" +
 	"\f_token_burstB\x16\n" +
 	"\x14_concurrent_requestsB\n" +
 	"\n" +
-	"\b_enabled\"\xf1\x02\n" +
+	"\b_enabled\"\xa7\x03\n" +
 	"\x0fRateLimitPolicy\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05scope\x18\x02 \x01(\tR\x05scope\x12\x19\n" +
@@ -894,9 +902,12 @@ const file_chalk_router_v1_rate_limit_proto_rawDesc = "" +
 	"\aenabled\x18\t \x01(\bR\aenabled\x129\n" +
 	"\n" +
 	"created_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAtB\x0e\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12$\n" +
+	"\varchived_by\x18\v \x01(\tH\x02R\n" +
+	"archivedBy\x88\x01\x01B\x0e\n" +
 	"\f_burst_valueB\x10\n" +
-	"\x0e_connection_id\"\xbe\x02\n" +
+	"\x0e_connection_idB\x0e\n" +
+	"\f_archived_by\"\xbe\x02\n" +
 	"\x16CreateRateLimitRequest\x12\x14\n" +
 	"\x05scope\x18\x01 \x01(\tR\x05scope\x12\x19\n" +
 	"\bscope_id\x18\x02 \x01(\tR\ascopeId\x12\x1d\n" +
@@ -955,16 +966,14 @@ const file_chalk_router_v1_rate_limit_proto_rawDesc = "" +
 	"\x16DeleteRateLimitRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\")\n" +
 	"\x17DeleteRateLimitResponse\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id2\xf4\x04\n" +
-	"\x10RateLimitService\x12\xa9\x01\n" +
-	"\x0fCreateRateLimit\x12'.chalk.router.v1.CreateRateLimitRequest\x1a(.chalk.router.v1.CreateRateLimitResponse\"C\x80}L\x92}\x01\x02\x92\xd3\x0e8\n" +
-	"\x0erouter_enabled\x12&Enables LLM Gateway access management.\x12m\n" +
-	"\x0eListRateLimits\x12&.chalk.router.v1.ListRateLimitsRequest\x1a'.chalk.router.v1.ListRateLimitsResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12m\n" +
-	"\x0fUpdateRateLimit\x12'.chalk.router.v1.UpdateRateLimitRequest\x1a(.chalk.router.v1.UpdateRateLimitResponse\"\a\x80}L\x92}\x01\x02\x12g\n" +
-	"\fGetRateLimit\x12$.chalk.router.v1.GetRateLimitRequest\x1a%.chalk.router.v1.GetRateLimitResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12m\n" +
-	"\x0fDeleteRateLimit\x12'.chalk.router.v1.DeleteRateLimitRequest\x1a(.chalk.router.v1.DeleteRateLimitResponse\"\a\x80}L\x92}\x01\x02B\xbe\x01\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id2\xe0\x04\n" +
+	"\x10RateLimitService\x12\xa5\x01\n" +
+	"\x0fCreateRateLimit\x12'.chalk.router.v1.CreateRateLimitRequest\x1a(.chalk.router.v1.CreateRateLimitResponse\"?\x80}L\x92\xd3\x0e8\n" +
+	"\x0erouter_enabled\x12&Enables LLM Gateway access management.\x12i\n" +
+	"\x0eListRateLimits\x12&.chalk.router.v1.ListRateLimitsRequest\x1a'.chalk.router.v1.ListRateLimitsResponse\"\x06\x80}K\x90\x02\x01\x12i\n" +
+	"\x0fUpdateRateLimit\x12'.chalk.router.v1.UpdateRateLimitRequest\x1a(.chalk.router.v1.UpdateRateLimitResponse\"\x03\x80}L\x12c\n" +
+	"\fGetRateLimit\x12$.chalk.router.v1.GetRateLimitRequest\x1a%.chalk.router.v1.GetRateLimitResponse\"\x06\x80}K\x90\x02\x01\x12i\n" +
+	"\x0fDeleteRateLimit\x12'.chalk.router.v1.DeleteRateLimitRequest\x1a(.chalk.router.v1.DeleteRateLimitResponse\"\x03\x80}LB\xbe\x01\n" +
 	"\x13com.chalk.router.v1B\x0eRateLimitProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/router/v1;routerv1\xa2\x02\x03CRX\xaa\x02\x0fChalk.Router.V1\xca\x02\x0fChalk\\Router\\V1\xe2\x02\x1bChalk\\Router\\V1\\GPBMetadata\xea\x02\x11Chalk::Router::V1b\x06proto3"
 
 var (

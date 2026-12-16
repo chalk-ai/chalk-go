@@ -72,9 +72,33 @@ func (AuditLevel) EnumDescriptor() ([]byte, []int) {
 }
 
 type AuditOptions struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Level         AuditLevel             `protobuf:"varint,1,opt,name=level,proto3,enum=chalk.auth.v1.AuditLevel" json:"level,omitempty"`
-	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Level       AuditLevel             `protobuf:"varint,1,opt,name=level,proto3,enum=chalk.auth.v1.AuditLevel" json:"level,omitempty"`
+	Description string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	// Emit an INFO audit log with the redacted audit bodies. Defaults to database storage.
+	LogOnly bool `protobuf:"varint,3,opt,name=log_only,json=logOnly,proto3" json:"log_only,omitempty"`
+	// Optional boolean CEL expression evaluated after the audit level check.
+	// Only these three variables are available:
+	//
+	//	request  - the RPC's typed protobuf input, including on failure.
+	//	response - the RPC's typed protobuf output on success, null on failure.
+	//	failed   - true if the handler returned an error, false otherwise.
+	//
+	// Use proto field names (snake_case), standard CEL operators, functions
+	// and macros such as has(), exists() and all(). There are no custom
+	// functions or bindings for headers, caller identity, error details or status.
+	// Evaluation sees the original messages before redaction. Sensitive fields
+	// are still removed from logged bodies.
+	//
+	// For GetToken, "!failed && has(response.impersonated_team_id)" selects
+	// successful impersonations. "failed || has(response.impersonated_team_id)"
+	// also keeps all failures. Both guard against reading a missing response.
+	//
+	// False skips both logging and storage. True or an empty condition keeps
+	// the event subject to log_only. Invalid expressions prevent server startup.
+	// Evaluation errors emit a diagnostic and keep the event without changing
+	// the RPC result.
+	Condition     string `protobuf:"bytes,4,opt,name=condition,proto3" json:"condition,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -123,6 +147,20 @@ func (x *AuditOptions) GetDescription() string {
 	return ""
 }
 
+func (x *AuditOptions) GetLogOnly() bool {
+	if x != nil {
+		return x.LogOnly
+	}
+	return false
+}
+
+func (x *AuditOptions) GetCondition() string {
+	if x != nil {
+		return x.Condition
+	}
+	return ""
+}
+
 var file_chalk_auth_v1_audit_proto_extTypes = []protoimpl.ExtensionInfo{
 	{
 		ExtendedType:  (*descriptorpb.MethodOptions)(nil),
@@ -144,10 +182,12 @@ var File_chalk_auth_v1_audit_proto protoreflect.FileDescriptor
 
 const file_chalk_auth_v1_audit_proto_rawDesc = "" +
 	"\n" +
-	"\x19chalk/auth/v1/audit.proto\x12\rchalk.auth.v1\x1a google/protobuf/descriptor.proto\"a\n" +
+	"\x19chalk/auth/v1/audit.proto\x12\rchalk.auth.v1\x1a google/protobuf/descriptor.proto\"\x9a\x01\n" +
 	"\fAuditOptions\x12/\n" +
 	"\x05level\x18\x01 \x01(\x0e2\x19.chalk.auth.v1.AuditLevelR\x05level\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription*V\n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x19\n" +
+	"\blog_only\x18\x03 \x01(\bR\alogOnly\x12\x1c\n" +
+	"\tcondition\x18\x04 \x01(\tR\tcondition*V\n" +
 	"\n" +
 	"AuditLevel\x12\x1b\n" +
 	"\x17AUDIT_LEVEL_UNSPECIFIED\x10\x00\x12\x16\n" +

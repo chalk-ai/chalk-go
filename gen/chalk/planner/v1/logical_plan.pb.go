@@ -64,9 +64,10 @@ const (
 	LogicalTableNodeType_LOGICAL_TABLE_NODE_TYPE_UNLOADED_SNOWFLAKE_SCAN LogicalTableNodeType = 32
 	LogicalTableNodeType_LOGICAL_TABLE_NODE_TYPE_RECURSIVE_CTE           LogicalTableNodeType = 33
 	LogicalTableNodeType_LOGICAL_TABLE_NODE_TYPE_WORKING_TABLE           LogicalTableNodeType = 34
-	LogicalTableNodeType_LOGICAL_TABLE_NODE_TYPE_MEMO_GROUP_REF          LogicalTableNodeType = 35
-	LogicalTableNodeType_LOGICAL_TABLE_NODE_TYPE_ICEBERG_DEFERRED_SCAN   LogicalTableNodeType = 36
-	LogicalTableNodeType_LOGICAL_TABLE_NODE_TYPE_TORCH_INFERENCE         LogicalTableNodeType = 37
+	// Keep this value stable for serialized plans.
+	LogicalTableNodeType_LOGICAL_TABLE_NODE_TYPE_MEMO_GROUP_REF        LogicalTableNodeType = 35
+	LogicalTableNodeType_LOGICAL_TABLE_NODE_TYPE_ICEBERG_DEFERRED_SCAN LogicalTableNodeType = 36
+	LogicalTableNodeType_LOGICAL_TABLE_NODE_TYPE_TORCH_INFERENCE       LogicalTableNodeType = 37
 )
 
 // Enum value maps for LogicalTableNodeType.

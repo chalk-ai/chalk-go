@@ -362,6 +362,95 @@ func (x *StreamingLoggerConfig) GetSamplePctSuccess() float64 {
 	return 0
 }
 
+// A SQL streaming pipeline (`CREATE STREAMING PIPELINE`) to run on a batch of messages.
+//
+// The request's `input_data` is the table a stream resolver receives. The engine presents it
+// to the SELECT as `chalk.streams.<source>`, with `stream_query`'s columns: `key` and `value`
+// from the message key and data, `timestamp` from the publish timestamp, `partition` and
+// `offset` from a Kafka message id (`"{partition}:{offset}"`), and `topic` from this message.
+//
+// The response's `output_data` holds the SELECT's columns plus `__chalk_message_id__` (utf8),
+// the id of the message each row came from. `row_statuses[i]` is SUCCESS for a message with at
+// least one output row, PARSE_SKIPPED for one the SELECT filtered out, and FAILED for one
+// whose row failed to evaluate.
+type SqlStreamingPipeline struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// The definition's version. The engine caches the compiled SELECT per (id, version).
+	Version   int64  `protobuf:"varint,2,opt,name=version,proto3" json:"version,omitempty"`
+	SelectSql string `protobuf:"bytes,3,opt,name=select_sql,json=selectSql,proto3" json:"select_sql,omitempty"`
+	Source    string `protobuf:"bytes,4,opt,name=source,proto3" json:"source,omitempty"`
+	// The topic the batch was read from.
+	Topic         string `protobuf:"bytes,5,opt,name=topic,proto3" json:"topic,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SqlStreamingPipeline) Reset() {
+	*x = SqlStreamingPipeline{}
+	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SqlStreamingPipeline) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SqlStreamingPipeline) ProtoMessage() {}
+
+func (x *SqlStreamingPipeline) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SqlStreamingPipeline.ProtoReflect.Descriptor instead.
+func (*SqlStreamingPipeline) Descriptor() ([]byte, []int) {
+	return file_chalk_streaming_v1_simple_streaming_service_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SqlStreamingPipeline) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SqlStreamingPipeline) GetVersion() int64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *SqlStreamingPipeline) GetSelectSql() string {
+	if x != nil {
+		return x.SelectSql
+	}
+	return ""
+}
+
+func (x *SqlStreamingPipeline) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *SqlStreamingPipeline) GetTopic() string {
+	if x != nil {
+		return x.Topic
+	}
+	return ""
+}
+
 type SimpleStreamingUnaryInvokeRequest struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	StreamingResolverFqn string                 `protobuf:"bytes,1,opt,name=streaming_resolver_fqn,json=streamingResolverFqn,proto3" json:"streaming_resolver_fqn,omitempty"`
@@ -382,14 +471,18 @@ type SimpleStreamingUnaryInvokeRequest struct {
 	// Per-resolver logger configuration overrides from the streaming_debug_mode DB table.
 	// When present, these sample rates override the global env var defaults for this resolver.
 	// When absent, the C++ logger uses its env var configuration.
-	LoggerConfig  *StreamingLoggerConfig `protobuf:"bytes,5,opt,name=logger_config,json=loggerConfig,proto3,oneof" json:"logger_config,omitempty"`
+	LoggerConfig *StreamingLoggerConfig `protobuf:"bytes,5,opt,name=logger_config,json=loggerConfig,proto3,oneof" json:"logger_config,omitempty"`
+	// When set, the engine runs this pipeline's SELECT over the batch in place of a stream
+	// resolver and returns its rows in `output_data`. Nothing is persisted to the online or
+	// offline store, and `streaming_resolver_fqn` only labels logs and metrics.
+	SqlPipeline   *SqlStreamingPipeline `protobuf:"bytes,6,opt,name=sql_pipeline,json=sqlPipeline,proto3,oneof" json:"sql_pipeline,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SimpleStreamingUnaryInvokeRequest) Reset() {
 	*x = SimpleStreamingUnaryInvokeRequest{}
-	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[2]
+	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -401,7 +494,7 @@ func (x *SimpleStreamingUnaryInvokeRequest) String() string {
 func (*SimpleStreamingUnaryInvokeRequest) ProtoMessage() {}
 
 func (x *SimpleStreamingUnaryInvokeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[2]
+	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -414,7 +507,7 @@ func (x *SimpleStreamingUnaryInvokeRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use SimpleStreamingUnaryInvokeRequest.ProtoReflect.Descriptor instead.
 func (*SimpleStreamingUnaryInvokeRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_streaming_v1_simple_streaming_service_proto_rawDescGZIP(), []int{2}
+	return file_chalk_streaming_v1_simple_streaming_service_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *SimpleStreamingUnaryInvokeRequest) GetStreamingResolverFqn() string {
@@ -452,6 +545,13 @@ func (x *SimpleStreamingUnaryInvokeRequest) GetLoggerConfig() *StreamingLoggerCo
 	return nil
 }
 
+func (x *SimpleStreamingUnaryInvokeRequest) GetSqlPipeline() *SqlStreamingPipeline {
+	if x != nil {
+		return x.SqlPipeline
+	}
+	return nil
+}
+
 type SimpleStreamingUnaryInvokeResponse struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	NumRowsSucceed int64                  `protobuf:"varint,1,opt,name=num_rows_succeed,json=numRowsSucceed,proto3" json:"num_rows_succeed,omitempty"` // The number of rows persisted
@@ -480,7 +580,7 @@ type SimpleStreamingUnaryInvokeResponse struct {
 
 func (x *SimpleStreamingUnaryInvokeResponse) Reset() {
 	*x = SimpleStreamingUnaryInvokeResponse{}
-	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[3]
+	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -492,7 +592,7 @@ func (x *SimpleStreamingUnaryInvokeResponse) String() string {
 func (*SimpleStreamingUnaryInvokeResponse) ProtoMessage() {}
 
 func (x *SimpleStreamingUnaryInvokeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[3]
+	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -505,7 +605,7 @@ func (x *SimpleStreamingUnaryInvokeResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use SimpleStreamingUnaryInvokeResponse.ProtoReflect.Descriptor instead.
 func (*SimpleStreamingUnaryInvokeResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_streaming_v1_simple_streaming_service_proto_rawDescGZIP(), []int{3}
+	return file_chalk_streaming_v1_simple_streaming_service_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *SimpleStreamingUnaryInvokeResponse) GetNumRowsSucceed() int64 {
@@ -581,7 +681,7 @@ type TestStreamingResolverRequest struct {
 
 func (x *TestStreamingResolverRequest) Reset() {
 	*x = TestStreamingResolverRequest{}
-	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[4]
+	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -593,7 +693,7 @@ func (x *TestStreamingResolverRequest) String() string {
 func (*TestStreamingResolverRequest) ProtoMessage() {}
 
 func (x *TestStreamingResolverRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[4]
+	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -606,7 +706,7 @@ func (x *TestStreamingResolverRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TestStreamingResolverRequest.ProtoReflect.Descriptor instead.
 func (*TestStreamingResolverRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_streaming_v1_simple_streaming_service_proto_rawDescGZIP(), []int{4}
+	return file_chalk_streaming_v1_simple_streaming_service_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *TestStreamingResolverRequest) GetResolverFqn() string {
@@ -662,7 +762,7 @@ type TestStreamingResolverResponse struct {
 
 func (x *TestStreamingResolverResponse) Reset() {
 	*x = TestStreamingResolverResponse{}
-	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[5]
+	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -674,7 +774,7 @@ func (x *TestStreamingResolverResponse) String() string {
 func (*TestStreamingResolverResponse) ProtoMessage() {}
 
 func (x *TestStreamingResolverResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[5]
+	mi := &file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -687,7 +787,7 @@ func (x *TestStreamingResolverResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TestStreamingResolverResponse.ProtoReflect.Descriptor instead.
 func (*TestStreamingResolverResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_streaming_v1_simple_streaming_service_proto_rawDescGZIP(), []int{5}
+	return file_chalk_streaming_v1_simple_streaming_service_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *TestStreamingResolverResponse) GetStatus() TestStreamResolverStatus {
@@ -741,17 +841,26 @@ const file_chalk_streaming_v1_simple_streaming_service_proto_rawDesc = "" +
 	"\x13_sample_pct_failureB\x15\n" +
 	"\x13_sample_pct_skippedB\x17\n" +
 	"\x15_aggregate_sample_pctB\x15\n" +
-	"\x13_sample_pct_success\"\xbd\x02\n" +
+	"\x13_sample_pct_success\"\x8d\x01\n" +
+	"\x14SqlStreamingPipeline\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\x03R\aversion\x12\x1d\n" +
+	"\n" +
+	"select_sql\x18\x03 \x01(\tR\tselectSql\x12\x16\n" +
+	"\x06source\x18\x04 \x01(\tR\x06source\x12\x14\n" +
+	"\x05topic\x18\x05 \x01(\tR\x05topic\"\xa0\x03\n" +
 	"!SimpleStreamingUnaryInvokeRequest\x124\n" +
 	"\x16streaming_resolver_fqn\x18\x01 \x01(\tR\x14streamingResolverFqn\x12\x1d\n" +
 	"\n" +
 	"input_data\x18\x02 \x01(\fR\tinputData\x12&\n" +
 	"\foperation_id\x18\x03 \x01(\tH\x00R\voperationId\x88\x01\x01\x12\x19\n" +
 	"\x05debug\x18\x04 \x01(\bH\x01R\x05debug\x88\x01\x01\x12S\n" +
-	"\rlogger_config\x18\x05 \x01(\v2).chalk.streaming.v1.StreamingLoggerConfigH\x02R\floggerConfig\x88\x01\x01B\x0f\n" +
+	"\rlogger_config\x18\x05 \x01(\v2).chalk.streaming.v1.StreamingLoggerConfigH\x02R\floggerConfig\x88\x01\x01\x12P\n" +
+	"\fsql_pipeline\x18\x06 \x01(\v2(.chalk.streaming.v1.SqlStreamingPipelineH\x03R\vsqlPipeline\x88\x01\x01B\x0f\n" +
 	"\r_operation_idB\b\n" +
 	"\x06_debugB\x10\n" +
-	"\x0e_logger_config\"\xb6\x03\n" +
+	"\x0e_logger_configB\x0f\n" +
+	"\r_sql_pipeline\"\xb6\x03\n" +
 	"\"SimpleStreamingUnaryInvokeResponse\x12(\n" +
 	"\x10num_rows_succeed\x18\x01 \x01(\x03R\x0enumRowsSucceed\x12&\n" +
 	"\x0fnum_rows_failed\x18\x02 \x01(\x03R\rnumRowsFailed\x12(\n" +
@@ -816,37 +925,39 @@ func file_chalk_streaming_v1_simple_streaming_service_proto_rawDescGZIP() []byte
 }
 
 var file_chalk_streaming_v1_simple_streaming_service_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_chalk_streaming_v1_simple_streaming_service_proto_goTypes = []any{
 	(ExecutionPhase)(0),                        // 0: chalk.streaming.v1.ExecutionPhase
 	(StreamingMessageStatus)(0),                // 1: chalk.streaming.v1.StreamingMessageStatus
 	(TestStreamResolverStatus)(0),              // 2: chalk.streaming.v1.TestStreamResolverStatus
 	(*StreamingError)(nil),                     // 3: chalk.streaming.v1.StreamingError
 	(*StreamingLoggerConfig)(nil),              // 4: chalk.streaming.v1.StreamingLoggerConfig
-	(*SimpleStreamingUnaryInvokeRequest)(nil),  // 5: chalk.streaming.v1.SimpleStreamingUnaryInvokeRequest
-	(*SimpleStreamingUnaryInvokeResponse)(nil), // 6: chalk.streaming.v1.SimpleStreamingUnaryInvokeResponse
-	(*TestStreamingResolverRequest)(nil),       // 7: chalk.streaming.v1.TestStreamingResolverRequest
-	(*TestStreamingResolverResponse)(nil),      // 8: chalk.streaming.v1.TestStreamingResolverResponse
-	(*v1.ChalkError)(nil),                      // 9: chalk.common.v1.ChalkError
+	(*SqlStreamingPipeline)(nil),               // 5: chalk.streaming.v1.SqlStreamingPipeline
+	(*SimpleStreamingUnaryInvokeRequest)(nil),  // 6: chalk.streaming.v1.SimpleStreamingUnaryInvokeRequest
+	(*SimpleStreamingUnaryInvokeResponse)(nil), // 7: chalk.streaming.v1.SimpleStreamingUnaryInvokeResponse
+	(*TestStreamingResolverRequest)(nil),       // 8: chalk.streaming.v1.TestStreamingResolverRequest
+	(*TestStreamingResolverResponse)(nil),      // 9: chalk.streaming.v1.TestStreamingResolverResponse
+	(*v1.ChalkError)(nil),                      // 10: chalk.common.v1.ChalkError
 }
 var file_chalk_streaming_v1_simple_streaming_service_proto_depIdxs = []int32{
-	9,  // 0: chalk.streaming.v1.StreamingError.error:type_name -> chalk.common.v1.ChalkError
+	10, // 0: chalk.streaming.v1.StreamingError.error:type_name -> chalk.common.v1.ChalkError
 	0,  // 1: chalk.streaming.v1.StreamingError.phase:type_name -> chalk.streaming.v1.ExecutionPhase
 	4,  // 2: chalk.streaming.v1.SimpleStreamingUnaryInvokeRequest.logger_config:type_name -> chalk.streaming.v1.StreamingLoggerConfig
-	9,  // 3: chalk.streaming.v1.SimpleStreamingUnaryInvokeResponse.error:type_name -> chalk.common.v1.ChalkError
-	3,  // 4: chalk.streaming.v1.SimpleStreamingUnaryInvokeResponse.execution_errors:type_name -> chalk.streaming.v1.StreamingError
-	1,  // 5: chalk.streaming.v1.SimpleStreamingUnaryInvokeResponse.row_statuses:type_name -> chalk.streaming.v1.StreamingMessageStatus
-	2,  // 6: chalk.streaming.v1.TestStreamingResolverResponse.status:type_name -> chalk.streaming.v1.TestStreamResolverStatus
-	9,  // 7: chalk.streaming.v1.TestStreamingResolverResponse.errors:type_name -> chalk.common.v1.ChalkError
-	5,  // 8: chalk.streaming.v1.SimpleStreamingService.SimpleStreamingUnaryInvoke:input_type -> chalk.streaming.v1.SimpleStreamingUnaryInvokeRequest
-	7,  // 9: chalk.streaming.v1.SimpleStreamingService.TestStreamingResolver:input_type -> chalk.streaming.v1.TestStreamingResolverRequest
-	6,  // 10: chalk.streaming.v1.SimpleStreamingService.SimpleStreamingUnaryInvoke:output_type -> chalk.streaming.v1.SimpleStreamingUnaryInvokeResponse
-	8,  // 11: chalk.streaming.v1.SimpleStreamingService.TestStreamingResolver:output_type -> chalk.streaming.v1.TestStreamingResolverResponse
-	10, // [10:12] is the sub-list for method output_type
-	8,  // [8:10] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	5,  // 3: chalk.streaming.v1.SimpleStreamingUnaryInvokeRequest.sql_pipeline:type_name -> chalk.streaming.v1.SqlStreamingPipeline
+	10, // 4: chalk.streaming.v1.SimpleStreamingUnaryInvokeResponse.error:type_name -> chalk.common.v1.ChalkError
+	3,  // 5: chalk.streaming.v1.SimpleStreamingUnaryInvokeResponse.execution_errors:type_name -> chalk.streaming.v1.StreamingError
+	1,  // 6: chalk.streaming.v1.SimpleStreamingUnaryInvokeResponse.row_statuses:type_name -> chalk.streaming.v1.StreamingMessageStatus
+	2,  // 7: chalk.streaming.v1.TestStreamingResolverResponse.status:type_name -> chalk.streaming.v1.TestStreamResolverStatus
+	10, // 8: chalk.streaming.v1.TestStreamingResolverResponse.errors:type_name -> chalk.common.v1.ChalkError
+	6,  // 9: chalk.streaming.v1.SimpleStreamingService.SimpleStreamingUnaryInvoke:input_type -> chalk.streaming.v1.SimpleStreamingUnaryInvokeRequest
+	8,  // 10: chalk.streaming.v1.SimpleStreamingService.TestStreamingResolver:input_type -> chalk.streaming.v1.TestStreamingResolverRequest
+	7,  // 11: chalk.streaming.v1.SimpleStreamingService.SimpleStreamingUnaryInvoke:output_type -> chalk.streaming.v1.SimpleStreamingUnaryInvokeResponse
+	9,  // 12: chalk.streaming.v1.SimpleStreamingService.TestStreamingResolver:output_type -> chalk.streaming.v1.TestStreamingResolverResponse
+	11, // [11:13] is the sub-list for method output_type
+	9,  // [9:11] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_chalk_streaming_v1_simple_streaming_service_proto_init() }
@@ -856,17 +967,17 @@ func file_chalk_streaming_v1_simple_streaming_service_proto_init() {
 	}
 	file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[0].OneofWrappers = []any{}
 	file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[1].OneofWrappers = []any{}
-	file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[2].OneofWrappers = []any{}
 	file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[3].OneofWrappers = []any{}
 	file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[4].OneofWrappers = []any{}
 	file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[5].OneofWrappers = []any{}
+	file_chalk_streaming_v1_simple_streaming_service_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_streaming_v1_simple_streaming_service_proto_rawDesc), len(file_chalk_streaming_v1_simple_streaming_service_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

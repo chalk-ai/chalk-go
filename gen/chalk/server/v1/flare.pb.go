@@ -345,7 +345,7 @@ var File_chalk_server_v1_flare_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_flare_proto_rawDesc = "" +
 	"\n" +
-	"\x1bchalk/server/v1/flare.proto\x12\x0fchalk.server.v1\x1a\x1bbuf/validate/validate.proto\x1a chalk/auth/v1/displayagent.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1achalk/utils/v1/large.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x85\x01\n" +
+	"\x1bchalk/server/v1/flare.proto\x12\x0fchalk.server.v1\x1a\x1bbuf/validate/validate.proto\x1a\x19chalk/auth/v1/audit.proto\x1a chalk/auth/v1/displayagent.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1achalk/utils/v1/large.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x85\x01\n" +
 	"\x05Flare\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x121\n" +
 	"\x05agent\x18\x02 \x01(\v2\x1b.chalk.auth.v1.DisplayAgentR\x05agent\x129\n" +
@@ -362,12 +362,12 @@ const file_chalk_server_v1_flare_proto_rawDesc = "" +
 	"\x12UploadFlareRequest\x12\x1e\n" +
 	"\aarchive\x18\x02 \x01(\fB\x04\xe8\xa1'\x01R\aarchive\")\n" +
 	"\x13UploadFlareResponse\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name2\xc3\x02\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name2\xed\x02\n" +
 	"\fFlareService\x12]\n" +
 	"\vUploadFlare\x12#.chalk.server.v1.UploadFlareRequest\x1a$.chalk.server.v1.UploadFlareResponse\"\x03\x80}\x02\x12Z\n" +
 	"\n" +
-	"ListFlares\x12\".chalk.server.v1.ListFlaresRequest\x1a#.chalk.server.v1.ListFlaresResponse\"\x03\x80}\v\x12x\n" +
-	"\x14GetFlareDownloadLink\x12,.chalk.server.v1.GetFlareDownloadLinkRequest\x1a-.chalk.server.v1.GetFlareDownloadLinkResponse\"\x03\x80}\vB\xba\x01\n" +
+	"ListFlares\x12\".chalk.server.v1.ListFlaresRequest\x1a#.chalk.server.v1.ListFlaresResponse\"\x03\x80}\v\x12\xa1\x01\n" +
+	"\x14GetFlareDownloadLink\x12,.chalk.server.v1.GetFlareDownloadLinkRequest\x1a-.chalk.server.v1.GetFlareDownloadLinkResponse\",\x80}\v\x8a\xd3\x0e%\b\x02\x12\x1fRequested a flare download link\x18\x01B\xba\x01\n" +
 	"\x13com.chalk.server.v1B\n" +
 	"FlareProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/server/v1;serverv1\xa2\x02\x03CSX\xaa\x02\x0fChalk.Server.V1\xca\x02\x0fChalk\\Server\\V1\xe2\x02\x1bChalk\\Server\\V1\\GPBMetadata\xea\x02\x11Chalk::Server::V1b\x06proto3"
 

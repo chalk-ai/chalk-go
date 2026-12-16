@@ -48,6 +48,9 @@ const (
 	// SandboxSnapshotServiceDeleteSandboxSnapshotProcedure is the fully-qualified name of the
 	// SandboxSnapshotService's DeleteSandboxSnapshot RPC.
 	SandboxSnapshotServiceDeleteSandboxSnapshotProcedure = "/chalk.sandbox.v2.SandboxSnapshotService/DeleteSandboxSnapshot"
+	// SandboxSnapshotServiceDeleteSandboxSnapshotBlobProcedure is the fully-qualified name of the
+	// SandboxSnapshotService's DeleteSandboxSnapshotBlob RPC.
+	SandboxSnapshotServiceDeleteSandboxSnapshotBlobProcedure = "/chalk.sandbox.v2.SandboxSnapshotService/DeleteSandboxSnapshotBlob"
 	// SandboxSnapshotServiceGetSnapshotStoreCredentialsProcedure is the fully-qualified name of the
 	// SandboxSnapshotService's GetSnapshotStoreCredentials RPC.
 	SandboxSnapshotServiceGetSnapshotStoreCredentialsProcedure = "/chalk.sandbox.v2.SandboxSnapshotService/GetSnapshotStoreCredentials"
@@ -58,10 +61,17 @@ type SandboxSnapshotServiceClient interface {
 	// Additive async entry point. Older servers reject this method as unimplemented
 	// rather than silently ignoring an async option on the synchronous method.
 	StartSandboxSnapshot(context.Context, *connect.Request[v2.StartSandboxSnapshotRequest]) (*connect.Response[v2.StartSandboxSnapshotResponse], error)
+	// Use StartSandboxSnapshot and poll GetSandboxSnapshot for completion.
+	//
+	// Deprecated: do not use.
 	CreateSandboxSnapshot(context.Context, *connect.Request[v2.CreateSandboxSnapshotRequest]) (*connect.Response[v2.CreateSandboxSnapshotResponse], error)
 	GetSandboxSnapshot(context.Context, *connect.Request[v2.GetSandboxSnapshotRequest]) (*connect.Response[v2.GetSandboxSnapshotResponse], error)
 	ListSandboxSnapshots(context.Context, *connect.Request[v2.ListSandboxSnapshotsRequest]) (*connect.Response[v2.ListSandboxSnapshotsResponse], error)
 	DeleteSandboxSnapshot(context.Context, *connect.Request[v2.DeleteSandboxSnapshotRequest]) (*connect.Response[v2.DeleteSandboxSnapshotResponse], error)
+	// Internal RPC served by the dataplane API server. An already-empty prefix
+	// is a successful deletion. The caller must authenticate as the metadata API
+	// server for the snapshot's environment.
+	DeleteSandboxSnapshotBlob(context.Context, *connect.Request[v2.DeleteSandboxSnapshotBlobRequest]) (*connect.Response[v2.DeleteSandboxSnapshotBlobResponse], error)
 	// Served by the dataplane API server for the authenticated environment.
 	GetSnapshotStoreCredentials(context.Context, *connect.Request[v2.GetSnapshotStoreCredentialsRequest]) (*connect.Response[v2.GetSnapshotStoreCredentialsResponse], error)
 }
@@ -107,6 +117,13 @@ func NewSandboxSnapshotServiceClient(httpClient connect.HTTPClient, baseURL stri
 			connect.WithSchema(sandboxSnapshotServiceMethods.ByName("DeleteSandboxSnapshot")),
 			connect.WithClientOptions(opts...),
 		),
+		deleteSandboxSnapshotBlob: connect.NewClient[v2.DeleteSandboxSnapshotBlobRequest, v2.DeleteSandboxSnapshotBlobResponse](
+			httpClient,
+			baseURL+SandboxSnapshotServiceDeleteSandboxSnapshotBlobProcedure,
+			connect.WithSchema(sandboxSnapshotServiceMethods.ByName("DeleteSandboxSnapshotBlob")),
+			connect.WithIdempotency(connect.IdempotencyIdempotent),
+			connect.WithClientOptions(opts...),
+		),
 		getSnapshotStoreCredentials: connect.NewClient[v2.GetSnapshotStoreCredentialsRequest, v2.GetSnapshotStoreCredentialsResponse](
 			httpClient,
 			baseURL+SandboxSnapshotServiceGetSnapshotStoreCredentialsProcedure,
@@ -124,6 +141,7 @@ type sandboxSnapshotServiceClient struct {
 	getSandboxSnapshot          *connect.Client[v2.GetSandboxSnapshotRequest, v2.GetSandboxSnapshotResponse]
 	listSandboxSnapshots        *connect.Client[v2.ListSandboxSnapshotsRequest, v2.ListSandboxSnapshotsResponse]
 	deleteSandboxSnapshot       *connect.Client[v2.DeleteSandboxSnapshotRequest, v2.DeleteSandboxSnapshotResponse]
+	deleteSandboxSnapshotBlob   *connect.Client[v2.DeleteSandboxSnapshotBlobRequest, v2.DeleteSandboxSnapshotBlobResponse]
 	getSnapshotStoreCredentials *connect.Client[v2.GetSnapshotStoreCredentialsRequest, v2.GetSnapshotStoreCredentialsResponse]
 }
 
@@ -133,6 +151,8 @@ func (c *sandboxSnapshotServiceClient) StartSandboxSnapshot(ctx context.Context,
 }
 
 // CreateSandboxSnapshot calls chalk.sandbox.v2.SandboxSnapshotService.CreateSandboxSnapshot.
+//
+// Deprecated: do not use.
 func (c *sandboxSnapshotServiceClient) CreateSandboxSnapshot(ctx context.Context, req *connect.Request[v2.CreateSandboxSnapshotRequest]) (*connect.Response[v2.CreateSandboxSnapshotResponse], error) {
 	return c.createSandboxSnapshot.CallUnary(ctx, req)
 }
@@ -152,6 +172,12 @@ func (c *sandboxSnapshotServiceClient) DeleteSandboxSnapshot(ctx context.Context
 	return c.deleteSandboxSnapshot.CallUnary(ctx, req)
 }
 
+// DeleteSandboxSnapshotBlob calls
+// chalk.sandbox.v2.SandboxSnapshotService.DeleteSandboxSnapshotBlob.
+func (c *sandboxSnapshotServiceClient) DeleteSandboxSnapshotBlob(ctx context.Context, req *connect.Request[v2.DeleteSandboxSnapshotBlobRequest]) (*connect.Response[v2.DeleteSandboxSnapshotBlobResponse], error) {
+	return c.deleteSandboxSnapshotBlob.CallUnary(ctx, req)
+}
+
 // GetSnapshotStoreCredentials calls
 // chalk.sandbox.v2.SandboxSnapshotService.GetSnapshotStoreCredentials.
 func (c *sandboxSnapshotServiceClient) GetSnapshotStoreCredentials(ctx context.Context, req *connect.Request[v2.GetSnapshotStoreCredentialsRequest]) (*connect.Response[v2.GetSnapshotStoreCredentialsResponse], error) {
@@ -164,10 +190,17 @@ type SandboxSnapshotServiceHandler interface {
 	// Additive async entry point. Older servers reject this method as unimplemented
 	// rather than silently ignoring an async option on the synchronous method.
 	StartSandboxSnapshot(context.Context, *connect.Request[v2.StartSandboxSnapshotRequest]) (*connect.Response[v2.StartSandboxSnapshotResponse], error)
+	// Use StartSandboxSnapshot and poll GetSandboxSnapshot for completion.
+	//
+	// Deprecated: do not use.
 	CreateSandboxSnapshot(context.Context, *connect.Request[v2.CreateSandboxSnapshotRequest]) (*connect.Response[v2.CreateSandboxSnapshotResponse], error)
 	GetSandboxSnapshot(context.Context, *connect.Request[v2.GetSandboxSnapshotRequest]) (*connect.Response[v2.GetSandboxSnapshotResponse], error)
 	ListSandboxSnapshots(context.Context, *connect.Request[v2.ListSandboxSnapshotsRequest]) (*connect.Response[v2.ListSandboxSnapshotsResponse], error)
 	DeleteSandboxSnapshot(context.Context, *connect.Request[v2.DeleteSandboxSnapshotRequest]) (*connect.Response[v2.DeleteSandboxSnapshotResponse], error)
+	// Internal RPC served by the dataplane API server. An already-empty prefix
+	// is a successful deletion. The caller must authenticate as the metadata API
+	// server for the snapshot's environment.
+	DeleteSandboxSnapshotBlob(context.Context, *connect.Request[v2.DeleteSandboxSnapshotBlobRequest]) (*connect.Response[v2.DeleteSandboxSnapshotBlobResponse], error)
 	// Served by the dataplane API server for the authenticated environment.
 	GetSnapshotStoreCredentials(context.Context, *connect.Request[v2.GetSnapshotStoreCredentialsRequest]) (*connect.Response[v2.GetSnapshotStoreCredentialsResponse], error)
 }
@@ -209,6 +242,13 @@ func NewSandboxSnapshotServiceHandler(svc SandboxSnapshotServiceHandler, opts ..
 		connect.WithSchema(sandboxSnapshotServiceMethods.ByName("DeleteSandboxSnapshot")),
 		connect.WithHandlerOptions(opts...),
 	)
+	sandboxSnapshotServiceDeleteSandboxSnapshotBlobHandler := connect.NewUnaryHandler(
+		SandboxSnapshotServiceDeleteSandboxSnapshotBlobProcedure,
+		svc.DeleteSandboxSnapshotBlob,
+		connect.WithSchema(sandboxSnapshotServiceMethods.ByName("DeleteSandboxSnapshotBlob")),
+		connect.WithIdempotency(connect.IdempotencyIdempotent),
+		connect.WithHandlerOptions(opts...),
+	)
 	sandboxSnapshotServiceGetSnapshotStoreCredentialsHandler := connect.NewUnaryHandler(
 		SandboxSnapshotServiceGetSnapshotStoreCredentialsProcedure,
 		svc.GetSnapshotStoreCredentials,
@@ -228,6 +268,8 @@ func NewSandboxSnapshotServiceHandler(svc SandboxSnapshotServiceHandler, opts ..
 			sandboxSnapshotServiceListSandboxSnapshotsHandler.ServeHTTP(w, r)
 		case SandboxSnapshotServiceDeleteSandboxSnapshotProcedure:
 			sandboxSnapshotServiceDeleteSandboxSnapshotHandler.ServeHTTP(w, r)
+		case SandboxSnapshotServiceDeleteSandboxSnapshotBlobProcedure:
+			sandboxSnapshotServiceDeleteSandboxSnapshotBlobHandler.ServeHTTP(w, r)
 		case SandboxSnapshotServiceGetSnapshotStoreCredentialsProcedure:
 			sandboxSnapshotServiceGetSnapshotStoreCredentialsHandler.ServeHTTP(w, r)
 		default:
@@ -257,6 +299,10 @@ func (UnimplementedSandboxSnapshotServiceHandler) ListSandboxSnapshots(context.C
 
 func (UnimplementedSandboxSnapshotServiceHandler) DeleteSandboxSnapshot(context.Context, *connect.Request[v2.DeleteSandboxSnapshotRequest]) (*connect.Response[v2.DeleteSandboxSnapshotResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.sandbox.v2.SandboxSnapshotService.DeleteSandboxSnapshot is not implemented"))
+}
+
+func (UnimplementedSandboxSnapshotServiceHandler) DeleteSandboxSnapshotBlob(context.Context, *connect.Request[v2.DeleteSandboxSnapshotBlobRequest]) (*connect.Response[v2.DeleteSandboxSnapshotBlobResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.sandbox.v2.SandboxSnapshotService.DeleteSandboxSnapshotBlob is not implemented"))
 }
 
 func (UnimplementedSandboxSnapshotServiceHandler) GetSnapshotStoreCredentials(context.Context, *connect.Request[v2.GetSnapshotStoreCredentialsRequest]) (*connect.Response[v2.GetSnapshotStoreCredentialsResponse], error) {

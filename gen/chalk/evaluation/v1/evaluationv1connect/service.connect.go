@@ -69,6 +69,9 @@ const (
 	// EvaluationServiceRescoreEvaluationRunProcedure is the fully-qualified name of the
 	// EvaluationService's RescoreEvaluationRun RPC.
 	EvaluationServiceRescoreEvaluationRunProcedure = "/chalk.evaluation.v1.EvaluationService/RescoreEvaluationRun"
+	// EvaluationServiceCancelEvaluationRunProcedure is the fully-qualified name of the
+	// EvaluationService's CancelEvaluationRun RPC.
+	EvaluationServiceCancelEvaluationRunProcedure = "/chalk.evaluation.v1.EvaluationService/CancelEvaluationRun"
 	// EvaluationServiceGetEvaluationRunProcedure is the fully-qualified name of the EvaluationService's
 	// GetEvaluationRun RPC.
 	EvaluationServiceGetEvaluationRunProcedure = "/chalk.evaluation.v1.EvaluationService/GetEvaluationRun"
@@ -90,6 +93,12 @@ const (
 	// EvaluationServiceGetOnlineEvaluatorProcedure is the fully-qualified name of the
 	// EvaluationService's GetOnlineEvaluator RPC.
 	EvaluationServiceGetOnlineEvaluatorProcedure = "/chalk.evaluation.v1.EvaluationService/GetOnlineEvaluator"
+	// EvaluationServiceListOnlineEvaluatorResultsProcedure is the fully-qualified name of the
+	// EvaluationService's ListOnlineEvaluatorResults RPC.
+	EvaluationServiceListOnlineEvaluatorResultsProcedure = "/chalk.evaluation.v1.EvaluationService/ListOnlineEvaluatorResults"
+	// EvaluationServiceGetOnlineEvaluatorScoreTimeSeriesProcedure is the fully-qualified name of the
+	// EvaluationService's GetOnlineEvaluatorScoreTimeSeries RPC.
+	EvaluationServiceGetOnlineEvaluatorScoreTimeSeriesProcedure = "/chalk.evaluation.v1.EvaluationService/GetOnlineEvaluatorScoreTimeSeries"
 	// EvaluationServiceListOnlineEvaluatorsProcedure is the fully-qualified name of the
 	// EvaluationService's ListOnlineEvaluators RPC.
 	EvaluationServiceListOnlineEvaluatorsProcedure = "/chalk.evaluation.v1.EvaluationService/ListOnlineEvaluators"
@@ -123,6 +132,7 @@ type EvaluationServiceClient interface {
 	// values are copied from it when the run had the same scorer over the same
 	// inputs, except on the rows that scorer failed on.
 	RescoreEvaluationRun(context.Context, *connect.Request[v1.RescoreEvaluationRunRequest]) (*connect.Response[v1.RescoreEvaluationRunResponse], error)
+	CancelEvaluationRun(context.Context, *connect.Request[v1.CancelEvaluationRunRequest]) (*connect.Response[v1.CancelEvaluationRunResponse], error)
 	GetEvaluationRun(context.Context, *connect.Request[v1.GetEvaluationRunRequest]) (*connect.Response[v1.GetEvaluationRunResponse], error)
 	ListEvaluationRuns(context.Context, *connect.Request[v1.ListEvaluationRunsRequest]) (*connect.Response[v1.ListEvaluationRunsResponse], error)
 	SetEvaluationRunBaseline(context.Context, *connect.Request[v1.SetEvaluationRunBaselineRequest]) (*connect.Response[v1.SetEvaluationRunBaselineResponse], error)
@@ -130,6 +140,8 @@ type EvaluationServiceClient interface {
 	ArchiveEvaluationRun(context.Context, *connect.Request[v1.ArchiveEvaluationRunRequest]) (*connect.Response[v1.ArchiveEvaluationRunResponse], error)
 	CreateOnlineEvaluator(context.Context, *connect.Request[v1.CreateOnlineEvaluatorRequest]) (*connect.Response[v1.CreateOnlineEvaluatorResponse], error)
 	GetOnlineEvaluator(context.Context, *connect.Request[v1.GetOnlineEvaluatorRequest]) (*connect.Response[v1.GetOnlineEvaluatorResponse], error)
+	ListOnlineEvaluatorResults(context.Context, *connect.Request[v1.ListOnlineEvaluatorResultsRequest]) (*connect.Response[v1.ListOnlineEvaluatorResultsResponse], error)
+	GetOnlineEvaluatorScoreTimeSeries(context.Context, *connect.Request[v1.GetOnlineEvaluatorScoreTimeSeriesRequest]) (*connect.Response[v1.GetOnlineEvaluatorScoreTimeSeriesResponse], error)
 	ListOnlineEvaluators(context.Context, *connect.Request[v1.ListOnlineEvaluatorsRequest]) (*connect.Response[v1.ListOnlineEvaluatorsResponse], error)
 	UpdateOnlineEvaluator(context.Context, *connect.Request[v1.UpdateOnlineEvaluatorRequest]) (*connect.Response[v1.UpdateOnlineEvaluatorResponse], error)
 	DeleteOnlineEvaluator(context.Context, *connect.Request[v1.DeleteOnlineEvaluatorRequest]) (*connect.Response[v1.DeleteOnlineEvaluatorResponse], error)
@@ -225,6 +237,13 @@ func NewEvaluationServiceClient(httpClient connect.HTTPClient, baseURL string, o
 			connect.WithSchema(evaluationServiceMethods.ByName("RescoreEvaluationRun")),
 			connect.WithClientOptions(opts...),
 		),
+		cancelEvaluationRun: connect.NewClient[v1.CancelEvaluationRunRequest, v1.CancelEvaluationRunResponse](
+			httpClient,
+			baseURL+EvaluationServiceCancelEvaluationRunProcedure,
+			connect.WithSchema(evaluationServiceMethods.ByName("CancelEvaluationRun")),
+			connect.WithIdempotency(connect.IdempotencyIdempotent),
+			connect.WithClientOptions(opts...),
+		),
 		getEvaluationRun: connect.NewClient[v1.GetEvaluationRunRequest, v1.GetEvaluationRunResponse](
 			httpClient,
 			baseURL+EvaluationServiceGetEvaluationRunProcedure,
@@ -273,6 +292,20 @@ func NewEvaluationServiceClient(httpClient connect.HTTPClient, baseURL string, o
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		listOnlineEvaluatorResults: connect.NewClient[v1.ListOnlineEvaluatorResultsRequest, v1.ListOnlineEvaluatorResultsResponse](
+			httpClient,
+			baseURL+EvaluationServiceListOnlineEvaluatorResultsProcedure,
+			connect.WithSchema(evaluationServiceMethods.ByName("ListOnlineEvaluatorResults")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
+		getOnlineEvaluatorScoreTimeSeries: connect.NewClient[v1.GetOnlineEvaluatorScoreTimeSeriesRequest, v1.GetOnlineEvaluatorScoreTimeSeriesResponse](
+			httpClient,
+			baseURL+EvaluationServiceGetOnlineEvaluatorScoreTimeSeriesProcedure,
+			connect.WithSchema(evaluationServiceMethods.ByName("GetOnlineEvaluatorScoreTimeSeries")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		listOnlineEvaluators: connect.NewClient[v1.ListOnlineEvaluatorsRequest, v1.ListOnlineEvaluatorsResponse](
 			httpClient,
 			baseURL+EvaluationServiceListOnlineEvaluatorsProcedure,
@@ -298,28 +331,31 @@ func NewEvaluationServiceClient(httpClient connect.HTTPClient, baseURL string, o
 
 // evaluationServiceClient implements EvaluationServiceClient.
 type evaluationServiceClient struct {
-	createEvaluationSuite    *connect.Client[v1.CreateEvaluationSuiteRequest, v1.CreateEvaluationSuiteResponse]
-	updateEvaluationSuite    *connect.Client[v1.UpdateEvaluationSuiteRequest, v1.UpdateEvaluationSuiteResponse]
-	archiveEvaluationSuite   *connect.Client[v1.ArchiveEvaluationSuiteRequest, v1.ArchiveEvaluationSuiteResponse]
-	listEvaluationSuites     *connect.Client[v1.ListEvaluationSuitesRequest, v1.ListEvaluationSuitesResponse]
-	createEvaluation         *connect.Client[v1.CreateEvaluationRequest, v1.CreateEvaluationResponse]
-	getEvaluation            *connect.Client[v1.GetEvaluationRequest, v1.GetEvaluationResponse]
-	listEvaluations          *connect.Client[v1.ListEvaluationsRequest, v1.ListEvaluationsResponse]
-	setEvaluationWorldViewer *connect.Client[v1.SetEvaluationWorldViewerRequest, v1.SetEvaluationWorldViewerResponse]
-	archiveEvaluation        *connect.Client[v1.ArchiveEvaluationRequest, v1.ArchiveEvaluationResponse]
-	unarchiveEvaluation      *connect.Client[v1.UnarchiveEvaluationRequest, v1.UnarchiveEvaluationResponse]
-	createEvaluationRun      *connect.Client[v1.CreateEvaluationRunRequest, v1.CreateEvaluationRunResponse]
-	rescoreEvaluationRun     *connect.Client[v1.RescoreEvaluationRunRequest, v1.RescoreEvaluationRunResponse]
-	getEvaluationRun         *connect.Client[v1.GetEvaluationRunRequest, v1.GetEvaluationRunResponse]
-	listEvaluationRuns       *connect.Client[v1.ListEvaluationRunsRequest, v1.ListEvaluationRunsResponse]
-	setEvaluationRunBaseline *connect.Client[v1.SetEvaluationRunBaselineRequest, v1.SetEvaluationRunBaselineResponse]
-	moveEvaluationRun        *connect.Client[v1.MoveEvaluationRunRequest, v1.MoveEvaluationRunResponse]
-	archiveEvaluationRun     *connect.Client[v1.ArchiveEvaluationRunRequest, v1.ArchiveEvaluationRunResponse]
-	createOnlineEvaluator    *connect.Client[v1.CreateOnlineEvaluatorRequest, v1.CreateOnlineEvaluatorResponse]
-	getOnlineEvaluator       *connect.Client[v1.GetOnlineEvaluatorRequest, v1.GetOnlineEvaluatorResponse]
-	listOnlineEvaluators     *connect.Client[v1.ListOnlineEvaluatorsRequest, v1.ListOnlineEvaluatorsResponse]
-	updateOnlineEvaluator    *connect.Client[v1.UpdateOnlineEvaluatorRequest, v1.UpdateOnlineEvaluatorResponse]
-	deleteOnlineEvaluator    *connect.Client[v1.DeleteOnlineEvaluatorRequest, v1.DeleteOnlineEvaluatorResponse]
+	createEvaluationSuite             *connect.Client[v1.CreateEvaluationSuiteRequest, v1.CreateEvaluationSuiteResponse]
+	updateEvaluationSuite             *connect.Client[v1.UpdateEvaluationSuiteRequest, v1.UpdateEvaluationSuiteResponse]
+	archiveEvaluationSuite            *connect.Client[v1.ArchiveEvaluationSuiteRequest, v1.ArchiveEvaluationSuiteResponse]
+	listEvaluationSuites              *connect.Client[v1.ListEvaluationSuitesRequest, v1.ListEvaluationSuitesResponse]
+	createEvaluation                  *connect.Client[v1.CreateEvaluationRequest, v1.CreateEvaluationResponse]
+	getEvaluation                     *connect.Client[v1.GetEvaluationRequest, v1.GetEvaluationResponse]
+	listEvaluations                   *connect.Client[v1.ListEvaluationsRequest, v1.ListEvaluationsResponse]
+	setEvaluationWorldViewer          *connect.Client[v1.SetEvaluationWorldViewerRequest, v1.SetEvaluationWorldViewerResponse]
+	archiveEvaluation                 *connect.Client[v1.ArchiveEvaluationRequest, v1.ArchiveEvaluationResponse]
+	unarchiveEvaluation               *connect.Client[v1.UnarchiveEvaluationRequest, v1.UnarchiveEvaluationResponse]
+	createEvaluationRun               *connect.Client[v1.CreateEvaluationRunRequest, v1.CreateEvaluationRunResponse]
+	rescoreEvaluationRun              *connect.Client[v1.RescoreEvaluationRunRequest, v1.RescoreEvaluationRunResponse]
+	cancelEvaluationRun               *connect.Client[v1.CancelEvaluationRunRequest, v1.CancelEvaluationRunResponse]
+	getEvaluationRun                  *connect.Client[v1.GetEvaluationRunRequest, v1.GetEvaluationRunResponse]
+	listEvaluationRuns                *connect.Client[v1.ListEvaluationRunsRequest, v1.ListEvaluationRunsResponse]
+	setEvaluationRunBaseline          *connect.Client[v1.SetEvaluationRunBaselineRequest, v1.SetEvaluationRunBaselineResponse]
+	moveEvaluationRun                 *connect.Client[v1.MoveEvaluationRunRequest, v1.MoveEvaluationRunResponse]
+	archiveEvaluationRun              *connect.Client[v1.ArchiveEvaluationRunRequest, v1.ArchiveEvaluationRunResponse]
+	createOnlineEvaluator             *connect.Client[v1.CreateOnlineEvaluatorRequest, v1.CreateOnlineEvaluatorResponse]
+	getOnlineEvaluator                *connect.Client[v1.GetOnlineEvaluatorRequest, v1.GetOnlineEvaluatorResponse]
+	listOnlineEvaluatorResults        *connect.Client[v1.ListOnlineEvaluatorResultsRequest, v1.ListOnlineEvaluatorResultsResponse]
+	getOnlineEvaluatorScoreTimeSeries *connect.Client[v1.GetOnlineEvaluatorScoreTimeSeriesRequest, v1.GetOnlineEvaluatorScoreTimeSeriesResponse]
+	listOnlineEvaluators              *connect.Client[v1.ListOnlineEvaluatorsRequest, v1.ListOnlineEvaluatorsResponse]
+	updateOnlineEvaluator             *connect.Client[v1.UpdateOnlineEvaluatorRequest, v1.UpdateOnlineEvaluatorResponse]
+	deleteOnlineEvaluator             *connect.Client[v1.DeleteOnlineEvaluatorRequest, v1.DeleteOnlineEvaluatorResponse]
 }
 
 // CreateEvaluationSuite calls chalk.evaluation.v1.EvaluationService.CreateEvaluationSuite.
@@ -382,6 +418,11 @@ func (c *evaluationServiceClient) RescoreEvaluationRun(ctx context.Context, req 
 	return c.rescoreEvaluationRun.CallUnary(ctx, req)
 }
 
+// CancelEvaluationRun calls chalk.evaluation.v1.EvaluationService.CancelEvaluationRun.
+func (c *evaluationServiceClient) CancelEvaluationRun(ctx context.Context, req *connect.Request[v1.CancelEvaluationRunRequest]) (*connect.Response[v1.CancelEvaluationRunResponse], error) {
+	return c.cancelEvaluationRun.CallUnary(ctx, req)
+}
+
 // GetEvaluationRun calls chalk.evaluation.v1.EvaluationService.GetEvaluationRun.
 func (c *evaluationServiceClient) GetEvaluationRun(ctx context.Context, req *connect.Request[v1.GetEvaluationRunRequest]) (*connect.Response[v1.GetEvaluationRunResponse], error) {
 	return c.getEvaluationRun.CallUnary(ctx, req)
@@ -415,6 +456,18 @@ func (c *evaluationServiceClient) CreateOnlineEvaluator(ctx context.Context, req
 // GetOnlineEvaluator calls chalk.evaluation.v1.EvaluationService.GetOnlineEvaluator.
 func (c *evaluationServiceClient) GetOnlineEvaluator(ctx context.Context, req *connect.Request[v1.GetOnlineEvaluatorRequest]) (*connect.Response[v1.GetOnlineEvaluatorResponse], error) {
 	return c.getOnlineEvaluator.CallUnary(ctx, req)
+}
+
+// ListOnlineEvaluatorResults calls
+// chalk.evaluation.v1.EvaluationService.ListOnlineEvaluatorResults.
+func (c *evaluationServiceClient) ListOnlineEvaluatorResults(ctx context.Context, req *connect.Request[v1.ListOnlineEvaluatorResultsRequest]) (*connect.Response[v1.ListOnlineEvaluatorResultsResponse], error) {
+	return c.listOnlineEvaluatorResults.CallUnary(ctx, req)
+}
+
+// GetOnlineEvaluatorScoreTimeSeries calls
+// chalk.evaluation.v1.EvaluationService.GetOnlineEvaluatorScoreTimeSeries.
+func (c *evaluationServiceClient) GetOnlineEvaluatorScoreTimeSeries(ctx context.Context, req *connect.Request[v1.GetOnlineEvaluatorScoreTimeSeriesRequest]) (*connect.Response[v1.GetOnlineEvaluatorScoreTimeSeriesResponse], error) {
+	return c.getOnlineEvaluatorScoreTimeSeries.CallUnary(ctx, req)
 }
 
 // ListOnlineEvaluators calls chalk.evaluation.v1.EvaluationService.ListOnlineEvaluators.
@@ -455,6 +508,7 @@ type EvaluationServiceHandler interface {
 	// values are copied from it when the run had the same scorer over the same
 	// inputs, except on the rows that scorer failed on.
 	RescoreEvaluationRun(context.Context, *connect.Request[v1.RescoreEvaluationRunRequest]) (*connect.Response[v1.RescoreEvaluationRunResponse], error)
+	CancelEvaluationRun(context.Context, *connect.Request[v1.CancelEvaluationRunRequest]) (*connect.Response[v1.CancelEvaluationRunResponse], error)
 	GetEvaluationRun(context.Context, *connect.Request[v1.GetEvaluationRunRequest]) (*connect.Response[v1.GetEvaluationRunResponse], error)
 	ListEvaluationRuns(context.Context, *connect.Request[v1.ListEvaluationRunsRequest]) (*connect.Response[v1.ListEvaluationRunsResponse], error)
 	SetEvaluationRunBaseline(context.Context, *connect.Request[v1.SetEvaluationRunBaselineRequest]) (*connect.Response[v1.SetEvaluationRunBaselineResponse], error)
@@ -462,6 +516,8 @@ type EvaluationServiceHandler interface {
 	ArchiveEvaluationRun(context.Context, *connect.Request[v1.ArchiveEvaluationRunRequest]) (*connect.Response[v1.ArchiveEvaluationRunResponse], error)
 	CreateOnlineEvaluator(context.Context, *connect.Request[v1.CreateOnlineEvaluatorRequest]) (*connect.Response[v1.CreateOnlineEvaluatorResponse], error)
 	GetOnlineEvaluator(context.Context, *connect.Request[v1.GetOnlineEvaluatorRequest]) (*connect.Response[v1.GetOnlineEvaluatorResponse], error)
+	ListOnlineEvaluatorResults(context.Context, *connect.Request[v1.ListOnlineEvaluatorResultsRequest]) (*connect.Response[v1.ListOnlineEvaluatorResultsResponse], error)
+	GetOnlineEvaluatorScoreTimeSeries(context.Context, *connect.Request[v1.GetOnlineEvaluatorScoreTimeSeriesRequest]) (*connect.Response[v1.GetOnlineEvaluatorScoreTimeSeriesResponse], error)
 	ListOnlineEvaluators(context.Context, *connect.Request[v1.ListOnlineEvaluatorsRequest]) (*connect.Response[v1.ListOnlineEvaluatorsResponse], error)
 	UpdateOnlineEvaluator(context.Context, *connect.Request[v1.UpdateOnlineEvaluatorRequest]) (*connect.Response[v1.UpdateOnlineEvaluatorResponse], error)
 	DeleteOnlineEvaluator(context.Context, *connect.Request[v1.DeleteOnlineEvaluatorRequest]) (*connect.Response[v1.DeleteOnlineEvaluatorResponse], error)
@@ -553,6 +609,13 @@ func NewEvaluationServiceHandler(svc EvaluationServiceHandler, opts ...connect.H
 		connect.WithSchema(evaluationServiceMethods.ByName("RescoreEvaluationRun")),
 		connect.WithHandlerOptions(opts...),
 	)
+	evaluationServiceCancelEvaluationRunHandler := connect.NewUnaryHandler(
+		EvaluationServiceCancelEvaluationRunProcedure,
+		svc.CancelEvaluationRun,
+		connect.WithSchema(evaluationServiceMethods.ByName("CancelEvaluationRun")),
+		connect.WithIdempotency(connect.IdempotencyIdempotent),
+		connect.WithHandlerOptions(opts...),
+	)
 	evaluationServiceGetEvaluationRunHandler := connect.NewUnaryHandler(
 		EvaluationServiceGetEvaluationRunProcedure,
 		svc.GetEvaluationRun,
@@ -598,6 +661,20 @@ func NewEvaluationServiceHandler(svc EvaluationServiceHandler, opts ...connect.H
 		EvaluationServiceGetOnlineEvaluatorProcedure,
 		svc.GetOnlineEvaluator,
 		connect.WithSchema(evaluationServiceMethods.ByName("GetOnlineEvaluator")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	evaluationServiceListOnlineEvaluatorResultsHandler := connect.NewUnaryHandler(
+		EvaluationServiceListOnlineEvaluatorResultsProcedure,
+		svc.ListOnlineEvaluatorResults,
+		connect.WithSchema(evaluationServiceMethods.ByName("ListOnlineEvaluatorResults")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	evaluationServiceGetOnlineEvaluatorScoreTimeSeriesHandler := connect.NewUnaryHandler(
+		EvaluationServiceGetOnlineEvaluatorScoreTimeSeriesProcedure,
+		svc.GetOnlineEvaluatorScoreTimeSeries,
+		connect.WithSchema(evaluationServiceMethods.ByName("GetOnlineEvaluatorScoreTimeSeries")),
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
@@ -647,6 +724,8 @@ func NewEvaluationServiceHandler(svc EvaluationServiceHandler, opts ...connect.H
 			evaluationServiceCreateEvaluationRunHandler.ServeHTTP(w, r)
 		case EvaluationServiceRescoreEvaluationRunProcedure:
 			evaluationServiceRescoreEvaluationRunHandler.ServeHTTP(w, r)
+		case EvaluationServiceCancelEvaluationRunProcedure:
+			evaluationServiceCancelEvaluationRunHandler.ServeHTTP(w, r)
 		case EvaluationServiceGetEvaluationRunProcedure:
 			evaluationServiceGetEvaluationRunHandler.ServeHTTP(w, r)
 		case EvaluationServiceListEvaluationRunsProcedure:
@@ -661,6 +740,10 @@ func NewEvaluationServiceHandler(svc EvaluationServiceHandler, opts ...connect.H
 			evaluationServiceCreateOnlineEvaluatorHandler.ServeHTTP(w, r)
 		case EvaluationServiceGetOnlineEvaluatorProcedure:
 			evaluationServiceGetOnlineEvaluatorHandler.ServeHTTP(w, r)
+		case EvaluationServiceListOnlineEvaluatorResultsProcedure:
+			evaluationServiceListOnlineEvaluatorResultsHandler.ServeHTTP(w, r)
+		case EvaluationServiceGetOnlineEvaluatorScoreTimeSeriesProcedure:
+			evaluationServiceGetOnlineEvaluatorScoreTimeSeriesHandler.ServeHTTP(w, r)
 		case EvaluationServiceListOnlineEvaluatorsProcedure:
 			evaluationServiceListOnlineEvaluatorsHandler.ServeHTTP(w, r)
 		case EvaluationServiceUpdateOnlineEvaluatorProcedure:
@@ -724,6 +807,10 @@ func (UnimplementedEvaluationServiceHandler) RescoreEvaluationRun(context.Contex
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.evaluation.v1.EvaluationService.RescoreEvaluationRun is not implemented"))
 }
 
+func (UnimplementedEvaluationServiceHandler) CancelEvaluationRun(context.Context, *connect.Request[v1.CancelEvaluationRunRequest]) (*connect.Response[v1.CancelEvaluationRunResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.evaluation.v1.EvaluationService.CancelEvaluationRun is not implemented"))
+}
+
 func (UnimplementedEvaluationServiceHandler) GetEvaluationRun(context.Context, *connect.Request[v1.GetEvaluationRunRequest]) (*connect.Response[v1.GetEvaluationRunResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.evaluation.v1.EvaluationService.GetEvaluationRun is not implemented"))
 }
@@ -750,6 +837,14 @@ func (UnimplementedEvaluationServiceHandler) CreateOnlineEvaluator(context.Conte
 
 func (UnimplementedEvaluationServiceHandler) GetOnlineEvaluator(context.Context, *connect.Request[v1.GetOnlineEvaluatorRequest]) (*connect.Response[v1.GetOnlineEvaluatorResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.evaluation.v1.EvaluationService.GetOnlineEvaluator is not implemented"))
+}
+
+func (UnimplementedEvaluationServiceHandler) ListOnlineEvaluatorResults(context.Context, *connect.Request[v1.ListOnlineEvaluatorResultsRequest]) (*connect.Response[v1.ListOnlineEvaluatorResultsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.evaluation.v1.EvaluationService.ListOnlineEvaluatorResults is not implemented"))
+}
+
+func (UnimplementedEvaluationServiceHandler) GetOnlineEvaluatorScoreTimeSeries(context.Context, *connect.Request[v1.GetOnlineEvaluatorScoreTimeSeriesRequest]) (*connect.Response[v1.GetOnlineEvaluatorScoreTimeSeriesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.evaluation.v1.EvaluationService.GetOnlineEvaluatorScoreTimeSeries is not implemented"))
 }
 
 func (UnimplementedEvaluationServiceHandler) ListOnlineEvaluators(context.Context, *connect.Request[v1.ListOnlineEvaluatorsRequest]) (*connect.Response[v1.ListOnlineEvaluatorsResponse], error) {

@@ -497,21 +497,74 @@ func (*SandboxExportConversionSucceeded) Descriptor() ([]byte, []int) {
 	return file_chalk_planner_v1_named_query_plan_bundle_proto_rawDescGZIP(), []int{6}
 }
 
+// One diagnostic about a sandbox export-processing phase, bounded by the producer and shown
+// verbatim in deployment diagnostics. On a failed outcome these are its causes.
+type SandboxExportProcessingDiagnostic struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Conversion: "Type: message" per chained exception, then "at file:line in function".
+	// Preplanning: "name @ version: message" per named query that failed to plan.
+	Message       string `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SandboxExportProcessingDiagnostic) Reset() {
+	*x = SandboxExportProcessingDiagnostic{}
+	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SandboxExportProcessingDiagnostic) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SandboxExportProcessingDiagnostic) ProtoMessage() {}
+
+func (x *SandboxExportProcessingDiagnostic) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SandboxExportProcessingDiagnostic.ProtoReflect.Descriptor instead.
+func (*SandboxExportProcessingDiagnostic) Descriptor() ([]byte, []int) {
+	return file_chalk_planner_v1_named_query_plan_bundle_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SandboxExportProcessingDiagnostic) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 // The outcome of graph conversion.
 type SandboxExportConversionResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// The only failure signal for this phase.
+	//
 	// Types that are valid to be assigned to Outcome:
 	//
 	//	*SandboxExportConversionResult_Succeeded
 	//	*SandboxExportConversionResult_Failed
-	Outcome       isSandboxExportConversionResult_Outcome `protobuf_oneof:"outcome"`
+	Outcome isSandboxExportConversionResult_Outcome `protobuf_oneof:"outcome"`
+	// Diagnostics describing conversion whatever its outcome. Readers must use
+	// the outcome, never non-empty diagnostics, to decide whether it failed.
+	Diagnostics   []*SandboxExportProcessingDiagnostic `protobuf:"bytes,3,rep,name=diagnostics,proto3" json:"diagnostics,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SandboxExportConversionResult) Reset() {
 	*x = SandboxExportConversionResult{}
-	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[7]
+	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -523,7 +576,7 @@ func (x *SandboxExportConversionResult) String() string {
 func (*SandboxExportConversionResult) ProtoMessage() {}
 
 func (x *SandboxExportConversionResult) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[7]
+	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -536,7 +589,7 @@ func (x *SandboxExportConversionResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SandboxExportConversionResult.ProtoReflect.Descriptor instead.
 func (*SandboxExportConversionResult) Descriptor() ([]byte, []int) {
-	return file_chalk_planner_v1_named_query_plan_bundle_proto_rawDescGZIP(), []int{7}
+	return file_chalk_planner_v1_named_query_plan_bundle_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SandboxExportConversionResult) GetOutcome() isSandboxExportConversionResult_Outcome {
@@ -564,6 +617,13 @@ func (x *SandboxExportConversionResult) GetFailed() SandboxExportProcessingFailu
 	return SandboxExportProcessingFailureKind_SANDBOX_EXPORT_PROCESSING_FAILURE_KIND_UNSPECIFIED
 }
 
+func (x *SandboxExportConversionResult) GetDiagnostics() []*SandboxExportProcessingDiagnostic {
+	if x != nil {
+		return x.Diagnostics
+	}
+	return nil
+}
+
 type isSandboxExportConversionResult_Outcome interface {
 	isSandboxExportConversionResult_Outcome()
 }
@@ -583,22 +643,29 @@ func (*SandboxExportConversionResult_Failed) isSandboxExportConversionResult_Out
 // The outcome of named-query preplanning.
 type SandboxNamedQueryPreplanningResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// The only failure signal for this phase.
+	//
 	// Types that are valid to be assigned to Outcome:
 	//
 	//	*SandboxNamedQueryPreplanningResult_Succeeded
 	//	*SandboxNamedQueryPreplanningResult_Failed
 	Outcome isSandboxNamedQueryPreplanningResult_Outcome `protobuf_oneof:"outcome"`
-	// Per-query causes accompanying a failed outcome, formatted
-	// "name @ version: message" and bounded by the producer. Consumers surface
-	// them verbatim in deployment diagnostics.
+	// Legacy string form of `diagnostics`, still written alongside it with the
+	// same messages for readers that predate `diagnostics`.
 	FailureDetails []string `protobuf:"bytes,3,rep,name=failure_details,json=failureDetails,proto3" json:"failure_details,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Wall time of the planner call, whether it succeeded or failed. Unset when
+	// planning did not run.
+	PlanningDurationMs *uint64 `protobuf:"varint,4,opt,name=planning_duration_ms,json=planningDurationMs,proto3,oneof" json:"planning_duration_ms,omitempty"`
+	// Diagnostics describing preplanning whatever its outcome. Readers must use
+	// the outcome, never non-empty diagnostics, to decide whether it failed.
+	Diagnostics   []*SandboxExportProcessingDiagnostic `protobuf:"bytes,5,rep,name=diagnostics,proto3" json:"diagnostics,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SandboxNamedQueryPreplanningResult) Reset() {
 	*x = SandboxNamedQueryPreplanningResult{}
-	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[8]
+	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -610,7 +677,7 @@ func (x *SandboxNamedQueryPreplanningResult) String() string {
 func (*SandboxNamedQueryPreplanningResult) ProtoMessage() {}
 
 func (x *SandboxNamedQueryPreplanningResult) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[8]
+	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -623,7 +690,7 @@ func (x *SandboxNamedQueryPreplanningResult) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use SandboxNamedQueryPreplanningResult.ProtoReflect.Descriptor instead.
 func (*SandboxNamedQueryPreplanningResult) Descriptor() ([]byte, []int) {
-	return file_chalk_planner_v1_named_query_plan_bundle_proto_rawDescGZIP(), []int{8}
+	return file_chalk_planner_v1_named_query_plan_bundle_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SandboxNamedQueryPreplanningResult) GetOutcome() isSandboxNamedQueryPreplanningResult_Outcome {
@@ -658,6 +725,20 @@ func (x *SandboxNamedQueryPreplanningResult) GetFailureDetails() []string {
 	return nil
 }
 
+func (x *SandboxNamedQueryPreplanningResult) GetPlanningDurationMs() uint64 {
+	if x != nil && x.PlanningDurationMs != nil {
+		return *x.PlanningDurationMs
+	}
+	return 0
+}
+
+func (x *SandboxNamedQueryPreplanningResult) GetDiagnostics() []*SandboxExportProcessingDiagnostic {
+	if x != nil {
+		return x.Diagnostics
+	}
+	return nil
+}
+
 type isSandboxNamedQueryPreplanningResult_Outcome interface {
 	isSandboxNamedQueryPreplanningResult_Outcome()
 }
@@ -686,7 +767,7 @@ type SandboxExportProcessingResult struct {
 
 func (x *SandboxExportProcessingResult) Reset() {
 	*x = SandboxExportProcessingResult{}
-	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[9]
+	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -698,7 +779,7 @@ func (x *SandboxExportProcessingResult) String() string {
 func (*SandboxExportProcessingResult) ProtoMessage() {}
 
 func (x *SandboxExportProcessingResult) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[9]
+	mi := &file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -711,7 +792,7 @@ func (x *SandboxExportProcessingResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SandboxExportProcessingResult.ProtoReflect.Descriptor instead.
 func (*SandboxExportProcessingResult) Descriptor() ([]byte, []int) {
-	return file_chalk_planner_v1_named_query_plan_bundle_proto_rawDescGZIP(), []int{9}
+	return file_chalk_planner_v1_named_query_plan_bundle_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SandboxExportProcessingResult) GetNamedQueryPreplanningRequested() bool {
@@ -766,16 +847,22 @@ const file_chalk_planner_v1_named_query_plan_bundle_proto_rawDesc = "" +
 	"\ventry_count\x18\x03 \x01(\rR\n" +
 	"entryCount\x12.\n" +
 	"\x13planned_query_count\x18\x04 \x01(\rR\x11plannedQueryCountJ\x04\b\x01\x10\x02R\x12bundle_object_path\"\"\n" +
-	" SandboxExportConversionSucceeded\"\xce\x01\n" +
+	" SandboxExportConversionSucceeded\"=\n" +
+	"!SandboxExportProcessingDiagnostic\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\"\xa5\x02\n" +
 	"\x1dSandboxExportConversionResult\x12R\n" +
 	"\tsucceeded\x18\x01 \x01(\v22.chalk.planner.v1.SandboxExportConversionSucceededH\x00R\tsucceeded\x12N\n" +
-	"\x06failed\x18\x02 \x01(\x0e24.chalk.planner.v1.SandboxExportProcessingFailureKindH\x00R\x06failedB\t\n" +
-	"\aoutcome\"\xfc\x01\n" +
+	"\x06failed\x18\x02 \x01(\x0e24.chalk.planner.v1.SandboxExportProcessingFailureKindH\x00R\x06failed\x12U\n" +
+	"\vdiagnostics\x18\x03 \x03(\v23.chalk.planner.v1.SandboxExportProcessingDiagnosticR\vdiagnosticsB\t\n" +
+	"\aoutcome\"\xa3\x03\n" +
 	"\"SandboxNamedQueryPreplanningResult\x12R\n" +
 	"\tsucceeded\x18\x01 \x01(\v22.chalk.planner.v1.SandboxedNamedQueryPlanSucceededH\x00R\tsucceeded\x12N\n" +
 	"\x06failed\x18\x02 \x01(\x0e24.chalk.planner.v1.SandboxExportProcessingFailureKindH\x00R\x06failed\x12'\n" +
-	"\x0ffailure_details\x18\x03 \x03(\tR\x0efailureDetailsB\t\n" +
-	"\aoutcome\"\xa9\x02\n" +
+	"\x0ffailure_details\x18\x03 \x03(\tR\x0efailureDetails\x125\n" +
+	"\x14planning_duration_ms\x18\x04 \x01(\x04H\x01R\x12planningDurationMs\x88\x01\x01\x12U\n" +
+	"\vdiagnostics\x18\x05 \x03(\v23.chalk.planner.v1.SandboxExportProcessingDiagnosticR\vdiagnosticsB\t\n" +
+	"\aoutcomeB\x17\n" +
+	"\x15_planning_duration_ms\"\xa9\x02\n" +
 	"\x1dSandboxExportProcessingResult\x12I\n" +
 	"!named_query_preplanning_requested\x18\x01 \x01(\bR\x1enamedQueryPreplanningRequested\x12O\n" +
 	"\n" +
@@ -802,7 +889,7 @@ func file_chalk_planner_v1_named_query_plan_bundle_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_planner_v1_named_query_plan_bundle_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_chalk_planner_v1_named_query_plan_bundle_proto_goTypes = []any{
 	(SandboxExportProcessingFailureKind)(0),      // 0: chalk.planner.v1.SandboxExportProcessingFailureKind
 	(*NamedQueryPlanResourceGroups)(nil),         // 1: chalk.planner.v1.NamedQueryPlanResourceGroups
@@ -812,30 +899,33 @@ var file_chalk_planner_v1_named_query_plan_bundle_proto_goTypes = []any{
 	(*NamedQueryPlanBundle)(nil),                 // 5: chalk.planner.v1.NamedQueryPlanBundle
 	(*SandboxedNamedQueryPlanSucceeded)(nil),     // 6: chalk.planner.v1.SandboxedNamedQueryPlanSucceeded
 	(*SandboxExportConversionSucceeded)(nil),     // 7: chalk.planner.v1.SandboxExportConversionSucceeded
-	(*SandboxExportConversionResult)(nil),        // 8: chalk.planner.v1.SandboxExportConversionResult
-	(*SandboxNamedQueryPreplanningResult)(nil),   // 9: chalk.planner.v1.SandboxNamedQueryPreplanningResult
-	(*SandboxExportProcessingResult)(nil),        // 10: chalk.planner.v1.SandboxExportProcessingResult
-	(*v1.AllPlanningInputsProto)(nil),            // 11: chalk.enginestorage.v1.AllPlanningInputsProto
-	(*BatchPlan)(nil),                            // 12: chalk.planner.v1.BatchPlan
+	(*SandboxExportProcessingDiagnostic)(nil),    // 8: chalk.planner.v1.SandboxExportProcessingDiagnostic
+	(*SandboxExportConversionResult)(nil),        // 9: chalk.planner.v1.SandboxExportConversionResult
+	(*SandboxNamedQueryPreplanningResult)(nil),   // 10: chalk.planner.v1.SandboxNamedQueryPreplanningResult
+	(*SandboxExportProcessingResult)(nil),        // 11: chalk.planner.v1.SandboxExportProcessingResult
+	(*v1.AllPlanningInputsProto)(nil),            // 12: chalk.enginestorage.v1.AllPlanningInputsProto
+	(*BatchPlan)(nil),                            // 13: chalk.planner.v1.BatchPlan
 }
 var file_chalk_planner_v1_named_query_plan_bundle_proto_depIdxs = []int32{
 	2,  // 0: chalk.planner.v1.NamedQueryPlanResourceGroups.all:type_name -> chalk.planner.v1.AllNamedQueryPlanResourceGroups
 	3,  // 1: chalk.planner.v1.NamedQueryPlanResourceGroups.explicit:type_name -> chalk.planner.v1.ExplicitNamedQueryPlanResourceGroups
 	1,  // 2: chalk.planner.v1.NamedQueryPlannedVariant.resource_groups:type_name -> chalk.planner.v1.NamedQueryPlanResourceGroups
-	11, // 3: chalk.planner.v1.NamedQueryPlannedVariant.planning_inputs:type_name -> chalk.enginestorage.v1.AllPlanningInputsProto
-	12, // 4: chalk.planner.v1.NamedQueryPlannedVariant.plan:type_name -> chalk.planner.v1.BatchPlan
+	12, // 3: chalk.planner.v1.NamedQueryPlannedVariant.planning_inputs:type_name -> chalk.enginestorage.v1.AllPlanningInputsProto
+	13, // 4: chalk.planner.v1.NamedQueryPlannedVariant.plan:type_name -> chalk.planner.v1.BatchPlan
 	4,  // 5: chalk.planner.v1.NamedQueryPlanBundle.planned_variants:type_name -> chalk.planner.v1.NamedQueryPlannedVariant
 	7,  // 6: chalk.planner.v1.SandboxExportConversionResult.succeeded:type_name -> chalk.planner.v1.SandboxExportConversionSucceeded
 	0,  // 7: chalk.planner.v1.SandboxExportConversionResult.failed:type_name -> chalk.planner.v1.SandboxExportProcessingFailureKind
-	6,  // 8: chalk.planner.v1.SandboxNamedQueryPreplanningResult.succeeded:type_name -> chalk.planner.v1.SandboxedNamedQueryPlanSucceeded
-	0,  // 9: chalk.planner.v1.SandboxNamedQueryPreplanningResult.failed:type_name -> chalk.planner.v1.SandboxExportProcessingFailureKind
-	8,  // 10: chalk.planner.v1.SandboxExportProcessingResult.conversion:type_name -> chalk.planner.v1.SandboxExportConversionResult
-	9,  // 11: chalk.planner.v1.SandboxExportProcessingResult.named_query_preplanning:type_name -> chalk.planner.v1.SandboxNamedQueryPreplanningResult
-	12, // [12:12] is the sub-list for method output_type
-	12, // [12:12] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	8,  // 8: chalk.planner.v1.SandboxExportConversionResult.diagnostics:type_name -> chalk.planner.v1.SandboxExportProcessingDiagnostic
+	6,  // 9: chalk.planner.v1.SandboxNamedQueryPreplanningResult.succeeded:type_name -> chalk.planner.v1.SandboxedNamedQueryPlanSucceeded
+	0,  // 10: chalk.planner.v1.SandboxNamedQueryPreplanningResult.failed:type_name -> chalk.planner.v1.SandboxExportProcessingFailureKind
+	8,  // 11: chalk.planner.v1.SandboxNamedQueryPreplanningResult.diagnostics:type_name -> chalk.planner.v1.SandboxExportProcessingDiagnostic
+	9,  // 12: chalk.planner.v1.SandboxExportProcessingResult.conversion:type_name -> chalk.planner.v1.SandboxExportConversionResult
+	10, // 13: chalk.planner.v1.SandboxExportProcessingResult.named_query_preplanning:type_name -> chalk.planner.v1.SandboxNamedQueryPreplanningResult
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_chalk_planner_v1_named_query_plan_bundle_proto_init() }
@@ -849,11 +939,11 @@ func file_chalk_planner_v1_named_query_plan_bundle_proto_init() {
 		(*NamedQueryPlanResourceGroups_Explicit)(nil),
 	}
 	file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[3].OneofWrappers = []any{}
-	file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[7].OneofWrappers = []any{
+	file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[8].OneofWrappers = []any{
 		(*SandboxExportConversionResult_Succeeded)(nil),
 		(*SandboxExportConversionResult_Failed)(nil),
 	}
-	file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[8].OneofWrappers = []any{
+	file_chalk_planner_v1_named_query_plan_bundle_proto_msgTypes[9].OneofWrappers = []any{
 		(*SandboxNamedQueryPreplanningResult_Succeeded)(nil),
 		(*SandboxNamedQueryPreplanningResult_Failed)(nil),
 	}
@@ -863,7 +953,7 @@ func file_chalk_planner_v1_named_query_plan_bundle_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_planner_v1_named_query_plan_bundle_proto_rawDesc), len(file_chalk_planner_v1_named_query_plan_bundle_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   10,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

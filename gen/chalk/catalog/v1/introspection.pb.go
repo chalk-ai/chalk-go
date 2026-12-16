@@ -73,7 +73,7 @@ func (x CatalogSyncRun_Status) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CatalogSyncRun_Status.Descriptor instead.
 func (CatalogSyncRun_Status) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{5, 0}
+	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{8, 0}
 }
 
 type CatalogDiscoveryIssue_Component int32
@@ -125,7 +125,7 @@ func (x CatalogDiscoveryIssue_Component) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CatalogDiscoveryIssue_Component.Descriptor instead.
 func (CatalogDiscoveryIssue_Component) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{7, 0}
+	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{10, 0}
 }
 
 type CatalogDiscoveryIssue_Kind int32
@@ -174,7 +174,7 @@ func (x CatalogDiscoveryIssue_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CatalogDiscoveryIssue_Kind.Descriptor instead.
 func (CatalogDiscoveryIssue_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{7, 1}
+	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{10, 1}
 }
 
 type GetSourceSnapshotRequest struct {
@@ -433,6 +433,162 @@ func (x *GetCatalogSyncRunResponse) GetSyncRun() *CatalogSyncRun {
 	return nil
 }
 
+type ListCatalogSyncRunsFilters struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SourceName    string                 `protobuf:"bytes,1,opt,name=source_name,json=sourceName,proto3" json:"source_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCatalogSyncRunsFilters) Reset() {
+	*x = ListCatalogSyncRunsFilters{}
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCatalogSyncRunsFilters) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCatalogSyncRunsFilters) ProtoMessage() {}
+
+func (x *ListCatalogSyncRunsFilters) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCatalogSyncRunsFilters.ProtoReflect.Descriptor instead.
+func (*ListCatalogSyncRunsFilters) Descriptor() ([]byte, []int) {
+	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ListCatalogSyncRunsFilters) GetSourceName() string {
+	if x != nil {
+		return x.SourceName
+	}
+	return ""
+}
+
+type ListCatalogSyncRunsRequest struct {
+	state         protoimpl.MessageState      `protogen:"open.v1"`
+	Filters       *ListCatalogSyncRunsFilters `protobuf:"bytes,1,opt,name=filters,proto3" json:"filters,omitempty"`
+	PageSize      *int32                      `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3,oneof" json:"page_size,omitempty"`
+	PageToken     *string                     `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3,oneof" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCatalogSyncRunsRequest) Reset() {
+	*x = ListCatalogSyncRunsRequest{}
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCatalogSyncRunsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCatalogSyncRunsRequest) ProtoMessage() {}
+
+func (x *ListCatalogSyncRunsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCatalogSyncRunsRequest.ProtoReflect.Descriptor instead.
+func (*ListCatalogSyncRunsRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ListCatalogSyncRunsRequest) GetFilters() *ListCatalogSyncRunsFilters {
+	if x != nil {
+		return x.Filters
+	}
+	return nil
+}
+
+func (x *ListCatalogSyncRunsRequest) GetPageSize() int32 {
+	if x != nil && x.PageSize != nil {
+		return *x.PageSize
+	}
+	return 0
+}
+
+func (x *ListCatalogSyncRunsRequest) GetPageToken() string {
+	if x != nil && x.PageToken != nil {
+		return *x.PageToken
+	}
+	return ""
+}
+
+type ListCatalogSyncRunsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SyncRuns      []*CatalogSyncRun      `protobuf:"bytes,1,rep,name=sync_runs,json=syncRuns,proto3" json:"sync_runs,omitempty"`
+	NextPageToken *string                `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3,oneof" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCatalogSyncRunsResponse) Reset() {
+	*x = ListCatalogSyncRunsResponse{}
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCatalogSyncRunsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCatalogSyncRunsResponse) ProtoMessage() {}
+
+func (x *ListCatalogSyncRunsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCatalogSyncRunsResponse.ProtoReflect.Descriptor instead.
+func (*ListCatalogSyncRunsResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ListCatalogSyncRunsResponse) GetSyncRuns() []*CatalogSyncRun {
+	if x != nil {
+		return x.SyncRuns
+	}
+	return nil
+}
+
+func (x *ListCatalogSyncRunsResponse) GetNextPageToken() string {
+	if x != nil && x.NextPageToken != nil {
+		return *x.NextPageToken
+	}
+	return ""
+}
+
 // One census attempt of a source, from RefreshSourceSnapshot or a live GetSourceSnapshot.
 type CatalogSyncRun struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
@@ -450,7 +606,7 @@ type CatalogSyncRun struct {
 
 func (x *CatalogSyncRun) Reset() {
 	*x = CatalogSyncRun{}
-	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[5]
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -462,7 +618,7 @@ func (x *CatalogSyncRun) String() string {
 func (*CatalogSyncRun) ProtoMessage() {}
 
 func (x *CatalogSyncRun) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[5]
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -475,7 +631,7 @@ func (x *CatalogSyncRun) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogSyncRun.ProtoReflect.Descriptor instead.
 func (*CatalogSyncRun) Descriptor() ([]byte, []int) {
-	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{5}
+	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CatalogSyncRun) GetId() string {
@@ -530,7 +686,7 @@ type RelationStatisticsUpdate struct {
 
 func (x *RelationStatisticsUpdate) Reset() {
 	*x = RelationStatisticsUpdate{}
-	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[6]
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -542,7 +698,7 @@ func (x *RelationStatisticsUpdate) String() string {
 func (*RelationStatisticsUpdate) ProtoMessage() {}
 
 func (x *RelationStatisticsUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[6]
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -555,7 +711,7 @@ func (x *RelationStatisticsUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelationStatisticsUpdate.ProtoReflect.Descriptor instead.
 func (*RelationStatisticsUpdate) Descriptor() ([]byte, []int) {
-	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{6}
+	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *RelationStatisticsUpdate) GetName() *EntityName {
@@ -586,7 +742,7 @@ type CatalogDiscoveryIssue struct {
 
 func (x *CatalogDiscoveryIssue) Reset() {
 	*x = CatalogDiscoveryIssue{}
-	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[7]
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -598,7 +754,7 @@ func (x *CatalogDiscoveryIssue) String() string {
 func (*CatalogDiscoveryIssue) ProtoMessage() {}
 
 func (x *CatalogDiscoveryIssue) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[7]
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -611,7 +767,7 @@ func (x *CatalogDiscoveryIssue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogDiscoveryIssue.ProtoReflect.Descriptor instead.
 func (*CatalogDiscoveryIssue) Descriptor() ([]byte, []int) {
-	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{7}
+	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CatalogDiscoveryIssue) GetComponent() CatalogDiscoveryIssue_Component {
@@ -657,7 +813,7 @@ type CatalogDiscoveryReport struct {
 
 func (x *CatalogDiscoveryReport) Reset() {
 	*x = CatalogDiscoveryReport{}
-	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[8]
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -669,7 +825,7 @@ func (x *CatalogDiscoveryReport) String() string {
 func (*CatalogDiscoveryReport) ProtoMessage() {}
 
 func (x *CatalogDiscoveryReport) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[8]
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -682,7 +838,7 @@ func (x *CatalogDiscoveryReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogDiscoveryReport.ProtoReflect.Descriptor instead.
 func (*CatalogDiscoveryReport) Descriptor() ([]byte, []int) {
-	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{8}
+	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CatalogDiscoveryReport) GetComplete() bool {
@@ -722,7 +878,7 @@ type GetSourceSnapshotResponse struct {
 
 func (x *GetSourceSnapshotResponse) Reset() {
 	*x = GetSourceSnapshotResponse{}
-	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[9]
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -734,7 +890,7 @@ func (x *GetSourceSnapshotResponse) String() string {
 func (*GetSourceSnapshotResponse) ProtoMessage() {}
 
 func (x *GetSourceSnapshotResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[9]
+	mi := &file_chalk_catalog_v1_introspection_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -747,7 +903,7 @@ func (x *GetSourceSnapshotResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSourceSnapshotResponse.ProtoReflect.Descriptor instead.
 func (*GetSourceSnapshotResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{9}
+	return file_chalk_catalog_v1_introspection_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetSourceSnapshotResponse) GetEntities() []*EntityUpsert {
@@ -804,7 +960,22 @@ const file_chalk_catalog_v1_introspection_proto_rawDesc = "" +
 	"\x18GetCatalogSyncRunRequest\x12\x1e\n" +
 	"\vsync_run_id\x18\x01 \x01(\tR\tsyncRunId\"X\n" +
 	"\x19GetCatalogSyncRunResponse\x12;\n" +
-	"\bsync_run\x18\x01 \x01(\v2 .chalk.catalog.v1.CatalogSyncRunR\asyncRun\"\x83\x03\n" +
+	"\bsync_run\x18\x01 \x01(\v2 .chalk.catalog.v1.CatalogSyncRunR\asyncRun\"=\n" +
+	"\x1aListCatalogSyncRunsFilters\x12\x1f\n" +
+	"\vsource_name\x18\x01 \x01(\tR\n" +
+	"sourceName\"\xc7\x01\n" +
+	"\x1aListCatalogSyncRunsRequest\x12F\n" +
+	"\afilters\x18\x01 \x01(\v2,.chalk.catalog.v1.ListCatalogSyncRunsFiltersR\afilters\x12 \n" +
+	"\tpage_size\x18\x02 \x01(\x05H\x00R\bpageSize\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tH\x01R\tpageToken\x88\x01\x01B\f\n" +
+	"\n" +
+	"_page_sizeB\r\n" +
+	"\v_page_token\"\x9d\x01\n" +
+	"\x1bListCatalogSyncRunsResponse\x12=\n" +
+	"\tsync_runs\x18\x01 \x03(\v2 .chalk.catalog.v1.CatalogSyncRunR\bsyncRuns\x12+\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tH\x00R\rnextPageToken\x88\x01\x01B\x12\n" +
+	"\x10_next_page_token\"\x83\x03\n" +
 	"\x0eCatalogSyncRun\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x123\n" +
 	"\x06source\x18\x02 \x01(\v2\x1b.chalk.catalog.v1.SourceRefR\x06source\x12?\n" +
@@ -850,11 +1021,12 @@ const file_chalk_catalog_v1_introspection_proto_rawDesc = "" +
 	"censusedAt\x12\x1d\n" +
 	"\n" +
 	"from_cache\x18\x04 \x01(\bR\tfromCache\x12S\n" +
-	"\x10discovery_report\x18\x05 \x01(\v2(.chalk.catalog.v1.CatalogDiscoveryReportR\x0fdiscoveryReport2\xb2\x04\n" +
+	"\x10discovery_report\x18\x05 \x01(\v2(.chalk.catalog.v1.CatalogDiscoveryReportR\x0fdiscoveryReport2\xae\x05\n" +
 	"\x1bCatalogIntrospectionService\x12t\n" +
 	"\x11GetSourceSnapshot\x12*.chalk.catalog.v1.GetSourceSnapshotRequest\x1a+.chalk.catalog.v1.GetSourceSnapshotResponse\"\x06\x80}\v\x90\x02\x01\x12\xb0\x01\n" +
 	"\x15RefreshSourceSnapshot\x12..chalk.catalog.v1.RefreshSourceSnapshotRequest\x1a/.chalk.catalog.v1.RefreshSourceSnapshotResponse\"6\x80}\f\x8a\xd3\x0e/\b\x01\x12+Enqueued an asynchronous data source census\x12t\n" +
-	"\x11GetCatalogSyncRun\x12*.chalk.catalog.v1.GetCatalogSyncRunRequest\x1a+.chalk.catalog.v1.GetCatalogSyncRunResponse\"\x06\x80}\v\x90\x02\x01\x12t\n" +
+	"\x11GetCatalogSyncRun\x12*.chalk.catalog.v1.GetCatalogSyncRunRequest\x1a+.chalk.catalog.v1.GetCatalogSyncRunResponse\"\x06\x80}\v\x90\x02\x01\x12z\n" +
+	"\x13ListCatalogSyncRuns\x12,.chalk.catalog.v1.ListCatalogSyncRunsRequest\x1a-.chalk.catalog.v1.ListCatalogSyncRunsResponse\"\x06\x80}\v\x90\x02\x01\x12t\n" +
 	"\x11AnalyzeSqlLineage\x12*.chalk.catalog.v1.AnalyzeSqlLineageRequest\x1a+.chalk.catalog.v1.AnalyzeSqlLineageResponse\"\x06\x80}\v\x90\x02\x01B\xc9\x01\n" +
 	"\x14com.chalk.catalog.v1B\x12IntrospectionProtoP\x01Z;github.com/chalk-ai/chalk-go/gen/chalk/catalog/v1;catalogv1\xa2\x02\x03CCX\xaa\x02\x10Chalk.Catalog.V1\xca\x02\x10Chalk\\Catalog\\V1\xe2\x02\x1cChalk\\Catalog\\V1\\GPBMetadata\xea\x02\x12Chalk::Catalog::V1b\x06proto3"
 
@@ -871,7 +1043,7 @@ func file_chalk_catalog_v1_introspection_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_catalog_v1_introspection_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_chalk_catalog_v1_introspection_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_chalk_catalog_v1_introspection_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_chalk_catalog_v1_introspection_proto_goTypes = []any{
 	(CatalogSyncRun_Status)(0),            // 0: chalk.catalog.v1.CatalogSyncRun.Status
 	(CatalogDiscoveryIssue_Component)(0),  // 1: chalk.catalog.v1.CatalogDiscoveryIssue.Component
@@ -881,52 +1053,59 @@ var file_chalk_catalog_v1_introspection_proto_goTypes = []any{
 	(*RefreshSourceSnapshotResponse)(nil), // 5: chalk.catalog.v1.RefreshSourceSnapshotResponse
 	(*GetCatalogSyncRunRequest)(nil),      // 6: chalk.catalog.v1.GetCatalogSyncRunRequest
 	(*GetCatalogSyncRunResponse)(nil),     // 7: chalk.catalog.v1.GetCatalogSyncRunResponse
-	(*CatalogSyncRun)(nil),                // 8: chalk.catalog.v1.CatalogSyncRun
-	(*RelationStatisticsUpdate)(nil),      // 9: chalk.catalog.v1.RelationStatisticsUpdate
-	(*CatalogDiscoveryIssue)(nil),         // 10: chalk.catalog.v1.CatalogDiscoveryIssue
-	(*CatalogDiscoveryReport)(nil),        // 11: chalk.catalog.v1.CatalogDiscoveryReport
-	(*GetSourceSnapshotResponse)(nil),     // 12: chalk.catalog.v1.GetSourceSnapshotResponse
-	(*SourceRef)(nil),                     // 13: chalk.catalog.v1.SourceRef
-	(*durationpb.Duration)(nil),           // 14: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),         // 15: google.protobuf.Timestamp
-	(*EntityName)(nil),                    // 16: chalk.catalog.v1.EntityName
-	(*RelationStatistics)(nil),            // 17: chalk.catalog.v1.RelationStatistics
-	(*EntityUpsert)(nil),                  // 18: chalk.catalog.v1.EntityUpsert
-	(*AnalyzeSqlLineageRequest)(nil),      // 19: chalk.catalog.v1.AnalyzeSqlLineageRequest
-	(*AnalyzeSqlLineageResponse)(nil),     // 20: chalk.catalog.v1.AnalyzeSqlLineageResponse
+	(*ListCatalogSyncRunsFilters)(nil),    // 8: chalk.catalog.v1.ListCatalogSyncRunsFilters
+	(*ListCatalogSyncRunsRequest)(nil),    // 9: chalk.catalog.v1.ListCatalogSyncRunsRequest
+	(*ListCatalogSyncRunsResponse)(nil),   // 10: chalk.catalog.v1.ListCatalogSyncRunsResponse
+	(*CatalogSyncRun)(nil),                // 11: chalk.catalog.v1.CatalogSyncRun
+	(*RelationStatisticsUpdate)(nil),      // 12: chalk.catalog.v1.RelationStatisticsUpdate
+	(*CatalogDiscoveryIssue)(nil),         // 13: chalk.catalog.v1.CatalogDiscoveryIssue
+	(*CatalogDiscoveryReport)(nil),        // 14: chalk.catalog.v1.CatalogDiscoveryReport
+	(*GetSourceSnapshotResponse)(nil),     // 15: chalk.catalog.v1.GetSourceSnapshotResponse
+	(*SourceRef)(nil),                     // 16: chalk.catalog.v1.SourceRef
+	(*durationpb.Duration)(nil),           // 17: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),         // 18: google.protobuf.Timestamp
+	(*EntityName)(nil),                    // 19: chalk.catalog.v1.EntityName
+	(*RelationStatistics)(nil),            // 20: chalk.catalog.v1.RelationStatistics
+	(*EntityUpsert)(nil),                  // 21: chalk.catalog.v1.EntityUpsert
+	(*AnalyzeSqlLineageRequest)(nil),      // 22: chalk.catalog.v1.AnalyzeSqlLineageRequest
+	(*AnalyzeSqlLineageResponse)(nil),     // 23: chalk.catalog.v1.AnalyzeSqlLineageResponse
 }
 var file_chalk_catalog_v1_introspection_proto_depIdxs = []int32{
-	13, // 0: chalk.catalog.v1.GetSourceSnapshotRequest.source:type_name -> chalk.catalog.v1.SourceRef
-	14, // 1: chalk.catalog.v1.GetSourceSnapshotRequest.max_staleness:type_name -> google.protobuf.Duration
-	13, // 2: chalk.catalog.v1.RefreshSourceSnapshotRequest.source:type_name -> chalk.catalog.v1.SourceRef
-	8,  // 3: chalk.catalog.v1.GetCatalogSyncRunResponse.sync_run:type_name -> chalk.catalog.v1.CatalogSyncRun
-	13, // 4: chalk.catalog.v1.CatalogSyncRun.source:type_name -> chalk.catalog.v1.SourceRef
-	0,  // 5: chalk.catalog.v1.CatalogSyncRun.status:type_name -> chalk.catalog.v1.CatalogSyncRun.Status
-	15, // 6: chalk.catalog.v1.CatalogSyncRun.started_at:type_name -> google.protobuf.Timestamp
-	15, // 7: chalk.catalog.v1.CatalogSyncRun.finished_at:type_name -> google.protobuf.Timestamp
-	16, // 8: chalk.catalog.v1.RelationStatisticsUpdate.name:type_name -> chalk.catalog.v1.EntityName
-	17, // 9: chalk.catalog.v1.RelationStatisticsUpdate.statistics:type_name -> chalk.catalog.v1.RelationStatistics
-	1,  // 10: chalk.catalog.v1.CatalogDiscoveryIssue.component:type_name -> chalk.catalog.v1.CatalogDiscoveryIssue.Component
-	2,  // 11: chalk.catalog.v1.CatalogDiscoveryIssue.kind:type_name -> chalk.catalog.v1.CatalogDiscoveryIssue.Kind
-	16, // 12: chalk.catalog.v1.CatalogDiscoveryIssue.relation:type_name -> chalk.catalog.v1.EntityName
-	10, // 13: chalk.catalog.v1.CatalogDiscoveryReport.issues:type_name -> chalk.catalog.v1.CatalogDiscoveryIssue
-	18, // 14: chalk.catalog.v1.GetSourceSnapshotResponse.entities:type_name -> chalk.catalog.v1.EntityUpsert
-	9,  // 15: chalk.catalog.v1.GetSourceSnapshotResponse.statistics:type_name -> chalk.catalog.v1.RelationStatisticsUpdate
-	15, // 16: chalk.catalog.v1.GetSourceSnapshotResponse.censused_at:type_name -> google.protobuf.Timestamp
-	11, // 17: chalk.catalog.v1.GetSourceSnapshotResponse.discovery_report:type_name -> chalk.catalog.v1.CatalogDiscoveryReport
-	3,  // 18: chalk.catalog.v1.CatalogIntrospectionService.GetSourceSnapshot:input_type -> chalk.catalog.v1.GetSourceSnapshotRequest
-	4,  // 19: chalk.catalog.v1.CatalogIntrospectionService.RefreshSourceSnapshot:input_type -> chalk.catalog.v1.RefreshSourceSnapshotRequest
-	6,  // 20: chalk.catalog.v1.CatalogIntrospectionService.GetCatalogSyncRun:input_type -> chalk.catalog.v1.GetCatalogSyncRunRequest
-	19, // 21: chalk.catalog.v1.CatalogIntrospectionService.AnalyzeSqlLineage:input_type -> chalk.catalog.v1.AnalyzeSqlLineageRequest
-	12, // 22: chalk.catalog.v1.CatalogIntrospectionService.GetSourceSnapshot:output_type -> chalk.catalog.v1.GetSourceSnapshotResponse
-	5,  // 23: chalk.catalog.v1.CatalogIntrospectionService.RefreshSourceSnapshot:output_type -> chalk.catalog.v1.RefreshSourceSnapshotResponse
-	7,  // 24: chalk.catalog.v1.CatalogIntrospectionService.GetCatalogSyncRun:output_type -> chalk.catalog.v1.GetCatalogSyncRunResponse
-	20, // 25: chalk.catalog.v1.CatalogIntrospectionService.AnalyzeSqlLineage:output_type -> chalk.catalog.v1.AnalyzeSqlLineageResponse
-	22, // [22:26] is the sub-list for method output_type
-	18, // [18:22] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	16, // 0: chalk.catalog.v1.GetSourceSnapshotRequest.source:type_name -> chalk.catalog.v1.SourceRef
+	17, // 1: chalk.catalog.v1.GetSourceSnapshotRequest.max_staleness:type_name -> google.protobuf.Duration
+	16, // 2: chalk.catalog.v1.RefreshSourceSnapshotRequest.source:type_name -> chalk.catalog.v1.SourceRef
+	11, // 3: chalk.catalog.v1.GetCatalogSyncRunResponse.sync_run:type_name -> chalk.catalog.v1.CatalogSyncRun
+	8,  // 4: chalk.catalog.v1.ListCatalogSyncRunsRequest.filters:type_name -> chalk.catalog.v1.ListCatalogSyncRunsFilters
+	11, // 5: chalk.catalog.v1.ListCatalogSyncRunsResponse.sync_runs:type_name -> chalk.catalog.v1.CatalogSyncRun
+	16, // 6: chalk.catalog.v1.CatalogSyncRun.source:type_name -> chalk.catalog.v1.SourceRef
+	0,  // 7: chalk.catalog.v1.CatalogSyncRun.status:type_name -> chalk.catalog.v1.CatalogSyncRun.Status
+	18, // 8: chalk.catalog.v1.CatalogSyncRun.started_at:type_name -> google.protobuf.Timestamp
+	18, // 9: chalk.catalog.v1.CatalogSyncRun.finished_at:type_name -> google.protobuf.Timestamp
+	19, // 10: chalk.catalog.v1.RelationStatisticsUpdate.name:type_name -> chalk.catalog.v1.EntityName
+	20, // 11: chalk.catalog.v1.RelationStatisticsUpdate.statistics:type_name -> chalk.catalog.v1.RelationStatistics
+	1,  // 12: chalk.catalog.v1.CatalogDiscoveryIssue.component:type_name -> chalk.catalog.v1.CatalogDiscoveryIssue.Component
+	2,  // 13: chalk.catalog.v1.CatalogDiscoveryIssue.kind:type_name -> chalk.catalog.v1.CatalogDiscoveryIssue.Kind
+	19, // 14: chalk.catalog.v1.CatalogDiscoveryIssue.relation:type_name -> chalk.catalog.v1.EntityName
+	13, // 15: chalk.catalog.v1.CatalogDiscoveryReport.issues:type_name -> chalk.catalog.v1.CatalogDiscoveryIssue
+	21, // 16: chalk.catalog.v1.GetSourceSnapshotResponse.entities:type_name -> chalk.catalog.v1.EntityUpsert
+	12, // 17: chalk.catalog.v1.GetSourceSnapshotResponse.statistics:type_name -> chalk.catalog.v1.RelationStatisticsUpdate
+	18, // 18: chalk.catalog.v1.GetSourceSnapshotResponse.censused_at:type_name -> google.protobuf.Timestamp
+	14, // 19: chalk.catalog.v1.GetSourceSnapshotResponse.discovery_report:type_name -> chalk.catalog.v1.CatalogDiscoveryReport
+	3,  // 20: chalk.catalog.v1.CatalogIntrospectionService.GetSourceSnapshot:input_type -> chalk.catalog.v1.GetSourceSnapshotRequest
+	4,  // 21: chalk.catalog.v1.CatalogIntrospectionService.RefreshSourceSnapshot:input_type -> chalk.catalog.v1.RefreshSourceSnapshotRequest
+	6,  // 22: chalk.catalog.v1.CatalogIntrospectionService.GetCatalogSyncRun:input_type -> chalk.catalog.v1.GetCatalogSyncRunRequest
+	9,  // 23: chalk.catalog.v1.CatalogIntrospectionService.ListCatalogSyncRuns:input_type -> chalk.catalog.v1.ListCatalogSyncRunsRequest
+	22, // 24: chalk.catalog.v1.CatalogIntrospectionService.AnalyzeSqlLineage:input_type -> chalk.catalog.v1.AnalyzeSqlLineageRequest
+	15, // 25: chalk.catalog.v1.CatalogIntrospectionService.GetSourceSnapshot:output_type -> chalk.catalog.v1.GetSourceSnapshotResponse
+	5,  // 26: chalk.catalog.v1.CatalogIntrospectionService.RefreshSourceSnapshot:output_type -> chalk.catalog.v1.RefreshSourceSnapshotResponse
+	7,  // 27: chalk.catalog.v1.CatalogIntrospectionService.GetCatalogSyncRun:output_type -> chalk.catalog.v1.GetCatalogSyncRunResponse
+	10, // 28: chalk.catalog.v1.CatalogIntrospectionService.ListCatalogSyncRuns:output_type -> chalk.catalog.v1.ListCatalogSyncRunsResponse
+	23, // 29: chalk.catalog.v1.CatalogIntrospectionService.AnalyzeSqlLineage:output_type -> chalk.catalog.v1.AnalyzeSqlLineageResponse
+	25, // [25:30] is the sub-list for method output_type
+	20, // [20:25] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_chalk_catalog_v1_introspection_proto_init() }
@@ -939,13 +1118,15 @@ func file_chalk_catalog_v1_introspection_proto_init() {
 	file_chalk_catalog_v1_sql_lineage_proto_init()
 	file_chalk_catalog_v1_statistics_proto_init()
 	file_chalk_catalog_v1_introspection_proto_msgTypes[0].OneofWrappers = []any{}
+	file_chalk_catalog_v1_introspection_proto_msgTypes[6].OneofWrappers = []any{}
+	file_chalk_catalog_v1_introspection_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_catalog_v1_introspection_proto_rawDesc), len(file_chalk_catalog_v1_introspection_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   10,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

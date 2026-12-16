@@ -903,90 +903,6 @@ func (x *DeleteSecretResponse) GetSecrets() []*Secret {
 	return nil
 }
 
-type GetAllSecretValuesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAllSecretValuesRequest) Reset() {
-	*x = GetAllSecretValuesRequest{}
-	mi := &file_chalk_server_v1_environment_secrets_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAllSecretValuesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAllSecretValuesRequest) ProtoMessage() {}
-
-func (x *GetAllSecretValuesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_environment_secrets_proto_msgTypes[13]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAllSecretValuesRequest.ProtoReflect.Descriptor instead.
-func (*GetAllSecretValuesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_environment_secrets_proto_rawDescGZIP(), []int{13}
-}
-
-type GetAllSecretValuesResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Secret name -> plaintext value, for every active environment-wide
-	// secret in the current environment (scope-owned secrets are excluded).
-	// Used by the engine at startup to populate the process-global map that
-	// backs `F.read_secret(name)`.
-	Values        map[string]string `protobuf:"bytes,1,rep,name=values,proto3" json:"values,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAllSecretValuesResponse) Reset() {
-	*x = GetAllSecretValuesResponse{}
-	mi := &file_chalk_server_v1_environment_secrets_proto_msgTypes[14]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAllSecretValuesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAllSecretValuesResponse) ProtoMessage() {}
-
-func (x *GetAllSecretValuesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_environment_secrets_proto_msgTypes[14]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAllSecretValuesResponse.ProtoReflect.Descriptor instead.
-func (*GetAllSecretValuesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_environment_secrets_proto_rawDescGZIP(), []int{14}
-}
-
-func (x *GetAllSecretValuesResponse) GetValues() map[string]string {
-	if x != nil {
-		return x.Values
-	}
-	return nil
-}
-
 var File_chalk_server_v1_environment_secrets_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_environment_secrets_proto_rawDesc = "" +
@@ -1046,13 +962,7 @@ const file_chalk_server_v1_environment_secrets_proto_rawDesc = "" +
 	"\x05scope\x18\x02 \x01(\v2\x1c.chalk.server.v1.SecretScopeH\x00R\x05scope\x88\x01\x01B\b\n" +
 	"\x06_scope\"I\n" +
 	"\x14DeleteSecretResponse\x121\n" +
-	"\asecrets\x18\x01 \x03(\v2\x17.chalk.server.v1.SecretR\asecrets\"\x1b\n" +
-	"\x19GetAllSecretValuesRequest\"\xae\x01\n" +
-	"\x1aGetAllSecretValuesResponse\x12U\n" +
-	"\x06values\x18\x01 \x03(\v27.chalk.server.v1.GetAllSecretValuesResponse.ValuesEntryB\x04ء'\x01R\x06values\x1a9\n" +
-	"\vValuesEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01*\xdb\x01\n" +
+	"\asecrets\x18\x01 \x03(\v2\x17.chalk.server.v1.SecretR\asecrets*\xdb\x01\n" +
 	"\x0fSecretScopeType\x12!\n" +
 	"\x1dSECRET_SCOPE_TYPE_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dSECRET_SCOPE_TYPE_ENVIRONMENT\x10\x01\x12\x1d\n" +
@@ -1063,11 +973,10 @@ const file_chalk_server_v1_environment_secrets_proto_rawDesc = "" +
 	"\fSecretSource\x12\x1d\n" +
 	"\x19SECRET_SOURCE_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15SECRET_SOURCE_MANAGED\x10\x01\x12\x1a\n" +
-	"\x16SECRET_SOURCE_EXTERNAL\x10\x022\xf5\x04\n" +
+	"\x16SECRET_SOURCE_EXTERNAL\x10\x022\xb1\x04\n" +
 	"\x19EnvironmentSecretsService\x12]\n" +
-	"\vListSecrets\x12#.chalk.server.v1.ListSecretsRequest\x1a$.chalk.server.v1.ListSecretsResponse\"\x03\x80}\x14\x12f\n" +
-	"\x0eGetSecretValue\x12&.chalk.server.v1.GetSecretValueRequest\x1a'.chalk.server.v1.GetSecretValueResponse\"\x03\x80}\x13\x12r\n" +
-	"\x12GetAllSecretValues\x12*.chalk.server.v1.GetAllSecretValuesRequest\x1a+.chalk.server.v1.GetAllSecretValuesResponse\"\x03\x80}\x13\x12\x91\x01\n" +
+	"\vListSecrets\x12#.chalk.server.v1.ListSecretsRequest\x1a$.chalk.server.v1.ListSecretsResponse\"\x03\x80}\x14\x12\x95\x01\n" +
+	"\x0eGetSecretValue\x12&.chalk.server.v1.GetSecretValueRequest\x1a'.chalk.server.v1.GetSecretValueResponse\"2\x80}\x13\x8a\xd3\x0e+\b\x02\x12%Requested an environment secret value\x18\x01\x12\x91\x01\n" +
 	"\fUpsertSecret\x12$.chalk.server.v1.UpsertSecretRequest\x1a%.chalk.server.v1.UpsertSecretResponse\"4\x80}\x12\x8a\xd3\x0e-\b\x02\x12)Added or updated a user-configured secret\x12\x88\x01\n" +
 	"\fDeleteSecret\x12$.chalk.server.v1.DeleteSecretRequest\x1a%.chalk.server.v1.DeleteSecretResponse\"+\x80}\x12\x8a\xd3\x0e$\b\x02\x12 Deleted a user-configured secretB\xc7\x01\n" +
 	"\x13com.chalk.server.v1B\x17EnvironmentSecretsProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/server/v1;serverv1\xa2\x02\x03CSX\xaa\x02\x0fChalk.Server.V1\xca\x02\x0fChalk\\Server\\V1\xe2\x02\x1bChalk\\Server\\V1\\GPBMetadata\xea\x02\x11Chalk::Server::V1b\x06proto3"
@@ -1085,36 +994,33 @@ func file_chalk_server_v1_environment_secrets_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_server_v1_environment_secrets_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_chalk_server_v1_environment_secrets_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_chalk_server_v1_environment_secrets_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_chalk_server_v1_environment_secrets_proto_goTypes = []any{
-	(SecretScopeType)(0),               // 0: chalk.server.v1.SecretScopeType
-	(SecretSource)(0),                  // 1: chalk.server.v1.SecretSource
-	(*Secret)(nil),                     // 2: chalk.server.v1.Secret
-	(*SecretScope)(nil),                // 3: chalk.server.v1.SecretScope
-	(*SecretValue)(nil),                // 4: chalk.server.v1.SecretValue
-	(*SecretConfigValue)(nil),          // 5: chalk.server.v1.SecretConfigValue
-	(*SecretWithValue)(nil),            // 6: chalk.server.v1.SecretWithValue
-	(*ListSecretsRequest)(nil),         // 7: chalk.server.v1.ListSecretsRequest
-	(*ListSecretsResponse)(nil),        // 8: chalk.server.v1.ListSecretsResponse
-	(*GetSecretValueRequest)(nil),      // 9: chalk.server.v1.GetSecretValueRequest
-	(*GetSecretValueResponse)(nil),     // 10: chalk.server.v1.GetSecretValueResponse
-	(*UpsertSecretRequest)(nil),        // 11: chalk.server.v1.UpsertSecretRequest
-	(*UpsertSecretResponse)(nil),       // 12: chalk.server.v1.UpsertSecretResponse
-	(*DeleteSecretRequest)(nil),        // 13: chalk.server.v1.DeleteSecretRequest
-	(*DeleteSecretResponse)(nil),       // 14: chalk.server.v1.DeleteSecretResponse
-	(*GetAllSecretValuesRequest)(nil),  // 15: chalk.server.v1.GetAllSecretValuesRequest
-	(*GetAllSecretValuesResponse)(nil), // 16: chalk.server.v1.GetAllSecretValuesResponse
-	nil,                                // 17: chalk.server.v1.GetAllSecretValuesResponse.ValuesEntry
-	(*timestamppb.Timestamp)(nil),      // 18: google.protobuf.Timestamp
+	(SecretScopeType)(0),           // 0: chalk.server.v1.SecretScopeType
+	(SecretSource)(0),              // 1: chalk.server.v1.SecretSource
+	(*Secret)(nil),                 // 2: chalk.server.v1.Secret
+	(*SecretScope)(nil),            // 3: chalk.server.v1.SecretScope
+	(*SecretValue)(nil),            // 4: chalk.server.v1.SecretValue
+	(*SecretConfigValue)(nil),      // 5: chalk.server.v1.SecretConfigValue
+	(*SecretWithValue)(nil),        // 6: chalk.server.v1.SecretWithValue
+	(*ListSecretsRequest)(nil),     // 7: chalk.server.v1.ListSecretsRequest
+	(*ListSecretsResponse)(nil),    // 8: chalk.server.v1.ListSecretsResponse
+	(*GetSecretValueRequest)(nil),  // 9: chalk.server.v1.GetSecretValueRequest
+	(*GetSecretValueResponse)(nil), // 10: chalk.server.v1.GetSecretValueResponse
+	(*UpsertSecretRequest)(nil),    // 11: chalk.server.v1.UpsertSecretRequest
+	(*UpsertSecretResponse)(nil),   // 12: chalk.server.v1.UpsertSecretResponse
+	(*DeleteSecretRequest)(nil),    // 13: chalk.server.v1.DeleteSecretRequest
+	(*DeleteSecretResponse)(nil),   // 14: chalk.server.v1.DeleteSecretResponse
+	(*timestamppb.Timestamp)(nil),  // 15: google.protobuf.Timestamp
 }
 var file_chalk_server_v1_environment_secrets_proto_depIdxs = []int32{
-	18, // 0: chalk.server.v1.Secret.updated_at:type_name -> google.protobuf.Timestamp
+	15, // 0: chalk.server.v1.Secret.updated_at:type_name -> google.protobuf.Timestamp
 	1,  // 1: chalk.server.v1.Secret.source:type_name -> chalk.server.v1.SecretSource
 	3,  // 2: chalk.server.v1.Secret.scope:type_name -> chalk.server.v1.SecretScope
 	3,  // 3: chalk.server.v1.Secret.granted_scopes:type_name -> chalk.server.v1.SecretScope
 	0,  // 4: chalk.server.v1.SecretScope.type:type_name -> chalk.server.v1.SecretScopeType
 	1,  // 5: chalk.server.v1.SecretValue.source:type_name -> chalk.server.v1.SecretSource
-	18, // 6: chalk.server.v1.SecretWithValue.updated_at:type_name -> google.protobuf.Timestamp
+	15, // 6: chalk.server.v1.SecretWithValue.updated_at:type_name -> google.protobuf.Timestamp
 	1,  // 7: chalk.server.v1.SecretWithValue.source:type_name -> chalk.server.v1.SecretSource
 	2,  // 8: chalk.server.v1.ListSecretsResponse.secrets:type_name -> chalk.server.v1.Secret
 	4,  // 9: chalk.server.v1.GetSecretValueResponse.secret_value:type_name -> chalk.server.v1.SecretValue
@@ -1123,22 +1029,19 @@ var file_chalk_server_v1_environment_secrets_proto_depIdxs = []int32{
 	2,  // 12: chalk.server.v1.UpsertSecretResponse.secrets:type_name -> chalk.server.v1.Secret
 	3,  // 13: chalk.server.v1.DeleteSecretRequest.scope:type_name -> chalk.server.v1.SecretScope
 	2,  // 14: chalk.server.v1.DeleteSecretResponse.secrets:type_name -> chalk.server.v1.Secret
-	17, // 15: chalk.server.v1.GetAllSecretValuesResponse.values:type_name -> chalk.server.v1.GetAllSecretValuesResponse.ValuesEntry
-	7,  // 16: chalk.server.v1.EnvironmentSecretsService.ListSecrets:input_type -> chalk.server.v1.ListSecretsRequest
-	9,  // 17: chalk.server.v1.EnvironmentSecretsService.GetSecretValue:input_type -> chalk.server.v1.GetSecretValueRequest
-	15, // 18: chalk.server.v1.EnvironmentSecretsService.GetAllSecretValues:input_type -> chalk.server.v1.GetAllSecretValuesRequest
-	11, // 19: chalk.server.v1.EnvironmentSecretsService.UpsertSecret:input_type -> chalk.server.v1.UpsertSecretRequest
-	13, // 20: chalk.server.v1.EnvironmentSecretsService.DeleteSecret:input_type -> chalk.server.v1.DeleteSecretRequest
-	8,  // 21: chalk.server.v1.EnvironmentSecretsService.ListSecrets:output_type -> chalk.server.v1.ListSecretsResponse
-	10, // 22: chalk.server.v1.EnvironmentSecretsService.GetSecretValue:output_type -> chalk.server.v1.GetSecretValueResponse
-	16, // 23: chalk.server.v1.EnvironmentSecretsService.GetAllSecretValues:output_type -> chalk.server.v1.GetAllSecretValuesResponse
-	12, // 24: chalk.server.v1.EnvironmentSecretsService.UpsertSecret:output_type -> chalk.server.v1.UpsertSecretResponse
-	14, // 25: chalk.server.v1.EnvironmentSecretsService.DeleteSecret:output_type -> chalk.server.v1.DeleteSecretResponse
-	21, // [21:26] is the sub-list for method output_type
-	16, // [16:21] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	7,  // 15: chalk.server.v1.EnvironmentSecretsService.ListSecrets:input_type -> chalk.server.v1.ListSecretsRequest
+	9,  // 16: chalk.server.v1.EnvironmentSecretsService.GetSecretValue:input_type -> chalk.server.v1.GetSecretValueRequest
+	11, // 17: chalk.server.v1.EnvironmentSecretsService.UpsertSecret:input_type -> chalk.server.v1.UpsertSecretRequest
+	13, // 18: chalk.server.v1.EnvironmentSecretsService.DeleteSecret:input_type -> chalk.server.v1.DeleteSecretRequest
+	8,  // 19: chalk.server.v1.EnvironmentSecretsService.ListSecrets:output_type -> chalk.server.v1.ListSecretsResponse
+	10, // 20: chalk.server.v1.EnvironmentSecretsService.GetSecretValue:output_type -> chalk.server.v1.GetSecretValueResponse
+	12, // 21: chalk.server.v1.EnvironmentSecretsService.UpsertSecret:output_type -> chalk.server.v1.UpsertSecretResponse
+	14, // 22: chalk.server.v1.EnvironmentSecretsService.DeleteSecret:output_type -> chalk.server.v1.DeleteSecretResponse
+	19, // [19:23] is the sub-list for method output_type
+	15, // [15:19] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_environment_secrets_proto_init() }
@@ -1162,7 +1065,7 @@ func file_chalk_server_v1_environment_secrets_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_environment_secrets_proto_rawDesc), len(file_chalk_server_v1_environment_secrets_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   16,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

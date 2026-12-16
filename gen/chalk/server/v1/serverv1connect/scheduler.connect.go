@@ -33,6 +33,12 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// SchedulerServiceListScheduledJobsProcedure is the fully-qualified name of the SchedulerService's
+	// ListScheduledJobs RPC.
+	SchedulerServiceListScheduledJobsProcedure = "/chalk.server.v1.SchedulerService/ListScheduledJobs"
+	// SchedulerServiceSetScheduledJobStateProcedure is the fully-qualified name of the
+	// SchedulerService's SetScheduledJobState RPC.
+	SchedulerServiceSetScheduledJobStateProcedure = "/chalk.server.v1.SchedulerService/SetScheduledJobState"
 	// SchedulerServiceManualTriggerCronResolverProcedure is the fully-qualified name of the
 	// SchedulerService's ManualTriggerCronResolver RPC.
 	SchedulerServiceManualTriggerCronResolverProcedure = "/chalk.server.v1.SchedulerService/ManualTriggerCronResolver"
@@ -67,6 +73,8 @@ const (
 
 // SchedulerServiceClient is a client for the chalk.server.v1.SchedulerService service.
 type SchedulerServiceClient interface {
+	ListScheduledJobs(context.Context, *connect.Request[v1.ListScheduledJobsRequest]) (*connect.Response[v1.ListScheduledJobsResponse], error)
+	SetScheduledJobState(context.Context, *connect.Request[v1.SetScheduledJobStateRequest]) (*connect.Response[v1.SetScheduledJobStateResponse], error)
 	ManualTriggerCronResolver(context.Context, *connect.Request[v1.ManualTriggerCronResolverRequest]) (*connect.Response[v1.ManualTriggerCronResolverResponse], error)
 	ManualTriggerScheduledQuery(context.Context, *connect.Request[v1.ManualTriggerScheduledQueryRequest]) (*connect.Response[v1.ManualTriggerScheduledQueryResponse], error)
 	ManualTriggerScheduledAggregateBackfill(context.Context, *connect.Request[v1.ManualTriggerScheduledAggregateBackfillRequest]) (*connect.Response[v1.ManualTriggerScheduledAggregateBackfillResponse], error)
@@ -90,6 +98,18 @@ func NewSchedulerServiceClient(httpClient connect.HTTPClient, baseURL string, op
 	baseURL = strings.TrimRight(baseURL, "/")
 	schedulerServiceMethods := v1.File_chalk_server_v1_scheduler_proto.Services().ByName("SchedulerService").Methods()
 	return &schedulerServiceClient{
+		listScheduledJobs: connect.NewClient[v1.ListScheduledJobsRequest, v1.ListScheduledJobsResponse](
+			httpClient,
+			baseURL+SchedulerServiceListScheduledJobsProcedure,
+			connect.WithSchema(schedulerServiceMethods.ByName("ListScheduledJobs")),
+			connect.WithClientOptions(opts...),
+		),
+		setScheduledJobState: connect.NewClient[v1.SetScheduledJobStateRequest, v1.SetScheduledJobStateResponse](
+			httpClient,
+			baseURL+SchedulerServiceSetScheduledJobStateProcedure,
+			connect.WithSchema(schedulerServiceMethods.ByName("SetScheduledJobState")),
+			connect.WithClientOptions(opts...),
+		),
 		manualTriggerCronResolver: connect.NewClient[v1.ManualTriggerCronResolverRequest, v1.ManualTriggerCronResolverResponse](
 			httpClient,
 			baseURL+SchedulerServiceManualTriggerCronResolverProcedure,
@@ -155,6 +175,8 @@ func NewSchedulerServiceClient(httpClient connect.HTTPClient, baseURL string, op
 
 // schedulerServiceClient implements SchedulerServiceClient.
 type schedulerServiceClient struct {
+	listScheduledJobs                       *connect.Client[v1.ListScheduledJobsRequest, v1.ListScheduledJobsResponse]
+	setScheduledJobState                    *connect.Client[v1.SetScheduledJobStateRequest, v1.SetScheduledJobStateResponse]
 	manualTriggerCronResolver               *connect.Client[v1.ManualTriggerCronResolverRequest, v1.ManualTriggerCronResolverResponse]
 	manualTriggerScheduledQuery             *connect.Client[v1.ManualTriggerScheduledQueryRequest, v1.ManualTriggerScheduledQueryResponse]
 	manualTriggerScheduledAggregateBackfill *connect.Client[v1.ManualTriggerScheduledAggregateBackfillRequest, v1.ManualTriggerScheduledAggregateBackfillResponse]
@@ -165,6 +187,16 @@ type schedulerServiceClient struct {
 	getScheduledResolverControl             *connect.Client[v1.GetScheduledResolverControlRequest, v1.GetScheduledResolverControlResponse]
 	updateScheduledResolverControl          *connect.Client[v1.UpdateScheduledResolverControlRequest, v1.UpdateScheduledResolverControlResponse]
 	getLatestHighWaterMark                  *connect.Client[v1.GetLatestHighWaterMarkRequest, v1.GetLatestHighWaterMarkResponse]
+}
+
+// ListScheduledJobs calls chalk.server.v1.SchedulerService.ListScheduledJobs.
+func (c *schedulerServiceClient) ListScheduledJobs(ctx context.Context, req *connect.Request[v1.ListScheduledJobsRequest]) (*connect.Response[v1.ListScheduledJobsResponse], error) {
+	return c.listScheduledJobs.CallUnary(ctx, req)
+}
+
+// SetScheduledJobState calls chalk.server.v1.SchedulerService.SetScheduledJobState.
+func (c *schedulerServiceClient) SetScheduledJobState(ctx context.Context, req *connect.Request[v1.SetScheduledJobStateRequest]) (*connect.Response[v1.SetScheduledJobStateResponse], error) {
+	return c.setScheduledJobState.CallUnary(ctx, req)
 }
 
 // ManualTriggerCronResolver calls chalk.server.v1.SchedulerService.ManualTriggerCronResolver.
@@ -221,6 +253,8 @@ func (c *schedulerServiceClient) GetLatestHighWaterMark(ctx context.Context, req
 
 // SchedulerServiceHandler is an implementation of the chalk.server.v1.SchedulerService service.
 type SchedulerServiceHandler interface {
+	ListScheduledJobs(context.Context, *connect.Request[v1.ListScheduledJobsRequest]) (*connect.Response[v1.ListScheduledJobsResponse], error)
+	SetScheduledJobState(context.Context, *connect.Request[v1.SetScheduledJobStateRequest]) (*connect.Response[v1.SetScheduledJobStateResponse], error)
 	ManualTriggerCronResolver(context.Context, *connect.Request[v1.ManualTriggerCronResolverRequest]) (*connect.Response[v1.ManualTriggerCronResolverResponse], error)
 	ManualTriggerScheduledQuery(context.Context, *connect.Request[v1.ManualTriggerScheduledQueryRequest]) (*connect.Response[v1.ManualTriggerScheduledQueryResponse], error)
 	ManualTriggerScheduledAggregateBackfill(context.Context, *connect.Request[v1.ManualTriggerScheduledAggregateBackfillRequest]) (*connect.Response[v1.ManualTriggerScheduledAggregateBackfillResponse], error)
@@ -240,6 +274,18 @@ type SchedulerServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewSchedulerServiceHandler(svc SchedulerServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	schedulerServiceMethods := v1.File_chalk_server_v1_scheduler_proto.Services().ByName("SchedulerService").Methods()
+	schedulerServiceListScheduledJobsHandler := connect.NewUnaryHandler(
+		SchedulerServiceListScheduledJobsProcedure,
+		svc.ListScheduledJobs,
+		connect.WithSchema(schedulerServiceMethods.ByName("ListScheduledJobs")),
+		connect.WithHandlerOptions(opts...),
+	)
+	schedulerServiceSetScheduledJobStateHandler := connect.NewUnaryHandler(
+		SchedulerServiceSetScheduledJobStateProcedure,
+		svc.SetScheduledJobState,
+		connect.WithSchema(schedulerServiceMethods.ByName("SetScheduledJobState")),
+		connect.WithHandlerOptions(opts...),
+	)
 	schedulerServiceManualTriggerCronResolverHandler := connect.NewUnaryHandler(
 		SchedulerServiceManualTriggerCronResolverProcedure,
 		svc.ManualTriggerCronResolver,
@@ -302,6 +348,10 @@ func NewSchedulerServiceHandler(svc SchedulerServiceHandler, opts ...connect.Han
 	)
 	return "/chalk.server.v1.SchedulerService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case SchedulerServiceListScheduledJobsProcedure:
+			schedulerServiceListScheduledJobsHandler.ServeHTTP(w, r)
+		case SchedulerServiceSetScheduledJobStateProcedure:
+			schedulerServiceSetScheduledJobStateHandler.ServeHTTP(w, r)
 		case SchedulerServiceManualTriggerCronResolverProcedure:
 			schedulerServiceManualTriggerCronResolverHandler.ServeHTTP(w, r)
 		case SchedulerServiceManualTriggerScheduledQueryProcedure:
@@ -330,6 +380,14 @@ func NewSchedulerServiceHandler(svc SchedulerServiceHandler, opts ...connect.Han
 
 // UnimplementedSchedulerServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSchedulerServiceHandler struct{}
+
+func (UnimplementedSchedulerServiceHandler) ListScheduledJobs(context.Context, *connect.Request[v1.ListScheduledJobsRequest]) (*connect.Response[v1.ListScheduledJobsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.SchedulerService.ListScheduledJobs is not implemented"))
+}
+
+func (UnimplementedSchedulerServiceHandler) SetScheduledJobState(context.Context, *connect.Request[v1.SetScheduledJobStateRequest]) (*connect.Response[v1.SetScheduledJobStateResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.SchedulerService.SetScheduledJobState is not implemented"))
+}
 
 func (UnimplementedSchedulerServiceHandler) ManualTriggerCronResolver(context.Context, *connect.Request[v1.ManualTriggerCronResolverRequest]) (*connect.Response[v1.ManualTriggerCronResolverResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.SchedulerService.ManualTriggerCronResolver is not implemented"))

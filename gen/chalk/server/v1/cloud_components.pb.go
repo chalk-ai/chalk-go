@@ -2656,8 +2656,10 @@ type CloudComponentCluster struct {
 	DeployAuxiliaryComponents CloudComponentCluster_DeployAuxiliaryComponents `protobuf:"varint,10,opt,name=deploy_auxiliary_components,json=deployAuxiliaryComponents,proto3,enum=chalk.server.v1.CloudComponentCluster_DeployAuxiliaryComponents" json:"deploy_auxiliary_components,omitempty"`
 	// Selects the Chalk dataplane architecture. Unset and V1 both resolve to V1.
 	ChalkDataplaneVersion CloudComponentCluster_ChalkDataplaneVersion `protobuf:"varint,11,opt,name=chalk_dataplane_version,json=chalkDataplaneVersion,proto3,enum=chalk.server.v1.CloudComponentCluster_ChalkDataplaneVersion" json:"chalk_dataplane_version,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// Skip cluster infrastructure updates during bootstrap.
+	ExternallyManaged bool `protobuf:"varint,12,opt,name=externally_managed,json=externallyManaged,proto3" json:"externally_managed,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CloudComponentCluster) Reset() {
@@ -2765,6 +2767,13 @@ func (x *CloudComponentCluster) GetChalkDataplaneVersion() CloudComponentCluster
 		return x.ChalkDataplaneVersion
 	}
 	return CloudComponentCluster_CHALK_DATAPLANE_VERSION_UNSPECIFIED
+}
+
+func (x *CloudComponentCluster) GetExternallyManaged() bool {
+	if x != nil {
+		return x.ExternallyManaged
+	}
+	return false
 }
 
 type DataPlaneRedis struct {
@@ -9825,7 +9834,7 @@ const file_chalk_server_v1_cloud_components_proto_rawDesc = "" +
 	"\x11MODE_UNRESTRICTED\x10\x01\x12\x0f\n" +
 	"\vMODE_CUSTOM\x10\x02\x12\x11\n" +
 	"\rMODE_DISABLED\x10\x03B\x18\n" +
-	"\x16_override_active_until\"\xa6\t\n" +
+	"\x16_override_active_until\"\xda\t\n" +
 	"\x15CloudComponentCluster\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
 	"\n" +
@@ -9840,7 +9849,8 @@ const file_chalk_server_v1_cloud_components_proto_rawDesc = "" +
 	"\x0edynamic_config\x18\t \x01(\v2'.chalk.server.v1.DataplaneDynamicConfigH\x05R\rdynamicConfig\x88\x01\x01\x12\x80\x01\n" +
 	"\x1bdeploy_auxiliary_components\x18\n" +
 	" \x01(\x0e2@.chalk.server.v1.CloudComponentCluster.DeployAuxiliaryComponentsR\x19deployAuxiliaryComponents\x12t\n" +
-	"\x17chalk_dataplane_version\x18\v \x01(\x0e2<.chalk.server.v1.CloudComponentCluster.ChalkDataplaneVersionR\x15chalkDataplaneVersion\"v\n" +
+	"\x17chalk_dataplane_version\x18\v \x01(\x0e2<.chalk.server.v1.CloudComponentCluster.ChalkDataplaneVersionR\x15chalkDataplaneVersion\x122\n" +
+	"\x12externally_managed\x18\f \x01(\bB\x03\xe0A\x03R\x11externallyManaged\"v\n" +
 	"\x19DeployAuxiliaryComponents\x120\n" +
 	",DEPLOY_AUXILIARY_COMPONENTS_NONE_UNSPECIFIED\x10\x00\x12'\n" +
 	"#DEPLOY_AUXILIARY_COMPONENTS_ENABLED\x10\x01\"\x80\x01\n" +

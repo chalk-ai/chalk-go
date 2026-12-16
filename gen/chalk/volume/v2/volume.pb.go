@@ -348,7 +348,9 @@ type VolumeInfo struct {
 	// for backend.uri: gs://bucket, s3://bucket, or file:///path.
 	ObjectStoreUri string `protobuf:"bytes,6,opt,name=object_store_uri,json=objectStoreUri,proto3" json:"object_store_uri,omitempty"`
 	// Lifecycle owner URN, assigned only by the server.
-	ParentId      *string `protobuf:"bytes,7,opt,name=parent_id,json=parentId,proto3,oneof" json:"parent_id,omitempty"`
+	ParentId *string `protobuf:"bytes,7,opt,name=parent_id,json=parentId,proto3,oneof" json:"parent_id,omitempty"`
+	// Creator URN, assigned only by the server. Set on volumes a sandbox created.
+	CreatedBy     *string `protobuf:"bytes,8,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -428,6 +430,13 @@ func (x *VolumeInfo) GetObjectStoreUri() string {
 func (x *VolumeInfo) GetParentId() string {
 	if x != nil && x.ParentId != nil {
 		return *x.ParentId
+	}
+	return ""
+}
+
+func (x *VolumeInfo) GetCreatedBy() string {
+	if x != nil && x.CreatedBy != nil {
+		return *x.CreatedBy
 	}
 	return ""
 }
@@ -3463,8 +3472,10 @@ type ListedVolume struct {
 	// Lifecycle state from the volume catalog, e.g. "active".
 	State string `protobuf:"bytes,4,opt,name=state,proto3" json:"state,omitempty"`
 	// Absent for legacy volumes that predate the kind index.
-	VolumeKind    *VolumeKind `protobuf:"varint,5,opt,name=volume_kind,json=volumeKind,proto3,enum=chalk.volume.v2.VolumeKind,oneof" json:"volume_kind,omitempty"`
-	ParentId      *string     `protobuf:"bytes,6,opt,name=parent_id,json=parentId,proto3,oneof" json:"parent_id,omitempty"`
+	VolumeKind *VolumeKind `protobuf:"varint,5,opt,name=volume_kind,json=volumeKind,proto3,enum=chalk.volume.v2.VolumeKind,oneof" json:"volume_kind,omitempty"`
+	ParentId   *string     `protobuf:"bytes,6,opt,name=parent_id,json=parentId,proto3,oneof" json:"parent_id,omitempty"`
+	// Creator URN, assigned only by the server. Set on volumes a sandbox created.
+	CreatedBy     *string `protobuf:"bytes,7,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3537,6 +3548,13 @@ func (x *ListedVolume) GetVolumeKind() VolumeKind {
 func (x *ListedVolume) GetParentId() string {
 	if x != nil && x.ParentId != nil {
 		return *x.ParentId
+	}
+	return ""
+}
+
+func (x *ListedVolume) GetCreatedBy() string {
+	if x != nil && x.CreatedBy != nil {
+		return *x.CreatedBy
 	}
 	return ""
 }
@@ -5144,12 +5162,14 @@ type GetVolumeCredentialsResponse struct {
 	Volume  *VolumeRef         `protobuf:"bytes,1,opt,name=volume,proto3" json:"volume,omitempty"`
 	Storage *ObjectStoreConfig `protobuf:"bytes,2,opt,name=storage,proto3" json:"storage,omitempty"`
 	// Reachable object prefixes, including the exact read-only name record.
-	Prefixes  []string               `protobuf:"bytes,3,rep,name=prefixes,proto3" json:"prefixes,omitempty"`
+	Prefixes []string `protobuf:"bytes,3,rep,name=prefixes,proto3" json:"prefixes,omitempty"`
+	// Unset when the credentials carry their own expiry.
 	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// Types that are valid to be assigned to Credentials:
 	//
 	//	*GetVolumeCredentialsResponse_Aws
 	//	*GetVolumeCredentialsResponse_Gcp
+	//	*GetVolumeCredentialsResponse_Azure
 	Credentials   isGetVolumeCredentialsResponse_Credentials `protobuf_oneof:"credentials"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -5238,6 +5258,15 @@ func (x *GetVolumeCredentialsResponse) GetGcp() *GcpAccessToken {
 	return nil
 }
 
+func (x *GetVolumeCredentialsResponse) GetAzure() *AzureSasCredentials {
+	if x != nil {
+		if x, ok := x.Credentials.(*GetVolumeCredentialsResponse_Azure); ok {
+			return x.Azure
+		}
+	}
+	return nil
+}
+
 type isGetVolumeCredentialsResponse_Credentials interface {
 	isGetVolumeCredentialsResponse_Credentials()
 }
@@ -5250,9 +5279,15 @@ type GetVolumeCredentialsResponse_Gcp struct {
 	Gcp *GcpAccessToken `protobuf:"bytes,6,opt,name=gcp,proto3,oneof"`
 }
 
+type GetVolumeCredentialsResponse_Azure struct {
+	Azure *AzureSasCredentials `protobuf:"bytes,7,opt,name=azure,proto3,oneof"`
+}
+
 func (*GetVolumeCredentialsResponse_Aws) isGetVolumeCredentialsResponse_Credentials() {}
 
 func (*GetVolumeCredentialsResponse_Gcp) isGetVolumeCredentialsResponse_Credentials() {}
+
+func (*GetVolumeCredentialsResponse_Azure) isGetVolumeCredentialsResponse_Credentials() {}
 
 type ObjectStoreConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -5536,11 +5571,57 @@ func (x *GcpAccessToken) GetAccessToken() string {
 	return ""
 }
 
+// User delegation SAS tokens for Azure Blob storage.
+type AzureSasCredentials struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// SAS query string by object prefix.
+	SasTokens     map[string]string `protobuf:"bytes,1,rep,name=sas_tokens,json=sasTokens,proto3" json:"sas_tokens,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AzureSasCredentials) Reset() {
+	*x = AzureSasCredentials{}
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[81]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AzureSasCredentials) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AzureSasCredentials) ProtoMessage() {}
+
+func (x *AzureSasCredentials) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[81]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AzureSasCredentials.ProtoReflect.Descriptor instead.
+func (*AzureSasCredentials) Descriptor() ([]byte, []int) {
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{81}
+}
+
+func (x *AzureSasCredentials) GetSasTokens() map[string]string {
+	if x != nil {
+		return x.SasTokens
+	}
+	return nil
+}
+
 var File_chalk_volume_v2_volume_proto protoreflect.FileDescriptor
 
 const file_chalk_volume_v2_volume_proto_rawDesc = "" +
 	"\n" +
-	"\x1cchalk/volume/v2/volume.proto\x12\x0fchalk.volume.v2\x1a\x1bbuf/validate/validate.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a chalk/container/v1/service.proto\x1a\x1achalk/flags/v1/flags.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa8\x02\n" +
+	"\x1cchalk/volume/v2/volume.proto\x12\x0fchalk.volume.v2\x1a\x1bbuf/validate/validate.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a chalk/container/v1/service.proto\x1a\x1achalk/flags/v1/flags.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdb\x02\n" +
 	"\n" +
 	"VolumeInfo\x12\x1b\n" +
 	"\tvolume_id\x18\x01 \x01(\tR\bvolumeId\x12\x12\n" +
@@ -5551,9 +5632,12 @@ const file_chalk_volume_v2_volume_proto_rawDesc = "" +
 	"accessMode\x12\x10\n" +
 	"\x03ref\x18\x05 \x01(\tR\x03ref\x12(\n" +
 	"\x10object_store_uri\x18\x06 \x01(\tR\x0eobjectStoreUri\x12 \n" +
-	"\tparent_id\x18\a \x01(\tH\x00R\bparentId\x88\x01\x01B\f\n" +
+	"\tparent_id\x18\a \x01(\tH\x00R\bparentId\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"_parent_id\"<\n" +
+	"created_by\x18\b \x01(\tH\x01R\tcreatedBy\x88\x01\x01B\f\n" +
+	"\n" +
+	"_parent_idB\r\n" +
+	"\v_created_by\"<\n" +
 	"\tVolumeRef\x12\x1b\n" +
 	"\tvolume_id\x18\x01 \x01(\tR\bvolumeId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\"\x84\x02\n" +
@@ -5803,7 +5887,7 @@ const file_chalk_volume_v2_volume_proto_rawDesc = "" +
 	"\f_name_prefixB\x0e\n" +
 	"\f_volume_kindB\f\n" +
 	"\n" +
-	"_parent_id\"\x93\x02\n" +
+	"_parent_id\"\xc6\x02\n" +
 	"\fListedVolume\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x129\n" +
 	"\n" +
@@ -5812,10 +5896,13 @@ const file_chalk_volume_v2_volume_proto_rawDesc = "" +
 	"\x05state\x18\x04 \x01(\tR\x05state\x12A\n" +
 	"\vvolume_kind\x18\x05 \x01(\x0e2\x1b.chalk.volume.v2.VolumeKindH\x00R\n" +
 	"volumeKind\x88\x01\x01\x12 \n" +
-	"\tparent_id\x18\x06 \x01(\tH\x01R\bparentId\x88\x01\x01B\x0e\n" +
+	"\tparent_id\x18\x06 \x01(\tH\x01R\bparentId\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"created_by\x18\a \x01(\tH\x02R\tcreatedBy\x88\x01\x01B\x0e\n" +
 	"\f_volume_kindB\f\n" +
 	"\n" +
-	"_parent_id\"o\n" +
+	"_parent_idB\r\n" +
+	"\v_created_by\"o\n" +
 	"\x13ListVolumesResponse\x127\n" +
 	"\avolumes\x18\x01 \x03(\v2\x1d.chalk.volume.v2.ListedVolumeR\avolumes\x12\x1f\n" +
 	"\vnext_cursor\x18\x02 \x01(\tR\n" +
@@ -5924,7 +6011,7 @@ const file_chalk_volume_v2_volume_proto_rawDesc = "" +
 	"\x06volume\x18\x01 \x01(\v2\x1a.chalk.volume.v2.VolumeRefB\x06\xbaH\x03\xc8\x01\x01R\x06volume\x12N\n" +
 	"\vaccess_mode\x18\x02 \x01(\x0e2!.chalk.volume.v2.VolumeAccessModeB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\n" +
-	"accessMode\"\xf3\x02\n" +
+	"accessMode\"\xb7\x03\n" +
 	"\x1cGetVolumeCredentialsResponse\x122\n" +
 	"\x06volume\x18\x01 \x01(\v2\x1a.chalk.volume.v2.VolumeRefR\x06volume\x12<\n" +
 	"\astorage\x18\x02 \x01(\v2\".chalk.volume.v2.ObjectStoreConfigR\astorage\x12\x1a\n" +
@@ -5932,7 +6019,8 @@ const file_chalk_volume_v2_volume_proto_rawDesc = "" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12@\n" +
 	"\x03aws\x18\x05 \x01(\v2&.chalk.volume.v2.AwsSessionCredentialsB\x04ء'\x01H\x00R\x03aws\x129\n" +
-	"\x03gcp\x18\x06 \x01(\v2\x1f.chalk.volume.v2.GcpAccessTokenB\x04ء'\x01H\x00R\x03gcpB\r\n" +
+	"\x03gcp\x18\x06 \x01(\v2\x1f.chalk.volume.v2.GcpAccessTokenB\x04ء'\x01H\x00R\x03gcp\x12B\n" +
+	"\x05azure\x18\a \x01(\v2$.chalk.volume.v2.AzureSasCredentialsB\x04ء'\x01H\x00R\x05azureB\r\n" +
 	"\vcredentials\"\x98\x01\n" +
 	"\x11ObjectStoreConfig\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\x12/\n" +
@@ -5950,7 +6038,13 @@ const file_chalk_volume_v2_volume_proto_rawDesc = "" +
 	"\x11secret_access_key\x18\x02 \x01(\tB\x04ء'\x01R\x0fsecretAccessKey\x12)\n" +
 	"\rsession_token\x18\x03 \x01(\tB\x04ء'\x01R\fsessionToken\"9\n" +
 	"\x0eGcpAccessToken\x12'\n" +
-	"\faccess_token\x18\x01 \x01(\tB\x04ء'\x01R\vaccessToken*{\n" +
+	"\faccess_token\x18\x01 \x01(\tB\x04ء'\x01R\vaccessToken\"\xad\x01\n" +
+	"\x13AzureSasCredentials\x12X\n" +
+	"\n" +
+	"sas_tokens\x18\x01 \x03(\v23.chalk.volume.v2.AzureSasCredentials.SasTokensEntryB\x04ء'\x01R\tsasTokens\x1a<\n" +
+	"\x0eSasTokensEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01*{\n" +
 	"\x10VolumeAccessMode\x12\"\n" +
 	"\x1eVOLUME_ACCESS_MODE_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cVOLUME_ACCESS_MODE_READ_ONLY\x10\x01\x12!\n" +
@@ -5979,37 +6073,26 @@ const file_chalk_volume_v2_volume_proto_rawDesc = "" +
 	"\n" +
 	"VolumeKind\x12\x1b\n" +
 	"\x17VOLUME_KIND_UNSPECIFIED\x10\x00\x12\x1b\n" +
-	"\x17VOLUME_KIND_SOURCE_CODE\x10\x012\xef\x0e\n" +
-	"\rVolumeService\x12\xbb\x01\n" +
-	"\fCreateVolume\x12$.chalk.volume.v2.CreateVolumeRequest\x1a%.chalk.volume.v2.CreateVolumeResponse\"^\x80}C\x92}\x01\f\x92\xd3\x0eS\n" +
-	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12^\n" +
-	"\tGetVolume\x12!.chalk.volume.v2.GetVolumeRequest\x1a\".chalk.volume.v2.GetVolumeResponse\"\n" +
-	"\x80}@\x92}\x01\v\x90\x02\x01\x12\x7f\n" +
-	"\x14GetVolumeCredentials\x12,.chalk.volume.v2.GetVolumeCredentialsRequest\x1a-.chalk.volume.v2.GetVolumeCredentialsResponse\"\n" +
-	"\x80}A\x92}\x01\v\x90\x02\x01\x12m\n" +
-	"\x0eGetVolumeStats\x12&.chalk.volume.v2.GetVolumeStatsRequest\x1a'.chalk.volume.v2.GetVolumeStatsResponse\"\n" +
-	"\x80}@\x92}\x01\v\x90\x02\x01\x12d\n" +
-	"\vListVolumes\x12#.chalk.volume.v2.ListVolumesRequest\x1a$.chalk.volume.v2.ListVolumesResponse\"\n" +
-	"\x80}@\x92}\x01\v\x90\x02\x01\x12d\n" +
-	"\fDeleteVolume\x12$.chalk.volume.v2.DeleteVolumeRequest\x1a%.chalk.volume.v2.DeleteVolumeResponse\"\a\x80}C\x92}\x01\x0e\x12y\n" +
-	"\x12ListVolumeVersions\x12*.chalk.volume.v2.ListVolumeVersionsRequest\x1a+.chalk.volume.v2.ListVolumeVersionsResponse\"\n" +
-	"\x80}@\x92}\x01\v\x90\x02\x01\x12[\n" +
-	"\tCreateRef\x12!.chalk.volume.v2.CreateRefRequest\x1a\".chalk.volume.v2.CreateRefResponse\"\a\x80}B\x92}\x01\f\x12[\n" +
-	"\bListRefs\x12 .chalk.volume.v2.ListRefsRequest\x1a!.chalk.volume.v2.ListRefsResponse\"\n" +
-	"\x80}@\x92}\x01\v\x90\x02\x01\x12[\n" +
-	"\tDeleteRef\x12!.chalk.volume.v2.DeleteRefRequest\x1a\".chalk.volume.v2.DeleteRefResponse\"\a\x80}B\x92}\x01\x0e\x12g\n" +
-	"\rCommitVersion\x12%.chalk.volume.v2.CommitVersionRequest\x1a&.chalk.volume.v2.CommitVersionResponse\"\a\x80}B\x92}\x01\f\x12p\n" +
-	"\x0fGetCommitStatus\x12'.chalk.volume.v2.GetCommitStatusRequest\x1a(.chalk.volume.v2.GetCommitStatusResponse\"\n" +
-	"\x80}@\x92}\x01\v\x90\x02\x01\x12v\n" +
-	"\x12AllocateInodeRange\x12*.chalk.volume.v2.AllocateInodeRangeRequest\x1a+.chalk.volume.v2.AllocateInodeRangeResponse\"\a\x80}B\x92}\x01\f\x12v\n" +
-	"\x11RequestUploadURLs\x12).chalk.volume.v2.RequestUploadURLsRequest\x1a*.chalk.volume.v2.RequestUploadURLsResponse\"\n" +
-	"\x80}B\x92}\x01\f\x90\x02\x01\x12^\n" +
-	"\tListFiles\x12!.chalk.volume.v2.ListFilesRequest\x1a\".chalk.volume.v2.ListFilesResponse\"\n" +
-	"\x80}A\x92}\x01\v\x90\x02\x01\x12m\n" +
-	"\x0eListMountFiles\x12&.chalk.volume.v2.ListMountFilesRequest\x1a'.chalk.volume.v2.ListMountFilesResponse\"\n" +
-	"\x80}A\x92}\x01\v\x90\x02\x01\x12X\n" +
-	"\aGetFile\x12\x1f.chalk.volume.v2.GetFileRequest\x1a .chalk.volume.v2.GetFileResponse\"\n" +
-	"\x80}A\x92}\x01\v\x90\x02\x01B\xbb\x01\n" +
+	"\x17VOLUME_KIND_SOURCE_CODE\x10\x012\xab\x0e\n" +
+	"\rVolumeService\x12\xb7\x01\n" +
+	"\fCreateVolume\x12$.chalk.volume.v2.CreateVolumeRequest\x1a%.chalk.volume.v2.CreateVolumeResponse\"Z\x80}C\x92\xd3\x0eS\n" +
+	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12Z\n" +
+	"\tGetVolume\x12!.chalk.volume.v2.GetVolumeRequest\x1a\".chalk.volume.v2.GetVolumeResponse\"\x06\x80}@\x90\x02\x01\x12{\n" +
+	"\x14GetVolumeCredentials\x12,.chalk.volume.v2.GetVolumeCredentialsRequest\x1a-.chalk.volume.v2.GetVolumeCredentialsResponse\"\x06\x80}A\x90\x02\x01\x12i\n" +
+	"\x0eGetVolumeStats\x12&.chalk.volume.v2.GetVolumeStatsRequest\x1a'.chalk.volume.v2.GetVolumeStatsResponse\"\x06\x80}@\x90\x02\x01\x12`\n" +
+	"\vListVolumes\x12#.chalk.volume.v2.ListVolumesRequest\x1a$.chalk.volume.v2.ListVolumesResponse\"\x06\x80}@\x90\x02\x01\x12`\n" +
+	"\fDeleteVolume\x12$.chalk.volume.v2.DeleteVolumeRequest\x1a%.chalk.volume.v2.DeleteVolumeResponse\"\x03\x80}C\x12u\n" +
+	"\x12ListVolumeVersions\x12*.chalk.volume.v2.ListVolumeVersionsRequest\x1a+.chalk.volume.v2.ListVolumeVersionsResponse\"\x06\x80}@\x90\x02\x01\x12W\n" +
+	"\tCreateRef\x12!.chalk.volume.v2.CreateRefRequest\x1a\".chalk.volume.v2.CreateRefResponse\"\x03\x80}B\x12W\n" +
+	"\bListRefs\x12 .chalk.volume.v2.ListRefsRequest\x1a!.chalk.volume.v2.ListRefsResponse\"\x06\x80}@\x90\x02\x01\x12W\n" +
+	"\tDeleteRef\x12!.chalk.volume.v2.DeleteRefRequest\x1a\".chalk.volume.v2.DeleteRefResponse\"\x03\x80}B\x12c\n" +
+	"\rCommitVersion\x12%.chalk.volume.v2.CommitVersionRequest\x1a&.chalk.volume.v2.CommitVersionResponse\"\x03\x80}B\x12l\n" +
+	"\x0fGetCommitStatus\x12'.chalk.volume.v2.GetCommitStatusRequest\x1a(.chalk.volume.v2.GetCommitStatusResponse\"\x06\x80}@\x90\x02\x01\x12r\n" +
+	"\x12AllocateInodeRange\x12*.chalk.volume.v2.AllocateInodeRangeRequest\x1a+.chalk.volume.v2.AllocateInodeRangeResponse\"\x03\x80}B\x12r\n" +
+	"\x11RequestUploadURLs\x12).chalk.volume.v2.RequestUploadURLsRequest\x1a*.chalk.volume.v2.RequestUploadURLsResponse\"\x06\x80}B\x90\x02\x01\x12Z\n" +
+	"\tListFiles\x12!.chalk.volume.v2.ListFilesRequest\x1a\".chalk.volume.v2.ListFilesResponse\"\x06\x80}A\x90\x02\x01\x12i\n" +
+	"\x0eListMountFiles\x12&.chalk.volume.v2.ListMountFilesRequest\x1a'.chalk.volume.v2.ListMountFilesResponse\"\x06\x80}A\x90\x02\x01\x12T\n" +
+	"\aGetFile\x12\x1f.chalk.volume.v2.GetFileRequest\x1a .chalk.volume.v2.GetFileResponse\"\x06\x80}A\x90\x02\x01B\xbb\x01\n" +
 	"\x13com.chalk.volume.v2B\vVolumeProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/volume/v2;volumev2\xa2\x02\x03CVX\xaa\x02\x0fChalk.Volume.V2\xca\x02\x0fChalk\\Volume\\V2\xe2\x02\x1bChalk\\Volume\\V2\\GPBMetadata\xea\x02\x11Chalk::Volume::V2b\x06proto3"
 
 var (
@@ -6025,7 +6108,7 @@ func file_chalk_volume_v2_volume_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_volume_v2_volume_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_chalk_volume_v2_volume_proto_msgTypes = make([]protoimpl.MessageInfo, 81)
+var file_chalk_volume_v2_volume_proto_msgTypes = make([]protoimpl.MessageInfo, 83)
 var file_chalk_volume_v2_volume_proto_goTypes = []any{
 	(VolumeAccessMode)(0),                // 0: chalk.volume.v2.VolumeAccessMode
 	(FileKind)(0),                        // 1: chalk.volume.v2.FileKind
@@ -6114,16 +6197,18 @@ var file_chalk_volume_v2_volume_proto_goTypes = []any{
 	(*S3Options)(nil),                    // 84: chalk.volume.v2.S3Options
 	(*AwsSessionCredentials)(nil),        // 85: chalk.volume.v2.AwsSessionCredentials
 	(*GcpAccessToken)(nil),               // 86: chalk.volume.v2.GcpAccessToken
-	(*timestamppb.Timestamp)(nil),        // 87: google.protobuf.Timestamp
-	(*v1.VolumeMount)(nil),               // 88: chalk.container.v1.VolumeMount
+	(*AzureSasCredentials)(nil),          // 87: chalk.volume.v2.AzureSasCredentials
+	nil,                                  // 88: chalk.volume.v2.AzureSasCredentials.SasTokensEntry
+	(*timestamppb.Timestamp)(nil),        // 89: google.protobuf.Timestamp
+	(*v1.VolumeMount)(nil),               // 90: chalk.container.v1.VolumeMount
 }
 var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
-	87,  // 0: chalk.volume.v2.VolumeInfo.created_at:type_name -> google.protobuf.Timestamp
+	89,  // 0: chalk.volume.v2.VolumeInfo.created_at:type_name -> google.protobuf.Timestamp
 	0,   // 1: chalk.volume.v2.VolumeInfo.access_mode:type_name -> chalk.volume.v2.VolumeAccessMode
-	87,  // 2: chalk.volume.v2.RefInfo.updated_at:type_name -> google.protobuf.Timestamp
-	87,  // 3: chalk.volume.v2.VersionInfo.created_at:type_name -> google.protobuf.Timestamp
-	87,  // 4: chalk.volume.v2.FileMetadata.updated_at:type_name -> google.protobuf.Timestamp
-	87,  // 5: chalk.volume.v2.FileInfo.updated_at:type_name -> google.protobuf.Timestamp
+	89,  // 2: chalk.volume.v2.RefInfo.updated_at:type_name -> google.protobuf.Timestamp
+	89,  // 3: chalk.volume.v2.VersionInfo.created_at:type_name -> google.protobuf.Timestamp
+	89,  // 4: chalk.volume.v2.FileMetadata.updated_at:type_name -> google.protobuf.Timestamp
+	89,  // 5: chalk.volume.v2.FileInfo.updated_at:type_name -> google.protobuf.Timestamp
 	1,   // 6: chalk.volume.v2.FileInfo.kind:type_name -> chalk.volume.v2.FileKind
 	15,  // 7: chalk.volume.v2.ChunkedContentRef.chunks:type_name -> chalk.volume.v2.ChunkRef
 	16,  // 8: chalk.volume.v2.PackedContentRef.pack:type_name -> chalk.volume.v2.PackEntryRef
@@ -6136,8 +6221,8 @@ var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
 	20,  // 15: chalk.volume.v2.FileNode.file:type_name -> chalk.volume.v2.RegularFileNode
 	21,  // 16: chalk.volume.v2.FileNode.directory:type_name -> chalk.volume.v2.DirectoryNode
 	22,  // 17: chalk.volume.v2.FileNode.symlink:type_name -> chalk.volume.v2.SymlinkNode
-	87,  // 18: chalk.volume.v2.SignedChunkRef.expires_at:type_name -> google.protobuf.Timestamp
-	87,  // 19: chalk.volume.v2.SignedPackEntryRef.expires_at:type_name -> google.protobuf.Timestamp
+	89,  // 18: chalk.volume.v2.SignedChunkRef.expires_at:type_name -> google.protobuf.Timestamp
+	89,  // 19: chalk.volume.v2.SignedPackEntryRef.expires_at:type_name -> google.protobuf.Timestamp
 	24,  // 20: chalk.volume.v2.ChunkedFileContent.chunks:type_name -> chalk.volume.v2.SignedChunkRef
 	25,  // 21: chalk.volume.v2.PackedFileContent.pack:type_name -> chalk.volume.v2.SignedPackEntryRef
 	23,  // 22: chalk.volume.v2.PathFileDelta.node:type_name -> chalk.volume.v2.FileNode
@@ -6155,7 +6240,7 @@ var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
 	34,  // 34: chalk.volume.v2.InodeDeltaList.moved_dirents:type_name -> chalk.volume.v2.DirentMove
 	35,  // 35: chalk.volume.v2.InodeDeltaList.meta_only_updates:type_name -> chalk.volume.v2.InodeMetaUpdate
 	4,   // 36: chalk.volume.v2.UploadedObjectReference.kind:type_name -> chalk.volume.v2.UploadedObjectKind
-	87,  // 37: chalk.volume.v2.UploadURLItem.expires_at:type_name -> google.protobuf.Timestamp
+	89,  // 37: chalk.volume.v2.UploadURLItem.expires_at:type_name -> google.protobuf.Timestamp
 	30,  // 38: chalk.volume.v2.CommitDeltasObject.path_deltas:type_name -> chalk.volume.v2.PathDeltaList
 	36,  // 39: chalk.volume.v2.CommitDeltasObject.inode_deltas:type_name -> chalk.volume.v2.InodeDeltaList
 	7,   // 40: chalk.volume.v2.CommitIntent.volume:type_name -> chalk.volume.v2.VolumeRef
@@ -6167,7 +6252,7 @@ var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
 	3,   // 46: chalk.volume.v2.CommitStatus.result:type_name -> chalk.volume.v2.CommitResult
 	9,   // 47: chalk.volume.v2.CommitStatus.version:type_name -> chalk.volume.v2.VersionInfo
 	9,   // 48: chalk.volume.v2.CommitStatus.latest_version:type_name -> chalk.volume.v2.VersionInfo
-	87,  // 49: chalk.volume.v2.CommitStatus.created_at:type_name -> google.protobuf.Timestamp
+	89,  // 49: chalk.volume.v2.CommitStatus.created_at:type_name -> google.protobuf.Timestamp
 	41,  // 50: chalk.volume.v2.CommitStatus.intent:type_name -> chalk.volume.v2.CommitIntent
 	5,   // 51: chalk.volume.v2.CreateVolumeRequest.volume_type:type_name -> chalk.volume.v2.VolumeKind
 	6,   // 52: chalk.volume.v2.CreateVolumeResponse.volume:type_name -> chalk.volume.v2.VolumeInfo
@@ -6182,7 +6267,7 @@ var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
 	5,   // 61: chalk.volume.v2.ListVolumesRequest.volume_kind:type_name -> chalk.volume.v2.VolumeKind
 	51,  // 62: chalk.volume.v2.ListVolumesRequest.filters:type_name -> chalk.volume.v2.ListVolumesFilters
 	5,   // 63: chalk.volume.v2.ListVolumesFilters.volume_kind:type_name -> chalk.volume.v2.VolumeKind
-	87,  // 64: chalk.volume.v2.ListedVolume.created_at:type_name -> google.protobuf.Timestamp
+	89,  // 64: chalk.volume.v2.ListedVolume.created_at:type_name -> google.protobuf.Timestamp
 	5,   // 65: chalk.volume.v2.ListedVolume.volume_kind:type_name -> chalk.volume.v2.VolumeKind
 	52,  // 66: chalk.volume.v2.ListVolumesResponse.volumes:type_name -> chalk.volume.v2.ListedVolume
 	7,   // 67: chalk.volume.v2.DeleteVolumeRequest.volume:type_name -> chalk.volume.v2.VolumeRef
@@ -6206,7 +6291,7 @@ var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
 	10,  // 85: chalk.volume.v2.ListFilesRequest.selector:type_name -> chalk.volume.v2.VersionSelector
 	12,  // 86: chalk.volume.v2.ListFilesResponse.files:type_name -> chalk.volume.v2.FileInfo
 	9,   // 87: chalk.volume.v2.ListFilesResponse.version:type_name -> chalk.volume.v2.VersionInfo
-	88,  // 88: chalk.volume.v2.ListMountFilesRequest.mounts:type_name -> chalk.container.v1.VolumeMount
+	90,  // 88: chalk.volume.v2.ListMountFilesRequest.mounts:type_name -> chalk.container.v1.VolumeMount
 	12,  // 89: chalk.volume.v2.MountFileInfo.file:type_name -> chalk.volume.v2.FileInfo
 	7,   // 90: chalk.volume.v2.ResolvedMount.volume:type_name -> chalk.volume.v2.VolumeRef
 	9,   // 91: chalk.volume.v2.ResolvedMount.version:type_name -> chalk.volume.v2.VersionInfo
@@ -6222,50 +6307,52 @@ var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
 	0,   // 101: chalk.volume.v2.GetVolumeCredentialsRequest.access_mode:type_name -> chalk.volume.v2.VolumeAccessMode
 	7,   // 102: chalk.volume.v2.GetVolumeCredentialsResponse.volume:type_name -> chalk.volume.v2.VolumeRef
 	82,  // 103: chalk.volume.v2.GetVolumeCredentialsResponse.storage:type_name -> chalk.volume.v2.ObjectStoreConfig
-	87,  // 104: chalk.volume.v2.GetVolumeCredentialsResponse.expires_at:type_name -> google.protobuf.Timestamp
+	89,  // 104: chalk.volume.v2.GetVolumeCredentialsResponse.expires_at:type_name -> google.protobuf.Timestamp
 	85,  // 105: chalk.volume.v2.GetVolumeCredentialsResponse.aws:type_name -> chalk.volume.v2.AwsSessionCredentials
 	86,  // 106: chalk.volume.v2.GetVolumeCredentialsResponse.gcp:type_name -> chalk.volume.v2.GcpAccessToken
-	83,  // 107: chalk.volume.v2.ObjectStoreConfig.gcs:type_name -> chalk.volume.v2.GcsOptions
-	84,  // 108: chalk.volume.v2.ObjectStoreConfig.s3:type_name -> chalk.volume.v2.S3Options
-	43,  // 109: chalk.volume.v2.VolumeService.CreateVolume:input_type -> chalk.volume.v2.CreateVolumeRequest
-	45,  // 110: chalk.volume.v2.VolumeService.GetVolume:input_type -> chalk.volume.v2.GetVolumeRequest
-	80,  // 111: chalk.volume.v2.VolumeService.GetVolumeCredentials:input_type -> chalk.volume.v2.GetVolumeCredentialsRequest
-	48,  // 112: chalk.volume.v2.VolumeService.GetVolumeStats:input_type -> chalk.volume.v2.GetVolumeStatsRequest
-	50,  // 113: chalk.volume.v2.VolumeService.ListVolumes:input_type -> chalk.volume.v2.ListVolumesRequest
-	54,  // 114: chalk.volume.v2.VolumeService.DeleteVolume:input_type -> chalk.volume.v2.DeleteVolumeRequest
-	56,  // 115: chalk.volume.v2.VolumeService.ListVolumeVersions:input_type -> chalk.volume.v2.ListVolumeVersionsRequest
-	58,  // 116: chalk.volume.v2.VolumeService.CreateRef:input_type -> chalk.volume.v2.CreateRefRequest
-	60,  // 117: chalk.volume.v2.VolumeService.ListRefs:input_type -> chalk.volume.v2.ListRefsRequest
-	62,  // 118: chalk.volume.v2.VolumeService.DeleteRef:input_type -> chalk.volume.v2.DeleteRefRequest
-	64,  // 119: chalk.volume.v2.VolumeService.CommitVersion:input_type -> chalk.volume.v2.CommitVersionRequest
-	66,  // 120: chalk.volume.v2.VolumeService.GetCommitStatus:input_type -> chalk.volume.v2.GetCommitStatusRequest
-	68,  // 121: chalk.volume.v2.VolumeService.AllocateInodeRange:input_type -> chalk.volume.v2.AllocateInodeRangeRequest
-	70,  // 122: chalk.volume.v2.VolumeService.RequestUploadURLs:input_type -> chalk.volume.v2.RequestUploadURLsRequest
-	72,  // 123: chalk.volume.v2.VolumeService.ListFiles:input_type -> chalk.volume.v2.ListFilesRequest
-	74,  // 124: chalk.volume.v2.VolumeService.ListMountFiles:input_type -> chalk.volume.v2.ListMountFilesRequest
-	78,  // 125: chalk.volume.v2.VolumeService.GetFile:input_type -> chalk.volume.v2.GetFileRequest
-	44,  // 126: chalk.volume.v2.VolumeService.CreateVolume:output_type -> chalk.volume.v2.CreateVolumeResponse
-	46,  // 127: chalk.volume.v2.VolumeService.GetVolume:output_type -> chalk.volume.v2.GetVolumeResponse
-	81,  // 128: chalk.volume.v2.VolumeService.GetVolumeCredentials:output_type -> chalk.volume.v2.GetVolumeCredentialsResponse
-	49,  // 129: chalk.volume.v2.VolumeService.GetVolumeStats:output_type -> chalk.volume.v2.GetVolumeStatsResponse
-	53,  // 130: chalk.volume.v2.VolumeService.ListVolumes:output_type -> chalk.volume.v2.ListVolumesResponse
-	55,  // 131: chalk.volume.v2.VolumeService.DeleteVolume:output_type -> chalk.volume.v2.DeleteVolumeResponse
-	57,  // 132: chalk.volume.v2.VolumeService.ListVolumeVersions:output_type -> chalk.volume.v2.ListVolumeVersionsResponse
-	59,  // 133: chalk.volume.v2.VolumeService.CreateRef:output_type -> chalk.volume.v2.CreateRefResponse
-	61,  // 134: chalk.volume.v2.VolumeService.ListRefs:output_type -> chalk.volume.v2.ListRefsResponse
-	63,  // 135: chalk.volume.v2.VolumeService.DeleteRef:output_type -> chalk.volume.v2.DeleteRefResponse
-	65,  // 136: chalk.volume.v2.VolumeService.CommitVersion:output_type -> chalk.volume.v2.CommitVersionResponse
-	67,  // 137: chalk.volume.v2.VolumeService.GetCommitStatus:output_type -> chalk.volume.v2.GetCommitStatusResponse
-	69,  // 138: chalk.volume.v2.VolumeService.AllocateInodeRange:output_type -> chalk.volume.v2.AllocateInodeRangeResponse
-	71,  // 139: chalk.volume.v2.VolumeService.RequestUploadURLs:output_type -> chalk.volume.v2.RequestUploadURLsResponse
-	73,  // 140: chalk.volume.v2.VolumeService.ListFiles:output_type -> chalk.volume.v2.ListFilesResponse
-	77,  // 141: chalk.volume.v2.VolumeService.ListMountFiles:output_type -> chalk.volume.v2.ListMountFilesResponse
-	79,  // 142: chalk.volume.v2.VolumeService.GetFile:output_type -> chalk.volume.v2.GetFileResponse
-	126, // [126:143] is the sub-list for method output_type
-	109, // [109:126] is the sub-list for method input_type
-	109, // [109:109] is the sub-list for extension type_name
-	109, // [109:109] is the sub-list for extension extendee
-	0,   // [0:109] is the sub-list for field type_name
+	87,  // 107: chalk.volume.v2.GetVolumeCredentialsResponse.azure:type_name -> chalk.volume.v2.AzureSasCredentials
+	83,  // 108: chalk.volume.v2.ObjectStoreConfig.gcs:type_name -> chalk.volume.v2.GcsOptions
+	84,  // 109: chalk.volume.v2.ObjectStoreConfig.s3:type_name -> chalk.volume.v2.S3Options
+	88,  // 110: chalk.volume.v2.AzureSasCredentials.sas_tokens:type_name -> chalk.volume.v2.AzureSasCredentials.SasTokensEntry
+	43,  // 111: chalk.volume.v2.VolumeService.CreateVolume:input_type -> chalk.volume.v2.CreateVolumeRequest
+	45,  // 112: chalk.volume.v2.VolumeService.GetVolume:input_type -> chalk.volume.v2.GetVolumeRequest
+	80,  // 113: chalk.volume.v2.VolumeService.GetVolumeCredentials:input_type -> chalk.volume.v2.GetVolumeCredentialsRequest
+	48,  // 114: chalk.volume.v2.VolumeService.GetVolumeStats:input_type -> chalk.volume.v2.GetVolumeStatsRequest
+	50,  // 115: chalk.volume.v2.VolumeService.ListVolumes:input_type -> chalk.volume.v2.ListVolumesRequest
+	54,  // 116: chalk.volume.v2.VolumeService.DeleteVolume:input_type -> chalk.volume.v2.DeleteVolumeRequest
+	56,  // 117: chalk.volume.v2.VolumeService.ListVolumeVersions:input_type -> chalk.volume.v2.ListVolumeVersionsRequest
+	58,  // 118: chalk.volume.v2.VolumeService.CreateRef:input_type -> chalk.volume.v2.CreateRefRequest
+	60,  // 119: chalk.volume.v2.VolumeService.ListRefs:input_type -> chalk.volume.v2.ListRefsRequest
+	62,  // 120: chalk.volume.v2.VolumeService.DeleteRef:input_type -> chalk.volume.v2.DeleteRefRequest
+	64,  // 121: chalk.volume.v2.VolumeService.CommitVersion:input_type -> chalk.volume.v2.CommitVersionRequest
+	66,  // 122: chalk.volume.v2.VolumeService.GetCommitStatus:input_type -> chalk.volume.v2.GetCommitStatusRequest
+	68,  // 123: chalk.volume.v2.VolumeService.AllocateInodeRange:input_type -> chalk.volume.v2.AllocateInodeRangeRequest
+	70,  // 124: chalk.volume.v2.VolumeService.RequestUploadURLs:input_type -> chalk.volume.v2.RequestUploadURLsRequest
+	72,  // 125: chalk.volume.v2.VolumeService.ListFiles:input_type -> chalk.volume.v2.ListFilesRequest
+	74,  // 126: chalk.volume.v2.VolumeService.ListMountFiles:input_type -> chalk.volume.v2.ListMountFilesRequest
+	78,  // 127: chalk.volume.v2.VolumeService.GetFile:input_type -> chalk.volume.v2.GetFileRequest
+	44,  // 128: chalk.volume.v2.VolumeService.CreateVolume:output_type -> chalk.volume.v2.CreateVolumeResponse
+	46,  // 129: chalk.volume.v2.VolumeService.GetVolume:output_type -> chalk.volume.v2.GetVolumeResponse
+	81,  // 130: chalk.volume.v2.VolumeService.GetVolumeCredentials:output_type -> chalk.volume.v2.GetVolumeCredentialsResponse
+	49,  // 131: chalk.volume.v2.VolumeService.GetVolumeStats:output_type -> chalk.volume.v2.GetVolumeStatsResponse
+	53,  // 132: chalk.volume.v2.VolumeService.ListVolumes:output_type -> chalk.volume.v2.ListVolumesResponse
+	55,  // 133: chalk.volume.v2.VolumeService.DeleteVolume:output_type -> chalk.volume.v2.DeleteVolumeResponse
+	57,  // 134: chalk.volume.v2.VolumeService.ListVolumeVersions:output_type -> chalk.volume.v2.ListVolumeVersionsResponse
+	59,  // 135: chalk.volume.v2.VolumeService.CreateRef:output_type -> chalk.volume.v2.CreateRefResponse
+	61,  // 136: chalk.volume.v2.VolumeService.ListRefs:output_type -> chalk.volume.v2.ListRefsResponse
+	63,  // 137: chalk.volume.v2.VolumeService.DeleteRef:output_type -> chalk.volume.v2.DeleteRefResponse
+	65,  // 138: chalk.volume.v2.VolumeService.CommitVersion:output_type -> chalk.volume.v2.CommitVersionResponse
+	67,  // 139: chalk.volume.v2.VolumeService.GetCommitStatus:output_type -> chalk.volume.v2.GetCommitStatusResponse
+	69,  // 140: chalk.volume.v2.VolumeService.AllocateInodeRange:output_type -> chalk.volume.v2.AllocateInodeRangeResponse
+	71,  // 141: chalk.volume.v2.VolumeService.RequestUploadURLs:output_type -> chalk.volume.v2.RequestUploadURLsResponse
+	73,  // 142: chalk.volume.v2.VolumeService.ListFiles:output_type -> chalk.volume.v2.ListFilesResponse
+	77,  // 143: chalk.volume.v2.VolumeService.ListMountFiles:output_type -> chalk.volume.v2.ListMountFilesResponse
+	79,  // 144: chalk.volume.v2.VolumeService.GetFile:output_type -> chalk.volume.v2.GetFileResponse
+	128, // [128:145] is the sub-list for method output_type
+	111, // [111:128] is the sub-list for method input_type
+	111, // [111:111] is the sub-list for extension type_name
+	111, // [111:111] is the sub-list for extension extendee
+	0,   // [0:111] is the sub-list for field type_name
 }
 
 func init() { file_chalk_volume_v2_volume_proto_init() }
@@ -6319,6 +6406,7 @@ func file_chalk_volume_v2_volume_proto_init() {
 	file_chalk_volume_v2_volume_proto_msgTypes[75].OneofWrappers = []any{
 		(*GetVolumeCredentialsResponse_Aws)(nil),
 		(*GetVolumeCredentialsResponse_Gcp)(nil),
+		(*GetVolumeCredentialsResponse_Azure)(nil),
 	}
 	file_chalk_volume_v2_volume_proto_msgTypes[76].OneofWrappers = []any{
 		(*ObjectStoreConfig_Gcs)(nil),
@@ -6330,7 +6418,7 @@ func file_chalk_volume_v2_volume_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_volume_v2_volume_proto_rawDesc), len(file_chalk_volume_v2_volume_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   81,
+			NumMessages:   83,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

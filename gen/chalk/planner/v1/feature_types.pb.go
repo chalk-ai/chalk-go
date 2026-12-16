@@ -2184,9 +2184,20 @@ type MaterializationWindowConfigParsed struct {
 	// aggregation's other fields, and carried separately from `base.filters` on purpose: the
 	// filter set is what the online-store series key is built from, so a bound left in it would
 	// fork the series away from the tiles already published for it.
-	WindowBounds  *WindowBounds `protobuf:"bytes,10,opt,name=window_bounds,json=windowBounds,proto3,oneof" json:"window_bounds,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	WindowBounds *WindowBounds `protobuf:"bytes,10,opt,name=window_bounds,json=windowBounds,proto3,oneof" json:"window_bounds,omitempty"`
+	// The visibility column (when a row became known) of a bitemporal aggregation (e.g. `confirmed_at`), for sources whose
+	// rows become known after the time they are dated by. A row counts for a spine row at T only if
+	// `visibility_feature <= T`, in addition to the window bounds. Absent for ordinary aggregations.
+	// Like `window_bounds`, it is not part of `base.filters`: tiles of a bitemporal aggregation
+	// carry a second (visibility) bucket, so the tile key records the column and the bucket width.
+	VisibilityFeature *FeatureReferenceIdV2 `protobuf:"bytes,11,opt,name=visibility_feature,json=visibilityFeature,proto3,oneof" json:"visibility_feature,omitempty"`
+	// Width of the visibility buckets of a bitemporal aggregation. Defaults to the event bucket width.
+	VisibilityBucketDuration *durationpb.Duration `protobuf:"bytes,12,opt,name=visibility_bucket_duration,json=visibilityBucketDuration,proto3,oneof" json:"visibility_bucket_duration,omitempty"`
+	// Read a bitemporal aggregation from its tiles alone, without the raw events visible since the
+	// tiles' cutoff. Set per query by `disable_continuous_queries` / `_for_features`.
+	VisibilityTilesOnly bool `protobuf:"varint,13,opt,name=visibility_tiles_only,json=visibilityTilesOnly,proto3" json:"visibility_tiles_only,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *MaterializationWindowConfigParsed) Reset() {
@@ -2289,6 +2300,27 @@ func (x *MaterializationWindowConfigParsed) GetWindowBounds() *WindowBounds {
 		return x.WindowBounds
 	}
 	return nil
+}
+
+func (x *MaterializationWindowConfigParsed) GetVisibilityFeature() *FeatureReferenceIdV2 {
+	if x != nil {
+		return x.VisibilityFeature
+	}
+	return nil
+}
+
+func (x *MaterializationWindowConfigParsed) GetVisibilityBucketDuration() *durationpb.Duration {
+	if x != nil {
+		return x.VisibilityBucketDuration
+	}
+	return nil
+}
+
+func (x *MaterializationWindowConfigParsed) GetVisibilityTilesOnly() bool {
+	if x != nil {
+		return x.VisibilityTilesOnly
+	}
+	return false
 }
 
 type MaterializationKeyInfo struct {
@@ -3823,7 +3855,7 @@ const file_chalk_planner_v1_feature_types_proto_rawDesc = "" +
 	"\x1a_unmaterialized_underscore\"\x86\x01\n" +
 	"\fWindowBounds\x12:\n" +
 	"\x05lower\x18\x01 \x01(\v2$.chalk.planner.v1.UnderscoreParsedIdR\x05lower\x12:\n" +
-	"\x05upper\x18\x02 \x01(\v2$.chalk.planner.v1.UnderscoreParsedIdR\x05upper\"\xcf\x06\n" +
+	"\x05upper\x18\x02 \x01(\v2$.chalk.planner.v1.UnderscoreParsedIdR\x05upper\"\xf3\b\n" +
 	"!MaterializationWindowConfigParsed\x125\n" +
 	"\x04base\x18\x01 \x01(\v2!.chalk.graph.v1.WindowAggregationR\x04base\x12A\n" +
 	"\bgroup_by\x18\x02 \x03(\v2&.chalk.planner.v1.FeatureReferenceIdV2R\agroupBy\x12M\n" +
@@ -3835,9 +3867,14 @@ const file_chalk_planner_v1_feature_types_proto_rawDesc = "" +
 	"\x15aggregate_on_features\x18\b \x03(\v2&.chalk.planner.v1.FeatureReferenceIdV2R\x13aggregateOnFeatures\x12g\n" +
 	"\x18materialization_key_info\x18\t \x01(\v2(.chalk.planner.v1.MaterializationKeyInfoH\x00R\x16materializationKeyInfo\x88\x01\x01\x12H\n" +
 	"\rwindow_bounds\x18\n" +
-	" \x01(\v2\x1e.chalk.planner.v1.WindowBoundsH\x01R\fwindowBounds\x88\x01\x01B\x1b\n" +
+	" \x01(\v2\x1e.chalk.planner.v1.WindowBoundsH\x01R\fwindowBounds\x88\x01\x01\x12Z\n" +
+	"\x12visibility_feature\x18\v \x01(\v2&.chalk.planner.v1.FeatureReferenceIdV2H\x02R\x11visibilityFeature\x88\x01\x01\x12\\\n" +
+	"\x1avisibility_bucket_duration\x18\f \x01(\v2\x19.google.protobuf.DurationH\x03R\x18visibilityBucketDuration\x88\x01\x01\x122\n" +
+	"\x15visibility_tiles_only\x18\r \x01(\bR\x13visibilityTilesOnlyB\x1b\n" +
 	"\x19_materialization_key_infoB\x10\n" +
-	"\x0e_window_bounds\"\x84\x01\n" +
+	"\x0e_window_boundsB\x15\n" +
+	"\x13_visibility_featureB\x1d\n" +
+	"\x1b_visibility_bucket_duration\"\x84\x01\n" +
 	"\x16MaterializationKeyInfo\x12^\n" +
 	"\x16allow_filter_migration\x18\x01 \x01(\v2&.chalk.planner.v1.AllowFilterMigrationH\x00R\x14allowFilterMigrationB\n" +
 	"\n" +
@@ -4129,58 +4166,60 @@ var file_chalk_planner_v1_feature_types_proto_depIdxs = []int32{
 	6,   // 86: chalk.planner.v1.MaterializationWindowConfigParsed.aggregate_on_features:type_name -> chalk.planner.v1.FeatureReferenceIdV2
 	32,  // 87: chalk.planner.v1.MaterializationWindowConfigParsed.materialization_key_info:type_name -> chalk.planner.v1.MaterializationKeyInfo
 	30,  // 88: chalk.planner.v1.MaterializationWindowConfigParsed.window_bounds:type_name -> chalk.planner.v1.WindowBounds
-	33,  // 89: chalk.planner.v1.MaterializationKeyInfo.allow_filter_migration:type_name -> chalk.planner.v1.AllowFilterMigration
-	14,  // 90: chalk.planner.v1.UnderscoreMaterializedStateOperation.mat_agg_definition:type_name -> chalk.planner.v1.UnderscoreParsedId
-	6,   // 91: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.has_many:type_name -> chalk.planner.v1.FeatureReferenceIdV2
-	31,  // 92: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.materialization:type_name -> chalk.planner.v1.MaterializationWindowConfigParsed
-	55,  // 93: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.group_features:type_name -> chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.GroupFeaturesEntry
-	66,  // 94: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.window_duration:type_name -> google.protobuf.Duration
-	66,  // 95: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.allowed_window_values:type_name -> google.protobuf.Duration
-	14,  // 96: chalk.planner.v1.UnderscoreOuterFeature.outer_feature:type_name -> chalk.planner.v1.UnderscoreParsedId
-	14,  // 97: chalk.planner.v1.UnderscoreGroupedDataFrame.source:type_name -> chalk.planner.v1.UnderscoreParsedId
-	14,  // 98: chalk.planner.v1.UnderscoreGroupedDataFrame.group_keys:type_name -> chalk.planner.v1.UnderscoreParsedId
-	14,  // 99: chalk.planner.v1.UnderscoreGroupedDataFrame.filters:type_name -> chalk.planner.v1.UnderscoreParsedId
-	26,  // 100: chalk.planner.v1.UnderscoreDataFrameAggregation.operands:type_name -> chalk.planner.v1.UnderscoreOperands
-	62,  // 101: chalk.planner.v1.UnderscoreDataFrameAggregation.output_type:type_name -> chalk.arrow.v1.ArrowType
-	52,  // 102: chalk.planner.v1.UnderscoreDataFrameAggregation.original_underscore_id:type_name -> chalk.planner.v1.ChalkpyUnderscoreId
-	61,  // 103: chalk.planner.v1.UnderscoreDataFrameAggregation.option_values:type_name -> chalk.expression.v1.LogicalExprNode
-	14,  // 104: chalk.planner.v1.UnderscoreDataFrameAggregation.filters:type_name -> chalk.planner.v1.UnderscoreParsedId
-	14,  // 105: chalk.planner.v1.UnderscoreAggregatedDataFrame.grouped:type_name -> chalk.planner.v1.UnderscoreParsedId
-	38,  // 106: chalk.planner.v1.UnderscoreAggregatedDataFrame.aggregations:type_name -> chalk.planner.v1.UnderscoreDataFrameAggregation
-	14,  // 107: chalk.planner.v1.UnderscoreAggregatedDataFrame.filters:type_name -> chalk.planner.v1.UnderscoreParsedId
-	14,  // 108: chalk.planner.v1.UnderscoreDataFrameColumn.parent:type_name -> chalk.planner.v1.UnderscoreParsedId
-	62,  // 109: chalk.planner.v1.UnderscoreDataFrameColumn.column_type:type_name -> chalk.arrow.v1.ArrowType
-	14,  // 110: chalk.planner.v1.UnderscoreDataFrameItemParsed.parent:type_name -> chalk.planner.v1.UnderscoreParsedId
-	14,  // 111: chalk.planner.v1.UnderscoreDataFrameItemParsed.columns:type_name -> chalk.planner.v1.UnderscoreParsedId
-	14,  // 112: chalk.planner.v1.UnderscoreDataFrameItemParsed.filters:type_name -> chalk.planner.v1.UnderscoreParsedId
-	43,  // 113: chalk.planner.v1.UnderscoreOperation.this_id:type_name -> chalk.planner.v1.UnderscoreOperationId
-	44,  // 114: chalk.planner.v1.UnderscoreOperation.cpp_reg:type_name -> chalk.planner.v1.CppRegUnderscoreOp
-	48,  // 115: chalk.planner.v1.UnderscoreOperation.python_reg:type_name -> chalk.planner.v1.PythonRegUnderscoreOp
-	45,  // 116: chalk.planner.v1.CppRegUnderscoreOp.positional_input_types:type_name -> chalk.planner.v1.ArgumentType
-	56,  // 117: chalk.planner.v1.CppRegUnderscoreOp.named_input_types:type_name -> chalk.planner.v1.CppRegUnderscoreOp.NamedInputTypesEntry
-	62,  // 118: chalk.planner.v1.ArgumentType.arrow_type:type_name -> chalk.arrow.v1.ArrowType
-	46,  // 119: chalk.planner.v1.ArgumentType.callback_type:type_name -> chalk.planner.v1.CallbackType
-	47,  // 120: chalk.planner.v1.ArgumentType.df_param_type:type_name -> chalk.planner.v1.DataFrameParameterType
-	62,  // 121: chalk.planner.v1.CallbackType.input_types:type_name -> chalk.arrow.v1.ArrowType
-	62,  // 122: chalk.planner.v1.CallbackType.output_type:type_name -> chalk.arrow.v1.ArrowType
-	57,  // 123: chalk.planner.v1.DataFrameParameterType.columns:type_name -> chalk.planner.v1.DataFrameParameterType.ColumnsEntry
-	58,  // 124: chalk.planner.v1.PythonRegUnderscoreOp.params:type_name -> chalk.planner.v1.PythonRegUnderscoreOp.ParamsEntry
-	62,  // 125: chalk.planner.v1.PythonArgument.arrow_type:type_name -> chalk.arrow.v1.ArrowType
-	50,  // 126: chalk.planner.v1.PythonArgument.tuple:type_name -> chalk.planner.v1.PythonArgumentList
-	49,  // 127: chalk.planner.v1.PythonArgumentList.values:type_name -> chalk.planner.v1.PythonArgument
-	52,  // 128: chalk.planner.v1.ChalkpyUnderscore.this_id:type_name -> chalk.planner.v1.ChalkpyUnderscoreId
-	61,  // 129: chalk.planner.v1.ChalkpyUnderscore.underscore:type_name -> chalk.expression.v1.LogicalExprNode
-	27,  // 130: chalk.planner.v1.UnderscoreOperationExpression.NamedOperandsEntry.value:type_name -> chalk.planner.v1.UnderscoreOperand
-	27,  // 131: chalk.planner.v1.UnderscoreOperands.NamedEntry.value:type_name -> chalk.planner.v1.UnderscoreOperand
-	6,   // 132: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.GroupFeaturesEntry.value:type_name -> chalk.planner.v1.FeatureReferenceIdV2
-	45,  // 133: chalk.planner.v1.CppRegUnderscoreOp.NamedInputTypesEntry.value:type_name -> chalk.planner.v1.ArgumentType
-	62,  // 134: chalk.planner.v1.DataFrameParameterType.ColumnsEntry.value:type_name -> chalk.arrow.v1.ArrowType
-	49,  // 135: chalk.planner.v1.PythonRegUnderscoreOp.ParamsEntry.value:type_name -> chalk.planner.v1.PythonArgument
-	136, // [136:136] is the sub-list for method output_type
-	136, // [136:136] is the sub-list for method input_type
-	136, // [136:136] is the sub-list for extension type_name
-	136, // [136:136] is the sub-list for extension extendee
-	0,   // [0:136] is the sub-list for field type_name
+	6,   // 89: chalk.planner.v1.MaterializationWindowConfigParsed.visibility_feature:type_name -> chalk.planner.v1.FeatureReferenceIdV2
+	66,  // 90: chalk.planner.v1.MaterializationWindowConfigParsed.visibility_bucket_duration:type_name -> google.protobuf.Duration
+	33,  // 91: chalk.planner.v1.MaterializationKeyInfo.allow_filter_migration:type_name -> chalk.planner.v1.AllowFilterMigration
+	14,  // 92: chalk.planner.v1.UnderscoreMaterializedStateOperation.mat_agg_definition:type_name -> chalk.planner.v1.UnderscoreParsedId
+	6,   // 93: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.has_many:type_name -> chalk.planner.v1.FeatureReferenceIdV2
+	31,  // 94: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.materialization:type_name -> chalk.planner.v1.MaterializationWindowConfigParsed
+	55,  // 95: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.group_features:type_name -> chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.GroupFeaturesEntry
+	66,  // 96: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.window_duration:type_name -> google.protobuf.Duration
+	66,  // 97: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.allowed_window_values:type_name -> google.protobuf.Duration
+	14,  // 98: chalk.planner.v1.UnderscoreOuterFeature.outer_feature:type_name -> chalk.planner.v1.UnderscoreParsedId
+	14,  // 99: chalk.planner.v1.UnderscoreGroupedDataFrame.source:type_name -> chalk.planner.v1.UnderscoreParsedId
+	14,  // 100: chalk.planner.v1.UnderscoreGroupedDataFrame.group_keys:type_name -> chalk.planner.v1.UnderscoreParsedId
+	14,  // 101: chalk.planner.v1.UnderscoreGroupedDataFrame.filters:type_name -> chalk.planner.v1.UnderscoreParsedId
+	26,  // 102: chalk.planner.v1.UnderscoreDataFrameAggregation.operands:type_name -> chalk.planner.v1.UnderscoreOperands
+	62,  // 103: chalk.planner.v1.UnderscoreDataFrameAggregation.output_type:type_name -> chalk.arrow.v1.ArrowType
+	52,  // 104: chalk.planner.v1.UnderscoreDataFrameAggregation.original_underscore_id:type_name -> chalk.planner.v1.ChalkpyUnderscoreId
+	61,  // 105: chalk.planner.v1.UnderscoreDataFrameAggregation.option_values:type_name -> chalk.expression.v1.LogicalExprNode
+	14,  // 106: chalk.planner.v1.UnderscoreDataFrameAggregation.filters:type_name -> chalk.planner.v1.UnderscoreParsedId
+	14,  // 107: chalk.planner.v1.UnderscoreAggregatedDataFrame.grouped:type_name -> chalk.planner.v1.UnderscoreParsedId
+	38,  // 108: chalk.planner.v1.UnderscoreAggregatedDataFrame.aggregations:type_name -> chalk.planner.v1.UnderscoreDataFrameAggregation
+	14,  // 109: chalk.planner.v1.UnderscoreAggregatedDataFrame.filters:type_name -> chalk.planner.v1.UnderscoreParsedId
+	14,  // 110: chalk.planner.v1.UnderscoreDataFrameColumn.parent:type_name -> chalk.planner.v1.UnderscoreParsedId
+	62,  // 111: chalk.planner.v1.UnderscoreDataFrameColumn.column_type:type_name -> chalk.arrow.v1.ArrowType
+	14,  // 112: chalk.planner.v1.UnderscoreDataFrameItemParsed.parent:type_name -> chalk.planner.v1.UnderscoreParsedId
+	14,  // 113: chalk.planner.v1.UnderscoreDataFrameItemParsed.columns:type_name -> chalk.planner.v1.UnderscoreParsedId
+	14,  // 114: chalk.planner.v1.UnderscoreDataFrameItemParsed.filters:type_name -> chalk.planner.v1.UnderscoreParsedId
+	43,  // 115: chalk.planner.v1.UnderscoreOperation.this_id:type_name -> chalk.planner.v1.UnderscoreOperationId
+	44,  // 116: chalk.planner.v1.UnderscoreOperation.cpp_reg:type_name -> chalk.planner.v1.CppRegUnderscoreOp
+	48,  // 117: chalk.planner.v1.UnderscoreOperation.python_reg:type_name -> chalk.planner.v1.PythonRegUnderscoreOp
+	45,  // 118: chalk.planner.v1.CppRegUnderscoreOp.positional_input_types:type_name -> chalk.planner.v1.ArgumentType
+	56,  // 119: chalk.planner.v1.CppRegUnderscoreOp.named_input_types:type_name -> chalk.planner.v1.CppRegUnderscoreOp.NamedInputTypesEntry
+	62,  // 120: chalk.planner.v1.ArgumentType.arrow_type:type_name -> chalk.arrow.v1.ArrowType
+	46,  // 121: chalk.planner.v1.ArgumentType.callback_type:type_name -> chalk.planner.v1.CallbackType
+	47,  // 122: chalk.planner.v1.ArgumentType.df_param_type:type_name -> chalk.planner.v1.DataFrameParameterType
+	62,  // 123: chalk.planner.v1.CallbackType.input_types:type_name -> chalk.arrow.v1.ArrowType
+	62,  // 124: chalk.planner.v1.CallbackType.output_type:type_name -> chalk.arrow.v1.ArrowType
+	57,  // 125: chalk.planner.v1.DataFrameParameterType.columns:type_name -> chalk.planner.v1.DataFrameParameterType.ColumnsEntry
+	58,  // 126: chalk.planner.v1.PythonRegUnderscoreOp.params:type_name -> chalk.planner.v1.PythonRegUnderscoreOp.ParamsEntry
+	62,  // 127: chalk.planner.v1.PythonArgument.arrow_type:type_name -> chalk.arrow.v1.ArrowType
+	50,  // 128: chalk.planner.v1.PythonArgument.tuple:type_name -> chalk.planner.v1.PythonArgumentList
+	49,  // 129: chalk.planner.v1.PythonArgumentList.values:type_name -> chalk.planner.v1.PythonArgument
+	52,  // 130: chalk.planner.v1.ChalkpyUnderscore.this_id:type_name -> chalk.planner.v1.ChalkpyUnderscoreId
+	61,  // 131: chalk.planner.v1.ChalkpyUnderscore.underscore:type_name -> chalk.expression.v1.LogicalExprNode
+	27,  // 132: chalk.planner.v1.UnderscoreOperationExpression.NamedOperandsEntry.value:type_name -> chalk.planner.v1.UnderscoreOperand
+	27,  // 133: chalk.planner.v1.UnderscoreOperands.NamedEntry.value:type_name -> chalk.planner.v1.UnderscoreOperand
+	6,   // 134: chalk.planner.v1.UnderscoreIncompleteGroupByAggregation.GroupFeaturesEntry.value:type_name -> chalk.planner.v1.FeatureReferenceIdV2
+	45,  // 135: chalk.planner.v1.CppRegUnderscoreOp.NamedInputTypesEntry.value:type_name -> chalk.planner.v1.ArgumentType
+	62,  // 136: chalk.planner.v1.DataFrameParameterType.ColumnsEntry.value:type_name -> chalk.arrow.v1.ArrowType
+	49,  // 137: chalk.planner.v1.PythonRegUnderscoreOp.ParamsEntry.value:type_name -> chalk.planner.v1.PythonArgument
+	138, // [138:138] is the sub-list for method output_type
+	138, // [138:138] is the sub-list for method input_type
+	138, // [138:138] is the sub-list for extension type_name
+	138, // [138:138] is the sub-list for extension extendee
+	0,   // [0:138] is the sub-list for field type_name
 }
 
 func init() { file_chalk_planner_v1_feature_types_proto_init() }

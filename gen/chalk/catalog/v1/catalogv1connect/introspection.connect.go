@@ -43,6 +43,9 @@ const (
 	// CatalogIntrospectionServiceGetCatalogSyncRunProcedure is the fully-qualified name of the
 	// CatalogIntrospectionService's GetCatalogSyncRun RPC.
 	CatalogIntrospectionServiceGetCatalogSyncRunProcedure = "/chalk.catalog.v1.CatalogIntrospectionService/GetCatalogSyncRun"
+	// CatalogIntrospectionServiceListCatalogSyncRunsProcedure is the fully-qualified name of the
+	// CatalogIntrospectionService's ListCatalogSyncRuns RPC.
+	CatalogIntrospectionServiceListCatalogSyncRunsProcedure = "/chalk.catalog.v1.CatalogIntrospectionService/ListCatalogSyncRuns"
 	// CatalogIntrospectionServiceAnalyzeSqlLineageProcedure is the fully-qualified name of the
 	// CatalogIntrospectionService's AnalyzeSqlLineage RPC.
 	CatalogIntrospectionServiceAnalyzeSqlLineageProcedure = "/chalk.catalog.v1.CatalogIntrospectionService/AnalyzeSqlLineage"
@@ -60,6 +63,8 @@ type CatalogIntrospectionServiceClient interface {
 	// The status of a census RefreshSourceSnapshot started: running until its snapshot is
 	// ingested (succeeded) or the census reports, or is found to have, given up (failed).
 	GetCatalogSyncRun(context.Context, *connect.Request[v1.GetCatalogSyncRunRequest]) (*connect.Response[v1.GetCatalogSyncRunResponse], error)
+	// Refresh attempts for one source in the caller's environment, newest first.
+	ListCatalogSyncRuns(context.Context, *connect.Request[v1.ListCatalogSyncRunsRequest]) (*connect.Response[v1.ListCatalogSyncRunsResponse], error)
 	// Static lineage analysis of SQL file resolvers and view definitions. It
 	// lives beside the census because it needs the same thing the census needs:
 	// the source credentials, to resolve names the caller had no schema for.
@@ -98,6 +103,13 @@ func NewCatalogIntrospectionServiceClient(httpClient connect.HTTPClient, baseURL
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		listCatalogSyncRuns: connect.NewClient[v1.ListCatalogSyncRunsRequest, v1.ListCatalogSyncRunsResponse](
+			httpClient,
+			baseURL+CatalogIntrospectionServiceListCatalogSyncRunsProcedure,
+			connect.WithSchema(catalogIntrospectionServiceMethods.ByName("ListCatalogSyncRuns")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		analyzeSqlLineage: connect.NewClient[v1.AnalyzeSqlLineageRequest, v1.AnalyzeSqlLineageResponse](
 			httpClient,
 			baseURL+CatalogIntrospectionServiceAnalyzeSqlLineageProcedure,
@@ -113,6 +125,7 @@ type catalogIntrospectionServiceClient struct {
 	getSourceSnapshot     *connect.Client[v1.GetSourceSnapshotRequest, v1.GetSourceSnapshotResponse]
 	refreshSourceSnapshot *connect.Client[v1.RefreshSourceSnapshotRequest, v1.RefreshSourceSnapshotResponse]
 	getCatalogSyncRun     *connect.Client[v1.GetCatalogSyncRunRequest, v1.GetCatalogSyncRunResponse]
+	listCatalogSyncRuns   *connect.Client[v1.ListCatalogSyncRunsRequest, v1.ListCatalogSyncRunsResponse]
 	analyzeSqlLineage     *connect.Client[v1.AnalyzeSqlLineageRequest, v1.AnalyzeSqlLineageResponse]
 }
 
@@ -129,6 +142,11 @@ func (c *catalogIntrospectionServiceClient) RefreshSourceSnapshot(ctx context.Co
 // GetCatalogSyncRun calls chalk.catalog.v1.CatalogIntrospectionService.GetCatalogSyncRun.
 func (c *catalogIntrospectionServiceClient) GetCatalogSyncRun(ctx context.Context, req *connect.Request[v1.GetCatalogSyncRunRequest]) (*connect.Response[v1.GetCatalogSyncRunResponse], error) {
 	return c.getCatalogSyncRun.CallUnary(ctx, req)
+}
+
+// ListCatalogSyncRuns calls chalk.catalog.v1.CatalogIntrospectionService.ListCatalogSyncRuns.
+func (c *catalogIntrospectionServiceClient) ListCatalogSyncRuns(ctx context.Context, req *connect.Request[v1.ListCatalogSyncRunsRequest]) (*connect.Response[v1.ListCatalogSyncRunsResponse], error) {
+	return c.listCatalogSyncRuns.CallUnary(ctx, req)
 }
 
 // AnalyzeSqlLineage calls chalk.catalog.v1.CatalogIntrospectionService.AnalyzeSqlLineage.
@@ -148,6 +166,8 @@ type CatalogIntrospectionServiceHandler interface {
 	// The status of a census RefreshSourceSnapshot started: running until its snapshot is
 	// ingested (succeeded) or the census reports, or is found to have, given up (failed).
 	GetCatalogSyncRun(context.Context, *connect.Request[v1.GetCatalogSyncRunRequest]) (*connect.Response[v1.GetCatalogSyncRunResponse], error)
+	// Refresh attempts for one source in the caller's environment, newest first.
+	ListCatalogSyncRuns(context.Context, *connect.Request[v1.ListCatalogSyncRunsRequest]) (*connect.Response[v1.ListCatalogSyncRunsResponse], error)
 	// Static lineage analysis of SQL file resolvers and view definitions. It
 	// lives beside the census because it needs the same thing the census needs:
 	// the source credentials, to resolve names the caller had no schema for.
@@ -181,6 +201,13 @@ func NewCatalogIntrospectionServiceHandler(svc CatalogIntrospectionServiceHandle
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	catalogIntrospectionServiceListCatalogSyncRunsHandler := connect.NewUnaryHandler(
+		CatalogIntrospectionServiceListCatalogSyncRunsProcedure,
+		svc.ListCatalogSyncRuns,
+		connect.WithSchema(catalogIntrospectionServiceMethods.ByName("ListCatalogSyncRuns")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	catalogIntrospectionServiceAnalyzeSqlLineageHandler := connect.NewUnaryHandler(
 		CatalogIntrospectionServiceAnalyzeSqlLineageProcedure,
 		svc.AnalyzeSqlLineage,
@@ -196,6 +223,8 @@ func NewCatalogIntrospectionServiceHandler(svc CatalogIntrospectionServiceHandle
 			catalogIntrospectionServiceRefreshSourceSnapshotHandler.ServeHTTP(w, r)
 		case CatalogIntrospectionServiceGetCatalogSyncRunProcedure:
 			catalogIntrospectionServiceGetCatalogSyncRunHandler.ServeHTTP(w, r)
+		case CatalogIntrospectionServiceListCatalogSyncRunsProcedure:
+			catalogIntrospectionServiceListCatalogSyncRunsHandler.ServeHTTP(w, r)
 		case CatalogIntrospectionServiceAnalyzeSqlLineageProcedure:
 			catalogIntrospectionServiceAnalyzeSqlLineageHandler.ServeHTTP(w, r)
 		default:
@@ -217,6 +246,10 @@ func (UnimplementedCatalogIntrospectionServiceHandler) RefreshSourceSnapshot(con
 
 func (UnimplementedCatalogIntrospectionServiceHandler) GetCatalogSyncRun(context.Context, *connect.Request[v1.GetCatalogSyncRunRequest]) (*connect.Response[v1.GetCatalogSyncRunResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.catalog.v1.CatalogIntrospectionService.GetCatalogSyncRun is not implemented"))
+}
+
+func (UnimplementedCatalogIntrospectionServiceHandler) ListCatalogSyncRuns(context.Context, *connect.Request[v1.ListCatalogSyncRunsRequest]) (*connect.Response[v1.ListCatalogSyncRunsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.catalog.v1.CatalogIntrospectionService.ListCatalogSyncRuns is not implemented"))
 }
 
 func (UnimplementedCatalogIntrospectionServiceHandler) AnalyzeSqlLineage(context.Context, *connect.Request[v1.AnalyzeSqlLineageRequest]) (*connect.Response[v1.AnalyzeSqlLineageResponse], error) {

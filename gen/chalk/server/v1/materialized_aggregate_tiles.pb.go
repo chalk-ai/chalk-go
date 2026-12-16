@@ -8,6 +8,7 @@ package serverv1
 
 import (
 	v1 "github.com/chalk-ai/chalk-go/gen/chalk/aggregate/v1"
+	_ "github.com/chalk-ai/chalk-go/gen/chalk/utils/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1464,7 +1465,7 @@ var File_chalk_server_v1_materialized_aggregate_tiles_proto protoreflect.FileDes
 
 const file_chalk_server_v1_materialized_aggregate_tiles_proto_rawDesc = "" +
 	"\n" +
-	"2chalk/server/v1/materialized_aggregate_tiles.proto\x12\x0fchalk.server.v1\x1a#chalk/aggregate/v1/timeseries.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc7\x01\n" +
+	"2chalk/server/v1/materialized_aggregate_tiles.proto\x12\x0fchalk.server.v1\x1a#chalk/aggregate/v1/timeseries.proto\x1a\x1bchalk/utils/v1/filter.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc7\x01\n" +
 	")MaterializedAggregateTileTimelineInterval\x12L\n" +
 	"\x14coverage_lower_bound\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x12coverageLowerBound\x12L\n" +
 	"\x14coverage_upper_bound\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x12coverageUpperBound\"\x8a\x04\n" +
@@ -1486,10 +1487,24 @@ const file_chalk_server_v1_materialized_aggregate_tiles_proto_rawDesc = "" +
 	"&MaterializedAggregateTileTimelineGroup\x12!\n" +
 	"\faggregate_on\x18\x01 \x01(\tR\vaggregateOn\x12P\n" +
 	"\ttimelines\x18\x02 \x03(\v22.chalk.server.v1.MaterializedAggregateTileTimelineR\ttimelines\x12V\n" +
-	"\bcoverage\x18\x03 \x01(\v2:.chalk.server.v1.MaterializedAggregateTileTimelineIntervalR\bcoverage\"\xa0\x01\n" +
+	"\bcoverage\x18\x03 \x01(\v2:.chalk.server.v1.MaterializedAggregateTileTimelineIntervalR\bcoverage\"\xce\x05\n" +
 	",ListMaterializedAggregateTileTimelinesFilter\x123\n" +
-	"\x13aggregate_on_prefix\x18\x01 \x01(\tH\x00R\x11aggregateOnPrefix\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x02 \x01(\tH\x01R\x05query\x88\x01\x01B\x16\n" +
+	"\x13aggregate_on_prefix\x18\x01 \x01(\tH\x00R\x11aggregateOnPrefix\x88\x01\x01\x12\xc6\x04\n" +
+	"\x05query\x18\x02 \x01(\tB\xaa\x04\xf2\xa1'\xa5\x04\n" +
+	"/\n" +
+	"\vaggregation\x12\x1eAggregation name, such as sum.\x18\x01\n" +
+	"S\n" +
+	"\faggregate_on\x12AFeature or expression being aggregated. Also accepts aggregateon.\x18\x01\n" +
+	"5\n" +
+	"\bgroup_by\x12'Grouping feature. Also accepts groupby.\x18\x01\n" +
+	"N\n" +
+	"\tbucket_on\x12?Feature used to compute the tile bucket. Also accepts bucketon.\x18\x01\n" +
+	"h\n" +
+	"\x12bucket_duration_ms\x12PBucket duration in milliseconds. Also accepts bucket_duration or bucketduration.\x18\x03\n" +
+	"A\n" +
+	"\rfeature_class\x12.Feature class name. Also accepts featureclass.\x18\x01\n" +
+	"i\n" +
+	"\afeature\x12\\Fully qualified windowed feature name. Requires a deployment with a feature-to-tile mapping.\x18\x01H\x01R\x05query\x88\x01\x01B\x16\n" +
 	"\x14_aggregate_on_prefixB\b\n" +
 	"\x06_query\"\xe3\x01\n" +
 	"-ListMaterializedAggregateTileTimelinesRequest\x12\x1b\n" +

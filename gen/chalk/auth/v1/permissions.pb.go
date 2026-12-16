@@ -156,6 +156,8 @@ const (
 	Permission_PERMISSION_MCP_GATEWAY_CALL                 Permission = 77
 	Permission_PERMISSION_IMAGE_PULL                       Permission = 78
 	Permission_PERMISSION_HOST_REGISTER                    Permission = 79
+	Permission_PERMISSION_BILLING_PUBLISH_USAGE            Permission = 80
+	Permission_PERMISSION_INTERNAL_FUNCTION_COMPILE        Permission = 81
 )
 
 // Enum value maps for Permission.
@@ -241,6 +243,8 @@ var (
 		77: "PERMISSION_MCP_GATEWAY_CALL",
 		78: "PERMISSION_IMAGE_PULL",
 		79: "PERMISSION_HOST_REGISTER",
+		80: "PERMISSION_BILLING_PUBLISH_USAGE",
+		81: "PERMISSION_INTERNAL_FUNCTION_COMPILE",
 	}
 	Permission_value = map[string]int32{
 		"PERMISSION_UNSPECIFIED":                      0,
@@ -323,6 +327,8 @@ var (
 		"PERMISSION_MCP_GATEWAY_CALL":                 77,
 		"PERMISSION_IMAGE_PULL":                       78,
 		"PERMISSION_HOST_REGISTER":                    79,
+		"PERMISSION_BILLING_PUBLISH_USAGE":            80,
+		"PERMISSION_INTERNAL_FUNCTION_COMPILE":        81,
 	}
 )
 
@@ -439,7 +445,7 @@ const file_chalk_auth_v1_permissions_proto_rawDesc = "" +
 	"\x1fchalk/auth/v1/permissions.proto\x12\rchalk.auth.v1\x1a\x1dchalk/utils/v1/encoding.proto\x1a google/protobuf/descriptor.proto*c\n" +
 	"\x13PermissionPrincipal\x12$\n" +
 	" PERMISSION_PRINCIPAL_UNSPECIFIED\x10\x00\x12&\n" +
-	"\"PERMISSION_PRINCIPAL_SERVICE_TOKEN\x10\x01*\xfbM\n" +
+	"\"PERMISSION_PRINCIPAL_SERVICE_TOKEN\x10\x01*\xc5P\n" +
 	"\n" +
 	"Permission\x12R\n" +
 	"\x16PERMISSION_UNSPECIFIED\x10\x00\x1a6\xca>%Default value -- should never be set.\xd2>\vunspecified\x12O\n" +
@@ -525,7 +531,9 @@ const file_chalk_auth_v1_permissions_proto_rawDesc = "" +
 	"\x1bPERMISSION_MCP_GATEWAY_CALL\x10M\x1a\x7f\xca>eCall MCP gateway tools, resources, and prompts, check and simulate policies, and link OAuth accounts.\xd2>\x10mcp_gateway.call\xda>\x01\x01\x12[\n" +
 	"\x15PERMISSION_IMAGE_PULL\x10N\x1a@\xca>,Get registry credentials for pulling images.\xd2>\n" +
 	"image.pull\xda>\x01\x01\x12i\n" +
-	"\x18PERMISSION_HOST_REGISTER\x10O\x1aK\xca>4Register external hosts to provide compute capacity.\xd2>\rhost.register\xda>\x01\x01\x1a\x90\r\xe2\xa1'\x8b\r\n" +
+	"\x18PERMISSION_HOST_REGISTER\x10O\x1aK\xca>4Register external hosts to provide compute capacity.\xd2>\rhost.register\xda>\x01\x01\x12y\n" +
+	" PERMISSION_BILLING_PUBLISH_USAGE\x10P\x1aS\xca>8Publish node and pod usage from a self-hosted deployment\xd2>\x15billing.publish_usage\x12\x92\x01\n" +
+	"$PERMISSION_INTERNAL_FUNCTION_COMPILE\x10Q\x1ah\xca>IRead pinned function compilation inputs and publish compiled expressions.\xd2>\x19internal.function_compile\x1a\xca\r\xe2\xa1'\xc5\r\n" +
 	"\x1c\b\x01\x12\x18insecure_unauthenticated\n" +
 	"\x11\b\x02\x12\rauthenticated\n" +
 	"\x10\b\x03\x12\fquery.online\n" +
@@ -608,7 +616,9 @@ const file_chalk_auth_v1_permissions_proto_rawDesc = "" +
 	"\x14\bM\x12\x10mcp_gateway.call\n" +
 	"\x0e\bN\x12\n" +
 	"image.pull\n" +
-	"\x11\bO\x12\rhost.register:D\n" +
+	"\x11\bO\x12\rhost.register\n" +
+	"\x19\bP\x12\x15billing.publish_usage\n" +
+	"\x1d\bQ\x12\x19internal.function_compile:D\n" +
 	"\vdescription\x12!.google.protobuf.EnumValueOptions\x18\xe9\a \x01(\tR\vdescription:6\n" +
 	"\x04slug\x12!.google.protobuf.EnumValueOptions\x18\xea\a \x01(\tR\x04slug:k\n" +
 	"\rassignable_to\x12!.google.protobuf.EnumValueOptions\x18\xeb\a \x03(\x0e2\".chalk.auth.v1.PermissionPrincipalR\fassignableTo:Z\n" +

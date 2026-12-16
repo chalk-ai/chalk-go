@@ -90,6 +90,113 @@ func (WorkflowOrchestratorExecutionStatus) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_server_v1_workflow_orchestrator_proto_rawDescGZIP(), []int{0}
 }
 
+// What StartWorkflowRun does when a run with the requested workflow_id is open.
+type WorkflowIdConflictPolicy int32
+
+const (
+	// Same as FAIL.
+	WorkflowIdConflictPolicy_WORKFLOW_ID_CONFLICT_POLICY_UNSPECIFIED WorkflowIdConflictPolicy = 0
+	// Fail with ALREADY_EXISTS.
+	WorkflowIdConflictPolicy_WORKFLOW_ID_CONFLICT_POLICY_FAIL WorkflowIdConflictPolicy = 1
+	// Return the open run without starting a new one; the response's started is
+	// false.
+	WorkflowIdConflictPolicy_WORKFLOW_ID_CONFLICT_POLICY_USE_EXISTING WorkflowIdConflictPolicy = 2
+)
+
+// Enum value maps for WorkflowIdConflictPolicy.
+var (
+	WorkflowIdConflictPolicy_name = map[int32]string{
+		0: "WORKFLOW_ID_CONFLICT_POLICY_UNSPECIFIED",
+		1: "WORKFLOW_ID_CONFLICT_POLICY_FAIL",
+		2: "WORKFLOW_ID_CONFLICT_POLICY_USE_EXISTING",
+	}
+	WorkflowIdConflictPolicy_value = map[string]int32{
+		"WORKFLOW_ID_CONFLICT_POLICY_UNSPECIFIED":  0,
+		"WORKFLOW_ID_CONFLICT_POLICY_FAIL":         1,
+		"WORKFLOW_ID_CONFLICT_POLICY_USE_EXISTING": 2,
+	}
+)
+
+func (x WorkflowIdConflictPolicy) Enum() *WorkflowIdConflictPolicy {
+	p := new(WorkflowIdConflictPolicy)
+	*p = x
+	return p
+}
+
+func (x WorkflowIdConflictPolicy) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (WorkflowIdConflictPolicy) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[1].Descriptor()
+}
+
+func (WorkflowIdConflictPolicy) Type() protoreflect.EnumType {
+	return &file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[1]
+}
+
+func (x WorkflowIdConflictPolicy) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use WorkflowIdConflictPolicy.Descriptor instead.
+func (WorkflowIdConflictPolicy) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_orchestrator_proto_rawDescGZIP(), []int{1}
+}
+
+// Whether StartWorkflowRun may reuse the workflow_id of a closed run.
+type WorkflowIdReusePolicy int32
+
+const (
+	// Same as ALLOW.
+	WorkflowIdReusePolicy_WORKFLOW_ID_REUSE_POLICY_UNSPECIFIED WorkflowIdReusePolicy = 0
+	// Start a new run with the id, whatever the closed run's outcome.
+	WorkflowIdReusePolicy_WORKFLOW_ID_REUSE_POLICY_ALLOW WorkflowIdReusePolicy = 1
+	// Fail with ALREADY_EXISTS if any run with the id has closed.
+	WorkflowIdReusePolicy_WORKFLOW_ID_REUSE_POLICY_REJECT WorkflowIdReusePolicy = 2
+)
+
+// Enum value maps for WorkflowIdReusePolicy.
+var (
+	WorkflowIdReusePolicy_name = map[int32]string{
+		0: "WORKFLOW_ID_REUSE_POLICY_UNSPECIFIED",
+		1: "WORKFLOW_ID_REUSE_POLICY_ALLOW",
+		2: "WORKFLOW_ID_REUSE_POLICY_REJECT",
+	}
+	WorkflowIdReusePolicy_value = map[string]int32{
+		"WORKFLOW_ID_REUSE_POLICY_UNSPECIFIED": 0,
+		"WORKFLOW_ID_REUSE_POLICY_ALLOW":       1,
+		"WORKFLOW_ID_REUSE_POLICY_REJECT":      2,
+	}
+)
+
+func (x WorkflowIdReusePolicy) Enum() *WorkflowIdReusePolicy {
+	p := new(WorkflowIdReusePolicy)
+	*p = x
+	return p
+}
+
+func (x WorkflowIdReusePolicy) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (WorkflowIdReusePolicy) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[2].Descriptor()
+}
+
+func (WorkflowIdReusePolicy) Type() protoreflect.EnumType {
+	return &file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[2]
+}
+
+func (x WorkflowIdReusePolicy) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use WorkflowIdReusePolicy.Descriptor instead.
+func (WorkflowIdReusePolicy) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_orchestrator_proto_rawDescGZIP(), []int{2}
+}
+
 type WorkflowOrchestratorTraceSpan_Kind int32
 
 const (
@@ -129,11 +236,11 @@ func (x WorkflowOrchestratorTraceSpan_Kind) String() string {
 }
 
 func (WorkflowOrchestratorTraceSpan_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[1].Descriptor()
+	return file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[3].Descriptor()
 }
 
 func (WorkflowOrchestratorTraceSpan_Kind) Type() protoreflect.EnumType {
-	return &file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[1]
+	return &file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[3]
 }
 
 func (x WorkflowOrchestratorTraceSpan_Kind) Number() protoreflect.EnumNumber {
@@ -190,11 +297,11 @@ func (x WorkflowOrchestratorTraceSpan_Status) String() string {
 }
 
 func (WorkflowOrchestratorTraceSpan_Status) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[2].Descriptor()
+	return file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[4].Descriptor()
 }
 
 func (WorkflowOrchestratorTraceSpan_Status) Type() protoreflect.EnumType {
-	return &file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[2]
+	return &file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[4]
 }
 
 func (x WorkflowOrchestratorTraceSpan_Status) Number() protoreflect.EnumNumber {
@@ -242,11 +349,11 @@ func (x WorkflowOrchestratorLineageEdge_Kind) String() string {
 }
 
 func (WorkflowOrchestratorLineageEdge_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[3].Descriptor()
+	return file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[5].Descriptor()
 }
 
 func (WorkflowOrchestratorLineageEdge_Kind) Type() protoreflect.EnumType {
-	return &file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[3]
+	return &file_chalk_server_v1_workflow_orchestrator_proto_enumTypes[5]
 }
 
 func (x WorkflowOrchestratorLineageEdge_Kind) Number() protoreflect.EnumNumber {
@@ -858,8 +965,9 @@ func (x *ListWorkflowOrchestratorNamespacesResponse) GetNamespaces() []*Workflow
 }
 
 type ListWorkflowOrchestratorWorkflowsRequest struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Namespace string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional; the caller's environment's namespace when empty.
+	Namespace string `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
 	// Optional Temporal visibility list filter, e.g.
 	// `ExecutionStatus = "Running" AND WorkflowType = "my_workflow"`.
 	Query    string `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
@@ -982,9 +1090,10 @@ func (x *ListWorkflowOrchestratorWorkflowsResponse) GetNextPageToken() []byte {
 }
 
 type DescribeWorkflowOrchestratorWorkflowRequest struct {
-	state      protoimpl.MessageState `protogen:"open.v1"`
-	Namespace  string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	WorkflowId string                 `protobuf:"bytes,2,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional; the caller's environment's namespace when empty.
+	Namespace  string `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	WorkflowId string `protobuf:"bytes,2,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
 	// Optional; the latest run is described when empty.
 	RunId         string `protobuf:"bytes,3,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1046,8 +1155,19 @@ type DescribeWorkflowOrchestratorWorkflowResponse struct {
 	state             protoimpl.MessageState                 `protogen:"open.v1"`
 	Workflow          *WorkflowOrchestratorExecutionSummary  `protobuf:"bytes,1,opt,name=workflow,proto3" json:"workflow,omitempty"`
 	PendingActivities []*WorkflowOrchestratorPendingActivity `protobuf:"bytes,2,rep,name=pending_activities,json=pendingActivities,proto3" json:"pending_activities,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The run's input: the workflow function's keyword arguments, as passed to
+	// StartWorkflowRun. Unset when the run has no input or was not started with
+	// a JSON object. A closed run's result or failure comes from
+	// GetWorkflowRunResult, not this RPC.
+	Input *structpb.Struct `protobuf:"bytes,3,opt,name=input,proto3" json:"input,omitempty"`
+	// The catalog version the run executes, set by the server. Empty for runs
+	// started outside the workflow catalog.
+	WorkflowVersionId string `protobuf:"bytes,4,opt,name=workflow_version_id,json=workflowVersionId,proto3" json:"workflow_version_id,omitempty"`
+	// That version's sequential number, as in the catalog's
+	// WorkflowVersion.version. 0 when workflow_version_id is empty.
+	Version       int32 `protobuf:"varint,5,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DescribeWorkflowOrchestratorWorkflowResponse) Reset() {
@@ -1094,10 +1214,32 @@ func (x *DescribeWorkflowOrchestratorWorkflowResponse) GetPendingActivities() []
 	return nil
 }
 
+func (x *DescribeWorkflowOrchestratorWorkflowResponse) GetInput() *structpb.Struct {
+	if x != nil {
+		return x.Input
+	}
+	return nil
+}
+
+func (x *DescribeWorkflowOrchestratorWorkflowResponse) GetWorkflowVersionId() string {
+	if x != nil {
+		return x.WorkflowVersionId
+	}
+	return ""
+}
+
+func (x *DescribeWorkflowOrchestratorWorkflowResponse) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
 type GetWorkflowOrchestratorWorkflowHistoryRequest struct {
-	state      protoimpl.MessageState `protogen:"open.v1"`
-	Namespace  string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	WorkflowId string                 `protobuf:"bytes,2,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional; the caller's environment's namespace when empty.
+	Namespace  string `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	WorkflowId string `protobuf:"bytes,2,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
 	// Optional; the latest run is used when empty.
 	RunId         string `protobuf:"bytes,3,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1341,7 +1483,10 @@ type SendWorkflowMessageRequest struct {
 	// The name the workflow waits on, e.g. `chalk.workflows.wait_for_message("review")`.
 	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	// Delivered to the workflow as JSON.
-	Payload       *structpb.Value `protobuf:"bytes,4,opt,name=payload,proto3" json:"payload,omitempty"`
+	Payload *structpb.Value `protobuf:"bytes,4,opt,name=payload,proto3" json:"payload,omitempty"`
+	// Optional; generated by the client to make retries safe. A retried send with the same
+	// request_id delivers the message once. Empty delivers every send.
+	RequestId     string `protobuf:"bytes,5,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1402,6 +1547,13 @@ func (x *SendWorkflowMessageRequest) GetPayload() *structpb.Value {
 		return x.Payload
 	}
 	return nil
+}
+
+func (x *SendWorkflowMessageRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
 }
 
 type SendWorkflowMessageResponse struct {
@@ -1537,8 +1689,9 @@ func (x *WorkflowOrchestratorLineageEdge) GetCount() int32 {
 }
 
 type GetWorkflowOrchestratorWorkflowLineageRequest struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Namespace string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional; the caller's environment's namespace when empty.
+	Namespace string `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
 	// Any execution in the tree; the lineage is resolved from its root.
 	WorkflowId string `protobuf:"bytes,2,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
 	// Optional; the latest run is used when empty.
@@ -1694,14 +1847,30 @@ type StartWorkflowRunRequest struct {
 	WorkflowName string `protobuf:"bytes,1,opt,name=workflow_name,json=workflowName,proto3" json:"workflow_name,omitempty"`
 	// The workflow function's keyword arguments. Empty when unset.
 	Input *structpb.Struct `protobuf:"bytes,2,opt,name=input,proto3" json:"input,omitempty"`
-	// Optional; generated when empty. Fails with ALREADY_EXISTS while a run
-	// with this id is open.
+	// Optional; generated when empty. While a run with this id is open, the
+	// start fails with ALREADY_EXISTS or returns that run, per id_conflict_policy.
 	WorkflowId string `protobuf:"bytes,3,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
+	// Deprecated: the server picks the queue for the workflow's version.
 	// Optional; the queue the caller's deployment's workers poll when empty,
 	// resolved as for GetWorkflowOrchestratorConnectionDetails.
-	TaskQueue     string `protobuf:"bytes,4,opt,name=task_queue,json=taskQueue,proto3" json:"task_queue,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	//
+	// Deprecated: Marked as deprecated in chalk/server/v1/workflow_orchestrator.proto.
+	TaskQueue string `protobuf:"bytes,4,opt,name=task_queue,json=taskQueue,proto3" json:"task_queue,omitempty"`
+	// Optional; what happens when a run with workflow_id is open. Unspecified
+	// means FAIL.
+	IdConflictPolicy WorkflowIdConflictPolicy `protobuf:"varint,5,opt,name=id_conflict_policy,json=idConflictPolicy,proto3,enum=chalk.server.v1.WorkflowIdConflictPolicy" json:"id_conflict_policy,omitempty"`
+	// Optional; whether workflow_id may be reused after a run with it has
+	// closed. Unspecified means ALLOW.
+	IdReusePolicy WorkflowIdReusePolicy `protobuf:"varint,6,opt,name=id_reuse_policy,json=idReusePolicy,proto3,enum=chalk.server.v1.WorkflowIdReusePolicy" json:"id_reuse_policy,omitempty"`
+	// Optional; generated by the client to make retries safe. A retried start
+	// with the same request_id returns the run the first attempt started instead
+	// of starting another. Empty treats every start as new.
+	RequestId string `protobuf:"bytes,7,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// Optional; the catalog version to start. The workflow's current version
+	// when empty.
+	WorkflowVersionId string `protobuf:"bytes,8,opt,name=workflow_version_id,json=workflowVersionId,proto3" json:"workflow_version_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *StartWorkflowRunRequest) Reset() {
@@ -1755,6 +1924,7 @@ func (x *StartWorkflowRunRequest) GetWorkflowId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in chalk/server/v1/workflow_orchestrator.proto.
 func (x *StartWorkflowRunRequest) GetTaskQueue() string {
 	if x != nil {
 		return x.TaskQueue
@@ -1762,10 +1932,47 @@ func (x *StartWorkflowRunRequest) GetTaskQueue() string {
 	return ""
 }
 
+func (x *StartWorkflowRunRequest) GetIdConflictPolicy() WorkflowIdConflictPolicy {
+	if x != nil {
+		return x.IdConflictPolicy
+	}
+	return WorkflowIdConflictPolicy_WORKFLOW_ID_CONFLICT_POLICY_UNSPECIFIED
+}
+
+func (x *StartWorkflowRunRequest) GetIdReusePolicy() WorkflowIdReusePolicy {
+	if x != nil {
+		return x.IdReusePolicy
+	}
+	return WorkflowIdReusePolicy_WORKFLOW_ID_REUSE_POLICY_UNSPECIFIED
+}
+
+func (x *StartWorkflowRunRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *StartWorkflowRunRequest) GetWorkflowVersionId() string {
+	if x != nil {
+		return x.WorkflowVersionId
+	}
+	return ""
+}
+
 type StartWorkflowRunResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	WorkflowId    string                 `protobuf:"bytes,1,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
-	RunId         string                 `protobuf:"bytes,2,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	WorkflowId string                 `protobuf:"bytes,1,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
+	RunId      string                 `protobuf:"bytes,2,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	// The catalog version the run executes, set by the server. Empty for
+	// workflows outside the workflow catalog.
+	WorkflowVersionId string `protobuf:"bytes,3,opt,name=workflow_version_id,json=workflowVersionId,proto3" json:"workflow_version_id,omitempty"`
+	// That version's sequential number, as in the catalog's
+	// WorkflowVersion.version. 0 when workflow_version_id is empty.
+	Version int32 `protobuf:"varint,4,opt,name=version,proto3" json:"version,omitempty"`
+	// True when id_conflict_policy USE_EXISTING returned a run that was already
+	// open instead of starting one; run_id is then that run's.
+	AlreadyExists bool `protobuf:"varint,5,opt,name=already_exists,json=alreadyExists,proto3" json:"already_exists,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1812,6 +2019,27 @@ func (x *StartWorkflowRunResponse) GetRunId() string {
 		return x.RunId
 	}
 	return ""
+}
+
+func (x *StartWorkflowRunResponse) GetWorkflowVersionId() string {
+	if x != nil {
+		return x.WorkflowVersionId
+	}
+	return ""
+}
+
+func (x *StartWorkflowRunResponse) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *StartWorkflowRunResponse) GetAlreadyExists() bool {
+	if x != nil {
+		return x.AlreadyExists
+	}
+	return false
 }
 
 type ListWorkflowMessagesRequest struct {
@@ -2076,6 +2304,422 @@ func (x *ListWorkflowMessagesResponse) GetTruncated() bool {
 	return false
 }
 
+type CancelWorkflowRunRequest struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	WorkflowId string                 `protobuf:"bytes,1,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
+	// Optional; the latest run is cancelled when empty.
+	RunId string `protobuf:"bytes,2,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	// Optional; recorded in the run's history with the cancellation request.
+	Reason        string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelWorkflowRunRequest) Reset() {
+	*x = CancelWorkflowRunRequest{}
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelWorkflowRunRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelWorkflowRunRequest) ProtoMessage() {}
+
+func (x *CancelWorkflowRunRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelWorkflowRunRequest.ProtoReflect.Descriptor instead.
+func (*CancelWorkflowRunRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_orchestrator_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *CancelWorkflowRunRequest) GetWorkflowId() string {
+	if x != nil {
+		return x.WorkflowId
+	}
+	return ""
+}
+
+func (x *CancelWorkflowRunRequest) GetRunId() string {
+	if x != nil {
+		return x.RunId
+	}
+	return ""
+}
+
+func (x *CancelWorkflowRunRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type CancelWorkflowRunResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelWorkflowRunResponse) Reset() {
+	*x = CancelWorkflowRunResponse{}
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelWorkflowRunResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelWorkflowRunResponse) ProtoMessage() {}
+
+func (x *CancelWorkflowRunResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelWorkflowRunResponse.ProtoReflect.Descriptor instead.
+func (*CancelWorkflowRunResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_orchestrator_proto_rawDescGZIP(), []int{27}
+}
+
+type TerminateWorkflowRunRequest struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	WorkflowId string                 `protobuf:"bytes,1,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
+	// Optional; the latest run is terminated when empty.
+	RunId string `protobuf:"bytes,2,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	// Optional; recorded in the run's history with the termination.
+	Reason        string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TerminateWorkflowRunRequest) Reset() {
+	*x = TerminateWorkflowRunRequest{}
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TerminateWorkflowRunRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TerminateWorkflowRunRequest) ProtoMessage() {}
+
+func (x *TerminateWorkflowRunRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TerminateWorkflowRunRequest.ProtoReflect.Descriptor instead.
+func (*TerminateWorkflowRunRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_orchestrator_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *TerminateWorkflowRunRequest) GetWorkflowId() string {
+	if x != nil {
+		return x.WorkflowId
+	}
+	return ""
+}
+
+func (x *TerminateWorkflowRunRequest) GetRunId() string {
+	if x != nil {
+		return x.RunId
+	}
+	return ""
+}
+
+func (x *TerminateWorkflowRunRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type TerminateWorkflowRunResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TerminateWorkflowRunResponse) Reset() {
+	*x = TerminateWorkflowRunResponse{}
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TerminateWorkflowRunResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TerminateWorkflowRunResponse) ProtoMessage() {}
+
+func (x *TerminateWorkflowRunResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TerminateWorkflowRunResponse.ProtoReflect.Descriptor instead.
+func (*TerminateWorkflowRunResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_orchestrator_proto_rawDescGZIP(), []int{29}
+}
+
+type GetWorkflowRunResultRequest struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	WorkflowId string                 `protobuf:"bytes,1,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
+	// Optional; the latest run is read when empty. After a workflow continues as new, the
+	// latest run is the newest one, so the result is the final run's.
+	RunId string `protobuf:"bytes,2,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	// Optional; how long the server may hold the call waiting for the run to close. The server
+	// caps it at about 60 seconds. Unset, 0 or negative returns immediately. A run still open when the
+	// wait ends returns status RUNNING and no result.
+	WaitSeconds   int32 `protobuf:"varint,3,opt,name=wait_seconds,json=waitSeconds,proto3" json:"wait_seconds,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWorkflowRunResultRequest) Reset() {
+	*x = GetWorkflowRunResultRequest{}
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWorkflowRunResultRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWorkflowRunResultRequest) ProtoMessage() {}
+
+func (x *GetWorkflowRunResultRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWorkflowRunResultRequest.ProtoReflect.Descriptor instead.
+func (*GetWorkflowRunResultRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_orchestrator_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *GetWorkflowRunResultRequest) GetWorkflowId() string {
+	if x != nil {
+		return x.WorkflowId
+	}
+	return ""
+}
+
+func (x *GetWorkflowRunResultRequest) GetRunId() string {
+	if x != nil {
+		return x.RunId
+	}
+	return ""
+}
+
+func (x *GetWorkflowRunResultRequest) GetWaitSeconds() int32 {
+	if x != nil {
+		return x.WaitSeconds
+	}
+	return 0
+}
+
+type GetWorkflowRunResultResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The run that was read.
+	RunId  string                              `protobuf:"bytes,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	Status WorkflowOrchestratorExecutionStatus `protobuf:"varint,2,opt,name=status,proto3,enum=chalk.server.v1.WorkflowOrchestratorExecutionStatus" json:"status,omitempty"`
+	// Set when status is COMPLETED: the workflow function's return value.
+	Result *structpb.Value `protobuf:"bytes,3,opt,name=result,proto3" json:"result,omitempty"`
+	// Set when status is FAILED or TERMINATED: why the run failed, with the error that caused
+	// it, e.g. the message of the exception a task raised.
+	FailureMessage string `protobuf:"bytes,4,opt,name=failure_message,json=failureMessage,proto3" json:"failure_message,omitempty"`
+	// Set when status is CONTINUED_AS_NEW: the run that continued this one, to read next.
+	NextRunId string `protobuf:"bytes,5,opt,name=next_run_id,json=nextRunId,proto3" json:"next_run_id,omitempty"`
+	// Set by the server when status is FAILED, TIMED_OUT, CANCELED or TERMINATED: how the run
+	// ended. Unset for other statuses.
+	Failure       *WorkflowRunFailure `protobuf:"bytes,6,opt,name=failure,proto3" json:"failure,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWorkflowRunResultResponse) Reset() {
+	*x = GetWorkflowRunResultResponse{}
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWorkflowRunResultResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWorkflowRunResultResponse) ProtoMessage() {}
+
+func (x *GetWorkflowRunResultResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWorkflowRunResultResponse.ProtoReflect.Descriptor instead.
+func (*GetWorkflowRunResultResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_orchestrator_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *GetWorkflowRunResultResponse) GetRunId() string {
+	if x != nil {
+		return x.RunId
+	}
+	return ""
+}
+
+func (x *GetWorkflowRunResultResponse) GetStatus() WorkflowOrchestratorExecutionStatus {
+	if x != nil {
+		return x.Status
+	}
+	return WorkflowOrchestratorExecutionStatus_WORKFLOW_ORCHESTRATOR_EXECUTION_STATUS_UNSPECIFIED
+}
+
+func (x *GetWorkflowRunResultResponse) GetResult() *structpb.Value {
+	if x != nil {
+		return x.Result
+	}
+	return nil
+}
+
+func (x *GetWorkflowRunResultResponse) GetFailureMessage() string {
+	if x != nil {
+		return x.FailureMessage
+	}
+	return ""
+}
+
+func (x *GetWorkflowRunResultResponse) GetNextRunId() string {
+	if x != nil {
+		return x.NextRunId
+	}
+	return ""
+}
+
+func (x *GetWorkflowRunResultResponse) GetFailure() *WorkflowRunFailure {
+	if x != nil {
+		return x.Failure
+	}
+	return nil
+}
+
+// Why a workflow run did not complete.
+type WorkflowRunFailure struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Human-readable description, e.g. the message of the exception a task raised.
+	Message string `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	// The error's type when known, e.g. the exception's class name. Empty otherwise.
+	Type string `protobuf:"bytes,2,opt,name=type,proto3" json:"type,omitempty"`
+	// The stack trace where the error was raised, when known. Empty otherwise.
+	StackTrace    string `protobuf:"bytes,3,opt,name=stack_trace,json=stackTrace,proto3" json:"stack_trace,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkflowRunFailure) Reset() {
+	*x = WorkflowRunFailure{}
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkflowRunFailure) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkflowRunFailure) ProtoMessage() {}
+
+func (x *WorkflowRunFailure) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_workflow_orchestrator_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkflowRunFailure.ProtoReflect.Descriptor instead.
+func (*WorkflowRunFailure) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_orchestrator_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *WorkflowRunFailure) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *WorkflowRunFailure) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *WorkflowRunFailure) GetStackTrace() string {
+	if x != nil {
+		return x.StackTrace
+	}
+	return ""
+}
+
 var File_chalk_server_v1_workflow_orchestrator_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_workflow_orchestrator_proto_rawDesc = "" +
@@ -2177,10 +2821,13 @@ const file_chalk_server_v1_workflow_orchestrator_proto_rawDesc = "" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x1f\n" +
 	"\vworkflow_id\x18\x02 \x01(\tR\n" +
 	"workflowId\x12\x15\n" +
-	"\x06run_id\x18\x03 \x01(\tR\x05runId\"\xe6\x01\n" +
+	"\x06run_id\x18\x03 \x01(\tR\x05runId\"\xdf\x02\n" +
 	",DescribeWorkflowOrchestratorWorkflowResponse\x12Q\n" +
 	"\bworkflow\x18\x01 \x01(\v25.chalk.server.v1.WorkflowOrchestratorExecutionSummaryR\bworkflow\x12c\n" +
-	"\x12pending_activities\x18\x02 \x03(\v24.chalk.server.v1.WorkflowOrchestratorPendingActivityR\x11pendingActivities\"\x85\x01\n" +
+	"\x12pending_activities\x18\x02 \x03(\v24.chalk.server.v1.WorkflowOrchestratorPendingActivityR\x11pendingActivities\x12-\n" +
+	"\x05input\x18\x03 \x01(\v2\x17.google.protobuf.StructR\x05input\x12.\n" +
+	"\x13workflow_version_id\x18\x04 \x01(\tR\x11workflowVersionId\x12\x18\n" +
+	"\aversion\x18\x05 \x01(\x05R\aversion\"\x85\x01\n" +
 	"-GetWorkflowOrchestratorWorkflowHistoryRequest\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x1f\n" +
 	"\vworkflow_id\x18\x02 \x01(\tR\n" +
@@ -2196,13 +2843,15 @@ const file_chalk_server_v1_workflow_orchestrator_proto_rawDesc = "" +
 	"\x12temporal_namespace\x18\x02 \x01(\tR\x11temporalNamespace\x12,\n" +
 	"\x12default_task_queue\x18\x03 \x01(\tR\x10defaultTaskQueue\x12,\n" +
 	"\faccess_token\x18\x04 \x01(\tB\x04ء'\x01H\x00R\vaccessToken\x88\x01\x01B\x0f\n" +
-	"\r_access_token\"\x9a\x01\n" +
+	"\r_access_token\"\xb9\x01\n" +
 	"\x1aSendWorkflowMessageRequest\x12\x1f\n" +
 	"\vworkflow_id\x18\x01 \x01(\tR\n" +
 	"workflowId\x12\x15\n" +
 	"\x06run_id\x18\x02 \x01(\tR\x05runId\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x120\n" +
-	"\apayload\x18\x04 \x01(\v2\x16.google.protobuf.ValueR\apayload\"\x1d\n" +
+	"\apayload\x18\x04 \x01(\v2\x16.google.protobuf.ValueR\apayload\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x05 \x01(\tR\trequestId\"\x1d\n" +
 	"\x1bSendWorkflowMessageResponse\"\xe4\x02\n" +
 	"\x1fWorkflowOrchestratorLineageEdge\x12I\n" +
 	"\x04kind\x18\x01 \x01(\x0e25.chalk.server.v1.WorkflowOrchestratorLineageEdge.KindR\x04kind\x12(\n" +
@@ -2228,18 +2877,26 @@ const file_chalk_server_v1_workflow_orchestrator_proto_rawDesc = "" +
 	"\tworkflows\x18\x03 \x03(\v25.chalk.server.v1.WorkflowOrchestratorExecutionSummaryR\tworkflows\x12F\n" +
 	"\x05edges\x18\x04 \x03(\v20.chalk.server.v1.WorkflowOrchestratorLineageEdgeR\x05edges\x12\x1c\n" +
 	"\ttruncated\x18\x05 \x01(\bR\ttruncated\x12/\n" +
-	"\x13messages_incomplete\x18\x06 \x01(\bR\x12messagesIncomplete\"\xad\x01\n" +
+	"\x13messages_incomplete\x18\x06 \x01(\bR\x12messagesIncomplete\"\xa9\x03\n" +
 	"\x17StartWorkflowRunRequest\x12#\n" +
 	"\rworkflow_name\x18\x01 \x01(\tR\fworkflowName\x12-\n" +
 	"\x05input\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x05input\x12\x1f\n" +
 	"\vworkflow_id\x18\x03 \x01(\tR\n" +
-	"workflowId\x12\x1d\n" +
+	"workflowId\x12!\n" +
 	"\n" +
-	"task_queue\x18\x04 \x01(\tR\ttaskQueue\"R\n" +
+	"task_queue\x18\x04 \x01(\tB\x02\x18\x01R\ttaskQueue\x12W\n" +
+	"\x12id_conflict_policy\x18\x05 \x01(\x0e2).chalk.server.v1.WorkflowIdConflictPolicyR\x10idConflictPolicy\x12N\n" +
+	"\x0fid_reuse_policy\x18\x06 \x01(\x0e2&.chalk.server.v1.WorkflowIdReusePolicyR\ridReusePolicy\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\a \x01(\tR\trequestId\x12.\n" +
+	"\x13workflow_version_id\x18\b \x01(\tR\x11workflowVersionId\"\xc3\x01\n" +
 	"\x18StartWorkflowRunResponse\x12\x1f\n" +
 	"\vworkflow_id\x18\x01 \x01(\tR\n" +
 	"workflowId\x12\x15\n" +
-	"\x06run_id\x18\x02 \x01(\tR\x05runId\"\x90\x01\n" +
+	"\x06run_id\x18\x02 \x01(\tR\x05runId\x12.\n" +
+	"\x13workflow_version_id\x18\x03 \x01(\tR\x11workflowVersionId\x12\x18\n" +
+	"\aversion\x18\x04 \x01(\x05R\aversion\x12%\n" +
+	"\x0ealready_exists\x18\x05 \x01(\bR\ralreadyExists\"\x90\x01\n" +
 	"\x1bListWorkflowMessagesRequest\x12\x1f\n" +
 	"\vworkflow_id\x18\x01 \x01(\tR\n" +
 	"workflowId\x12\x15\n" +
@@ -2257,7 +2914,36 @@ const file_chalk_server_v1_workflow_orchestrator_proto_rawDesc = "" +
 	"\asent_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x06sentAt\"z\n" +
 	"\x1cListWorkflowMessagesResponse\x12<\n" +
 	"\bmessages\x18\x01 \x03(\v2 .chalk.server.v1.WorkflowMessageR\bmessages\x12\x1c\n" +
-	"\ttruncated\x18\x02 \x01(\bR\ttruncated*\xd9\x03\n" +
+	"\ttruncated\x18\x02 \x01(\bR\ttruncated\"j\n" +
+	"\x18CancelWorkflowRunRequest\x12\x1f\n" +
+	"\vworkflow_id\x18\x01 \x01(\tR\n" +
+	"workflowId\x12\x15\n" +
+	"\x06run_id\x18\x02 \x01(\tR\x05runId\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\x1b\n" +
+	"\x19CancelWorkflowRunResponse\"m\n" +
+	"\x1bTerminateWorkflowRunRequest\x12\x1f\n" +
+	"\vworkflow_id\x18\x01 \x01(\tR\n" +
+	"workflowId\x12\x15\n" +
+	"\x06run_id\x18\x02 \x01(\tR\x05runId\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\x1e\n" +
+	"\x1cTerminateWorkflowRunResponse\"x\n" +
+	"\x1bGetWorkflowRunResultRequest\x12\x1f\n" +
+	"\vworkflow_id\x18\x01 \x01(\tR\n" +
+	"workflowId\x12\x15\n" +
+	"\x06run_id\x18\x02 \x01(\tR\x05runId\x12!\n" +
+	"\fwait_seconds\x18\x03 \x01(\x05R\vwaitSeconds\"\xbb\x02\n" +
+	"\x1cGetWorkflowRunResultResponse\x12\x15\n" +
+	"\x06run_id\x18\x01 \x01(\tR\x05runId\x12L\n" +
+	"\x06status\x18\x02 \x01(\x0e24.chalk.server.v1.WorkflowOrchestratorExecutionStatusR\x06status\x12.\n" +
+	"\x06result\x18\x03 \x01(\v2\x16.google.protobuf.ValueR\x06result\x12'\n" +
+	"\x0ffailure_message\x18\x04 \x01(\tR\x0efailureMessage\x12\x1e\n" +
+	"\vnext_run_id\x18\x05 \x01(\tR\tnextRunId\x12=\n" +
+	"\afailure\x18\x06 \x01(\v2#.chalk.server.v1.WorkflowRunFailureR\afailure\"c\n" +
+	"\x12WorkflowRunFailure\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\x12\x12\n" +
+	"\x04type\x18\x02 \x01(\tR\x04type\x12\x1f\n" +
+	"\vstack_trace\x18\x03 \x01(\tR\n" +
+	"stackTrace*\xd9\x03\n" +
 	"#WorkflowOrchestratorExecutionStatus\x126\n" +
 	"2WORKFLOW_ORCHESTRATOR_EXECUTION_STATUS_UNSPECIFIED\x10\x00\x122\n" +
 	".WORKFLOW_ORCHESTRATOR_EXECUTION_STATUS_RUNNING\x10\x01\x124\n" +
@@ -2266,18 +2952,28 @@ const file_chalk_server_v1_workflow_orchestrator_proto_rawDesc = "" +
 	"/WORKFLOW_ORCHESTRATOR_EXECUTION_STATUS_CANCELED\x10\x04\x125\n" +
 	"1WORKFLOW_ORCHESTRATOR_EXECUTION_STATUS_TERMINATED\x10\x05\x12;\n" +
 	"7WORKFLOW_ORCHESTRATOR_EXECUTION_STATUS_CONTINUED_AS_NEW\x10\x06\x124\n" +
-	"0WORKFLOW_ORCHESTRATOR_EXECUTION_STATUS_TIMED_OUT\x10\a2\xee\v\n" +
-	"\x1bWorkflowOrchestratorService\x12\xb8\x01\n" +
-	"(GetWorkflowOrchestratorConnectionDetails\x12@.chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsRequest\x1aA.chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsResponse\"\a\x80}G\x92}\x01\x0e\x12\xa6\x01\n" +
-	"\"ListWorkflowOrchestratorNamespaces\x12:.chalk.server.v1.ListWorkflowOrchestratorNamespacesRequest\x1a;.chalk.server.v1.ListWorkflowOrchestratorNamespacesResponse\"\a\x80}F\x92}\x01\v\x12\xa3\x01\n" +
-	"!ListWorkflowOrchestratorWorkflows\x129.chalk.server.v1.ListWorkflowOrchestratorWorkflowsRequest\x1a:.chalk.server.v1.ListWorkflowOrchestratorWorkflowsResponse\"\a\x80}F\x92}\x01\v\x12\xac\x01\n" +
-	"$DescribeWorkflowOrchestratorWorkflow\x12<.chalk.server.v1.DescribeWorkflowOrchestratorWorkflowRequest\x1a=.chalk.server.v1.DescribeWorkflowOrchestratorWorkflowResponse\"\a\x80}F\x92}\x01\v\x12\xb2\x01\n" +
-	"&GetWorkflowOrchestratorWorkflowHistory\x12>.chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryRequest\x1a?.chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryResponse\"\a\x80}F\x92}\x01\v\x12\xb2\x01\n" +
-	"&GetWorkflowOrchestratorWorkflowLineage\x12>.chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageRequest\x1a?.chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageResponse\"\a\x80}F\x92}\x01\v\x12\x9d\x01\n" +
-	"\x13SendWorkflowMessage\x12+.chalk.server.v1.SendWorkflowMessageRequest\x1a,.chalk.server.v1.SendWorkflowMessageResponse\"+\x80}G\x92}\x01\x0e\x8a\xd3\x0e \b\x02\x12\x1cSent a message to a workflow\x12\x8a\x01\n" +
-	"\x10StartWorkflowRun\x12(.chalk.server.v1.StartWorkflowRunRequest\x1a).chalk.server.v1.StartWorkflowRunResponse\"!\x80}G\x92}\x01\x0e\x8a\xd3\x0e\x16\b\x02\x12\x12Started a workflow\x12\x7f\n" +
-	"\x14ListWorkflowMessages\x12,.chalk.server.v1.ListWorkflowMessagesRequest\x1a-.chalk.server.v1.ListWorkflowMessagesResponse\"\n" +
-	"\x80}F\x92}\x01\v\x90\x02\x01B\xc9\x01\n" +
+	"0WORKFLOW_ORCHESTRATOR_EXECUTION_STATUS_TIMED_OUT\x10\a*\x9b\x01\n" +
+	"\x18WorkflowIdConflictPolicy\x12+\n" +
+	"'WORKFLOW_ID_CONFLICT_POLICY_UNSPECIFIED\x10\x00\x12$\n" +
+	" WORKFLOW_ID_CONFLICT_POLICY_FAIL\x10\x01\x12,\n" +
+	"(WORKFLOW_ID_CONFLICT_POLICY_USE_EXISTING\x10\x02*\x8a\x01\n" +
+	"\x15WorkflowIdReusePolicy\x12(\n" +
+	"$WORKFLOW_ID_REUSE_POLICY_UNSPECIFIED\x10\x00\x12\"\n" +
+	"\x1eWORKFLOW_ID_REUSE_POLICY_ALLOW\x10\x01\x12#\n" +
+	"\x1fWORKFLOW_ID_REUSE_POLICY_REJECT\x10\x022\xac\x0f\n" +
+	"\x1bWorkflowOrchestratorService\x12\xf3\x01\n" +
+	"(GetWorkflowOrchestratorConnectionDetails\x12@.chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsRequest\x1aA.chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsResponse\"B\x80}G\x8a\xd3\x0e8\b\x02\x122Requested workflow orchestrator connection details\x18\x01\x88\x02\x01\x12\xa2\x01\n" +
+	"\"ListWorkflowOrchestratorNamespaces\x12:.chalk.server.v1.ListWorkflowOrchestratorNamespacesRequest\x1a;.chalk.server.v1.ListWorkflowOrchestratorNamespacesResponse\"\x03\x80}F\x12\x9f\x01\n" +
+	"!ListWorkflowOrchestratorWorkflows\x129.chalk.server.v1.ListWorkflowOrchestratorWorkflowsRequest\x1a:.chalk.server.v1.ListWorkflowOrchestratorWorkflowsResponse\"\x03\x80}F\x12\xa8\x01\n" +
+	"$DescribeWorkflowOrchestratorWorkflow\x12<.chalk.server.v1.DescribeWorkflowOrchestratorWorkflowRequest\x1a=.chalk.server.v1.DescribeWorkflowOrchestratorWorkflowResponse\"\x03\x80}F\x12\xae\x01\n" +
+	"&GetWorkflowOrchestratorWorkflowHistory\x12>.chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryRequest\x1a?.chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryResponse\"\x03\x80}F\x12\xae\x01\n" +
+	"&GetWorkflowOrchestratorWorkflowLineage\x12>.chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageRequest\x1a?.chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageResponse\"\x03\x80}F\x12\x99\x01\n" +
+	"\x13SendWorkflowMessage\x12+.chalk.server.v1.SendWorkflowMessageRequest\x1a,.chalk.server.v1.SendWorkflowMessageResponse\"'\x80}G\x8a\xd3\x0e \b\x02\x12\x1cSent a message to a workflow\x12\x86\x01\n" +
+	"\x10StartWorkflowRun\x12(.chalk.server.v1.StartWorkflowRunRequest\x1a).chalk.server.v1.StartWorkflowRunResponse\"\x1d\x80}G\x8a\xd3\x0e\x16\b\x02\x12\x12Started a workflow\x12{\n" +
+	"\x14ListWorkflowMessages\x12,.chalk.server.v1.ListWorkflowMessagesRequest\x1a-.chalk.server.v1.ListWorkflowMessagesResponse\"\x06\x80}F\x90\x02\x01\x12\x8b\x01\n" +
+	"\x11CancelWorkflowRun\x12).chalk.server.v1.CancelWorkflowRunRequest\x1a*.chalk.server.v1.CancelWorkflowRunResponse\"\x1f\x80}G\x8a\xd3\x0e\x18\b\x02\x12\x14Cancelled a workflow\x12{\n" +
+	"\x14GetWorkflowRunResult\x12,.chalk.server.v1.GetWorkflowRunResultRequest\x1a-.chalk.server.v1.GetWorkflowRunResultResponse\"\x06\x80}F\x90\x02\x01\x12\x95\x01\n" +
+	"\x14TerminateWorkflowRun\x12,.chalk.server.v1.TerminateWorkflowRunRequest\x1a-.chalk.server.v1.TerminateWorkflowRunResponse\" \x80}G\x8a\xd3\x0e\x19\b\x02\x12\x15Terminated a workflowB\xc9\x01\n" +
 	"\x13com.chalk.server.v1B\x19WorkflowOrchestratorProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/server/v1;serverv1\xa2\x02\x03CSX\xaa\x02\x0fChalk.Server.V1\xca\x02\x0fChalk\\Server\\V1\xe2\x02\x1bChalk\\Server\\V1\\GPBMetadata\xea\x02\x11Chalk::Server::V1b\x06proto3"
 
 var (
@@ -2292,94 +2988,115 @@ func file_chalk_server_v1_workflow_orchestrator_proto_rawDescGZIP() []byte {
 	return file_chalk_server_v1_workflow_orchestrator_proto_rawDescData
 }
 
-var file_chalk_server_v1_workflow_orchestrator_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_chalk_server_v1_workflow_orchestrator_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_chalk_server_v1_workflow_orchestrator_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_chalk_server_v1_workflow_orchestrator_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_chalk_server_v1_workflow_orchestrator_proto_goTypes = []any{
 	(WorkflowOrchestratorExecutionStatus)(0),                 // 0: chalk.server.v1.WorkflowOrchestratorExecutionStatus
-	(WorkflowOrchestratorTraceSpan_Kind)(0),                  // 1: chalk.server.v1.WorkflowOrchestratorTraceSpan.Kind
-	(WorkflowOrchestratorTraceSpan_Status)(0),                // 2: chalk.server.v1.WorkflowOrchestratorTraceSpan.Status
-	(WorkflowOrchestratorLineageEdge_Kind)(0),                // 3: chalk.server.v1.WorkflowOrchestratorLineageEdge.Kind
-	(*WorkflowOrchestratorNamespace)(nil),                    // 4: chalk.server.v1.WorkflowOrchestratorNamespace
-	(*WorkflowOrchestratorExecutionSummary)(nil),             // 5: chalk.server.v1.WorkflowOrchestratorExecutionSummary
-	(*WorkflowOrchestratorPendingActivity)(nil),              // 6: chalk.server.v1.WorkflowOrchestratorPendingActivity
-	(*WorkflowOrchestratorHistoryEvent)(nil),                 // 7: chalk.server.v1.WorkflowOrchestratorHistoryEvent
-	(*WorkflowOrchestratorTraceSpan)(nil),                    // 8: chalk.server.v1.WorkflowOrchestratorTraceSpan
-	(*ListWorkflowOrchestratorNamespacesRequest)(nil),        // 9: chalk.server.v1.ListWorkflowOrchestratorNamespacesRequest
-	(*ListWorkflowOrchestratorNamespacesResponse)(nil),       // 10: chalk.server.v1.ListWorkflowOrchestratorNamespacesResponse
-	(*ListWorkflowOrchestratorWorkflowsRequest)(nil),         // 11: chalk.server.v1.ListWorkflowOrchestratorWorkflowsRequest
-	(*ListWorkflowOrchestratorWorkflowsResponse)(nil),        // 12: chalk.server.v1.ListWorkflowOrchestratorWorkflowsResponse
-	(*DescribeWorkflowOrchestratorWorkflowRequest)(nil),      // 13: chalk.server.v1.DescribeWorkflowOrchestratorWorkflowRequest
-	(*DescribeWorkflowOrchestratorWorkflowResponse)(nil),     // 14: chalk.server.v1.DescribeWorkflowOrchestratorWorkflowResponse
-	(*GetWorkflowOrchestratorWorkflowHistoryRequest)(nil),    // 15: chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryRequest
-	(*GetWorkflowOrchestratorWorkflowHistoryResponse)(nil),   // 16: chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryResponse
-	(*GetWorkflowOrchestratorConnectionDetailsRequest)(nil),  // 17: chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsRequest
-	(*GetWorkflowOrchestratorConnectionDetailsResponse)(nil), // 18: chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsResponse
-	(*SendWorkflowMessageRequest)(nil),                       // 19: chalk.server.v1.SendWorkflowMessageRequest
-	(*SendWorkflowMessageResponse)(nil),                      // 20: chalk.server.v1.SendWorkflowMessageResponse
-	(*WorkflowOrchestratorLineageEdge)(nil),                  // 21: chalk.server.v1.WorkflowOrchestratorLineageEdge
-	(*GetWorkflowOrchestratorWorkflowLineageRequest)(nil),    // 22: chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageRequest
-	(*GetWorkflowOrchestratorWorkflowLineageResponse)(nil),   // 23: chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageResponse
-	(*StartWorkflowRunRequest)(nil),                          // 24: chalk.server.v1.StartWorkflowRunRequest
-	(*StartWorkflowRunResponse)(nil),                         // 25: chalk.server.v1.StartWorkflowRunResponse
-	(*ListWorkflowMessagesRequest)(nil),                      // 26: chalk.server.v1.ListWorkflowMessagesRequest
-	(*WorkflowMessageSender)(nil),                            // 27: chalk.server.v1.WorkflowMessageSender
-	(*WorkflowMessage)(nil),                                  // 28: chalk.server.v1.WorkflowMessage
-	(*ListWorkflowMessagesResponse)(nil),                     // 29: chalk.server.v1.ListWorkflowMessagesResponse
-	(*timestamppb.Timestamp)(nil),                            // 30: google.protobuf.Timestamp
-	(*structpb.Value)(nil),                                   // 31: google.protobuf.Value
-	(*structpb.Struct)(nil),                                  // 32: google.protobuf.Struct
+	(WorkflowIdConflictPolicy)(0),                            // 1: chalk.server.v1.WorkflowIdConflictPolicy
+	(WorkflowIdReusePolicy)(0),                               // 2: chalk.server.v1.WorkflowIdReusePolicy
+	(WorkflowOrchestratorTraceSpan_Kind)(0),                  // 3: chalk.server.v1.WorkflowOrchestratorTraceSpan.Kind
+	(WorkflowOrchestratorTraceSpan_Status)(0),                // 4: chalk.server.v1.WorkflowOrchestratorTraceSpan.Status
+	(WorkflowOrchestratorLineageEdge_Kind)(0),                // 5: chalk.server.v1.WorkflowOrchestratorLineageEdge.Kind
+	(*WorkflowOrchestratorNamespace)(nil),                    // 6: chalk.server.v1.WorkflowOrchestratorNamespace
+	(*WorkflowOrchestratorExecutionSummary)(nil),             // 7: chalk.server.v1.WorkflowOrchestratorExecutionSummary
+	(*WorkflowOrchestratorPendingActivity)(nil),              // 8: chalk.server.v1.WorkflowOrchestratorPendingActivity
+	(*WorkflowOrchestratorHistoryEvent)(nil),                 // 9: chalk.server.v1.WorkflowOrchestratorHistoryEvent
+	(*WorkflowOrchestratorTraceSpan)(nil),                    // 10: chalk.server.v1.WorkflowOrchestratorTraceSpan
+	(*ListWorkflowOrchestratorNamespacesRequest)(nil),        // 11: chalk.server.v1.ListWorkflowOrchestratorNamespacesRequest
+	(*ListWorkflowOrchestratorNamespacesResponse)(nil),       // 12: chalk.server.v1.ListWorkflowOrchestratorNamespacesResponse
+	(*ListWorkflowOrchestratorWorkflowsRequest)(nil),         // 13: chalk.server.v1.ListWorkflowOrchestratorWorkflowsRequest
+	(*ListWorkflowOrchestratorWorkflowsResponse)(nil),        // 14: chalk.server.v1.ListWorkflowOrchestratorWorkflowsResponse
+	(*DescribeWorkflowOrchestratorWorkflowRequest)(nil),      // 15: chalk.server.v1.DescribeWorkflowOrchestratorWorkflowRequest
+	(*DescribeWorkflowOrchestratorWorkflowResponse)(nil),     // 16: chalk.server.v1.DescribeWorkflowOrchestratorWorkflowResponse
+	(*GetWorkflowOrchestratorWorkflowHistoryRequest)(nil),    // 17: chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryRequest
+	(*GetWorkflowOrchestratorWorkflowHistoryResponse)(nil),   // 18: chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryResponse
+	(*GetWorkflowOrchestratorConnectionDetailsRequest)(nil),  // 19: chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsRequest
+	(*GetWorkflowOrchestratorConnectionDetailsResponse)(nil), // 20: chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsResponse
+	(*SendWorkflowMessageRequest)(nil),                       // 21: chalk.server.v1.SendWorkflowMessageRequest
+	(*SendWorkflowMessageResponse)(nil),                      // 22: chalk.server.v1.SendWorkflowMessageResponse
+	(*WorkflowOrchestratorLineageEdge)(nil),                  // 23: chalk.server.v1.WorkflowOrchestratorLineageEdge
+	(*GetWorkflowOrchestratorWorkflowLineageRequest)(nil),    // 24: chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageRequest
+	(*GetWorkflowOrchestratorWorkflowLineageResponse)(nil),   // 25: chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageResponse
+	(*StartWorkflowRunRequest)(nil),                          // 26: chalk.server.v1.StartWorkflowRunRequest
+	(*StartWorkflowRunResponse)(nil),                         // 27: chalk.server.v1.StartWorkflowRunResponse
+	(*ListWorkflowMessagesRequest)(nil),                      // 28: chalk.server.v1.ListWorkflowMessagesRequest
+	(*WorkflowMessageSender)(nil),                            // 29: chalk.server.v1.WorkflowMessageSender
+	(*WorkflowMessage)(nil),                                  // 30: chalk.server.v1.WorkflowMessage
+	(*ListWorkflowMessagesResponse)(nil),                     // 31: chalk.server.v1.ListWorkflowMessagesResponse
+	(*CancelWorkflowRunRequest)(nil),                         // 32: chalk.server.v1.CancelWorkflowRunRequest
+	(*CancelWorkflowRunResponse)(nil),                        // 33: chalk.server.v1.CancelWorkflowRunResponse
+	(*TerminateWorkflowRunRequest)(nil),                      // 34: chalk.server.v1.TerminateWorkflowRunRequest
+	(*TerminateWorkflowRunResponse)(nil),                     // 35: chalk.server.v1.TerminateWorkflowRunResponse
+	(*GetWorkflowRunResultRequest)(nil),                      // 36: chalk.server.v1.GetWorkflowRunResultRequest
+	(*GetWorkflowRunResultResponse)(nil),                     // 37: chalk.server.v1.GetWorkflowRunResultResponse
+	(*WorkflowRunFailure)(nil),                               // 38: chalk.server.v1.WorkflowRunFailure
+	(*timestamppb.Timestamp)(nil),                            // 39: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),                                  // 40: google.protobuf.Struct
+	(*structpb.Value)(nil),                                   // 41: google.protobuf.Value
 }
 var file_chalk_server_v1_workflow_orchestrator_proto_depIdxs = []int32{
 	0,  // 0: chalk.server.v1.WorkflowOrchestratorExecutionSummary.status:type_name -> chalk.server.v1.WorkflowOrchestratorExecutionStatus
-	30, // 1: chalk.server.v1.WorkflowOrchestratorExecutionSummary.start_time:type_name -> google.protobuf.Timestamp
-	30, // 2: chalk.server.v1.WorkflowOrchestratorExecutionSummary.close_time:type_name -> google.protobuf.Timestamp
-	30, // 3: chalk.server.v1.WorkflowOrchestratorPendingActivity.scheduled_time:type_name -> google.protobuf.Timestamp
-	30, // 4: chalk.server.v1.WorkflowOrchestratorPendingActivity.last_started_time:type_name -> google.protobuf.Timestamp
-	30, // 5: chalk.server.v1.WorkflowOrchestratorPendingActivity.last_heartbeat_time:type_name -> google.protobuf.Timestamp
-	30, // 6: chalk.server.v1.WorkflowOrchestratorHistoryEvent.event_time:type_name -> google.protobuf.Timestamp
-	1,  // 7: chalk.server.v1.WorkflowOrchestratorTraceSpan.kind:type_name -> chalk.server.v1.WorkflowOrchestratorTraceSpan.Kind
-	2,  // 8: chalk.server.v1.WorkflowOrchestratorTraceSpan.status:type_name -> chalk.server.v1.WorkflowOrchestratorTraceSpan.Status
-	30, // 9: chalk.server.v1.WorkflowOrchestratorTraceSpan.scheduled_time:type_name -> google.protobuf.Timestamp
-	30, // 10: chalk.server.v1.WorkflowOrchestratorTraceSpan.started_time:type_name -> google.protobuf.Timestamp
-	30, // 11: chalk.server.v1.WorkflowOrchestratorTraceSpan.end_time:type_name -> google.protobuf.Timestamp
-	4,  // 12: chalk.server.v1.ListWorkflowOrchestratorNamespacesResponse.namespaces:type_name -> chalk.server.v1.WorkflowOrchestratorNamespace
-	5,  // 13: chalk.server.v1.ListWorkflowOrchestratorWorkflowsResponse.workflows:type_name -> chalk.server.v1.WorkflowOrchestratorExecutionSummary
-	5,  // 14: chalk.server.v1.DescribeWorkflowOrchestratorWorkflowResponse.workflow:type_name -> chalk.server.v1.WorkflowOrchestratorExecutionSummary
-	6,  // 15: chalk.server.v1.DescribeWorkflowOrchestratorWorkflowResponse.pending_activities:type_name -> chalk.server.v1.WorkflowOrchestratorPendingActivity
-	7,  // 16: chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryResponse.events:type_name -> chalk.server.v1.WorkflowOrchestratorHistoryEvent
-	8,  // 17: chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryResponse.spans:type_name -> chalk.server.v1.WorkflowOrchestratorTraceSpan
-	31, // 18: chalk.server.v1.SendWorkflowMessageRequest.payload:type_name -> google.protobuf.Value
-	3,  // 19: chalk.server.v1.WorkflowOrchestratorLineageEdge.kind:type_name -> chalk.server.v1.WorkflowOrchestratorLineageEdge.Kind
-	5,  // 20: chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageResponse.workflows:type_name -> chalk.server.v1.WorkflowOrchestratorExecutionSummary
-	21, // 21: chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageResponse.edges:type_name -> chalk.server.v1.WorkflowOrchestratorLineageEdge
-	32, // 22: chalk.server.v1.StartWorkflowRunRequest.input:type_name -> google.protobuf.Struct
-	31, // 23: chalk.server.v1.WorkflowMessage.payload:type_name -> google.protobuf.Value
-	27, // 24: chalk.server.v1.WorkflowMessage.sender:type_name -> chalk.server.v1.WorkflowMessageSender
-	30, // 25: chalk.server.v1.WorkflowMessage.sent_at:type_name -> google.protobuf.Timestamp
-	28, // 26: chalk.server.v1.ListWorkflowMessagesResponse.messages:type_name -> chalk.server.v1.WorkflowMessage
-	17, // 27: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorConnectionDetails:input_type -> chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsRequest
-	9,  // 28: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowOrchestratorNamespaces:input_type -> chalk.server.v1.ListWorkflowOrchestratorNamespacesRequest
-	11, // 29: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowOrchestratorWorkflows:input_type -> chalk.server.v1.ListWorkflowOrchestratorWorkflowsRequest
-	13, // 30: chalk.server.v1.WorkflowOrchestratorService.DescribeWorkflowOrchestratorWorkflow:input_type -> chalk.server.v1.DescribeWorkflowOrchestratorWorkflowRequest
-	15, // 31: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorWorkflowHistory:input_type -> chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryRequest
-	22, // 32: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorWorkflowLineage:input_type -> chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageRequest
-	19, // 33: chalk.server.v1.WorkflowOrchestratorService.SendWorkflowMessage:input_type -> chalk.server.v1.SendWorkflowMessageRequest
-	24, // 34: chalk.server.v1.WorkflowOrchestratorService.StartWorkflowRun:input_type -> chalk.server.v1.StartWorkflowRunRequest
-	26, // 35: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowMessages:input_type -> chalk.server.v1.ListWorkflowMessagesRequest
-	18, // 36: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorConnectionDetails:output_type -> chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsResponse
-	10, // 37: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowOrchestratorNamespaces:output_type -> chalk.server.v1.ListWorkflowOrchestratorNamespacesResponse
-	12, // 38: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowOrchestratorWorkflows:output_type -> chalk.server.v1.ListWorkflowOrchestratorWorkflowsResponse
-	14, // 39: chalk.server.v1.WorkflowOrchestratorService.DescribeWorkflowOrchestratorWorkflow:output_type -> chalk.server.v1.DescribeWorkflowOrchestratorWorkflowResponse
-	16, // 40: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorWorkflowHistory:output_type -> chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryResponse
-	23, // 41: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorWorkflowLineage:output_type -> chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageResponse
-	20, // 42: chalk.server.v1.WorkflowOrchestratorService.SendWorkflowMessage:output_type -> chalk.server.v1.SendWorkflowMessageResponse
-	25, // 43: chalk.server.v1.WorkflowOrchestratorService.StartWorkflowRun:output_type -> chalk.server.v1.StartWorkflowRunResponse
-	29, // 44: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowMessages:output_type -> chalk.server.v1.ListWorkflowMessagesResponse
-	36, // [36:45] is the sub-list for method output_type
-	27, // [27:36] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	39, // 1: chalk.server.v1.WorkflowOrchestratorExecutionSummary.start_time:type_name -> google.protobuf.Timestamp
+	39, // 2: chalk.server.v1.WorkflowOrchestratorExecutionSummary.close_time:type_name -> google.protobuf.Timestamp
+	39, // 3: chalk.server.v1.WorkflowOrchestratorPendingActivity.scheduled_time:type_name -> google.protobuf.Timestamp
+	39, // 4: chalk.server.v1.WorkflowOrchestratorPendingActivity.last_started_time:type_name -> google.protobuf.Timestamp
+	39, // 5: chalk.server.v1.WorkflowOrchestratorPendingActivity.last_heartbeat_time:type_name -> google.protobuf.Timestamp
+	39, // 6: chalk.server.v1.WorkflowOrchestratorHistoryEvent.event_time:type_name -> google.protobuf.Timestamp
+	3,  // 7: chalk.server.v1.WorkflowOrchestratorTraceSpan.kind:type_name -> chalk.server.v1.WorkflowOrchestratorTraceSpan.Kind
+	4,  // 8: chalk.server.v1.WorkflowOrchestratorTraceSpan.status:type_name -> chalk.server.v1.WorkflowOrchestratorTraceSpan.Status
+	39, // 9: chalk.server.v1.WorkflowOrchestratorTraceSpan.scheduled_time:type_name -> google.protobuf.Timestamp
+	39, // 10: chalk.server.v1.WorkflowOrchestratorTraceSpan.started_time:type_name -> google.protobuf.Timestamp
+	39, // 11: chalk.server.v1.WorkflowOrchestratorTraceSpan.end_time:type_name -> google.protobuf.Timestamp
+	6,  // 12: chalk.server.v1.ListWorkflowOrchestratorNamespacesResponse.namespaces:type_name -> chalk.server.v1.WorkflowOrchestratorNamespace
+	7,  // 13: chalk.server.v1.ListWorkflowOrchestratorWorkflowsResponse.workflows:type_name -> chalk.server.v1.WorkflowOrchestratorExecutionSummary
+	7,  // 14: chalk.server.v1.DescribeWorkflowOrchestratorWorkflowResponse.workflow:type_name -> chalk.server.v1.WorkflowOrchestratorExecutionSummary
+	8,  // 15: chalk.server.v1.DescribeWorkflowOrchestratorWorkflowResponse.pending_activities:type_name -> chalk.server.v1.WorkflowOrchestratorPendingActivity
+	40, // 16: chalk.server.v1.DescribeWorkflowOrchestratorWorkflowResponse.input:type_name -> google.protobuf.Struct
+	9,  // 17: chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryResponse.events:type_name -> chalk.server.v1.WorkflowOrchestratorHistoryEvent
+	10, // 18: chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryResponse.spans:type_name -> chalk.server.v1.WorkflowOrchestratorTraceSpan
+	41, // 19: chalk.server.v1.SendWorkflowMessageRequest.payload:type_name -> google.protobuf.Value
+	5,  // 20: chalk.server.v1.WorkflowOrchestratorLineageEdge.kind:type_name -> chalk.server.v1.WorkflowOrchestratorLineageEdge.Kind
+	7,  // 21: chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageResponse.workflows:type_name -> chalk.server.v1.WorkflowOrchestratorExecutionSummary
+	23, // 22: chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageResponse.edges:type_name -> chalk.server.v1.WorkflowOrchestratorLineageEdge
+	40, // 23: chalk.server.v1.StartWorkflowRunRequest.input:type_name -> google.protobuf.Struct
+	1,  // 24: chalk.server.v1.StartWorkflowRunRequest.id_conflict_policy:type_name -> chalk.server.v1.WorkflowIdConflictPolicy
+	2,  // 25: chalk.server.v1.StartWorkflowRunRequest.id_reuse_policy:type_name -> chalk.server.v1.WorkflowIdReusePolicy
+	41, // 26: chalk.server.v1.WorkflowMessage.payload:type_name -> google.protobuf.Value
+	29, // 27: chalk.server.v1.WorkflowMessage.sender:type_name -> chalk.server.v1.WorkflowMessageSender
+	39, // 28: chalk.server.v1.WorkflowMessage.sent_at:type_name -> google.protobuf.Timestamp
+	30, // 29: chalk.server.v1.ListWorkflowMessagesResponse.messages:type_name -> chalk.server.v1.WorkflowMessage
+	0,  // 30: chalk.server.v1.GetWorkflowRunResultResponse.status:type_name -> chalk.server.v1.WorkflowOrchestratorExecutionStatus
+	41, // 31: chalk.server.v1.GetWorkflowRunResultResponse.result:type_name -> google.protobuf.Value
+	38, // 32: chalk.server.v1.GetWorkflowRunResultResponse.failure:type_name -> chalk.server.v1.WorkflowRunFailure
+	19, // 33: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorConnectionDetails:input_type -> chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsRequest
+	11, // 34: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowOrchestratorNamespaces:input_type -> chalk.server.v1.ListWorkflowOrchestratorNamespacesRequest
+	13, // 35: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowOrchestratorWorkflows:input_type -> chalk.server.v1.ListWorkflowOrchestratorWorkflowsRequest
+	15, // 36: chalk.server.v1.WorkflowOrchestratorService.DescribeWorkflowOrchestratorWorkflow:input_type -> chalk.server.v1.DescribeWorkflowOrchestratorWorkflowRequest
+	17, // 37: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorWorkflowHistory:input_type -> chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryRequest
+	24, // 38: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorWorkflowLineage:input_type -> chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageRequest
+	21, // 39: chalk.server.v1.WorkflowOrchestratorService.SendWorkflowMessage:input_type -> chalk.server.v1.SendWorkflowMessageRequest
+	26, // 40: chalk.server.v1.WorkflowOrchestratorService.StartWorkflowRun:input_type -> chalk.server.v1.StartWorkflowRunRequest
+	28, // 41: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowMessages:input_type -> chalk.server.v1.ListWorkflowMessagesRequest
+	32, // 42: chalk.server.v1.WorkflowOrchestratorService.CancelWorkflowRun:input_type -> chalk.server.v1.CancelWorkflowRunRequest
+	36, // 43: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowRunResult:input_type -> chalk.server.v1.GetWorkflowRunResultRequest
+	34, // 44: chalk.server.v1.WorkflowOrchestratorService.TerminateWorkflowRun:input_type -> chalk.server.v1.TerminateWorkflowRunRequest
+	20, // 45: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorConnectionDetails:output_type -> chalk.server.v1.GetWorkflowOrchestratorConnectionDetailsResponse
+	12, // 46: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowOrchestratorNamespaces:output_type -> chalk.server.v1.ListWorkflowOrchestratorNamespacesResponse
+	14, // 47: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowOrchestratorWorkflows:output_type -> chalk.server.v1.ListWorkflowOrchestratorWorkflowsResponse
+	16, // 48: chalk.server.v1.WorkflowOrchestratorService.DescribeWorkflowOrchestratorWorkflow:output_type -> chalk.server.v1.DescribeWorkflowOrchestratorWorkflowResponse
+	18, // 49: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorWorkflowHistory:output_type -> chalk.server.v1.GetWorkflowOrchestratorWorkflowHistoryResponse
+	25, // 50: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorWorkflowLineage:output_type -> chalk.server.v1.GetWorkflowOrchestratorWorkflowLineageResponse
+	22, // 51: chalk.server.v1.WorkflowOrchestratorService.SendWorkflowMessage:output_type -> chalk.server.v1.SendWorkflowMessageResponse
+	27, // 52: chalk.server.v1.WorkflowOrchestratorService.StartWorkflowRun:output_type -> chalk.server.v1.StartWorkflowRunResponse
+	31, // 53: chalk.server.v1.WorkflowOrchestratorService.ListWorkflowMessages:output_type -> chalk.server.v1.ListWorkflowMessagesResponse
+	33, // 54: chalk.server.v1.WorkflowOrchestratorService.CancelWorkflowRun:output_type -> chalk.server.v1.CancelWorkflowRunResponse
+	37, // 55: chalk.server.v1.WorkflowOrchestratorService.GetWorkflowRunResult:output_type -> chalk.server.v1.GetWorkflowRunResultResponse
+	35, // 56: chalk.server.v1.WorkflowOrchestratorService.TerminateWorkflowRun:output_type -> chalk.server.v1.TerminateWorkflowRunResponse
+	45, // [45:57] is the sub-list for method output_type
+	33, // [33:45] is the sub-list for method input_type
+	33, // [33:33] is the sub-list for extension type_name
+	33, // [33:33] is the sub-list for extension extendee
+	0,  // [0:33] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_workflow_orchestrator_proto_init() }
@@ -2396,8 +3113,8 @@ func file_chalk_server_v1_workflow_orchestrator_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_workflow_orchestrator_proto_rawDesc), len(file_chalk_server_v1_workflow_orchestrator_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   26,
+			NumEnums:      6,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

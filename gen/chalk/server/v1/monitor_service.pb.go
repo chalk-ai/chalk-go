@@ -26,6 +26,58 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type MonitorStatus int32
+
+const (
+	MonitorStatus_MONITOR_STATUS_UNSPECIFIED MonitorStatus = 0
+	MonitorStatus_MONITOR_STATUS_OK          MonitorStatus = 1
+	MonitorStatus_MONITOR_STATUS_FAILING     MonitorStatus = 2
+	MonitorStatus_MONITOR_STATUS_MUTED       MonitorStatus = 3
+)
+
+// Enum value maps for MonitorStatus.
+var (
+	MonitorStatus_name = map[int32]string{
+		0: "MONITOR_STATUS_UNSPECIFIED",
+		1: "MONITOR_STATUS_OK",
+		2: "MONITOR_STATUS_FAILING",
+		3: "MONITOR_STATUS_MUTED",
+	}
+	MonitorStatus_value = map[string]int32{
+		"MONITOR_STATUS_UNSPECIFIED": 0,
+		"MONITOR_STATUS_OK":          1,
+		"MONITOR_STATUS_FAILING":     2,
+		"MONITOR_STATUS_MUTED":       3,
+	}
+)
+
+func (x MonitorStatus) Enum() *MonitorStatus {
+	p := new(MonitorStatus)
+	*p = x
+	return p
+}
+
+func (x MonitorStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MonitorStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_server_v1_monitor_service_proto_enumTypes[0].Descriptor()
+}
+
+func (MonitorStatus) Type() protoreflect.EnumType {
+	return &file_chalk_server_v1_monitor_service_proto_enumTypes[0]
+}
+
+func (x MonitorStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MonitorStatus.Descriptor instead.
+func (MonitorStatus) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_server_v1_monitor_service_proto_rawDescGZIP(), []int{0}
+}
+
 type GetMonitorRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	MonitorId     string                 `protobuf:"bytes,1,opt,name=monitor_id,json=monitorId,proto3" json:"monitor_id,omitempty"`
@@ -725,7 +777,10 @@ type ListMonitorsFilters struct {
 	// Monitors of any of these types. Empty matches every type.
 	Types []v1.MonitorType `protobuf:"varint,2,rep,packed,name=types,proto3,enum=chalk.artifacts.v1.MonitorType" json:"types,omitempty"`
 	// Monitors created by any of these agent ids. Empty matches every creator.
-	CreatedBy     []string `protobuf:"bytes,3,rep,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	CreatedBy []string `protobuf:"bytes,3,rep,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	// Match any selected status. An unexpired mute takes precedence over an open incident.
+	// Empty matches every status.
+	Statuses      []MonitorStatus `protobuf:"varint,4,rep,packed,name=statuses,proto3,enum=chalk.server.v1.MonitorStatus" json:"statuses,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -777,6 +832,13 @@ func (x *ListMonitorsFilters) GetTypes() []v1.MonitorType {
 func (x *ListMonitorsFilters) GetCreatedBy() []string {
 	if x != nil {
 		return x.CreatedBy
+	}
+	return nil
+}
+
+func (x *ListMonitorsFilters) GetStatuses() []MonitorStatus {
+	if x != nil {
+		return x.Statuses
 	}
 	return nil
 }
@@ -1137,13 +1199,14 @@ const file_chalk_server_v1_monitor_service_proto_rawDesc = "" +
 	"monitor_id\x18\x01 \x01(\tR\tmonitorId\x12C\n" +
 	"\rmute_duration\x18\x02 \x01(\v2\x19.google.protobuf.DurationH\x00R\fmuteDuration\x88\x01\x01B\x10\n" +
 	"\x0e_mute_duration\"\x15\n" +
-	"\x13MuteMonitorResponse\"\xa1\x01\n" +
+	"\x13MuteMonitorResponse\"\xdd\x01\n" +
 	"\x13ListMonitorsFilters\x12$\n" +
 	"\vname_search\x18\x01 \x01(\tH\x00R\n" +
 	"nameSearch\x88\x01\x01\x125\n" +
 	"\x05types\x18\x02 \x03(\x0e2\x1f.chalk.artifacts.v1.MonitorTypeR\x05types\x12\x1d\n" +
 	"\n" +
-	"created_by\x18\x03 \x03(\tR\tcreatedByB\x0e\n" +
+	"created_by\x18\x03 \x03(\tR\tcreatedBy\x12:\n" +
+	"\bstatuses\x18\x04 \x03(\x0e2\x1e.chalk.server.v1.MonitorStatusR\bstatusesB\x0e\n" +
 	"\f_name_search\"\xdb\x01\n" +
 	"\x13ListMonitorsRequest\x12\x19\n" +
 	"\x05limit\x18\x01 \x01(\x05H\x00R\x05limit\x88\x01\x01\x12\x1b\n" +
@@ -1175,7 +1238,12 @@ const file_chalk_server_v1_monitor_service_proto_rawDesc = "" +
 	"\x18FeatureDriftPreviewPoint\x129\n" +
 	"\n" +
 	"window_end\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\twindowEnd\x12B\n" +
-	"\x06result\x18\x02 \x01(\v2*.chalk.artifacts.v1.FeatureDriftTestResultR\x06result2\xd1\a\n" +
+	"\x06result\x18\x02 \x01(\v2*.chalk.artifacts.v1.FeatureDriftTestResultR\x06result*|\n" +
+	"\rMonitorStatus\x12\x1e\n" +
+	"\x1aMONITOR_STATUS_UNSPECIFIED\x10\x00\x12\x15\n" +
+	"\x11MONITOR_STATUS_OK\x10\x01\x12\x1a\n" +
+	"\x16MONITOR_STATUS_FAILING\x10\x02\x12\x18\n" +
+	"\x14MONITOR_STATUS_MUTED\x10\x032\xd1\a\n" +
 	"\x0eMonitorService\x12Z\n" +
 	"\n" +
 	"GetMonitor\x12\".chalk.server.v1.GetMonitorRequest\x1a#.chalk.server.v1.GetMonitorResponse\"\x03\x80}\x06\x12l\n" +
@@ -1201,89 +1269,92 @@ func file_chalk_server_v1_monitor_service_proto_rawDescGZIP() []byte {
 	return file_chalk_server_v1_monitor_service_proto_rawDescData
 }
 
+var file_chalk_server_v1_monitor_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_chalk_server_v1_monitor_service_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_chalk_server_v1_monitor_service_proto_goTypes = []any{
-	(*GetMonitorRequest)(nil),                  // 0: chalk.server.v1.GetMonitorRequest
-	(*MonitorIncidentRef)(nil),                 // 1: chalk.server.v1.MonitorIncidentRef
-	(*GetMonitorResponse)(nil),                 // 2: chalk.server.v1.GetMonitorResponse
-	(*GetMonitorEventsRequest)(nil),            // 3: chalk.server.v1.GetMonitorEventsRequest
-	(*GetMonitorEventsResponse)(nil),           // 4: chalk.server.v1.GetMonitorEventsResponse
-	(*GetMonitorEvaluationRequest)(nil),        // 5: chalk.server.v1.GetMonitorEvaluationRequest
-	(*GetMonitorEvaluationResponse)(nil),       // 6: chalk.server.v1.GetMonitorEvaluationResponse
-	(*CreateMonitorRequest)(nil),               // 7: chalk.server.v1.CreateMonitorRequest
-	(*CreateMonitorResponse)(nil),              // 8: chalk.server.v1.CreateMonitorResponse
-	(*UpdateMonitorRequest)(nil),               // 9: chalk.server.v1.UpdateMonitorRequest
-	(*UpdateMonitorResponse)(nil),              // 10: chalk.server.v1.UpdateMonitorResponse
-	(*DeleteMonitorRequest)(nil),               // 11: chalk.server.v1.DeleteMonitorRequest
-	(*DeleteMonitorResponse)(nil),              // 12: chalk.server.v1.DeleteMonitorResponse
-	(*MuteMonitorRequest)(nil),                 // 13: chalk.server.v1.MuteMonitorRequest
-	(*MuteMonitorResponse)(nil),                // 14: chalk.server.v1.MuteMonitorResponse
-	(*ListMonitorsFilters)(nil),                // 15: chalk.server.v1.ListMonitorsFilters
-	(*ListMonitorsRequest)(nil),                // 16: chalk.server.v1.ListMonitorsRequest
-	(*ListMonitorsResponse)(nil),               // 17: chalk.server.v1.ListMonitorsResponse
-	(*PreviewFeatureDriftMonitorRequest)(nil),  // 18: chalk.server.v1.PreviewFeatureDriftMonitorRequest
-	(*PreviewFeatureDriftMonitorResponse)(nil), // 19: chalk.server.v1.PreviewFeatureDriftMonitorResponse
-	(*FeatureDriftPreviewPoint)(nil),           // 20: chalk.server.v1.FeatureDriftPreviewPoint
-	nil,                                        // 21: chalk.server.v1.ListMonitorsResponse.MonitorHasActiveIncidentEntry
-	nil,                                        // 22: chalk.server.v1.ListMonitorsResponse.MonitorIncidentsEntry
-	(*fieldmaskpb.FieldMask)(nil),              // 23: google.protobuf.FieldMask
-	(*v1.Monitor)(nil),                         // 24: chalk.artifacts.v1.Monitor
-	(*MonitorEvent)(nil),                       // 25: chalk.server.v1.MonitorEvent
-	(*MonitorEvaluation)(nil),                  // 26: chalk.server.v1.MonitorEvaluation
-	(*durationpb.Duration)(nil),                // 27: google.protobuf.Duration
-	(v1.MonitorType)(0),                        // 28: chalk.artifacts.v1.MonitorType
-	(*v1.FeatureDriftMonitor)(nil),             // 29: chalk.artifacts.v1.FeatureDriftMonitor
-	(*timestamppb.Timestamp)(nil),              // 30: google.protobuf.Timestamp
-	(*v1.FeatureDriftTestResult)(nil),          // 31: chalk.artifacts.v1.FeatureDriftTestResult
+	(MonitorStatus)(0),                         // 0: chalk.server.v1.MonitorStatus
+	(*GetMonitorRequest)(nil),                  // 1: chalk.server.v1.GetMonitorRequest
+	(*MonitorIncidentRef)(nil),                 // 2: chalk.server.v1.MonitorIncidentRef
+	(*GetMonitorResponse)(nil),                 // 3: chalk.server.v1.GetMonitorResponse
+	(*GetMonitorEventsRequest)(nil),            // 4: chalk.server.v1.GetMonitorEventsRequest
+	(*GetMonitorEventsResponse)(nil),           // 5: chalk.server.v1.GetMonitorEventsResponse
+	(*GetMonitorEvaluationRequest)(nil),        // 6: chalk.server.v1.GetMonitorEvaluationRequest
+	(*GetMonitorEvaluationResponse)(nil),       // 7: chalk.server.v1.GetMonitorEvaluationResponse
+	(*CreateMonitorRequest)(nil),               // 8: chalk.server.v1.CreateMonitorRequest
+	(*CreateMonitorResponse)(nil),              // 9: chalk.server.v1.CreateMonitorResponse
+	(*UpdateMonitorRequest)(nil),               // 10: chalk.server.v1.UpdateMonitorRequest
+	(*UpdateMonitorResponse)(nil),              // 11: chalk.server.v1.UpdateMonitorResponse
+	(*DeleteMonitorRequest)(nil),               // 12: chalk.server.v1.DeleteMonitorRequest
+	(*DeleteMonitorResponse)(nil),              // 13: chalk.server.v1.DeleteMonitorResponse
+	(*MuteMonitorRequest)(nil),                 // 14: chalk.server.v1.MuteMonitorRequest
+	(*MuteMonitorResponse)(nil),                // 15: chalk.server.v1.MuteMonitorResponse
+	(*ListMonitorsFilters)(nil),                // 16: chalk.server.v1.ListMonitorsFilters
+	(*ListMonitorsRequest)(nil),                // 17: chalk.server.v1.ListMonitorsRequest
+	(*ListMonitorsResponse)(nil),               // 18: chalk.server.v1.ListMonitorsResponse
+	(*PreviewFeatureDriftMonitorRequest)(nil),  // 19: chalk.server.v1.PreviewFeatureDriftMonitorRequest
+	(*PreviewFeatureDriftMonitorResponse)(nil), // 20: chalk.server.v1.PreviewFeatureDriftMonitorResponse
+	(*FeatureDriftPreviewPoint)(nil),           // 21: chalk.server.v1.FeatureDriftPreviewPoint
+	nil,                                        // 22: chalk.server.v1.ListMonitorsResponse.MonitorHasActiveIncidentEntry
+	nil,                                        // 23: chalk.server.v1.ListMonitorsResponse.MonitorIncidentsEntry
+	(*fieldmaskpb.FieldMask)(nil),              // 24: google.protobuf.FieldMask
+	(*v1.Monitor)(nil),                         // 25: chalk.artifacts.v1.Monitor
+	(*MonitorEvent)(nil),                       // 26: chalk.server.v1.MonitorEvent
+	(*MonitorEvaluation)(nil),                  // 27: chalk.server.v1.MonitorEvaluation
+	(*durationpb.Duration)(nil),                // 28: google.protobuf.Duration
+	(v1.MonitorType)(0),                        // 29: chalk.artifacts.v1.MonitorType
+	(*v1.FeatureDriftMonitor)(nil),             // 30: chalk.artifacts.v1.FeatureDriftMonitor
+	(*timestamppb.Timestamp)(nil),              // 31: google.protobuf.Timestamp
+	(*v1.FeatureDriftTestResult)(nil),          // 32: chalk.artifacts.v1.FeatureDriftTestResult
 }
 var file_chalk_server_v1_monitor_service_proto_depIdxs = []int32{
-	23, // 0: chalk.server.v1.GetMonitorRequest.read_mask:type_name -> google.protobuf.FieldMask
-	24, // 1: chalk.server.v1.GetMonitorResponse.monitor:type_name -> chalk.artifacts.v1.Monitor
-	1,  // 2: chalk.server.v1.GetMonitorResponse.current_incident:type_name -> chalk.server.v1.MonitorIncidentRef
-	25, // 3: chalk.server.v1.GetMonitorEventsResponse.events:type_name -> chalk.server.v1.MonitorEvent
-	26, // 4: chalk.server.v1.GetMonitorEvaluationResponse.evaluation:type_name -> chalk.server.v1.MonitorEvaluation
-	24, // 5: chalk.server.v1.CreateMonitorRequest.monitor:type_name -> chalk.artifacts.v1.Monitor
-	24, // 6: chalk.server.v1.CreateMonitorResponse.monitor:type_name -> chalk.artifacts.v1.Monitor
-	24, // 7: chalk.server.v1.UpdateMonitorRequest.monitor:type_name -> chalk.artifacts.v1.Monitor
-	23, // 8: chalk.server.v1.UpdateMonitorRequest.update_mask:type_name -> google.protobuf.FieldMask
-	24, // 9: chalk.server.v1.UpdateMonitorResponse.monitor:type_name -> chalk.artifacts.v1.Monitor
-	27, // 10: chalk.server.v1.MuteMonitorRequest.mute_duration:type_name -> google.protobuf.Duration
-	28, // 11: chalk.server.v1.ListMonitorsFilters.types:type_name -> chalk.artifacts.v1.MonitorType
-	23, // 12: chalk.server.v1.ListMonitorsRequest.read_mask:type_name -> google.protobuf.FieldMask
-	15, // 13: chalk.server.v1.ListMonitorsRequest.filters:type_name -> chalk.server.v1.ListMonitorsFilters
-	24, // 14: chalk.server.v1.ListMonitorsResponse.monitors:type_name -> chalk.artifacts.v1.Monitor
-	21, // 15: chalk.server.v1.ListMonitorsResponse.monitor_has_active_incident:type_name -> chalk.server.v1.ListMonitorsResponse.MonitorHasActiveIncidentEntry
-	22, // 16: chalk.server.v1.ListMonitorsResponse.monitor_incidents:type_name -> chalk.server.v1.ListMonitorsResponse.MonitorIncidentsEntry
-	29, // 17: chalk.server.v1.PreviewFeatureDriftMonitorRequest.monitor:type_name -> chalk.artifacts.v1.FeatureDriftMonitor
-	30, // 18: chalk.server.v1.PreviewFeatureDriftMonitorRequest.start_time:type_name -> google.protobuf.Timestamp
-	30, // 19: chalk.server.v1.PreviewFeatureDriftMonitorRequest.end_time:type_name -> google.protobuf.Timestamp
-	20, // 20: chalk.server.v1.PreviewFeatureDriftMonitorResponse.points:type_name -> chalk.server.v1.FeatureDriftPreviewPoint
-	30, // 21: chalk.server.v1.FeatureDriftPreviewPoint.window_end:type_name -> google.protobuf.Timestamp
-	31, // 22: chalk.server.v1.FeatureDriftPreviewPoint.result:type_name -> chalk.artifacts.v1.FeatureDriftTestResult
-	1,  // 23: chalk.server.v1.ListMonitorsResponse.MonitorIncidentsEntry.value:type_name -> chalk.server.v1.MonitorIncidentRef
-	0,  // 24: chalk.server.v1.MonitorService.GetMonitor:input_type -> chalk.server.v1.GetMonitorRequest
-	3,  // 25: chalk.server.v1.MonitorService.GetMonitorEvents:input_type -> chalk.server.v1.GetMonitorEventsRequest
-	5,  // 26: chalk.server.v1.MonitorService.GetMonitorEvaluation:input_type -> chalk.server.v1.GetMonitorEvaluationRequest
-	7,  // 27: chalk.server.v1.MonitorService.CreateMonitor:input_type -> chalk.server.v1.CreateMonitorRequest
-	9,  // 28: chalk.server.v1.MonitorService.UpdateMonitor:input_type -> chalk.server.v1.UpdateMonitorRequest
-	11, // 29: chalk.server.v1.MonitorService.DeleteMonitor:input_type -> chalk.server.v1.DeleteMonitorRequest
-	13, // 30: chalk.server.v1.MonitorService.MuteMonitor:input_type -> chalk.server.v1.MuteMonitorRequest
-	16, // 31: chalk.server.v1.MonitorService.ListMonitors:input_type -> chalk.server.v1.ListMonitorsRequest
-	18, // 32: chalk.server.v1.MonitorService.PreviewFeatureDriftMonitor:input_type -> chalk.server.v1.PreviewFeatureDriftMonitorRequest
-	2,  // 33: chalk.server.v1.MonitorService.GetMonitor:output_type -> chalk.server.v1.GetMonitorResponse
-	4,  // 34: chalk.server.v1.MonitorService.GetMonitorEvents:output_type -> chalk.server.v1.GetMonitorEventsResponse
-	6,  // 35: chalk.server.v1.MonitorService.GetMonitorEvaluation:output_type -> chalk.server.v1.GetMonitorEvaluationResponse
-	8,  // 36: chalk.server.v1.MonitorService.CreateMonitor:output_type -> chalk.server.v1.CreateMonitorResponse
-	10, // 37: chalk.server.v1.MonitorService.UpdateMonitor:output_type -> chalk.server.v1.UpdateMonitorResponse
-	12, // 38: chalk.server.v1.MonitorService.DeleteMonitor:output_type -> chalk.server.v1.DeleteMonitorResponse
-	14, // 39: chalk.server.v1.MonitorService.MuteMonitor:output_type -> chalk.server.v1.MuteMonitorResponse
-	17, // 40: chalk.server.v1.MonitorService.ListMonitors:output_type -> chalk.server.v1.ListMonitorsResponse
-	19, // 41: chalk.server.v1.MonitorService.PreviewFeatureDriftMonitor:output_type -> chalk.server.v1.PreviewFeatureDriftMonitorResponse
-	33, // [33:42] is the sub-list for method output_type
-	24, // [24:33] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	24, // 0: chalk.server.v1.GetMonitorRequest.read_mask:type_name -> google.protobuf.FieldMask
+	25, // 1: chalk.server.v1.GetMonitorResponse.monitor:type_name -> chalk.artifacts.v1.Monitor
+	2,  // 2: chalk.server.v1.GetMonitorResponse.current_incident:type_name -> chalk.server.v1.MonitorIncidentRef
+	26, // 3: chalk.server.v1.GetMonitorEventsResponse.events:type_name -> chalk.server.v1.MonitorEvent
+	27, // 4: chalk.server.v1.GetMonitorEvaluationResponse.evaluation:type_name -> chalk.server.v1.MonitorEvaluation
+	25, // 5: chalk.server.v1.CreateMonitorRequest.monitor:type_name -> chalk.artifacts.v1.Monitor
+	25, // 6: chalk.server.v1.CreateMonitorResponse.monitor:type_name -> chalk.artifacts.v1.Monitor
+	25, // 7: chalk.server.v1.UpdateMonitorRequest.monitor:type_name -> chalk.artifacts.v1.Monitor
+	24, // 8: chalk.server.v1.UpdateMonitorRequest.update_mask:type_name -> google.protobuf.FieldMask
+	25, // 9: chalk.server.v1.UpdateMonitorResponse.monitor:type_name -> chalk.artifacts.v1.Monitor
+	28, // 10: chalk.server.v1.MuteMonitorRequest.mute_duration:type_name -> google.protobuf.Duration
+	29, // 11: chalk.server.v1.ListMonitorsFilters.types:type_name -> chalk.artifacts.v1.MonitorType
+	0,  // 12: chalk.server.v1.ListMonitorsFilters.statuses:type_name -> chalk.server.v1.MonitorStatus
+	24, // 13: chalk.server.v1.ListMonitorsRequest.read_mask:type_name -> google.protobuf.FieldMask
+	16, // 14: chalk.server.v1.ListMonitorsRequest.filters:type_name -> chalk.server.v1.ListMonitorsFilters
+	25, // 15: chalk.server.v1.ListMonitorsResponse.monitors:type_name -> chalk.artifacts.v1.Monitor
+	22, // 16: chalk.server.v1.ListMonitorsResponse.monitor_has_active_incident:type_name -> chalk.server.v1.ListMonitorsResponse.MonitorHasActiveIncidentEntry
+	23, // 17: chalk.server.v1.ListMonitorsResponse.monitor_incidents:type_name -> chalk.server.v1.ListMonitorsResponse.MonitorIncidentsEntry
+	30, // 18: chalk.server.v1.PreviewFeatureDriftMonitorRequest.monitor:type_name -> chalk.artifacts.v1.FeatureDriftMonitor
+	31, // 19: chalk.server.v1.PreviewFeatureDriftMonitorRequest.start_time:type_name -> google.protobuf.Timestamp
+	31, // 20: chalk.server.v1.PreviewFeatureDriftMonitorRequest.end_time:type_name -> google.protobuf.Timestamp
+	21, // 21: chalk.server.v1.PreviewFeatureDriftMonitorResponse.points:type_name -> chalk.server.v1.FeatureDriftPreviewPoint
+	31, // 22: chalk.server.v1.FeatureDriftPreviewPoint.window_end:type_name -> google.protobuf.Timestamp
+	32, // 23: chalk.server.v1.FeatureDriftPreviewPoint.result:type_name -> chalk.artifacts.v1.FeatureDriftTestResult
+	2,  // 24: chalk.server.v1.ListMonitorsResponse.MonitorIncidentsEntry.value:type_name -> chalk.server.v1.MonitorIncidentRef
+	1,  // 25: chalk.server.v1.MonitorService.GetMonitor:input_type -> chalk.server.v1.GetMonitorRequest
+	4,  // 26: chalk.server.v1.MonitorService.GetMonitorEvents:input_type -> chalk.server.v1.GetMonitorEventsRequest
+	6,  // 27: chalk.server.v1.MonitorService.GetMonitorEvaluation:input_type -> chalk.server.v1.GetMonitorEvaluationRequest
+	8,  // 28: chalk.server.v1.MonitorService.CreateMonitor:input_type -> chalk.server.v1.CreateMonitorRequest
+	10, // 29: chalk.server.v1.MonitorService.UpdateMonitor:input_type -> chalk.server.v1.UpdateMonitorRequest
+	12, // 30: chalk.server.v1.MonitorService.DeleteMonitor:input_type -> chalk.server.v1.DeleteMonitorRequest
+	14, // 31: chalk.server.v1.MonitorService.MuteMonitor:input_type -> chalk.server.v1.MuteMonitorRequest
+	17, // 32: chalk.server.v1.MonitorService.ListMonitors:input_type -> chalk.server.v1.ListMonitorsRequest
+	19, // 33: chalk.server.v1.MonitorService.PreviewFeatureDriftMonitor:input_type -> chalk.server.v1.PreviewFeatureDriftMonitorRequest
+	3,  // 34: chalk.server.v1.MonitorService.GetMonitor:output_type -> chalk.server.v1.GetMonitorResponse
+	5,  // 35: chalk.server.v1.MonitorService.GetMonitorEvents:output_type -> chalk.server.v1.GetMonitorEventsResponse
+	7,  // 36: chalk.server.v1.MonitorService.GetMonitorEvaluation:output_type -> chalk.server.v1.GetMonitorEvaluationResponse
+	9,  // 37: chalk.server.v1.MonitorService.CreateMonitor:output_type -> chalk.server.v1.CreateMonitorResponse
+	11, // 38: chalk.server.v1.MonitorService.UpdateMonitor:output_type -> chalk.server.v1.UpdateMonitorResponse
+	13, // 39: chalk.server.v1.MonitorService.DeleteMonitor:output_type -> chalk.server.v1.DeleteMonitorResponse
+	15, // 40: chalk.server.v1.MonitorService.MuteMonitor:output_type -> chalk.server.v1.MuteMonitorResponse
+	18, // 41: chalk.server.v1.MonitorService.ListMonitors:output_type -> chalk.server.v1.ListMonitorsResponse
+	20, // 42: chalk.server.v1.MonitorService.PreviewFeatureDriftMonitor:output_type -> chalk.server.v1.PreviewFeatureDriftMonitorResponse
+	34, // [34:43] is the sub-list for method output_type
+	25, // [25:34] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_monitor_service_proto_init() }
@@ -1303,13 +1374,14 @@ func file_chalk_server_v1_monitor_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_monitor_service_proto_rawDesc), len(file_chalk_server_v1_monitor_service_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_chalk_server_v1_monitor_service_proto_goTypes,
 		DependencyIndexes: file_chalk_server_v1_monitor_service_proto_depIdxs,
+		EnumInfos:         file_chalk_server_v1_monitor_service_proto_enumTypes,
 		MessageInfos:      file_chalk_server_v1_monitor_service_proto_msgTypes,
 	}.Build()
 	File_chalk_server_v1_monitor_service_proto = out.File

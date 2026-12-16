@@ -79,6 +79,64 @@ func (Runtime) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{0}
 }
 
+// Operating system of the host a HOST-compute container runs on, independent of its runtime.
+type HostOs int32
+
+const (
+	// Linux.
+	HostOs_HOST_OS_UNSPECIFIED HostOs = 0
+	HostOs_HOST_OS_LINUX       HostOs = 1
+	// An Apple silicon Mac registered as an external host. It supports RUNTIME_VM only: each
+	// container is a macOS guest VM, and `image` names a Tart VM image such as
+	// ghcr.io/cirruslabs/macos-tahoe-base:latest.
+	HostOs_HOST_OS_MACOS HostOs = 2
+	// Reserved for Windows hosts; none exist yet, so the API rejects it.
+	HostOs_HOST_OS_WINDOWS HostOs = 3
+)
+
+// Enum value maps for HostOs.
+var (
+	HostOs_name = map[int32]string{
+		0: "HOST_OS_UNSPECIFIED",
+		1: "HOST_OS_LINUX",
+		2: "HOST_OS_MACOS",
+		3: "HOST_OS_WINDOWS",
+	}
+	HostOs_value = map[string]int32{
+		"HOST_OS_UNSPECIFIED": 0,
+		"HOST_OS_LINUX":       1,
+		"HOST_OS_MACOS":       2,
+		"HOST_OS_WINDOWS":     3,
+	}
+)
+
+func (x HostOs) Enum() *HostOs {
+	p := new(HostOs)
+	*p = x
+	return p
+}
+
+func (x HostOs) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (HostOs) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_container_v1_service_proto_enumTypes[1].Descriptor()
+}
+
+func (HostOs) Type() protoreflect.EnumType {
+	return &file_chalk_container_v1_service_proto_enumTypes[1]
+}
+
+func (x HostOs) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use HostOs.Descriptor instead.
+func (HostOs) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{1}
+}
+
 type ExecutionBackend int32
 
 const (
@@ -112,11 +170,11 @@ func (x ExecutionBackend) String() string {
 }
 
 func (ExecutionBackend) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_container_v1_service_proto_enumTypes[1].Descriptor()
+	return file_chalk_container_v1_service_proto_enumTypes[2].Descriptor()
 }
 
 func (ExecutionBackend) Type() protoreflect.EnumType {
-	return &file_chalk_container_v1_service_proto_enumTypes[1]
+	return &file_chalk_container_v1_service_proto_enumTypes[2]
 }
 
 func (x ExecutionBackend) Number() protoreflect.EnumNumber {
@@ -125,7 +183,7 @@ func (x ExecutionBackend) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ExecutionBackend.Descriptor instead.
 func (ExecutionBackend) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{1}
+	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{2}
 }
 
 type ResourceDetector int32
@@ -158,11 +216,11 @@ func (x ResourceDetector) String() string {
 }
 
 func (ResourceDetector) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_container_v1_service_proto_enumTypes[2].Descriptor()
+	return file_chalk_container_v1_service_proto_enumTypes[3].Descriptor()
 }
 
 func (ResourceDetector) Type() protoreflect.EnumType {
-	return &file_chalk_container_v1_service_proto_enumTypes[2]
+	return &file_chalk_container_v1_service_proto_enumTypes[3]
 }
 
 func (x ResourceDetector) Number() protoreflect.EnumNumber {
@@ -171,7 +229,7 @@ func (x ResourceDetector) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ResourceDetector.Descriptor instead.
 func (ResourceDetector) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{2}
+	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{3}
 }
 
 type ComputeClass int32
@@ -207,11 +265,11 @@ func (x ComputeClass) String() string {
 }
 
 func (ComputeClass) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_container_v1_service_proto_enumTypes[3].Descriptor()
+	return file_chalk_container_v1_service_proto_enumTypes[4].Descriptor()
 }
 
 func (ComputeClass) Type() protoreflect.EnumType {
-	return &file_chalk_container_v1_service_proto_enumTypes[3]
+	return &file_chalk_container_v1_service_proto_enumTypes[4]
 }
 
 func (x ComputeClass) Number() protoreflect.EnumNumber {
@@ -220,7 +278,7 @@ func (x ComputeClass) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ComputeClass.Descriptor instead.
 func (ComputeClass) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{3}
+	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{4}
 }
 
 type RestartPolicy int32
@@ -256,11 +314,11 @@ func (x RestartPolicy) String() string {
 }
 
 func (RestartPolicy) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_container_v1_service_proto_enumTypes[4].Descriptor()
+	return file_chalk_container_v1_service_proto_enumTypes[5].Descriptor()
 }
 
 func (RestartPolicy) Type() protoreflect.EnumType {
-	return &file_chalk_container_v1_service_proto_enumTypes[4]
+	return &file_chalk_container_v1_service_proto_enumTypes[5]
 }
 
 func (x RestartPolicy) Number() protoreflect.EnumNumber {
@@ -269,7 +327,7 @@ func (x RestartPolicy) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RestartPolicy.Descriptor instead.
 func (RestartPolicy) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{4}
+	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{5}
 }
 
 type KernelPolicy int32
@@ -305,11 +363,11 @@ func (x KernelPolicy) String() string {
 }
 
 func (KernelPolicy) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_container_v1_service_proto_enumTypes[5].Descriptor()
+	return file_chalk_container_v1_service_proto_enumTypes[6].Descriptor()
 }
 
 func (KernelPolicy) Type() protoreflect.EnumType {
-	return &file_chalk_container_v1_service_proto_enumTypes[5]
+	return &file_chalk_container_v1_service_proto_enumTypes[6]
 }
 
 func (x KernelPolicy) Number() protoreflect.EnumNumber {
@@ -318,7 +376,7 @@ func (x KernelPolicy) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use KernelPolicy.Descriptor instead.
 func (KernelPolicy) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{5}
+	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{6}
 }
 
 type ContainerStatusReason int32
@@ -351,11 +409,11 @@ func (x ContainerStatusReason) String() string {
 }
 
 func (ContainerStatusReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_container_v1_service_proto_enumTypes[6].Descriptor()
+	return file_chalk_container_v1_service_proto_enumTypes[7].Descriptor()
 }
 
 func (ContainerStatusReason) Type() protoreflect.EnumType {
-	return &file_chalk_container_v1_service_proto_enumTypes[6]
+	return &file_chalk_container_v1_service_proto_enumTypes[7]
 }
 
 func (x ContainerStatusReason) Number() protoreflect.EnumNumber {
@@ -364,7 +422,7 @@ func (x ContainerStatusReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ContainerStatusReason.Descriptor instead.
 func (ContainerStatusReason) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{6}
+	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{7}
 }
 
 type ProcessState int32
@@ -406,11 +464,11 @@ func (x ProcessState) String() string {
 }
 
 func (ProcessState) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_container_v1_service_proto_enumTypes[7].Descriptor()
+	return file_chalk_container_v1_service_proto_enumTypes[8].Descriptor()
 }
 
 func (ProcessState) Type() protoreflect.EnumType {
-	return &file_chalk_container_v1_service_proto_enumTypes[7]
+	return &file_chalk_container_v1_service_proto_enumTypes[8]
 }
 
 func (x ProcessState) Number() protoreflect.EnumNumber {
@@ -419,7 +477,59 @@ func (x ProcessState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ProcessState.Descriptor instead.
 func (ProcessState) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{7}
+	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{8}
+}
+
+type HostType int32
+
+const (
+	HostType_HOST_TYPE_UNSPECIFIED       HostType = 0
+	HostType_HOST_TYPE_CHALK_MANAGED     HostType = 1
+	HostType_HOST_TYPE_CHALK_EXTERNAL    HostType = 2
+	HostType_HOST_TYPE_CUSTOMER_EXTERNAL HostType = 3
+)
+
+// Enum value maps for HostType.
+var (
+	HostType_name = map[int32]string{
+		0: "HOST_TYPE_UNSPECIFIED",
+		1: "HOST_TYPE_CHALK_MANAGED",
+		2: "HOST_TYPE_CHALK_EXTERNAL",
+		3: "HOST_TYPE_CUSTOMER_EXTERNAL",
+	}
+	HostType_value = map[string]int32{
+		"HOST_TYPE_UNSPECIFIED":       0,
+		"HOST_TYPE_CHALK_MANAGED":     1,
+		"HOST_TYPE_CHALK_EXTERNAL":    2,
+		"HOST_TYPE_CUSTOMER_EXTERNAL": 3,
+	}
+)
+
+func (x HostType) Enum() *HostType {
+	p := new(HostType)
+	*p = x
+	return p
+}
+
+func (x HostType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (HostType) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_container_v1_service_proto_enumTypes[9].Descriptor()
+}
+
+func (HostType) Type() protoreflect.EnumType {
+	return &file_chalk_container_v1_service_proto_enumTypes[9]
+}
+
+func (x HostType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use HostType.Descriptor instead.
+func (HostType) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{9}
 }
 
 type IdentityMode int32
@@ -458,11 +568,11 @@ func (x IdentityMode) String() string {
 }
 
 func (IdentityMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_container_v1_service_proto_enumTypes[8].Descriptor()
+	return file_chalk_container_v1_service_proto_enumTypes[10].Descriptor()
 }
 
 func (IdentityMode) Type() protoreflect.EnumType {
-	return &file_chalk_container_v1_service_proto_enumTypes[8]
+	return &file_chalk_container_v1_service_proto_enumTypes[10]
 }
 
 func (x IdentityMode) Number() protoreflect.EnumNumber {
@@ -471,7 +581,7 @@ func (x IdentityMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use IdentityMode.Descriptor instead.
 func (IdentityMode) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{8}
+	return file_chalk_container_v1_service_proto_rawDescGZIP(), []int{10}
 }
 
 type OutputData_Stream int32
@@ -511,11 +621,11 @@ func (x OutputData_Stream) String() string {
 }
 
 func (OutputData_Stream) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_container_v1_service_proto_enumTypes[9].Descriptor()
+	return file_chalk_container_v1_service_proto_enumTypes[11].Descriptor()
 }
 
 func (OutputData_Stream) Type() protoreflect.EnumType {
-	return &file_chalk_container_v1_service_proto_enumTypes[9]
+	return &file_chalk_container_v1_service_proto_enumTypes[11]
 }
 
 func (x OutputData_Stream) Number() protoreflect.EnumNumber {
@@ -963,9 +1073,18 @@ type ChalkContainerSpec struct {
 	// Container runtime on HOST compute. Unspecified uses gVisor. An explicit
 	// selection requires HOST compute and a host that supports that runtime.
 	Runtime Runtime `protobuf:"varint,28,opt,name=runtime,proto3,enum=chalk.container.v1.Runtime" json:"runtime,omitempty"`
+	// Host operating system on HOST compute. Unspecified uses Linux. Placement uses only hosts
+	// running this OS, so it composes with `runtime` rather than replacing it.
+	HostOs *HostOs `protobuf:"varint,31,opt,name=host_os,json=hostOs,proto3,enum=chalk.container.v1.HostOs,oneof" json:"host_os,omitempty"`
 	// Immutable aggregate limits shared by this sandbox and its descendants.
 	// This may only be configured when creating a root sandbox principal.
-	GroupLimits   *SandboxGroupLimits `protobuf:"bytes,29,opt,name=group_limits,json=groupLimits,proto3" json:"group_limits,omitempty"`
+	GroupLimits *SandboxGroupLimits `protobuf:"bytes,29,opt,name=group_limits,json=groupLimits,proto3" json:"group_limits,omitempty"`
+	// Linux syscall names to trace in a HOST sandbox running on gVisor.
+	// An empty list disables syscall tracing.
+	TraceSyscalls []string `protobuf:"bytes,30,rep,name=trace_syscalls,json=traceSyscalls,proto3" json:"trace_syscalls,omitempty"`
+	// Published name selected when creating this image configuration. Display-only
+	// provenance: image is the pinned runtime reference. The name may move or be removed.
+	ImageName     *string `protobuf:"bytes,32,opt,name=image_name,json=imageName,proto3,oneof" json:"image_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1206,11 +1325,32 @@ func (x *ChalkContainerSpec) GetRuntime() Runtime {
 	return Runtime_RUNTIME_UNSPECIFIED
 }
 
+func (x *ChalkContainerSpec) GetHostOs() HostOs {
+	if x != nil && x.HostOs != nil {
+		return *x.HostOs
+	}
+	return HostOs_HOST_OS_UNSPECIFIED
+}
+
 func (x *ChalkContainerSpec) GetGroupLimits() *SandboxGroupLimits {
 	if x != nil {
 		return x.GroupLimits
 	}
 	return nil
+}
+
+func (x *ChalkContainerSpec) GetTraceSyscalls() []string {
+	if x != nil {
+		return x.TraceSyscalls
+	}
+	return nil
+}
+
+func (x *ChalkContainerSpec) GetImageName() string {
+	if x != nil && x.ImageName != nil {
+		return *x.ImageName
+	}
+	return ""
 }
 
 type isChalkContainerSpec_Placement interface {
@@ -1444,9 +1584,10 @@ func (x *HttpProbe) GetPath() string {
 
 type GrpcProbe struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Fully-qualified gRPC method, for example /grpc.health.v1.Health/Check. An
-	// empty value uses /chalk.health.v1.Probe/Check. A configured method is
-	// expected to return OK (0).
+	// Fully-qualified gRPC method. A configured method must return RPC status
+	// OK (0). /grpc.health.v1.Health/Check must also report SERVING for the
+	// whole server. An empty value uses /chalk.health.v1.Probe/Check and
+	// expects UNIMPLEMENTED (12).
 	Method        *string `protobuf:"bytes,1,opt,name=method,proto3,oneof" json:"method,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4624,7 +4765,8 @@ type ContainerHostInfo struct {
 	// the cluster this host runs on, a FQDN for reaching the host can be constructed.
 	HostId string `protobuf:"bytes,1,opt,name=host_id,json=hostId,proto3" json:"host_id,omitempty"`
 	// Actual selected pool. Omitted by older controllers.
-	HostPoolId    *string `protobuf:"bytes,2,opt,name=host_pool_id,json=hostPoolId,proto3,oneof" json:"host_pool_id,omitempty"`
+	HostPoolId    *string   `protobuf:"bytes,2,opt,name=host_pool_id,json=hostPoolId,proto3,oneof" json:"host_pool_id,omitempty"`
+	HostType      *HostType `protobuf:"varint,3,opt,name=host_type,json=hostType,proto3,enum=chalk.container.v1.HostType,oneof" json:"host_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4671,6 +4813,13 @@ func (x *ContainerHostInfo) GetHostPoolId() string {
 		return *x.HostPoolId
 	}
 	return ""
+}
+
+func (x *ContainerHostInfo) GetHostType() HostType {
+	if x != nil && x.HostType != nil {
+		return *x.HostType
+	}
+	return HostType_HOST_TYPE_UNSPECIFIED
 }
 
 type UpdateContainerStatusRequest struct {
@@ -5805,8 +5954,20 @@ type WorkloadPrincipalIdentity struct {
 	// persisted as immutable environment-scoped authorization policy.
 	FeaturePermissions *v1.FeaturePermissions `protobuf:"bytes,2,opt,name=feature_permissions,json=featurePermissions,proto3" json:"feature_permissions,omitempty"`
 	CustomerClaims     []*v1.CustomClaim      `protobuf:"bytes,3,rep,name=customer_claims,json=customerClaims,proto3" json:"customer_claims,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Workload identity subject of the principal that created the sandbox, as
+	// v1:env:<environment_id>:<kind>:<id>, where kind is user, service-token or
+	// sandbox (the parent of a child sandbox). When a delegate service such as
+	// agent-sessions created the sandbox for a user's session, this is that user, and
+	// the service is in creator_actor_subject. Server-set at creation; empty for
+	// sandboxes created before it was recorded.
+	CreatorSubject string `protobuf:"bytes,4,opt,name=creator_subject,json=creatorSubject,proto3" json:"creator_subject,omitempty"`
+	// Workload identity subject of the delegate service that created the sandbox for the
+	// user in creator_subject, as v1:env:<environment_id>:service:<name>: the actor, in
+	// RFC 8693's terms. Server-set at creation from the user's delegated token; empty when
+	// the creator acted for itself, and on child sandboxes.
+	CreatorActorSubject string `protobuf:"bytes,5,opt,name=creator_actor_subject,json=creatorActorSubject,proto3" json:"creator_actor_subject,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *WorkloadPrincipalIdentity) Reset() {
@@ -5858,6 +6019,20 @@ func (x *WorkloadPrincipalIdentity) GetCustomerClaims() []*v1.CustomClaim {
 		return x.CustomerClaims
 	}
 	return nil
+}
+
+func (x *WorkloadPrincipalIdentity) GetCreatorSubject() string {
+	if x != nil {
+		return x.CreatorSubject
+	}
+	return ""
+}
+
+func (x *WorkloadPrincipalIdentity) GetCreatorActorSubject() string {
+	if x != nil {
+		return x.CreatorActorSubject
+	}
+	return ""
 }
 
 type SandboxGroupLimits struct {
@@ -6293,7 +6468,7 @@ const file_chalk_container_v1_service_proto_rawDesc = "" +
 	"\x04port\x18\x04 \x01(\rH\x00R\x04port\x88\x01\x01\x12\x1f\n" +
 	"\busername\x18\x05 \x01(\tH\x01R\busername\x88\x01\x01B\a\n" +
 	"\x05_portB\v\n" +
-	"\t_username\"\xe5\x12\n" +
+	"\t_username\"\x85\x14\n" +
 	"\x12ChalkContainerSpec\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05image\x18\x02 \x01(\tR\x05image\x12\x1e\n" +
@@ -6329,8 +6504,12 @@ const file_chalk_container_v1_service_proto_rawDesc = "" +
 	"\x0ehost_placement\x18\x18 \x01(\v2(.chalk.container.v1.HostPlacementOptionsH\x00R\rhostPlacement\x12N\n" +
 	"\x10execution_target\x18\x1a \x01(\v2#.chalk.container.v1.ExecutionTargetR\x0fexecutionTarget\x12Z\n" +
 	"\x12resource_detection\x18\x1b \x01(\v2+.chalk.container.v1.ResourceDetectionConfigR\x11resourceDetection\x125\n" +
-	"\aruntime\x18\x1c \x01(\x0e2\x1b.chalk.container.v1.RuntimeR\aruntime\x12I\n" +
-	"\fgroup_limits\x18\x1d \x01(\v2&.chalk.container.v1.SandboxGroupLimitsR\vgroupLimits\x1a7\n" +
+	"\aruntime\x18\x1c \x01(\x0e2\x1b.chalk.container.v1.RuntimeR\aruntime\x128\n" +
+	"\ahost_os\x18\x1f \x01(\x0e2\x1a.chalk.container.v1.HostOsH\x10R\x06hostOs\x88\x01\x01\x12I\n" +
+	"\fgroup_limits\x18\x1d \x01(\v2&.chalk.container.v1.SandboxGroupLimitsR\vgroupLimits\x12%\n" +
+	"\x0etrace_syscalls\x18\x1e \x03(\tR\rtraceSyscalls\x12\"\n" +
+	"\n" +
+	"image_name\x18  \x01(\tH\x11R\timageName\x88\x01\x01\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a:\n" +
@@ -6357,7 +6536,10 @@ const file_chalk_container_v1_service_proto_rawDesc = "" +
 	"\x10_readiness_probeB\x11\n" +
 	"\x0f_restart_policyB\x1a\n" +
 	"\x18_chalk_workload_identityB\x1b\n" +
-	"\x19_restore_from_snapshot_id\"]\n" +
+	"\x19_restore_from_snapshot_idB\n" +
+	"\n" +
+	"\b_host_osB\r\n" +
+	"\v_image_name\"]\n" +
 	"\x17ResourceDetectionConfig\x12B\n" +
 	"\tdetectors\x18\x01 \x03(\x0e2$.chalk.container.v1.ResourceDetectorR\tdetectors\"Q\n" +
 	"\x0fExecutionTarget\x12>\n" +
@@ -6653,12 +6835,15 @@ const file_chalk_container_v1_service_proto_rawDesc = "" +
 	"\x13ListSessionsRequest\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\"S\n" +
 	"\x14ListSessionsResponse\x12;\n" +
-	"\bsessions\x18\x01 \x03(\v2\x1f.chalk.container.v1.SessionInfoR\bsessions\"d\n" +
+	"\bsessions\x18\x01 \x03(\v2\x1f.chalk.container.v1.SessionInfoR\bsessions\"\xb2\x01\n" +
 	"\x11ContainerHostInfo\x12\x17\n" +
 	"\ahost_id\x18\x01 \x01(\tR\x06hostId\x12%\n" +
 	"\fhost_pool_id\x18\x02 \x01(\tH\x00R\n" +
-	"hostPoolId\x88\x01\x01B\x0f\n" +
-	"\r_host_pool_id\"\xdb\x06\n" +
+	"hostPoolId\x88\x01\x01\x12>\n" +
+	"\thost_type\x18\x03 \x01(\x0e2\x1c.chalk.container.v1.HostTypeH\x01R\bhostType\x88\x01\x01B\x0f\n" +
+	"\r_host_pool_idB\f\n" +
+	"\n" +
+	"_host_type\"\xdb\x06\n" +
 	"\x1cUpdateContainerStatusRequest\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12*\n" +
@@ -6752,11 +6937,13 @@ const file_chalk_container_v1_service_proto_rawDesc = "" +
 	"\x04data\x18\x01 \x01(\fB\x04ء'\x01R\x04data\x12\x19\n" +
 	"\x05error\x18\x02 \x01(\tH\x00R\x05error\x88\x01\x01\x12\x16\n" +
 	"\x06closed\x18\x03 \x01(\bR\x06closedB\b\n" +
-	"\x06_error\"\xf1\x01\n" +
+	"\x06_error\"\xce\x02\n" +
 	"\x19WorkloadPrincipalIdentity\x12;\n" +
 	"\vpermissions\x18\x01 \x03(\x0e2\x19.chalk.auth.v1.PermissionR\vpermissions\x12R\n" +
 	"\x13feature_permissions\x18\x02 \x01(\v2!.chalk.auth.v1.FeaturePermissionsR\x12featurePermissions\x12C\n" +
-	"\x0fcustomer_claims\x18\x03 \x03(\v2\x1a.chalk.auth.v1.CustomClaimR\x0ecustomerClaims\"\xc1\x02\n" +
+	"\x0fcustomer_claims\x18\x03 \x03(\v2\x1a.chalk.auth.v1.CustomClaimR\x0ecustomerClaims\x12'\n" +
+	"\x0fcreator_subject\x18\x04 \x01(\tR\x0ecreatorSubject\x122\n" +
+	"\x15creator_actor_subject\x18\x05 \x01(\tR\x13creatorActorSubject\"\xc1\x02\n" +
 	"\x12SandboxGroupLimits\x129\n" +
 	"\x16max_active_descendants\x18\x01 \x01(\rH\x00R\x14maxActiveDescendants\x88\x01\x01\x12@\n" +
 	"\tresources\x18\x02 \x01(\v2\".chalk.container.v1.ResourceLimitsR\tresources\x129\n" +
@@ -6791,7 +6978,12 @@ const file_chalk_container_v1_service_proto_rawDesc = "" +
 	"\x0eRUNTIME_GVISOR\x10\x01\x12\x0e\n" +
 	"\n" +
 	"RUNTIME_VM\x10\x02\x12\x10\n" +
-	"\fRUNTIME_RUNC\x10\x03*z\n" +
+	"\fRUNTIME_RUNC\x10\x03*\\\n" +
+	"\x06HostOs\x12\x17\n" +
+	"\x13HOST_OS_UNSPECIFIED\x10\x00\x12\x11\n" +
+	"\rHOST_OS_LINUX\x10\x01\x12\x11\n" +
+	"\rHOST_OS_MACOS\x10\x02\x12\x13\n" +
+	"\x0fHOST_OS_WINDOWS\x10\x03*z\n" +
 	"\x10ExecutionBackend\x12!\n" +
 	"\x1dEXECUTION_BACKEND_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dEXECUTION_BACKEND_ENVIRONMENT\x10\x01\x12 \n" +
@@ -6819,7 +7011,12 @@ const file_chalk_container_v1_service_proto_rawDesc = "" +
 	"\x15PROCESS_STATE_RUNNING\x10\x01\x12\x18\n" +
 	"\x14PROCESS_STATE_EXITED\x10\x03\x12\x18\n" +
 	"\x14PROCESS_STATE_FAILED\x10\x04\x12\x1b\n" +
-	"\x17PROCESS_STATE_TIMED_OUT\x10\x05*w\n" +
+	"\x17PROCESS_STATE_TIMED_OUT\x10\x05*\x81\x01\n" +
+	"\bHostType\x12\x19\n" +
+	"\x15HOST_TYPE_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17HOST_TYPE_CHALK_MANAGED\x10\x01\x12\x1c\n" +
+	"\x18HOST_TYPE_CHALK_EXTERNAL\x10\x02\x12\x1f\n" +
+	"\x1bHOST_TYPE_CUSTOMER_EXTERNAL\x10\x03*w\n" +
 	"\fIdentityMode\x12\x1d\n" +
 	"\x19IDENTITY_MODE_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1eIDENTITY_MODE_CREATOR_IDENTITY\x10\x01\x12$\n" +
@@ -6856,266 +7053,270 @@ func file_chalk_container_v1_service_proto_rawDescGZIP() []byte {
 	return file_chalk_container_v1_service_proto_rawDescData
 }
 
-var file_chalk_container_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
+var file_chalk_container_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
 var file_chalk_container_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 93)
 var file_chalk_container_v1_service_proto_goTypes = []any{
 	(Runtime)(0),                               // 0: chalk.container.v1.Runtime
-	(ExecutionBackend)(0),                      // 1: chalk.container.v1.ExecutionBackend
-	(ResourceDetector)(0),                      // 2: chalk.container.v1.ResourceDetector
-	(ComputeClass)(0),                          // 3: chalk.container.v1.ComputeClass
-	(RestartPolicy)(0),                         // 4: chalk.container.v1.RestartPolicy
-	(KernelPolicy)(0),                          // 5: chalk.container.v1.KernelPolicy
-	(ContainerStatusReason)(0),                 // 6: chalk.container.v1.ContainerStatusReason
-	(ProcessState)(0),                          // 7: chalk.container.v1.ProcessState
-	(IdentityMode)(0),                          // 8: chalk.container.v1.IdentityMode
-	(OutputData_Stream)(0),                     // 9: chalk.container.v1.OutputData.Stream
-	(*ResourceLimits)(nil),                     // 10: chalk.container.v1.ResourceLimits
-	(*VolumeMount)(nil),                        // 11: chalk.container.v1.VolumeMount
-	(*SecretRef)(nil),                          // 12: chalk.container.v1.SecretRef
-	(*ManagedSshDestination)(nil),              // 13: chalk.container.v1.ManagedSshDestination
-	(*ChalkContainerSpec)(nil),                 // 14: chalk.container.v1.ChalkContainerSpec
-	(*ResourceDetectionConfig)(nil),            // 15: chalk.container.v1.ResourceDetectionConfig
-	(*ExecutionTarget)(nil),                    // 16: chalk.container.v1.ExecutionTarget
-	(*StartupProbe)(nil),                       // 17: chalk.container.v1.StartupProbe
-	(*HttpProbe)(nil),                          // 18: chalk.container.v1.HttpProbe
-	(*GrpcProbe)(nil),                          // 19: chalk.container.v1.GrpcProbe
-	(*ReadinessProbe)(nil),                     // 20: chalk.container.v1.ReadinessProbe
-	(*GrpcHealthProbe)(nil),                    // 21: chalk.container.v1.GrpcHealthProbe
-	(*ContainerSecurityPolicy)(nil),            // 22: chalk.container.v1.ContainerSecurityPolicy
-	(*NetworkPolicy)(nil),                      // 23: chalk.container.v1.NetworkPolicy
-	(*AllowedRoute)(nil),                       // 24: chalk.container.v1.AllowedRoute
-	(*PortRange)(nil),                          // 25: chalk.container.v1.PortRange
-	(*NetworkPolicyRuleList)(nil),              // 26: chalk.container.v1.NetworkPolicyRuleList
-	(*NetworkPolicyRule)(nil),                  // 27: chalk.container.v1.NetworkPolicyRule
-	(*NetworkTransformer)(nil),                 // 28: chalk.container.v1.NetworkTransformer
-	(*NetworkPolicyMatch)(nil),                 // 29: chalk.container.v1.NetworkPolicyMatch
-	(*NetworkPolicyKeyValueMatcher)(nil),       // 30: chalk.container.v1.NetworkPolicyKeyValueMatcher
-	(*NetworkPolicyMatcher)(nil),               // 31: chalk.container.v1.NetworkPolicyMatcher
-	(*ContainerRequest)(nil),                   // 32: chalk.container.v1.ContainerRequest
-	(*HealthCheck)(nil),                        // 33: chalk.container.v1.HealthCheck
-	(*ContainerResponse)(nil),                  // 34: chalk.container.v1.ContainerResponse
-	(*RunContainerRequest)(nil),                // 35: chalk.container.v1.RunContainerRequest
-	(*RunContainerResponse)(nil),               // 36: chalk.container.v1.RunContainerResponse
-	(*StopContainerRequest)(nil),               // 37: chalk.container.v1.StopContainerRequest
-	(*StopContainerResponse)(nil),              // 38: chalk.container.v1.StopContainerResponse
-	(*GetContainerRequest)(nil),                // 39: chalk.container.v1.GetContainerRequest
-	(*GetContainerResponse)(nil),               // 40: chalk.container.v1.GetContainerResponse
-	(*ListContainersRequest)(nil),              // 41: chalk.container.v1.ListContainersRequest
-	(*ListContainersResponse)(nil),             // 42: chalk.container.v1.ListContainersResponse
-	(*ExecCommandRequest)(nil),                 // 43: chalk.container.v1.ExecCommandRequest
-	(*ExecCommandResponse)(nil),                // 44: chalk.container.v1.ExecCommandResponse
-	(*SessionRequest)(nil),                     // 45: chalk.container.v1.SessionRequest
-	(*SessionResponse)(nil),                    // 46: chalk.container.v1.SessionResponse
-	(*SessionError)(nil),                       // 47: chalk.container.v1.SessionError
-	(*NewProcess)(nil),                         // 48: chalk.container.v1.NewProcess
-	(*PtyInfo)(nil),                            // 49: chalk.container.v1.PtyInfo
-	(*AttachSession)(nil),                      // 50: chalk.container.v1.AttachSession
-	(*SessionAttached)(nil),                    // 51: chalk.container.v1.SessionAttached
-	(*DetachSession)(nil),                      // 52: chalk.container.v1.DetachSession
-	(*SessionDetached)(nil),                    // 53: chalk.container.v1.SessionDetached
-	(*StdinData)(nil),                          // 54: chalk.container.v1.StdinData
-	(*StdinEof)(nil),                           // 55: chalk.container.v1.StdinEof
-	(*SessionSignal)(nil),                      // 56: chalk.container.v1.SessionSignal
-	(*OutputData)(nil),                         // 57: chalk.container.v1.OutputData
-	(*GetProcessStatus)(nil),                   // 58: chalk.container.v1.GetProcessStatus
-	(*ProcessStatus)(nil),                      // 59: chalk.container.v1.ProcessStatus
-	(*ProcessExited)(nil),                      // 60: chalk.container.v1.ProcessExited
-	(*ProcessFailed)(nil),                      // 61: chalk.container.v1.ProcessFailed
-	(*ProcessTimedOut)(nil),                    // 62: chalk.container.v1.ProcessTimedOut
-	(*SessionInfo)(nil),                        // 63: chalk.container.v1.SessionInfo
-	(*GetSessionRequest)(nil),                  // 64: chalk.container.v1.GetSessionRequest
-	(*GetSessionResponse)(nil),                 // 65: chalk.container.v1.GetSessionResponse
-	(*ListSessionsRequest)(nil),                // 66: chalk.container.v1.ListSessionsRequest
-	(*ListSessionsResponse)(nil),               // 67: chalk.container.v1.ListSessionsResponse
-	(*ContainerHostInfo)(nil),                  // 68: chalk.container.v1.ContainerHostInfo
-	(*UpdateContainerStatusRequest)(nil),       // 69: chalk.container.v1.UpdateContainerStatusRequest
-	(*UpdateContainerStatusResponse)(nil),      // 70: chalk.container.v1.UpdateContainerStatusResponse
-	(*BatchUpdateContainerStatusRequest)(nil),  // 71: chalk.container.v1.BatchUpdateContainerStatusRequest
-	(*BatchUpdateContainerStatusResponse)(nil), // 72: chalk.container.v1.BatchUpdateContainerStatusResponse
-	(*GKEPodSnapshot)(nil),                     // 73: chalk.container.v1.GKEPodSnapshot
-	(*ContainerSnapshotSpec)(nil),              // 74: chalk.container.v1.ContainerSnapshotSpec
-	(*ContainerSnapshot)(nil),                  // 75: chalk.container.v1.ContainerSnapshot
-	(*SnapshotContainerRequest)(nil),           // 76: chalk.container.v1.SnapshotContainerRequest
-	(*SnapshotContainerResponse)(nil),          // 77: chalk.container.v1.SnapshotContainerResponse
-	(*GetContainerSnapshotRequest)(nil),        // 78: chalk.container.v1.GetContainerSnapshotRequest
-	(*GetContainerSnapshotResponse)(nil),       // 79: chalk.container.v1.GetContainerSnapshotResponse
-	(*ListContainerSnapshotsRequest)(nil),      // 80: chalk.container.v1.ListContainerSnapshotsRequest
-	(*ListContainerSnapshotsResponse)(nil),     // 81: chalk.container.v1.ListContainerSnapshotsResponse
-	(*ContainerTTYInput)(nil),                  // 82: chalk.container.v1.ContainerTTYInput
-	(*ContainerTerminalSize)(nil),              // 83: chalk.container.v1.ContainerTerminalSize
-	(*CreateContainerDebugTTYRequest)(nil),     // 84: chalk.container.v1.CreateContainerDebugTTYRequest
-	(*ContainerDebugTTYInitRequest)(nil),       // 85: chalk.container.v1.ContainerDebugTTYInitRequest
-	(*CreateContainerDebugTTYResponse)(nil),    // 86: chalk.container.v1.CreateContainerDebugTTYResponse
-	(*WorkloadPrincipalIdentity)(nil),          // 87: chalk.container.v1.WorkloadPrincipalIdentity
-	(*SandboxGroupLimits)(nil),                 // 88: chalk.container.v1.SandboxGroupLimits
-	(*OIDCAudiencePolicy)(nil),                 // 89: chalk.container.v1.OIDCAudiencePolicy
-	(*OIDCAudienceSet)(nil),                    // 90: chalk.container.v1.OIDCAudienceSet
-	(*ChalkWorkloadIdentity)(nil),              // 91: chalk.container.v1.ChalkWorkloadIdentity
-	(*OIDCTokenFile)(nil),                      // 92: chalk.container.v1.OIDCTokenFile
-	(*HostPlacementOptions)(nil),               // 93: chalk.container.v1.HostPlacementOptions
-	nil,                                        // 94: chalk.container.v1.SecretRef.AliasesEntry
-	nil,                                        // 95: chalk.container.v1.ChalkContainerSpec.TagsEntry
-	nil,                                        // 96: chalk.container.v1.ChalkContainerSpec.EnvVarsEntry
-	nil,                                        // 97: chalk.container.v1.ChalkContainerSpec.ManagedSshEntry
-	nil,                                        // 98: chalk.container.v1.NetworkPolicy.AllowedHostsEntry
-	nil,                                        // 99: chalk.container.v1.NetworkTransformer.HeadersEntry
-	nil,                                        // 100: chalk.container.v1.NetworkTransformer.HeadersSecretsEntry
-	nil,                                        // 101: chalk.container.v1.NewProcess.EnvEntry
-	nil,                                        // 102: chalk.container.v1.ChalkWorkloadIdentity.UserProvidedClaimsEntry
-	(*durationpb.Duration)(nil),                // 103: google.protobuf.Duration
-	(*SnapshotCompatibilityRequirements)(nil),  // 104: chalk.container.v1.SnapshotCompatibilityRequirements
-	(*timestamppb.Timestamp)(nil),              // 105: google.protobuf.Timestamp
-	(v1.Permission)(0),                         // 106: chalk.auth.v1.Permission
-	(*v1.FeaturePermissions)(nil),              // 107: chalk.auth.v1.FeaturePermissions
-	(*v1.CustomClaim)(nil),                     // 108: chalk.auth.v1.CustomClaim
-	(*emptypb.Empty)(nil),                      // 109: google.protobuf.Empty
+	(HostOs)(0),                                // 1: chalk.container.v1.HostOs
+	(ExecutionBackend)(0),                      // 2: chalk.container.v1.ExecutionBackend
+	(ResourceDetector)(0),                      // 3: chalk.container.v1.ResourceDetector
+	(ComputeClass)(0),                          // 4: chalk.container.v1.ComputeClass
+	(RestartPolicy)(0),                         // 5: chalk.container.v1.RestartPolicy
+	(KernelPolicy)(0),                          // 6: chalk.container.v1.KernelPolicy
+	(ContainerStatusReason)(0),                 // 7: chalk.container.v1.ContainerStatusReason
+	(ProcessState)(0),                          // 8: chalk.container.v1.ProcessState
+	(HostType)(0),                              // 9: chalk.container.v1.HostType
+	(IdentityMode)(0),                          // 10: chalk.container.v1.IdentityMode
+	(OutputData_Stream)(0),                     // 11: chalk.container.v1.OutputData.Stream
+	(*ResourceLimits)(nil),                     // 12: chalk.container.v1.ResourceLimits
+	(*VolumeMount)(nil),                        // 13: chalk.container.v1.VolumeMount
+	(*SecretRef)(nil),                          // 14: chalk.container.v1.SecretRef
+	(*ManagedSshDestination)(nil),              // 15: chalk.container.v1.ManagedSshDestination
+	(*ChalkContainerSpec)(nil),                 // 16: chalk.container.v1.ChalkContainerSpec
+	(*ResourceDetectionConfig)(nil),            // 17: chalk.container.v1.ResourceDetectionConfig
+	(*ExecutionTarget)(nil),                    // 18: chalk.container.v1.ExecutionTarget
+	(*StartupProbe)(nil),                       // 19: chalk.container.v1.StartupProbe
+	(*HttpProbe)(nil),                          // 20: chalk.container.v1.HttpProbe
+	(*GrpcProbe)(nil),                          // 21: chalk.container.v1.GrpcProbe
+	(*ReadinessProbe)(nil),                     // 22: chalk.container.v1.ReadinessProbe
+	(*GrpcHealthProbe)(nil),                    // 23: chalk.container.v1.GrpcHealthProbe
+	(*ContainerSecurityPolicy)(nil),            // 24: chalk.container.v1.ContainerSecurityPolicy
+	(*NetworkPolicy)(nil),                      // 25: chalk.container.v1.NetworkPolicy
+	(*AllowedRoute)(nil),                       // 26: chalk.container.v1.AllowedRoute
+	(*PortRange)(nil),                          // 27: chalk.container.v1.PortRange
+	(*NetworkPolicyRuleList)(nil),              // 28: chalk.container.v1.NetworkPolicyRuleList
+	(*NetworkPolicyRule)(nil),                  // 29: chalk.container.v1.NetworkPolicyRule
+	(*NetworkTransformer)(nil),                 // 30: chalk.container.v1.NetworkTransformer
+	(*NetworkPolicyMatch)(nil),                 // 31: chalk.container.v1.NetworkPolicyMatch
+	(*NetworkPolicyKeyValueMatcher)(nil),       // 32: chalk.container.v1.NetworkPolicyKeyValueMatcher
+	(*NetworkPolicyMatcher)(nil),               // 33: chalk.container.v1.NetworkPolicyMatcher
+	(*ContainerRequest)(nil),                   // 34: chalk.container.v1.ContainerRequest
+	(*HealthCheck)(nil),                        // 35: chalk.container.v1.HealthCheck
+	(*ContainerResponse)(nil),                  // 36: chalk.container.v1.ContainerResponse
+	(*RunContainerRequest)(nil),                // 37: chalk.container.v1.RunContainerRequest
+	(*RunContainerResponse)(nil),               // 38: chalk.container.v1.RunContainerResponse
+	(*StopContainerRequest)(nil),               // 39: chalk.container.v1.StopContainerRequest
+	(*StopContainerResponse)(nil),              // 40: chalk.container.v1.StopContainerResponse
+	(*GetContainerRequest)(nil),                // 41: chalk.container.v1.GetContainerRequest
+	(*GetContainerResponse)(nil),               // 42: chalk.container.v1.GetContainerResponse
+	(*ListContainersRequest)(nil),              // 43: chalk.container.v1.ListContainersRequest
+	(*ListContainersResponse)(nil),             // 44: chalk.container.v1.ListContainersResponse
+	(*ExecCommandRequest)(nil),                 // 45: chalk.container.v1.ExecCommandRequest
+	(*ExecCommandResponse)(nil),                // 46: chalk.container.v1.ExecCommandResponse
+	(*SessionRequest)(nil),                     // 47: chalk.container.v1.SessionRequest
+	(*SessionResponse)(nil),                    // 48: chalk.container.v1.SessionResponse
+	(*SessionError)(nil),                       // 49: chalk.container.v1.SessionError
+	(*NewProcess)(nil),                         // 50: chalk.container.v1.NewProcess
+	(*PtyInfo)(nil),                            // 51: chalk.container.v1.PtyInfo
+	(*AttachSession)(nil),                      // 52: chalk.container.v1.AttachSession
+	(*SessionAttached)(nil),                    // 53: chalk.container.v1.SessionAttached
+	(*DetachSession)(nil),                      // 54: chalk.container.v1.DetachSession
+	(*SessionDetached)(nil),                    // 55: chalk.container.v1.SessionDetached
+	(*StdinData)(nil),                          // 56: chalk.container.v1.StdinData
+	(*StdinEof)(nil),                           // 57: chalk.container.v1.StdinEof
+	(*SessionSignal)(nil),                      // 58: chalk.container.v1.SessionSignal
+	(*OutputData)(nil),                         // 59: chalk.container.v1.OutputData
+	(*GetProcessStatus)(nil),                   // 60: chalk.container.v1.GetProcessStatus
+	(*ProcessStatus)(nil),                      // 61: chalk.container.v1.ProcessStatus
+	(*ProcessExited)(nil),                      // 62: chalk.container.v1.ProcessExited
+	(*ProcessFailed)(nil),                      // 63: chalk.container.v1.ProcessFailed
+	(*ProcessTimedOut)(nil),                    // 64: chalk.container.v1.ProcessTimedOut
+	(*SessionInfo)(nil),                        // 65: chalk.container.v1.SessionInfo
+	(*GetSessionRequest)(nil),                  // 66: chalk.container.v1.GetSessionRequest
+	(*GetSessionResponse)(nil),                 // 67: chalk.container.v1.GetSessionResponse
+	(*ListSessionsRequest)(nil),                // 68: chalk.container.v1.ListSessionsRequest
+	(*ListSessionsResponse)(nil),               // 69: chalk.container.v1.ListSessionsResponse
+	(*ContainerHostInfo)(nil),                  // 70: chalk.container.v1.ContainerHostInfo
+	(*UpdateContainerStatusRequest)(nil),       // 71: chalk.container.v1.UpdateContainerStatusRequest
+	(*UpdateContainerStatusResponse)(nil),      // 72: chalk.container.v1.UpdateContainerStatusResponse
+	(*BatchUpdateContainerStatusRequest)(nil),  // 73: chalk.container.v1.BatchUpdateContainerStatusRequest
+	(*BatchUpdateContainerStatusResponse)(nil), // 74: chalk.container.v1.BatchUpdateContainerStatusResponse
+	(*GKEPodSnapshot)(nil),                     // 75: chalk.container.v1.GKEPodSnapshot
+	(*ContainerSnapshotSpec)(nil),              // 76: chalk.container.v1.ContainerSnapshotSpec
+	(*ContainerSnapshot)(nil),                  // 77: chalk.container.v1.ContainerSnapshot
+	(*SnapshotContainerRequest)(nil),           // 78: chalk.container.v1.SnapshotContainerRequest
+	(*SnapshotContainerResponse)(nil),          // 79: chalk.container.v1.SnapshotContainerResponse
+	(*GetContainerSnapshotRequest)(nil),        // 80: chalk.container.v1.GetContainerSnapshotRequest
+	(*GetContainerSnapshotResponse)(nil),       // 81: chalk.container.v1.GetContainerSnapshotResponse
+	(*ListContainerSnapshotsRequest)(nil),      // 82: chalk.container.v1.ListContainerSnapshotsRequest
+	(*ListContainerSnapshotsResponse)(nil),     // 83: chalk.container.v1.ListContainerSnapshotsResponse
+	(*ContainerTTYInput)(nil),                  // 84: chalk.container.v1.ContainerTTYInput
+	(*ContainerTerminalSize)(nil),              // 85: chalk.container.v1.ContainerTerminalSize
+	(*CreateContainerDebugTTYRequest)(nil),     // 86: chalk.container.v1.CreateContainerDebugTTYRequest
+	(*ContainerDebugTTYInitRequest)(nil),       // 87: chalk.container.v1.ContainerDebugTTYInitRequest
+	(*CreateContainerDebugTTYResponse)(nil),    // 88: chalk.container.v1.CreateContainerDebugTTYResponse
+	(*WorkloadPrincipalIdentity)(nil),          // 89: chalk.container.v1.WorkloadPrincipalIdentity
+	(*SandboxGroupLimits)(nil),                 // 90: chalk.container.v1.SandboxGroupLimits
+	(*OIDCAudiencePolicy)(nil),                 // 91: chalk.container.v1.OIDCAudiencePolicy
+	(*OIDCAudienceSet)(nil),                    // 92: chalk.container.v1.OIDCAudienceSet
+	(*ChalkWorkloadIdentity)(nil),              // 93: chalk.container.v1.ChalkWorkloadIdentity
+	(*OIDCTokenFile)(nil),                      // 94: chalk.container.v1.OIDCTokenFile
+	(*HostPlacementOptions)(nil),               // 95: chalk.container.v1.HostPlacementOptions
+	nil,                                        // 96: chalk.container.v1.SecretRef.AliasesEntry
+	nil,                                        // 97: chalk.container.v1.ChalkContainerSpec.TagsEntry
+	nil,                                        // 98: chalk.container.v1.ChalkContainerSpec.EnvVarsEntry
+	nil,                                        // 99: chalk.container.v1.ChalkContainerSpec.ManagedSshEntry
+	nil,                                        // 100: chalk.container.v1.NetworkPolicy.AllowedHostsEntry
+	nil,                                        // 101: chalk.container.v1.NetworkTransformer.HeadersEntry
+	nil,                                        // 102: chalk.container.v1.NetworkTransformer.HeadersSecretsEntry
+	nil,                                        // 103: chalk.container.v1.NewProcess.EnvEntry
+	nil,                                        // 104: chalk.container.v1.ChalkWorkloadIdentity.UserProvidedClaimsEntry
+	(*durationpb.Duration)(nil),                // 105: google.protobuf.Duration
+	(*SnapshotCompatibilityRequirements)(nil),  // 106: chalk.container.v1.SnapshotCompatibilityRequirements
+	(*timestamppb.Timestamp)(nil),              // 107: google.protobuf.Timestamp
+	(v1.Permission)(0),                         // 108: chalk.auth.v1.Permission
+	(*v1.FeaturePermissions)(nil),              // 109: chalk.auth.v1.FeaturePermissions
+	(*v1.CustomClaim)(nil),                     // 110: chalk.auth.v1.CustomClaim
+	(*emptypb.Empty)(nil),                      // 111: google.protobuf.Empty
 }
 var file_chalk_container_v1_service_proto_depIdxs = []int32{
-	94,  // 0: chalk.container.v1.SecretRef.aliases:type_name -> chalk.container.v1.SecretRef.AliasesEntry
-	95,  // 1: chalk.container.v1.ChalkContainerSpec.tags:type_name -> chalk.container.v1.ChalkContainerSpec.TagsEntry
-	103, // 2: chalk.container.v1.ChalkContainerSpec.lifetime:type_name -> google.protobuf.Duration
-	10,  // 3: chalk.container.v1.ChalkContainerSpec.resources:type_name -> chalk.container.v1.ResourceLimits
-	96,  // 4: chalk.container.v1.ChalkContainerSpec.env_vars:type_name -> chalk.container.v1.ChalkContainerSpec.EnvVarsEntry
-	11,  // 5: chalk.container.v1.ChalkContainerSpec.volumes:type_name -> chalk.container.v1.VolumeMount
-	12,  // 6: chalk.container.v1.ChalkContainerSpec.secret_refs:type_name -> chalk.container.v1.SecretRef
-	22,  // 7: chalk.container.v1.ChalkContainerSpec.security_policy:type_name -> chalk.container.v1.ContainerSecurityPolicy
-	23,  // 8: chalk.container.v1.ChalkContainerSpec.network_policy:type_name -> chalk.container.v1.NetworkPolicy
-	3,   // 9: chalk.container.v1.ChalkContainerSpec.compute_class:type_name -> chalk.container.v1.ComputeClass
-	17,  // 10: chalk.container.v1.ChalkContainerSpec.startup_probe:type_name -> chalk.container.v1.StartupProbe
-	20,  // 11: chalk.container.v1.ChalkContainerSpec.readiness_probe:type_name -> chalk.container.v1.ReadinessProbe
-	4,   // 12: chalk.container.v1.ChalkContainerSpec.restart_policy:type_name -> chalk.container.v1.RestartPolicy
-	91,  // 13: chalk.container.v1.ChalkContainerSpec.chalk_workload_identity:type_name -> chalk.container.v1.ChalkWorkloadIdentity
-	97,  // 14: chalk.container.v1.ChalkContainerSpec.managed_ssh:type_name -> chalk.container.v1.ChalkContainerSpec.ManagedSshEntry
-	104, // 15: chalk.container.v1.ChalkContainerSpec.snapshot_requirements:type_name -> chalk.container.v1.SnapshotCompatibilityRequirements
-	93,  // 16: chalk.container.v1.ChalkContainerSpec.host_placement:type_name -> chalk.container.v1.HostPlacementOptions
-	16,  // 17: chalk.container.v1.ChalkContainerSpec.execution_target:type_name -> chalk.container.v1.ExecutionTarget
-	15,  // 18: chalk.container.v1.ChalkContainerSpec.resource_detection:type_name -> chalk.container.v1.ResourceDetectionConfig
+	96,  // 0: chalk.container.v1.SecretRef.aliases:type_name -> chalk.container.v1.SecretRef.AliasesEntry
+	97,  // 1: chalk.container.v1.ChalkContainerSpec.tags:type_name -> chalk.container.v1.ChalkContainerSpec.TagsEntry
+	105, // 2: chalk.container.v1.ChalkContainerSpec.lifetime:type_name -> google.protobuf.Duration
+	12,  // 3: chalk.container.v1.ChalkContainerSpec.resources:type_name -> chalk.container.v1.ResourceLimits
+	98,  // 4: chalk.container.v1.ChalkContainerSpec.env_vars:type_name -> chalk.container.v1.ChalkContainerSpec.EnvVarsEntry
+	13,  // 5: chalk.container.v1.ChalkContainerSpec.volumes:type_name -> chalk.container.v1.VolumeMount
+	14,  // 6: chalk.container.v1.ChalkContainerSpec.secret_refs:type_name -> chalk.container.v1.SecretRef
+	24,  // 7: chalk.container.v1.ChalkContainerSpec.security_policy:type_name -> chalk.container.v1.ContainerSecurityPolicy
+	25,  // 8: chalk.container.v1.ChalkContainerSpec.network_policy:type_name -> chalk.container.v1.NetworkPolicy
+	4,   // 9: chalk.container.v1.ChalkContainerSpec.compute_class:type_name -> chalk.container.v1.ComputeClass
+	19,  // 10: chalk.container.v1.ChalkContainerSpec.startup_probe:type_name -> chalk.container.v1.StartupProbe
+	22,  // 11: chalk.container.v1.ChalkContainerSpec.readiness_probe:type_name -> chalk.container.v1.ReadinessProbe
+	5,   // 12: chalk.container.v1.ChalkContainerSpec.restart_policy:type_name -> chalk.container.v1.RestartPolicy
+	93,  // 13: chalk.container.v1.ChalkContainerSpec.chalk_workload_identity:type_name -> chalk.container.v1.ChalkWorkloadIdentity
+	99,  // 14: chalk.container.v1.ChalkContainerSpec.managed_ssh:type_name -> chalk.container.v1.ChalkContainerSpec.ManagedSshEntry
+	106, // 15: chalk.container.v1.ChalkContainerSpec.snapshot_requirements:type_name -> chalk.container.v1.SnapshotCompatibilityRequirements
+	95,  // 16: chalk.container.v1.ChalkContainerSpec.host_placement:type_name -> chalk.container.v1.HostPlacementOptions
+	18,  // 17: chalk.container.v1.ChalkContainerSpec.execution_target:type_name -> chalk.container.v1.ExecutionTarget
+	17,  // 18: chalk.container.v1.ChalkContainerSpec.resource_detection:type_name -> chalk.container.v1.ResourceDetectionConfig
 	0,   // 19: chalk.container.v1.ChalkContainerSpec.runtime:type_name -> chalk.container.v1.Runtime
-	88,  // 20: chalk.container.v1.ChalkContainerSpec.group_limits:type_name -> chalk.container.v1.SandboxGroupLimits
-	2,   // 21: chalk.container.v1.ResourceDetectionConfig.detectors:type_name -> chalk.container.v1.ResourceDetector
-	1,   // 22: chalk.container.v1.ExecutionTarget.backend:type_name -> chalk.container.v1.ExecutionBackend
-	18,  // 23: chalk.container.v1.StartupProbe.http:type_name -> chalk.container.v1.HttpProbe
-	19,  // 24: chalk.container.v1.StartupProbe.grpc:type_name -> chalk.container.v1.GrpcProbe
-	18,  // 25: chalk.container.v1.ReadinessProbe.http:type_name -> chalk.container.v1.HttpProbe
-	21,  // 26: chalk.container.v1.ReadinessProbe.grpc:type_name -> chalk.container.v1.GrpcHealthProbe
-	5,   // 27: chalk.container.v1.ContainerSecurityPolicy.kernel_policy:type_name -> chalk.container.v1.KernelPolicy
-	24,  // 28: chalk.container.v1.NetworkPolicy.allowed_routes:type_name -> chalk.container.v1.AllowedRoute
-	98,  // 29: chalk.container.v1.NetworkPolicy.allowed_hosts:type_name -> chalk.container.v1.NetworkPolicy.AllowedHostsEntry
-	25,  // 30: chalk.container.v1.AllowedRoute.port_ranges:type_name -> chalk.container.v1.PortRange
-	27,  // 31: chalk.container.v1.NetworkPolicyRuleList.rules:type_name -> chalk.container.v1.NetworkPolicyRule
-	28,  // 32: chalk.container.v1.NetworkPolicyRule.transform:type_name -> chalk.container.v1.NetworkTransformer
-	29,  // 33: chalk.container.v1.NetworkPolicyRule.match:type_name -> chalk.container.v1.NetworkPolicyMatch
-	99,  // 34: chalk.container.v1.NetworkTransformer.headers:type_name -> chalk.container.v1.NetworkTransformer.HeadersEntry
-	100, // 35: chalk.container.v1.NetworkTransformer.headers_secrets:type_name -> chalk.container.v1.NetworkTransformer.HeadersSecretsEntry
-	31,  // 36: chalk.container.v1.NetworkPolicyMatch.path:type_name -> chalk.container.v1.NetworkPolicyMatcher
-	30,  // 37: chalk.container.v1.NetworkPolicyMatch.query_string:type_name -> chalk.container.v1.NetworkPolicyKeyValueMatcher
-	30,  // 38: chalk.container.v1.NetworkPolicyMatch.headers:type_name -> chalk.container.v1.NetworkPolicyKeyValueMatcher
-	31,  // 39: chalk.container.v1.NetworkPolicyKeyValueMatcher.key:type_name -> chalk.container.v1.NetworkPolicyMatcher
-	31,  // 40: chalk.container.v1.NetworkPolicyKeyValueMatcher.value:type_name -> chalk.container.v1.NetworkPolicyMatcher
-	14,  // 41: chalk.container.v1.ContainerRequest.spec:type_name -> chalk.container.v1.ChalkContainerSpec
-	14,  // 42: chalk.container.v1.ContainerResponse.spec:type_name -> chalk.container.v1.ChalkContainerSpec
-	105, // 43: chalk.container.v1.ContainerResponse.created_at:type_name -> google.protobuf.Timestamp
-	105, // 44: chalk.container.v1.ContainerResponse.stopped_at:type_name -> google.protobuf.Timestamp
-	33,  // 45: chalk.container.v1.ContainerResponse.health_check:type_name -> chalk.container.v1.HealthCheck
-	6,   // 46: chalk.container.v1.ContainerResponse.status_reason:type_name -> chalk.container.v1.ContainerStatusReason
-	105, // 47: chalk.container.v1.ContainerResponse.started_at:type_name -> google.protobuf.Timestamp
-	32,  // 48: chalk.container.v1.RunContainerRequest.container:type_name -> chalk.container.v1.ContainerRequest
-	34,  // 49: chalk.container.v1.RunContainerResponse.container:type_name -> chalk.container.v1.ContainerResponse
-	34,  // 50: chalk.container.v1.StopContainerResponse.container:type_name -> chalk.container.v1.ContainerResponse
-	34,  // 51: chalk.container.v1.GetContainerResponse.container:type_name -> chalk.container.v1.ContainerResponse
-	34,  // 52: chalk.container.v1.ListContainersResponse.containers:type_name -> chalk.container.v1.ContainerResponse
-	103, // 53: chalk.container.v1.ExecCommandRequest.timeout:type_name -> google.protobuf.Duration
-	48,  // 54: chalk.container.v1.SessionRequest.new_process:type_name -> chalk.container.v1.NewProcess
-	50,  // 55: chalk.container.v1.SessionRequest.attach_session:type_name -> chalk.container.v1.AttachSession
-	52,  // 56: chalk.container.v1.SessionRequest.detach_session:type_name -> chalk.container.v1.DetachSession
-	54,  // 57: chalk.container.v1.SessionRequest.stdin_data:type_name -> chalk.container.v1.StdinData
-	55,  // 58: chalk.container.v1.SessionRequest.stdin_eof:type_name -> chalk.container.v1.StdinEof
-	56,  // 59: chalk.container.v1.SessionRequest.signal:type_name -> chalk.container.v1.SessionSignal
-	49,  // 60: chalk.container.v1.SessionRequest.pty_info:type_name -> chalk.container.v1.PtyInfo
-	58,  // 61: chalk.container.v1.SessionRequest.get_process_status:type_name -> chalk.container.v1.GetProcessStatus
-	47,  // 62: chalk.container.v1.SessionResponse.error:type_name -> chalk.container.v1.SessionError
-	51,  // 63: chalk.container.v1.SessionResponse.session_attached:type_name -> chalk.container.v1.SessionAttached
-	57,  // 64: chalk.container.v1.SessionResponse.output_data:type_name -> chalk.container.v1.OutputData
-	59,  // 65: chalk.container.v1.SessionResponse.process_status:type_name -> chalk.container.v1.ProcessStatus
-	60,  // 66: chalk.container.v1.SessionResponse.process_exited:type_name -> chalk.container.v1.ProcessExited
-	53,  // 67: chalk.container.v1.SessionResponse.session_detached:type_name -> chalk.container.v1.SessionDetached
-	61,  // 68: chalk.container.v1.SessionResponse.process_failed:type_name -> chalk.container.v1.ProcessFailed
-	62,  // 69: chalk.container.v1.SessionResponse.process_timed_out:type_name -> chalk.container.v1.ProcessTimedOut
-	101, // 70: chalk.container.v1.NewProcess.env:type_name -> chalk.container.v1.NewProcess.EnvEntry
-	49,  // 71: chalk.container.v1.NewProcess.pty_info:type_name -> chalk.container.v1.PtyInfo
-	49,  // 72: chalk.container.v1.AttachSession.pty_info:type_name -> chalk.container.v1.PtyInfo
-	9,   // 73: chalk.container.v1.OutputData.stream:type_name -> chalk.container.v1.OutputData.Stream
-	7,   // 74: chalk.container.v1.ProcessStatus.state:type_name -> chalk.container.v1.ProcessState
-	48,  // 75: chalk.container.v1.SessionInfo.new_process:type_name -> chalk.container.v1.NewProcess
-	59,  // 76: chalk.container.v1.SessionInfo.process_status:type_name -> chalk.container.v1.ProcessStatus
-	63,  // 77: chalk.container.v1.GetSessionResponse.session:type_name -> chalk.container.v1.SessionInfo
-	63,  // 78: chalk.container.v1.ListSessionsResponse.sessions:type_name -> chalk.container.v1.SessionInfo
-	68,  // 79: chalk.container.v1.UpdateContainerStatusRequest.host_info:type_name -> chalk.container.v1.ContainerHostInfo
-	105, // 80: chalk.container.v1.UpdateContainerStatusRequest.observed_at:type_name -> google.protobuf.Timestamp
-	105, // 81: chalk.container.v1.UpdateContainerStatusRequest.execution_started_at:type_name -> google.protobuf.Timestamp
-	105, // 82: chalk.container.v1.UpdateContainerStatusRequest.execution_stopped_at:type_name -> google.protobuf.Timestamp
-	6,   // 83: chalk.container.v1.UpdateContainerStatusRequest.status_reason:type_name -> chalk.container.v1.ContainerStatusReason
-	34,  // 84: chalk.container.v1.UpdateContainerStatusResponse.container:type_name -> chalk.container.v1.ContainerResponse
-	69,  // 85: chalk.container.v1.BatchUpdateContainerStatusRequest.updates:type_name -> chalk.container.v1.UpdateContainerStatusRequest
-	73,  // 86: chalk.container.v1.ContainerSnapshotSpec.gke_pod_snapshot:type_name -> chalk.container.v1.GKEPodSnapshot
-	14,  // 87: chalk.container.v1.ContainerSnapshot.container_spec:type_name -> chalk.container.v1.ChalkContainerSpec
-	74,  // 88: chalk.container.v1.ContainerSnapshot.snapshot_spec:type_name -> chalk.container.v1.ContainerSnapshotSpec
-	105, // 89: chalk.container.v1.ContainerSnapshot.created_at:type_name -> google.protobuf.Timestamp
-	105, // 90: chalk.container.v1.ContainerSnapshot.completed_at:type_name -> google.protobuf.Timestamp
-	75,  // 91: chalk.container.v1.SnapshotContainerResponse.snapshot:type_name -> chalk.container.v1.ContainerSnapshot
-	75,  // 92: chalk.container.v1.GetContainerSnapshotResponse.snapshot:type_name -> chalk.container.v1.ContainerSnapshot
-	75,  // 93: chalk.container.v1.ListContainerSnapshotsResponse.snapshots:type_name -> chalk.container.v1.ContainerSnapshot
-	83,  // 94: chalk.container.v1.ContainerTTYInput.resize:type_name -> chalk.container.v1.ContainerTerminalSize
-	85,  // 95: chalk.container.v1.CreateContainerDebugTTYRequest.init_request:type_name -> chalk.container.v1.ContainerDebugTTYInitRequest
-	82,  // 96: chalk.container.v1.CreateContainerDebugTTYRequest.input:type_name -> chalk.container.v1.ContainerTTYInput
-	106, // 97: chalk.container.v1.WorkloadPrincipalIdentity.permissions:type_name -> chalk.auth.v1.Permission
-	107, // 98: chalk.container.v1.WorkloadPrincipalIdentity.feature_permissions:type_name -> chalk.auth.v1.FeaturePermissions
-	108, // 99: chalk.container.v1.WorkloadPrincipalIdentity.customer_claims:type_name -> chalk.auth.v1.CustomClaim
-	10,  // 100: chalk.container.v1.SandboxGroupLimits.resources:type_name -> chalk.container.v1.ResourceLimits
-	105, // 101: chalk.container.v1.SandboxGroupLimits.expires_at:type_name -> google.protobuf.Timestamp
-	89,  // 102: chalk.container.v1.SandboxGroupLimits.oidc_audience_policy:type_name -> chalk.container.v1.OIDCAudiencePolicy
-	109, // 103: chalk.container.v1.OIDCAudiencePolicy.any:type_name -> google.protobuf.Empty
-	90,  // 104: chalk.container.v1.OIDCAudiencePolicy.only:type_name -> chalk.container.v1.OIDCAudienceSet
-	8,   // 105: chalk.container.v1.ChalkWorkloadIdentity.mode:type_name -> chalk.container.v1.IdentityMode
-	87,  // 106: chalk.container.v1.ChalkWorkloadIdentity.workload_principal:type_name -> chalk.container.v1.WorkloadPrincipalIdentity
-	92,  // 107: chalk.container.v1.ChalkWorkloadIdentity.oidc_token_files:type_name -> chalk.container.v1.OIDCTokenFile
-	89,  // 108: chalk.container.v1.ChalkWorkloadIdentity.oidc_audience_policy:type_name -> chalk.container.v1.OIDCAudiencePolicy
-	102, // 109: chalk.container.v1.ChalkWorkloadIdentity.user_provided_claims:type_name -> chalk.container.v1.ChalkWorkloadIdentity.UserProvidedClaimsEntry
-	13,  // 110: chalk.container.v1.ChalkContainerSpec.ManagedSshEntry.value:type_name -> chalk.container.v1.ManagedSshDestination
-	26,  // 111: chalk.container.v1.NetworkPolicy.AllowedHostsEntry.value:type_name -> chalk.container.v1.NetworkPolicyRuleList
-	35,  // 112: chalk.container.v1.ContainerService.RunContainer:input_type -> chalk.container.v1.RunContainerRequest
-	37,  // 113: chalk.container.v1.ContainerService.StopContainer:input_type -> chalk.container.v1.StopContainerRequest
-	39,  // 114: chalk.container.v1.ContainerService.GetContainer:input_type -> chalk.container.v1.GetContainerRequest
-	41,  // 115: chalk.container.v1.ContainerService.ListContainers:input_type -> chalk.container.v1.ListContainersRequest
-	43,  // 116: chalk.container.v1.ContainerService.ExecCommand:input_type -> chalk.container.v1.ExecCommandRequest
-	45,  // 117: chalk.container.v1.ContainerService.Session:input_type -> chalk.container.v1.SessionRequest
-	64,  // 118: chalk.container.v1.ContainerService.GetSession:input_type -> chalk.container.v1.GetSessionRequest
-	66,  // 119: chalk.container.v1.ContainerService.ListSessions:input_type -> chalk.container.v1.ListSessionsRequest
-	69,  // 120: chalk.container.v1.ContainerService.UpdateContainerStatus:input_type -> chalk.container.v1.UpdateContainerStatusRequest
-	71,  // 121: chalk.container.v1.ContainerService.BatchUpdateContainerStatus:input_type -> chalk.container.v1.BatchUpdateContainerStatusRequest
-	76,  // 122: chalk.container.v1.ContainerService.SnapshotContainer:input_type -> chalk.container.v1.SnapshotContainerRequest
-	78,  // 123: chalk.container.v1.ContainerService.GetContainerSnapshot:input_type -> chalk.container.v1.GetContainerSnapshotRequest
-	80,  // 124: chalk.container.v1.ContainerService.ListContainerSnapshots:input_type -> chalk.container.v1.ListContainerSnapshotsRequest
-	84,  // 125: chalk.container.v1.ContainerService.CreateContainerDebugTTY:input_type -> chalk.container.v1.CreateContainerDebugTTYRequest
-	36,  // 126: chalk.container.v1.ContainerService.RunContainer:output_type -> chalk.container.v1.RunContainerResponse
-	38,  // 127: chalk.container.v1.ContainerService.StopContainer:output_type -> chalk.container.v1.StopContainerResponse
-	40,  // 128: chalk.container.v1.ContainerService.GetContainer:output_type -> chalk.container.v1.GetContainerResponse
-	42,  // 129: chalk.container.v1.ContainerService.ListContainers:output_type -> chalk.container.v1.ListContainersResponse
-	44,  // 130: chalk.container.v1.ContainerService.ExecCommand:output_type -> chalk.container.v1.ExecCommandResponse
-	46,  // 131: chalk.container.v1.ContainerService.Session:output_type -> chalk.container.v1.SessionResponse
-	65,  // 132: chalk.container.v1.ContainerService.GetSession:output_type -> chalk.container.v1.GetSessionResponse
-	67,  // 133: chalk.container.v1.ContainerService.ListSessions:output_type -> chalk.container.v1.ListSessionsResponse
-	70,  // 134: chalk.container.v1.ContainerService.UpdateContainerStatus:output_type -> chalk.container.v1.UpdateContainerStatusResponse
-	72,  // 135: chalk.container.v1.ContainerService.BatchUpdateContainerStatus:output_type -> chalk.container.v1.BatchUpdateContainerStatusResponse
-	77,  // 136: chalk.container.v1.ContainerService.SnapshotContainer:output_type -> chalk.container.v1.SnapshotContainerResponse
-	79,  // 137: chalk.container.v1.ContainerService.GetContainerSnapshot:output_type -> chalk.container.v1.GetContainerSnapshotResponse
-	81,  // 138: chalk.container.v1.ContainerService.ListContainerSnapshots:output_type -> chalk.container.v1.ListContainerSnapshotsResponse
-	86,  // 139: chalk.container.v1.ContainerService.CreateContainerDebugTTY:output_type -> chalk.container.v1.CreateContainerDebugTTYResponse
-	126, // [126:140] is the sub-list for method output_type
-	112, // [112:126] is the sub-list for method input_type
-	112, // [112:112] is the sub-list for extension type_name
-	112, // [112:112] is the sub-list for extension extendee
-	0,   // [0:112] is the sub-list for field type_name
+	1,   // 20: chalk.container.v1.ChalkContainerSpec.host_os:type_name -> chalk.container.v1.HostOs
+	90,  // 21: chalk.container.v1.ChalkContainerSpec.group_limits:type_name -> chalk.container.v1.SandboxGroupLimits
+	3,   // 22: chalk.container.v1.ResourceDetectionConfig.detectors:type_name -> chalk.container.v1.ResourceDetector
+	2,   // 23: chalk.container.v1.ExecutionTarget.backend:type_name -> chalk.container.v1.ExecutionBackend
+	20,  // 24: chalk.container.v1.StartupProbe.http:type_name -> chalk.container.v1.HttpProbe
+	21,  // 25: chalk.container.v1.StartupProbe.grpc:type_name -> chalk.container.v1.GrpcProbe
+	20,  // 26: chalk.container.v1.ReadinessProbe.http:type_name -> chalk.container.v1.HttpProbe
+	23,  // 27: chalk.container.v1.ReadinessProbe.grpc:type_name -> chalk.container.v1.GrpcHealthProbe
+	6,   // 28: chalk.container.v1.ContainerSecurityPolicy.kernel_policy:type_name -> chalk.container.v1.KernelPolicy
+	26,  // 29: chalk.container.v1.NetworkPolicy.allowed_routes:type_name -> chalk.container.v1.AllowedRoute
+	100, // 30: chalk.container.v1.NetworkPolicy.allowed_hosts:type_name -> chalk.container.v1.NetworkPolicy.AllowedHostsEntry
+	27,  // 31: chalk.container.v1.AllowedRoute.port_ranges:type_name -> chalk.container.v1.PortRange
+	29,  // 32: chalk.container.v1.NetworkPolicyRuleList.rules:type_name -> chalk.container.v1.NetworkPolicyRule
+	30,  // 33: chalk.container.v1.NetworkPolicyRule.transform:type_name -> chalk.container.v1.NetworkTransformer
+	31,  // 34: chalk.container.v1.NetworkPolicyRule.match:type_name -> chalk.container.v1.NetworkPolicyMatch
+	101, // 35: chalk.container.v1.NetworkTransformer.headers:type_name -> chalk.container.v1.NetworkTransformer.HeadersEntry
+	102, // 36: chalk.container.v1.NetworkTransformer.headers_secrets:type_name -> chalk.container.v1.NetworkTransformer.HeadersSecretsEntry
+	33,  // 37: chalk.container.v1.NetworkPolicyMatch.path:type_name -> chalk.container.v1.NetworkPolicyMatcher
+	32,  // 38: chalk.container.v1.NetworkPolicyMatch.query_string:type_name -> chalk.container.v1.NetworkPolicyKeyValueMatcher
+	32,  // 39: chalk.container.v1.NetworkPolicyMatch.headers:type_name -> chalk.container.v1.NetworkPolicyKeyValueMatcher
+	33,  // 40: chalk.container.v1.NetworkPolicyKeyValueMatcher.key:type_name -> chalk.container.v1.NetworkPolicyMatcher
+	33,  // 41: chalk.container.v1.NetworkPolicyKeyValueMatcher.value:type_name -> chalk.container.v1.NetworkPolicyMatcher
+	16,  // 42: chalk.container.v1.ContainerRequest.spec:type_name -> chalk.container.v1.ChalkContainerSpec
+	16,  // 43: chalk.container.v1.ContainerResponse.spec:type_name -> chalk.container.v1.ChalkContainerSpec
+	107, // 44: chalk.container.v1.ContainerResponse.created_at:type_name -> google.protobuf.Timestamp
+	107, // 45: chalk.container.v1.ContainerResponse.stopped_at:type_name -> google.protobuf.Timestamp
+	35,  // 46: chalk.container.v1.ContainerResponse.health_check:type_name -> chalk.container.v1.HealthCheck
+	7,   // 47: chalk.container.v1.ContainerResponse.status_reason:type_name -> chalk.container.v1.ContainerStatusReason
+	107, // 48: chalk.container.v1.ContainerResponse.started_at:type_name -> google.protobuf.Timestamp
+	34,  // 49: chalk.container.v1.RunContainerRequest.container:type_name -> chalk.container.v1.ContainerRequest
+	36,  // 50: chalk.container.v1.RunContainerResponse.container:type_name -> chalk.container.v1.ContainerResponse
+	36,  // 51: chalk.container.v1.StopContainerResponse.container:type_name -> chalk.container.v1.ContainerResponse
+	36,  // 52: chalk.container.v1.GetContainerResponse.container:type_name -> chalk.container.v1.ContainerResponse
+	36,  // 53: chalk.container.v1.ListContainersResponse.containers:type_name -> chalk.container.v1.ContainerResponse
+	105, // 54: chalk.container.v1.ExecCommandRequest.timeout:type_name -> google.protobuf.Duration
+	50,  // 55: chalk.container.v1.SessionRequest.new_process:type_name -> chalk.container.v1.NewProcess
+	52,  // 56: chalk.container.v1.SessionRequest.attach_session:type_name -> chalk.container.v1.AttachSession
+	54,  // 57: chalk.container.v1.SessionRequest.detach_session:type_name -> chalk.container.v1.DetachSession
+	56,  // 58: chalk.container.v1.SessionRequest.stdin_data:type_name -> chalk.container.v1.StdinData
+	57,  // 59: chalk.container.v1.SessionRequest.stdin_eof:type_name -> chalk.container.v1.StdinEof
+	58,  // 60: chalk.container.v1.SessionRequest.signal:type_name -> chalk.container.v1.SessionSignal
+	51,  // 61: chalk.container.v1.SessionRequest.pty_info:type_name -> chalk.container.v1.PtyInfo
+	60,  // 62: chalk.container.v1.SessionRequest.get_process_status:type_name -> chalk.container.v1.GetProcessStatus
+	49,  // 63: chalk.container.v1.SessionResponse.error:type_name -> chalk.container.v1.SessionError
+	53,  // 64: chalk.container.v1.SessionResponse.session_attached:type_name -> chalk.container.v1.SessionAttached
+	59,  // 65: chalk.container.v1.SessionResponse.output_data:type_name -> chalk.container.v1.OutputData
+	61,  // 66: chalk.container.v1.SessionResponse.process_status:type_name -> chalk.container.v1.ProcessStatus
+	62,  // 67: chalk.container.v1.SessionResponse.process_exited:type_name -> chalk.container.v1.ProcessExited
+	55,  // 68: chalk.container.v1.SessionResponse.session_detached:type_name -> chalk.container.v1.SessionDetached
+	63,  // 69: chalk.container.v1.SessionResponse.process_failed:type_name -> chalk.container.v1.ProcessFailed
+	64,  // 70: chalk.container.v1.SessionResponse.process_timed_out:type_name -> chalk.container.v1.ProcessTimedOut
+	103, // 71: chalk.container.v1.NewProcess.env:type_name -> chalk.container.v1.NewProcess.EnvEntry
+	51,  // 72: chalk.container.v1.NewProcess.pty_info:type_name -> chalk.container.v1.PtyInfo
+	51,  // 73: chalk.container.v1.AttachSession.pty_info:type_name -> chalk.container.v1.PtyInfo
+	11,  // 74: chalk.container.v1.OutputData.stream:type_name -> chalk.container.v1.OutputData.Stream
+	8,   // 75: chalk.container.v1.ProcessStatus.state:type_name -> chalk.container.v1.ProcessState
+	50,  // 76: chalk.container.v1.SessionInfo.new_process:type_name -> chalk.container.v1.NewProcess
+	61,  // 77: chalk.container.v1.SessionInfo.process_status:type_name -> chalk.container.v1.ProcessStatus
+	65,  // 78: chalk.container.v1.GetSessionResponse.session:type_name -> chalk.container.v1.SessionInfo
+	65,  // 79: chalk.container.v1.ListSessionsResponse.sessions:type_name -> chalk.container.v1.SessionInfo
+	9,   // 80: chalk.container.v1.ContainerHostInfo.host_type:type_name -> chalk.container.v1.HostType
+	70,  // 81: chalk.container.v1.UpdateContainerStatusRequest.host_info:type_name -> chalk.container.v1.ContainerHostInfo
+	107, // 82: chalk.container.v1.UpdateContainerStatusRequest.observed_at:type_name -> google.protobuf.Timestamp
+	107, // 83: chalk.container.v1.UpdateContainerStatusRequest.execution_started_at:type_name -> google.protobuf.Timestamp
+	107, // 84: chalk.container.v1.UpdateContainerStatusRequest.execution_stopped_at:type_name -> google.protobuf.Timestamp
+	7,   // 85: chalk.container.v1.UpdateContainerStatusRequest.status_reason:type_name -> chalk.container.v1.ContainerStatusReason
+	36,  // 86: chalk.container.v1.UpdateContainerStatusResponse.container:type_name -> chalk.container.v1.ContainerResponse
+	71,  // 87: chalk.container.v1.BatchUpdateContainerStatusRequest.updates:type_name -> chalk.container.v1.UpdateContainerStatusRequest
+	75,  // 88: chalk.container.v1.ContainerSnapshotSpec.gke_pod_snapshot:type_name -> chalk.container.v1.GKEPodSnapshot
+	16,  // 89: chalk.container.v1.ContainerSnapshot.container_spec:type_name -> chalk.container.v1.ChalkContainerSpec
+	76,  // 90: chalk.container.v1.ContainerSnapshot.snapshot_spec:type_name -> chalk.container.v1.ContainerSnapshotSpec
+	107, // 91: chalk.container.v1.ContainerSnapshot.created_at:type_name -> google.protobuf.Timestamp
+	107, // 92: chalk.container.v1.ContainerSnapshot.completed_at:type_name -> google.protobuf.Timestamp
+	77,  // 93: chalk.container.v1.SnapshotContainerResponse.snapshot:type_name -> chalk.container.v1.ContainerSnapshot
+	77,  // 94: chalk.container.v1.GetContainerSnapshotResponse.snapshot:type_name -> chalk.container.v1.ContainerSnapshot
+	77,  // 95: chalk.container.v1.ListContainerSnapshotsResponse.snapshots:type_name -> chalk.container.v1.ContainerSnapshot
+	85,  // 96: chalk.container.v1.ContainerTTYInput.resize:type_name -> chalk.container.v1.ContainerTerminalSize
+	87,  // 97: chalk.container.v1.CreateContainerDebugTTYRequest.init_request:type_name -> chalk.container.v1.ContainerDebugTTYInitRequest
+	84,  // 98: chalk.container.v1.CreateContainerDebugTTYRequest.input:type_name -> chalk.container.v1.ContainerTTYInput
+	108, // 99: chalk.container.v1.WorkloadPrincipalIdentity.permissions:type_name -> chalk.auth.v1.Permission
+	109, // 100: chalk.container.v1.WorkloadPrincipalIdentity.feature_permissions:type_name -> chalk.auth.v1.FeaturePermissions
+	110, // 101: chalk.container.v1.WorkloadPrincipalIdentity.customer_claims:type_name -> chalk.auth.v1.CustomClaim
+	12,  // 102: chalk.container.v1.SandboxGroupLimits.resources:type_name -> chalk.container.v1.ResourceLimits
+	107, // 103: chalk.container.v1.SandboxGroupLimits.expires_at:type_name -> google.protobuf.Timestamp
+	91,  // 104: chalk.container.v1.SandboxGroupLimits.oidc_audience_policy:type_name -> chalk.container.v1.OIDCAudiencePolicy
+	111, // 105: chalk.container.v1.OIDCAudiencePolicy.any:type_name -> google.protobuf.Empty
+	92,  // 106: chalk.container.v1.OIDCAudiencePolicy.only:type_name -> chalk.container.v1.OIDCAudienceSet
+	10,  // 107: chalk.container.v1.ChalkWorkloadIdentity.mode:type_name -> chalk.container.v1.IdentityMode
+	89,  // 108: chalk.container.v1.ChalkWorkloadIdentity.workload_principal:type_name -> chalk.container.v1.WorkloadPrincipalIdentity
+	94,  // 109: chalk.container.v1.ChalkWorkloadIdentity.oidc_token_files:type_name -> chalk.container.v1.OIDCTokenFile
+	91,  // 110: chalk.container.v1.ChalkWorkloadIdentity.oidc_audience_policy:type_name -> chalk.container.v1.OIDCAudiencePolicy
+	104, // 111: chalk.container.v1.ChalkWorkloadIdentity.user_provided_claims:type_name -> chalk.container.v1.ChalkWorkloadIdentity.UserProvidedClaimsEntry
+	15,  // 112: chalk.container.v1.ChalkContainerSpec.ManagedSshEntry.value:type_name -> chalk.container.v1.ManagedSshDestination
+	28,  // 113: chalk.container.v1.NetworkPolicy.AllowedHostsEntry.value:type_name -> chalk.container.v1.NetworkPolicyRuleList
+	37,  // 114: chalk.container.v1.ContainerService.RunContainer:input_type -> chalk.container.v1.RunContainerRequest
+	39,  // 115: chalk.container.v1.ContainerService.StopContainer:input_type -> chalk.container.v1.StopContainerRequest
+	41,  // 116: chalk.container.v1.ContainerService.GetContainer:input_type -> chalk.container.v1.GetContainerRequest
+	43,  // 117: chalk.container.v1.ContainerService.ListContainers:input_type -> chalk.container.v1.ListContainersRequest
+	45,  // 118: chalk.container.v1.ContainerService.ExecCommand:input_type -> chalk.container.v1.ExecCommandRequest
+	47,  // 119: chalk.container.v1.ContainerService.Session:input_type -> chalk.container.v1.SessionRequest
+	66,  // 120: chalk.container.v1.ContainerService.GetSession:input_type -> chalk.container.v1.GetSessionRequest
+	68,  // 121: chalk.container.v1.ContainerService.ListSessions:input_type -> chalk.container.v1.ListSessionsRequest
+	71,  // 122: chalk.container.v1.ContainerService.UpdateContainerStatus:input_type -> chalk.container.v1.UpdateContainerStatusRequest
+	73,  // 123: chalk.container.v1.ContainerService.BatchUpdateContainerStatus:input_type -> chalk.container.v1.BatchUpdateContainerStatusRequest
+	78,  // 124: chalk.container.v1.ContainerService.SnapshotContainer:input_type -> chalk.container.v1.SnapshotContainerRequest
+	80,  // 125: chalk.container.v1.ContainerService.GetContainerSnapshot:input_type -> chalk.container.v1.GetContainerSnapshotRequest
+	82,  // 126: chalk.container.v1.ContainerService.ListContainerSnapshots:input_type -> chalk.container.v1.ListContainerSnapshotsRequest
+	86,  // 127: chalk.container.v1.ContainerService.CreateContainerDebugTTY:input_type -> chalk.container.v1.CreateContainerDebugTTYRequest
+	38,  // 128: chalk.container.v1.ContainerService.RunContainer:output_type -> chalk.container.v1.RunContainerResponse
+	40,  // 129: chalk.container.v1.ContainerService.StopContainer:output_type -> chalk.container.v1.StopContainerResponse
+	42,  // 130: chalk.container.v1.ContainerService.GetContainer:output_type -> chalk.container.v1.GetContainerResponse
+	44,  // 131: chalk.container.v1.ContainerService.ListContainers:output_type -> chalk.container.v1.ListContainersResponse
+	46,  // 132: chalk.container.v1.ContainerService.ExecCommand:output_type -> chalk.container.v1.ExecCommandResponse
+	48,  // 133: chalk.container.v1.ContainerService.Session:output_type -> chalk.container.v1.SessionResponse
+	67,  // 134: chalk.container.v1.ContainerService.GetSession:output_type -> chalk.container.v1.GetSessionResponse
+	69,  // 135: chalk.container.v1.ContainerService.ListSessions:output_type -> chalk.container.v1.ListSessionsResponse
+	72,  // 136: chalk.container.v1.ContainerService.UpdateContainerStatus:output_type -> chalk.container.v1.UpdateContainerStatusResponse
+	74,  // 137: chalk.container.v1.ContainerService.BatchUpdateContainerStatus:output_type -> chalk.container.v1.BatchUpdateContainerStatusResponse
+	79,  // 138: chalk.container.v1.ContainerService.SnapshotContainer:output_type -> chalk.container.v1.SnapshotContainerResponse
+	81,  // 139: chalk.container.v1.ContainerService.GetContainerSnapshot:output_type -> chalk.container.v1.GetContainerSnapshotResponse
+	83,  // 140: chalk.container.v1.ContainerService.ListContainerSnapshots:output_type -> chalk.container.v1.ListContainerSnapshotsResponse
+	88,  // 141: chalk.container.v1.ContainerService.CreateContainerDebugTTY:output_type -> chalk.container.v1.CreateContainerDebugTTYResponse
+	128, // [128:142] is the sub-list for method output_type
+	114, // [114:128] is the sub-list for method input_type
+	114, // [114:114] is the sub-list for extension type_name
+	114, // [114:114] is the sub-list for extension extendee
+	0,   // [0:114] is the sub-list for field type_name
 }
 
 func init() { file_chalk_container_v1_service_proto_init() }
@@ -7213,7 +7414,7 @@ func file_chalk_container_v1_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_container_v1_service_proto_rawDesc), len(file_chalk_container_v1_service_proto_rawDesc)),
-			NumEnums:      10,
+			NumEnums:      12,
 			NumMessages:   93,
 			NumExtensions: 0,
 			NumServices:   1,

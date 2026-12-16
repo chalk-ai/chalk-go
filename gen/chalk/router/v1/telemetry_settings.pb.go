@@ -36,6 +36,7 @@ type TelemetryExporter struct {
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	ReadOnly      bool                   `protobuf:"varint,9,opt,name=read_only,json=readOnly,proto3" json:"read_only,omitempty"`
+	DeletedBy     *string                `protobuf:"bytes,10,opt,name=deleted_by,json=deletedBy,proto3,oneof" json:"deleted_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -131,6 +132,13 @@ func (x *TelemetryExporter) GetReadOnly() bool {
 		return x.ReadOnly
 	}
 	return false
+}
+
+func (x *TelemetryExporter) GetDeletedBy() string {
+	if x != nil && x.DeletedBy != nil {
+		return *x.DeletedBy
+	}
+	return ""
 }
 
 type ListTelemetryExportersRequest struct {
@@ -583,7 +591,7 @@ var File_chalk_router_v1_telemetry_settings_proto protoreflect.FileDescriptor
 
 const file_chalk_router_v1_telemetry_settings_proto_rawDesc = "" +
 	"\n" +
-	"(chalk/router/v1/telemetry_settings.proto\x12\x0fchalk.router.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd0\x02\n" +
+	"(chalk/router/v1/telemetry_settings.proto\x12\x0fchalk.router.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x83\x03\n" +
 	"\x11TelemetryExporter\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
@@ -596,7 +604,11 @@ const file_chalk_router_v1_telemetry_settings_proto_rawDesc = "" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1b\n" +
-	"\tread_only\x18\t \x01(\bR\breadOnly\"\x1f\n" +
+	"\tread_only\x18\t \x01(\bR\breadOnly\x12\"\n" +
+	"\n" +
+	"deleted_by\x18\n" +
+	" \x01(\tH\x00R\tdeletedBy\x88\x01\x01B\r\n" +
+	"\v_deleted_by\"\x1f\n" +
 	"\x1dListTelemetryExportersRequest\"b\n" +
 	"\x1eListTelemetryExportersResponse\x12@\n" +
 	"\texporters\x18\x01 \x03(\v2\".chalk.router.v1.TelemetryExporterR\texporters\"\xdc\x01\n" +
@@ -626,13 +638,12 @@ const file_chalk_router_v1_telemetry_settings_proto_rawDesc = "" +
 	"\alatency\x18\x03 \x01(\v2\x19.google.protobuf.DurationH\x01R\alatency\x88\x01\x01B\b\n" +
 	"\x06_errorB\n" +
 	"\n" +
-	"\b_latency2\xb3\x04\n" +
-	"\x18TelemetrySettingsService\x12\x85\x01\n" +
-	"\x16ListTelemetryExporters\x12..chalk.router.v1.ListTelemetryExportersRequest\x1a/.chalk.router.v1.ListTelemetryExportersResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12\x85\x01\n" +
-	"\x17UpsertTelemetryExporter\x12/.chalk.router.v1.UpsertTelemetryExporterRequest\x1a0.chalk.router.v1.UpsertTelemetryExporterResponse\"\a\x80}L\x92}\x01\x02\x12\x85\x01\n" +
-	"\x17DeleteTelemetryExporter\x12/.chalk.router.v1.DeleteTelemetryExporterRequest\x1a0.chalk.router.v1.DeleteTelemetryExporterResponse\"\a\x80}L\x92}\x01\x02\x12\x7f\n" +
-	"\x15TestTelemetryExporter\x12-.chalk.router.v1.TestTelemetryExporterRequest\x1a..chalk.router.v1.TestTelemetryExporterResponse\"\a\x80}L\x92}\x01\x02B\xc6\x01\n" +
+	"\b_latency2\xa3\x04\n" +
+	"\x18TelemetrySettingsService\x12\x81\x01\n" +
+	"\x16ListTelemetryExporters\x12..chalk.router.v1.ListTelemetryExportersRequest\x1a/.chalk.router.v1.ListTelemetryExportersResponse\"\x06\x80}K\x90\x02\x01\x12\x81\x01\n" +
+	"\x17UpsertTelemetryExporter\x12/.chalk.router.v1.UpsertTelemetryExporterRequest\x1a0.chalk.router.v1.UpsertTelemetryExporterResponse\"\x03\x80}L\x12\x81\x01\n" +
+	"\x17DeleteTelemetryExporter\x12/.chalk.router.v1.DeleteTelemetryExporterRequest\x1a0.chalk.router.v1.DeleteTelemetryExporterResponse\"\x03\x80}L\x12{\n" +
+	"\x15TestTelemetryExporter\x12-.chalk.router.v1.TestTelemetryExporterRequest\x1a..chalk.router.v1.TestTelemetryExporterResponse\"\x03\x80}LB\xc6\x01\n" +
 	"\x13com.chalk.router.v1B\x16TelemetrySettingsProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/router/v1;routerv1\xa2\x02\x03CRX\xaa\x02\x0fChalk.Router.V1\xca\x02\x0fChalk\\Router\\V1\xe2\x02\x1bChalk\\Router\\V1\\GPBMetadata\xea\x02\x11Chalk::Router::V1b\x06proto3"
 
 var (
@@ -690,6 +701,7 @@ func file_chalk_router_v1_telemetry_settings_proto_init() {
 	if File_chalk_router_v1_telemetry_settings_proto != nil {
 		return
 	}
+	file_chalk_router_v1_telemetry_settings_proto_msgTypes[0].OneofWrappers = []any{}
 	file_chalk_router_v1_telemetry_settings_proto_msgTypes[3].OneofWrappers = []any{}
 	file_chalk_router_v1_telemetry_settings_proto_msgTypes[9].OneofWrappers = []any{}
 	type x struct{}

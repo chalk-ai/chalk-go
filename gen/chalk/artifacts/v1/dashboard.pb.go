@@ -77,6 +77,58 @@ func (NotebookCellDisplayMode) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{0}
 }
 
+// Which widgets a filter widget narrows.
+type DashboardFilterScope int32
+
+const (
+	DashboardFilterScope_DASHBOARD_FILTER_SCOPE_UNSPECIFIED DashboardFilterScope = 0
+	// Every other widget on the dashboard; the default where a scope can be omitted.
+	DashboardFilterScope_DASHBOARD_FILTER_SCOPE_DASHBOARD DashboardFilterScope = 1
+	// The widgets between the filter's section title and the next one.
+	DashboardFilterScope_DASHBOARD_FILTER_SCOPE_SECTION DashboardFilterScope = 2
+)
+
+// Enum value maps for DashboardFilterScope.
+var (
+	DashboardFilterScope_name = map[int32]string{
+		0: "DASHBOARD_FILTER_SCOPE_UNSPECIFIED",
+		1: "DASHBOARD_FILTER_SCOPE_DASHBOARD",
+		2: "DASHBOARD_FILTER_SCOPE_SECTION",
+	}
+	DashboardFilterScope_value = map[string]int32{
+		"DASHBOARD_FILTER_SCOPE_UNSPECIFIED": 0,
+		"DASHBOARD_FILTER_SCOPE_DASHBOARD":   1,
+		"DASHBOARD_FILTER_SCOPE_SECTION":     2,
+	}
+)
+
+func (x DashboardFilterScope) Enum() *DashboardFilterScope {
+	p := new(DashboardFilterScope)
+	*p = x
+	return p
+}
+
+func (x DashboardFilterScope) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DashboardFilterScope) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_artifacts_v1_dashboard_proto_enumTypes[1].Descriptor()
+}
+
+func (DashboardFilterScope) Type() protoreflect.EnumType {
+	return &file_chalk_artifacts_v1_dashboard_proto_enumTypes[1]
+}
+
+func (x DashboardFilterScope) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DashboardFilterScope.Descriptor instead.
+func (DashboardFilterScope) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{1}
+}
+
 // Placement of a single widget on the dashboard's 12-column grid, in grid cells: x/y are the
 // top-left position (columns/rows) and w/h are the size (column/row span).
 type GridPosition struct {
@@ -163,6 +215,8 @@ type DashboardWidget struct {
 	//	*DashboardWidget_LatestDeployment
 	//	*DashboardWidget_IncidentWidget
 	//	*DashboardWidget_ConnectionHealth
+	//	*DashboardWidget_KubeState
+	//	*DashboardWidget_FilterWidget
 	Definition    isDashboardWidget_Definition `protobuf_oneof:"definition"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -291,6 +345,24 @@ func (x *DashboardWidget) GetConnectionHealth() *DashboardConnectionHealthWidget
 	return nil
 }
 
+func (x *DashboardWidget) GetKubeState() *DashboardKubeStateWidget {
+	if x != nil {
+		if x, ok := x.Definition.(*DashboardWidget_KubeState); ok {
+			return x.KubeState
+		}
+	}
+	return nil
+}
+
+func (x *DashboardWidget) GetFilterWidget() *DashboardFilterWidget {
+	if x != nil {
+		if x, ok := x.Definition.(*DashboardWidget_FilterWidget); ok {
+			return x.FilterWidget
+		}
+	}
+	return nil
+}
+
 type isDashboardWidget_Definition interface {
 	isDashboardWidget_Definition()
 }
@@ -327,6 +399,14 @@ type DashboardWidget_ConnectionHealth struct {
 	ConnectionHealth *DashboardConnectionHealthWidget `protobuf:"bytes,10,opt,name=connection_health,json=connectionHealth,proto3,oneof"`
 }
 
+type DashboardWidget_KubeState struct {
+	KubeState *DashboardKubeStateWidget `protobuf:"bytes,11,opt,name=kube_state,json=kubeState,proto3,oneof"`
+}
+
+type DashboardWidget_FilterWidget struct {
+	FilterWidget *DashboardFilterWidget `protobuf:"bytes,12,opt,name=filter_widget,json=filterWidget,proto3,oneof"`
+}
+
 func (*DashboardWidget_DataWidget) isDashboardWidget_Definition() {}
 
 func (*DashboardWidget_Markdown) isDashboardWidget_Definition() {}
@@ -342,6 +422,10 @@ func (*DashboardWidget_LatestDeployment) isDashboardWidget_Definition() {}
 func (*DashboardWidget_IncidentWidget) isDashboardWidget_Definition() {}
 
 func (*DashboardWidget_ConnectionHealth) isDashboardWidget_Definition() {}
+
+func (*DashboardWidget_KubeState) isDashboardWidget_Definition() {}
+
+func (*DashboardWidget_FilterWidget) isDashboardWidget_Definition() {}
 
 // Per-placement rendering options for a notebook cell widget. The zero message means "show the
 // cell's output with default presentation"; every future field's default must preserve that so
@@ -648,6 +732,156 @@ func (*DashboardDataWidget_TreeMap) isDashboardDataWidget_Visualization() {}
 
 func (*DashboardDataWidget_Pie) isDashboardDataWidget_Visualization() {}
 
+// The cluster's current Kubernetes objects, read from its API. It has no history, so it renders
+// only as a list, a reduction, or shares, never as a timeseries.
+type DashboardKubeStateWidget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Kind  KubeObjectKind         `protobuf:"varint,2,opt,name=kind,proto3,enum=chalk.artifacts.v1.KubeObjectKind" json:"kind,omitempty"`
+	// The kube-objects search grammar; empty matches every object.
+	Query string `protobuf:"bytes,3,opt,name=query,proto3" json:"query,omitempty"`
+	// Unset lists the matching objects.
+	AggregateOptions *v1.AggregateOptions `protobuf:"bytes,4,opt,name=aggregate_options,json=aggregateOptions,proto3,oneof" json:"aggregate_options,omitempty"`
+	// Types that are valid to be assigned to Visualization:
+	//
+	//	*DashboardKubeStateWidget_Table
+	//	*DashboardKubeStateWidget_Statistic
+	//	*DashboardKubeStateWidget_TreeMap
+	//	*DashboardKubeStateWidget_Pie
+	Visualization isDashboardKubeStateWidget_Visualization `protobuf_oneof:"visualization"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DashboardKubeStateWidget) Reset() {
+	*x = DashboardKubeStateWidget{}
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DashboardKubeStateWidget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DashboardKubeStateWidget) ProtoMessage() {}
+
+func (x *DashboardKubeStateWidget) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DashboardKubeStateWidget.ProtoReflect.Descriptor instead.
+func (*DashboardKubeStateWidget) Descriptor() ([]byte, []int) {
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *DashboardKubeStateWidget) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DashboardKubeStateWidget) GetKind() KubeObjectKind {
+	if x != nil {
+		return x.Kind
+	}
+	return KubeObjectKind_KUBE_OBJECT_KIND_UNSPECIFIED
+}
+
+func (x *DashboardKubeStateWidget) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *DashboardKubeStateWidget) GetAggregateOptions() *v1.AggregateOptions {
+	if x != nil {
+		return x.AggregateOptions
+	}
+	return nil
+}
+
+func (x *DashboardKubeStateWidget) GetVisualization() isDashboardKubeStateWidget_Visualization {
+	if x != nil {
+		return x.Visualization
+	}
+	return nil
+}
+
+func (x *DashboardKubeStateWidget) GetTable() *DashboardTableViz {
+	if x != nil {
+		if x, ok := x.Visualization.(*DashboardKubeStateWidget_Table); ok {
+			return x.Table
+		}
+	}
+	return nil
+}
+
+func (x *DashboardKubeStateWidget) GetStatistic() *DashboardStatisticViz {
+	if x != nil {
+		if x, ok := x.Visualization.(*DashboardKubeStateWidget_Statistic); ok {
+			return x.Statistic
+		}
+	}
+	return nil
+}
+
+func (x *DashboardKubeStateWidget) GetTreeMap() *DashboardTreeMapViz {
+	if x != nil {
+		if x, ok := x.Visualization.(*DashboardKubeStateWidget_TreeMap); ok {
+			return x.TreeMap
+		}
+	}
+	return nil
+}
+
+func (x *DashboardKubeStateWidget) GetPie() *DashboardPieViz {
+	if x != nil {
+		if x, ok := x.Visualization.(*DashboardKubeStateWidget_Pie); ok {
+			return x.Pie
+		}
+	}
+	return nil
+}
+
+type isDashboardKubeStateWidget_Visualization interface {
+	isDashboardKubeStateWidget_Visualization()
+}
+
+type DashboardKubeStateWidget_Table struct {
+	Table *DashboardTableViz `protobuf:"bytes,5,opt,name=table,proto3,oneof"`
+}
+
+type DashboardKubeStateWidget_Statistic struct {
+	Statistic *DashboardStatisticViz `protobuf:"bytes,6,opt,name=statistic,proto3,oneof"`
+}
+
+type DashboardKubeStateWidget_TreeMap struct {
+	TreeMap *DashboardTreeMapViz `protobuf:"bytes,7,opt,name=tree_map,json=treeMap,proto3,oneof"`
+}
+
+type DashboardKubeStateWidget_Pie struct {
+	Pie *DashboardPieViz `protobuf:"bytes,8,opt,name=pie,proto3,oneof"`
+}
+
+func (*DashboardKubeStateWidget_Table) isDashboardKubeStateWidget_Visualization() {}
+
+func (*DashboardKubeStateWidget_Statistic) isDashboardKubeStateWidget_Visualization() {}
+
+func (*DashboardKubeStateWidget_TreeMap) isDashboardKubeStateWidget_Visualization() {}
+
+func (*DashboardKubeStateWidget_Pie) isDashboardKubeStateWidget_Visualization() {}
+
 type DashboardMonitorWidget struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	MonitorId     string                 `protobuf:"bytes,1,opt,name=monitor_id,json=monitorId,proto3" json:"monitor_id,omitempty"`
@@ -657,7 +891,7 @@ type DashboardMonitorWidget struct {
 
 func (x *DashboardMonitorWidget) Reset() {
 	*x = DashboardMonitorWidget{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[5]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -669,7 +903,7 @@ func (x *DashboardMonitorWidget) String() string {
 func (*DashboardMonitorWidget) ProtoMessage() {}
 
 func (x *DashboardMonitorWidget) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[5]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -682,7 +916,7 @@ func (x *DashboardMonitorWidget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardMonitorWidget.ProtoReflect.Descriptor instead.
 func (*DashboardMonitorWidget) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{5}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *DashboardMonitorWidget) GetMonitorId() string {
@@ -704,7 +938,7 @@ type DashboardConnectionHealthWidget struct {
 
 func (x *DashboardConnectionHealthWidget) Reset() {
 	*x = DashboardConnectionHealthWidget{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[6]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -716,7 +950,7 @@ func (x *DashboardConnectionHealthWidget) String() string {
 func (*DashboardConnectionHealthWidget) ProtoMessage() {}
 
 func (x *DashboardConnectionHealthWidget) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[6]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -729,7 +963,7 @@ func (x *DashboardConnectionHealthWidget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardConnectionHealthWidget.ProtoReflect.Descriptor instead.
 func (*DashboardConnectionHealthWidget) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{6}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DashboardConnectionHealthWidget) GetConnectionIds() []string {
@@ -749,7 +983,7 @@ type DashboardLatestDeploymentWidget struct {
 
 func (x *DashboardLatestDeploymentWidget) Reset() {
 	*x = DashboardLatestDeploymentWidget{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[7]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -761,7 +995,7 @@ func (x *DashboardLatestDeploymentWidget) String() string {
 func (*DashboardLatestDeploymentWidget) ProtoMessage() {}
 
 func (x *DashboardLatestDeploymentWidget) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[7]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -774,7 +1008,7 @@ func (x *DashboardLatestDeploymentWidget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardLatestDeploymentWidget.ProtoReflect.Descriptor instead.
 func (*DashboardLatestDeploymentWidget) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{7}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{8}
 }
 
 // A list of recent incidents, optionally narrowed by the same filters as ListIncidents.
@@ -788,7 +1022,7 @@ type DashboardIncidentWidget struct {
 
 func (x *DashboardIncidentWidget) Reset() {
 	*x = DashboardIncidentWidget{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[8]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -800,7 +1034,7 @@ func (x *DashboardIncidentWidget) String() string {
 func (*DashboardIncidentWidget) ProtoMessage() {}
 
 func (x *DashboardIncidentWidget) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[8]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -813,7 +1047,7 @@ func (x *DashboardIncidentWidget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardIncidentWidget.ProtoReflect.Descriptor instead.
 func (*DashboardIncidentWidget) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{8}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *DashboardIncidentWidget) GetFilters() *DashboardIncidentFilters {
@@ -842,7 +1076,7 @@ type DashboardIncidentFilters struct {
 
 func (x *DashboardIncidentFilters) Reset() {
 	*x = DashboardIncidentFilters{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[9]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -854,7 +1088,7 @@ func (x *DashboardIncidentFilters) String() string {
 func (*DashboardIncidentFilters) ProtoMessage() {}
 
 func (x *DashboardIncidentFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[9]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -867,7 +1101,7 @@ func (x *DashboardIncidentFilters) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardIncidentFilters.ProtoReflect.Descriptor instead.
 func (*DashboardIncidentFilters) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{9}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DashboardIncidentFilters) GetHasClosedFilter() bool {
@@ -918,7 +1152,7 @@ type DashboardMetricQuery struct {
 
 func (x *DashboardMetricQuery) Reset() {
 	*x = DashboardMetricQuery{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[10]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -930,7 +1164,7 @@ func (x *DashboardMetricQuery) String() string {
 func (*DashboardMetricQuery) ProtoMessage() {}
 
 func (x *DashboardMetricQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[10]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -943,7 +1177,7 @@ func (x *DashboardMetricQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardMetricQuery.ProtoReflect.Descriptor instead.
 func (*DashboardMetricQuery) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{10}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *DashboardMetricQuery) GetWindowPeriod() string {
@@ -989,7 +1223,7 @@ type DashboardSourceQuery struct {
 
 func (x *DashboardSourceQuery) Reset() {
 	*x = DashboardSourceQuery{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[11]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1001,7 +1235,7 @@ func (x *DashboardSourceQuery) String() string {
 func (*DashboardSourceQuery) ProtoMessage() {}
 
 func (x *DashboardSourceQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[11]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1014,7 +1248,7 @@ func (x *DashboardSourceQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardSourceQuery.ProtoReflect.Descriptor instead.
 func (*DashboardSourceQuery) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{11}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *DashboardSourceQuery) GetDataSource() string {
@@ -1058,7 +1292,7 @@ type DashboardTimeseriesViz struct {
 
 func (x *DashboardTimeseriesViz) Reset() {
 	*x = DashboardTimeseriesViz{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[12]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1070,7 +1304,7 @@ func (x *DashboardTimeseriesViz) String() string {
 func (*DashboardTimeseriesViz) ProtoMessage() {}
 
 func (x *DashboardTimeseriesViz) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[12]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1083,7 +1317,7 @@ func (x *DashboardTimeseriesViz) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardTimeseriesViz.ProtoReflect.Descriptor instead.
 func (*DashboardTimeseriesViz) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{12}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DashboardTimeseriesViz) GetPlotStyle() string {
@@ -1144,7 +1378,7 @@ type DashboardTableColumn struct {
 
 func (x *DashboardTableColumn) Reset() {
 	*x = DashboardTableColumn{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[13]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1156,7 +1390,7 @@ func (x *DashboardTableColumn) String() string {
 func (*DashboardTableColumn) ProtoMessage() {}
 
 func (x *DashboardTableColumn) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[13]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1169,7 +1403,7 @@ func (x *DashboardTableColumn) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardTableColumn.ProtoReflect.Descriptor instead.
 func (*DashboardTableColumn) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{13}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DashboardTableColumn) GetKey() string {
@@ -1206,7 +1440,7 @@ type DashboardTableViz struct {
 
 func (x *DashboardTableViz) Reset() {
 	*x = DashboardTableViz{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[14]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1218,7 +1452,7 @@ func (x *DashboardTableViz) String() string {
 func (*DashboardTableViz) ProtoMessage() {}
 
 func (x *DashboardTableViz) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[14]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1231,7 +1465,7 @@ func (x *DashboardTableViz) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardTableViz.ProtoReflect.Descriptor instead.
 func (*DashboardTableViz) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{14}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *DashboardTableViz) GetColumns() []*DashboardTableColumn {
@@ -1257,7 +1491,7 @@ type DashboardTreeMapViz struct {
 
 func (x *DashboardTreeMapViz) Reset() {
 	*x = DashboardTreeMapViz{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[15]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1269,7 +1503,7 @@ func (x *DashboardTreeMapViz) String() string {
 func (*DashboardTreeMapViz) ProtoMessage() {}
 
 func (x *DashboardTreeMapViz) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[15]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1282,7 +1516,7 @@ func (x *DashboardTreeMapViz) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardTreeMapViz.ProtoReflect.Descriptor instead.
 func (*DashboardTreeMapViz) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{15}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{16}
 }
 
 // The same shares as a donut, where a wedge's angle is its share.
@@ -1300,7 +1534,7 @@ type DashboardPieViz struct {
 
 func (x *DashboardPieViz) Reset() {
 	*x = DashboardPieViz{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[16]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1312,7 +1546,7 @@ func (x *DashboardPieViz) String() string {
 func (*DashboardPieViz) ProtoMessage() {}
 
 func (x *DashboardPieViz) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[16]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1325,7 +1559,7 @@ func (x *DashboardPieViz) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardPieViz.ProtoReflect.Descriptor instead.
 func (*DashboardPieViz) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{16}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *DashboardPieViz) GetHideLegend() bool {
@@ -1369,7 +1603,7 @@ type DashboardStatisticViz struct {
 
 func (x *DashboardStatisticViz) Reset() {
 	*x = DashboardStatisticViz{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[17]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1381,7 +1615,7 @@ func (x *DashboardStatisticViz) String() string {
 func (*DashboardStatisticViz) ProtoMessage() {}
 
 func (x *DashboardStatisticViz) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[17]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1394,7 +1628,7 @@ func (x *DashboardStatisticViz) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardStatisticViz.ProtoReflect.Descriptor instead.
 func (*DashboardStatisticViz) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{17}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DashboardStatisticViz) GetCompareToPrevious() bool {
@@ -1444,7 +1678,7 @@ type ValueColorRule struct {
 
 func (x *ValueColorRule) Reset() {
 	*x = ValueColorRule{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[18]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1456,7 +1690,7 @@ func (x *ValueColorRule) String() string {
 func (*ValueColorRule) ProtoMessage() {}
 
 func (x *ValueColorRule) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[18]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1469,7 +1703,7 @@ func (x *ValueColorRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValueColorRule.ProtoReflect.Descriptor instead.
 func (*ValueColorRule) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{18}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ValueColorRule) GetComparison() ThresholdKind {
@@ -1506,7 +1740,7 @@ type ValueColoring struct {
 
 func (x *ValueColoring) Reset() {
 	*x = ValueColoring{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[19]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1518,7 +1752,7 @@ func (x *ValueColoring) String() string {
 func (*ValueColoring) ProtoMessage() {}
 
 func (x *ValueColoring) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[19]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1531,7 +1765,7 @@ func (x *ValueColoring) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValueColoring.ProtoReflect.Descriptor instead.
 func (*ValueColoring) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{19}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ValueColoring) GetRules() []*ValueColorRule {
@@ -1558,7 +1792,7 @@ type DashboardMarkdownWidget struct {
 
 func (x *DashboardMarkdownWidget) Reset() {
 	*x = DashboardMarkdownWidget{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[20]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1570,7 +1804,7 @@ func (x *DashboardMarkdownWidget) String() string {
 func (*DashboardMarkdownWidget) ProtoMessage() {}
 
 func (x *DashboardMarkdownWidget) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[20]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1583,7 +1817,7 @@ func (x *DashboardMarkdownWidget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardMarkdownWidget.ProtoReflect.Descriptor instead.
 func (*DashboardMarkdownWidget) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{20}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *DashboardMarkdownWidget) GetContent() string {
@@ -1603,7 +1837,7 @@ type DashboardSectionTitleWidget struct {
 
 func (x *DashboardSectionTitleWidget) Reset() {
 	*x = DashboardSectionTitleWidget{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[21]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1615,7 +1849,7 @@ func (x *DashboardSectionTitleWidget) String() string {
 func (*DashboardSectionTitleWidget) ProtoMessage() {}
 
 func (x *DashboardSectionTitleWidget) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[21]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1628,12 +1862,320 @@ func (x *DashboardSectionTitleWidget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardSectionTitleWidget.ProtoReflect.Descriptor instead.
 func (*DashboardSectionTitleWidget) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{21}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *DashboardSectionTitleWidget) GetTitle() string {
 	if x != nil {
 		return x.Title
+	}
+	return ""
+}
+
+// Filters the widgets in its scope; a viewer's changes to its rows live in the URL, never here.
+type DashboardFilterWidget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Scope DashboardFilterScope   `protobuf:"varint,1,opt,name=scope,proto3,enum=chalk.artifacts.v1.DashboardFilterScope" json:"scope,omitempty"`
+	// One filter row each, at most one per target.
+	Targets       []*DashboardFilterTarget `protobuf:"bytes,2,rep,name=targets,proto3" json:"targets,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DashboardFilterWidget) Reset() {
+	*x = DashboardFilterWidget{}
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DashboardFilterWidget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DashboardFilterWidget) ProtoMessage() {}
+
+func (x *DashboardFilterWidget) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DashboardFilterWidget.ProtoReflect.Descriptor instead.
+func (*DashboardFilterWidget) Descriptor() ([]byte, []int) {
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *DashboardFilterWidget) GetScope() DashboardFilterScope {
+	if x != nil {
+		return x.Scope
+	}
+	return DashboardFilterScope_DASHBOARD_FILTER_SCOPE_UNSPECIFIED
+}
+
+func (x *DashboardFilterWidget) GetTargets() []*DashboardFilterTarget {
+	if x != nil {
+		return x.Targets
+	}
+	return nil
+}
+
+// One filter row: the widgets it applies to, each kind with its own default.
+type DashboardFilterTarget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Target:
+	//
+	//	*DashboardFilterTarget_Metrics
+	//	*DashboardFilterTarget_Source
+	//	*DashboardFilterTarget_KubeState
+	Target        isDashboardFilterTarget_Target `protobuf_oneof:"target"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DashboardFilterTarget) Reset() {
+	*x = DashboardFilterTarget{}
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DashboardFilterTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DashboardFilterTarget) ProtoMessage() {}
+
+func (x *DashboardFilterTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DashboardFilterTarget.ProtoReflect.Descriptor instead.
+func (*DashboardFilterTarget) Descriptor() ([]byte, []int) {
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *DashboardFilterTarget) GetTarget() isDashboardFilterTarget_Target {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *DashboardFilterTarget) GetMetrics() *DashboardFilterMetricsTarget {
+	if x != nil {
+		if x, ok := x.Target.(*DashboardFilterTarget_Metrics); ok {
+			return x.Metrics
+		}
+	}
+	return nil
+}
+
+func (x *DashboardFilterTarget) GetSource() *DashboardFilterSourceTarget {
+	if x != nil {
+		if x, ok := x.Target.(*DashboardFilterTarget_Source); ok {
+			return x.Source
+		}
+	}
+	return nil
+}
+
+func (x *DashboardFilterTarget) GetKubeState() *DashboardFilterKubeStateTarget {
+	if x != nil {
+		if x, ok := x.Target.(*DashboardFilterTarget_KubeState); ok {
+			return x.KubeState
+		}
+	}
+	return nil
+}
+
+type isDashboardFilterTarget_Target interface {
+	isDashboardFilterTarget_Target()
+}
+
+type DashboardFilterTarget_Metrics struct {
+	Metrics *DashboardFilterMetricsTarget `protobuf:"bytes,1,opt,name=metrics,proto3,oneof"`
+}
+
+type DashboardFilterTarget_Source struct {
+	Source *DashboardFilterSourceTarget `protobuf:"bytes,2,opt,name=source,proto3,oneof"`
+}
+
+type DashboardFilterTarget_KubeState struct {
+	KubeState *DashboardFilterKubeStateTarget `protobuf:"bytes,3,opt,name=kube_state,json=kubeState,proto3,oneof"`
+}
+
+func (*DashboardFilterTarget_Metrics) isDashboardFilterTarget_Target() {}
+
+func (*DashboardFilterTarget_Source) isDashboardFilterTarget_Target() {}
+
+func (*DashboardFilterTarget_KubeState) isDashboardFilterTarget_Target() {}
+
+// Kube state widgets over one kind of Kubernetes object.
+type DashboardFilterKubeStateTarget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Kind  KubeObjectKind         `protobuf:"varint,1,opt,name=kind,proto3,enum=chalk.artifacts.v1.KubeObjectKind" json:"kind,omitempty"`
+	// The row's kube-objects query until a viewer changes it.
+	DefaultQuery  string `protobuf:"bytes,2,opt,name=default_query,json=defaultQuery,proto3" json:"default_query,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DashboardFilterKubeStateTarget) Reset() {
+	*x = DashboardFilterKubeStateTarget{}
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DashboardFilterKubeStateTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DashboardFilterKubeStateTarget) ProtoMessage() {}
+
+func (x *DashboardFilterKubeStateTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DashboardFilterKubeStateTarget.ProtoReflect.Descriptor instead.
+func (*DashboardFilterKubeStateTarget) Descriptor() ([]byte, []int) {
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *DashboardFilterKubeStateTarget) GetKind() KubeObjectKind {
+	if x != nil {
+		return x.Kind
+	}
+	return KubeObjectKind_KUBE_OBJECT_KIND_UNSPECIFIED
+}
+
+func (x *DashboardFilterKubeStateTarget) GetDefaultQuery() string {
+	if x != nil {
+		return x.DefaultQuery
+	}
+	return ""
+}
+
+// Every metric chart series.
+type DashboardFilterMetricsTarget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The row's filters until a viewer changes them, ANDed.
+	DefaultFilters []*MetricFilter `protobuf:"bytes,1,rep,name=default_filters,json=defaultFilters,proto3" json:"default_filters,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *DashboardFilterMetricsTarget) Reset() {
+	*x = DashboardFilterMetricsTarget{}
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DashboardFilterMetricsTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DashboardFilterMetricsTarget) ProtoMessage() {}
+
+func (x *DashboardFilterMetricsTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DashboardFilterMetricsTarget.ProtoReflect.Descriptor instead.
+func (*DashboardFilterMetricsTarget) Descriptor() ([]byte, []int) {
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *DashboardFilterMetricsTarget) GetDefaultFilters() []*MetricFilter {
+	if x != nil {
+		return x.DefaultFilters
+	}
+	return nil
+}
+
+// Data widgets over one DashboardSourceQuery.data_source.
+type DashboardFilterSourceTarget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Such as "logs".
+	DataSource string `protobuf:"bytes,1,opt,name=data_source,json=dataSource,proto3" json:"data_source,omitempty"`
+	// The row's search query until a viewer changes it.
+	DefaultQuery  string `protobuf:"bytes,2,opt,name=default_query,json=defaultQuery,proto3" json:"default_query,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DashboardFilterSourceTarget) Reset() {
+	*x = DashboardFilterSourceTarget{}
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DashboardFilterSourceTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DashboardFilterSourceTarget) ProtoMessage() {}
+
+func (x *DashboardFilterSourceTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DashboardFilterSourceTarget.ProtoReflect.Descriptor instead.
+func (*DashboardFilterSourceTarget) Descriptor() ([]byte, []int) {
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *DashboardFilterSourceTarget) GetDataSource() string {
+	if x != nil {
+		return x.DataSource
+	}
+	return ""
+}
+
+func (x *DashboardFilterSourceTarget) GetDefaultQuery() string {
+	if x != nil {
+		return x.DefaultQuery
 	}
 	return ""
 }
@@ -1672,14 +2214,16 @@ type Dashboard struct {
 	// Written through Create/UpdateDashboardSharing, so `chalk apply` cannot widen access.
 	Visibility ContentVisibility `protobuf:"varint,14,opt,name=visibility,proto3,enum=chalk.artifacts.v1.ContentVisibility" json:"visibility,omitempty"`
 	// The requesting caller's resolved role, so a listing can gate actions without a second call.
-	ViewerRole    ContentRole `protobuf:"varint,15,opt,name=viewer_role,json=viewerRole,proto3,enum=chalk.artifacts.v1.ContentRole" json:"viewer_role,omitempty"`
+	ViewerRole ContentRole `protobuf:"varint,15,opt,name=viewer_role,json=viewerRole,proto3,enum=chalk.artifacts.v1.ContentRole" json:"viewer_role,omitempty"`
+	// Shipped with Chalk rather than stored; always read_only, and copied through ExportDashboard.
+	BuiltIn       bool `protobuf:"varint,16,opt,name=built_in,json=builtIn,proto3" json:"built_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Dashboard) Reset() {
 	*x = Dashboard{}
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[22]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1691,7 +2235,7 @@ func (x *Dashboard) String() string {
 func (*Dashboard) ProtoMessage() {}
 
 func (x *Dashboard) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[22]
+	mi := &file_chalk_artifacts_v1_dashboard_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1704,7 +2248,7 @@ func (x *Dashboard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Dashboard.ProtoReflect.Descriptor instead.
 func (*Dashboard) Descriptor() ([]byte, []int) {
-	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{22}
+	return file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *Dashboard) GetId() string {
@@ -1812,16 +2356,23 @@ func (x *Dashboard) GetViewerRole() ContentRole {
 	return ContentRole_CONTENT_ROLE_UNSPECIFIED
 }
 
+func (x *Dashboard) GetBuiltIn() bool {
+	if x != nil {
+		return x.BuiltIn
+	}
+	return false
+}
+
 var File_chalk_artifacts_v1_dashboard_proto protoreflect.FileDescriptor
 
 const file_chalk_artifacts_v1_dashboard_proto_rawDesc = "" +
 	"\n" +
-	"\"chalk/artifacts/v1/dashboard.proto\x12\x12chalk.artifacts.v1\x1a\x1echalk/artifacts/v1/chart.proto\x1a%chalk/artifacts/v1/contentgrant.proto\x1a#chalk/artifacts/v1/value_tone.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"F\n" +
+	"\"chalk/artifacts/v1/dashboard.proto\x12\x12chalk.artifacts.v1\x1a\x1echalk/artifacts/v1/chart.proto\x1a%chalk/artifacts/v1/contentgrant.proto\x1a$chalk/artifacts/v1/kube_object.proto\x1a#chalk/artifacts/v1/value_tone.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"F\n" +
 	"\fGridPosition\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x05R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x05R\x01y\x12\f\n" +
 	"\x01w\x18\x03 \x01(\x05R\x01w\x12\f\n" +
-	"\x01h\x18\x04 \x01(\x05R\x01h\"\xa9\x06\n" +
+	"\x01h\x18\x04 \x01(\x05R\x01h\"\xca\a\n" +
 	"\x0fDashboardWidget\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12<\n" +
 	"\bposition\x18\x02 \x01(\v2 .chalk.artifacts.v1.GridPositionR\bposition\x12J\n" +
@@ -1834,7 +2385,10 @@ const file_chalk_artifacts_v1_dashboard_proto_rawDesc = "" +
 	"\x11latest_deployment\x18\b \x01(\v23.chalk.artifacts.v1.DashboardLatestDeploymentWidgetH\x00R\x10latestDeployment\x12V\n" +
 	"\x0fincident_widget\x18\t \x01(\v2+.chalk.artifacts.v1.DashboardIncidentWidgetH\x00R\x0eincidentWidget\x12b\n" +
 	"\x11connection_health\x18\n" +
-	" \x01(\v23.chalk.artifacts.v1.DashboardConnectionHealthWidgetH\x00R\x10connectionHealthB\f\n" +
+	" \x01(\v23.chalk.artifacts.v1.DashboardConnectionHealthWidgetH\x00R\x10connectionHealth\x12M\n" +
+	"\n" +
+	"kube_state\x18\v \x01(\v2,.chalk.artifacts.v1.DashboardKubeStateWidgetH\x00R\tkubeState\x12P\n" +
+	"\rfilter_widget\x18\f \x01(\v2).chalk.artifacts.v1.DashboardFilterWidgetH\x00R\ffilterWidgetB\f\n" +
 	"\n" +
 	"definition\"V\n" +
 	"\x13NotebookCellDisplay\x12?\n" +
@@ -1857,7 +2411,18 @@ const file_chalk_artifacts_v1_dashboard_proto_rawDesc = "" +
 	"\x03pie\x18\b \x01(\v2#.chalk.artifacts.v1.DashboardPieVizH\x01R\x03pieB\f\n" +
 	"\n" +
 	"data_queryB\x0f\n" +
-	"\rvisualization\"7\n" +
+	"\rvisualization\"\x8b\x04\n" +
+	"\x18DashboardKubeStateWidget\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x126\n" +
+	"\x04kind\x18\x02 \x01(\x0e2\".chalk.artifacts.v1.KubeObjectKindR\x04kind\x12\x14\n" +
+	"\x05query\x18\x03 \x01(\tR\x05query\x12]\n" +
+	"\x11aggregate_options\x18\x04 \x01(\v2+.chalk.searchaggregates.v1.AggregateOptionsH\x01R\x10aggregateOptions\x88\x01\x01\x12=\n" +
+	"\x05table\x18\x05 \x01(\v2%.chalk.artifacts.v1.DashboardTableVizH\x00R\x05table\x12I\n" +
+	"\tstatistic\x18\x06 \x01(\v2).chalk.artifacts.v1.DashboardStatisticVizH\x00R\tstatistic\x12D\n" +
+	"\btree_map\x18\a \x01(\v2'.chalk.artifacts.v1.DashboardTreeMapVizH\x00R\atreeMap\x127\n" +
+	"\x03pie\x18\b \x01(\v2#.chalk.artifacts.v1.DashboardPieVizH\x00R\x03pieB\x0f\n" +
+	"\rvisualizationB\x14\n" +
+	"\x12_aggregate_options\"7\n" +
 	"\x16DashboardMonitorWidget\x12\x1d\n" +
 	"\n" +
 	"monitor_id\x18\x01 \x01(\tR\tmonitorId\"H\n" +
@@ -1939,7 +2504,25 @@ const file_chalk_artifacts_v1_dashboard_proto_rawDesc = "" +
 	"\x17DashboardMarkdownWidget\x12\x18\n" +
 	"\acontent\x18\x01 \x01(\tR\acontent\"3\n" +
 	"\x1bDashboardSectionTitleWidget\x12\x14\n" +
-	"\x05title\x18\x01 \x01(\tR\x05title\"\x9c\x06\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\"\x9c\x01\n" +
+	"\x15DashboardFilterWidget\x12>\n" +
+	"\x05scope\x18\x01 \x01(\x0e2(.chalk.artifacts.v1.DashboardFilterScopeR\x05scope\x12C\n" +
+	"\atargets\x18\x02 \x03(\v2).chalk.artifacts.v1.DashboardFilterTargetR\atargets\"\x8f\x02\n" +
+	"\x15DashboardFilterTarget\x12L\n" +
+	"\ametrics\x18\x01 \x01(\v20.chalk.artifacts.v1.DashboardFilterMetricsTargetH\x00R\ametrics\x12I\n" +
+	"\x06source\x18\x02 \x01(\v2/.chalk.artifacts.v1.DashboardFilterSourceTargetH\x00R\x06source\x12S\n" +
+	"\n" +
+	"kube_state\x18\x03 \x01(\v22.chalk.artifacts.v1.DashboardFilterKubeStateTargetH\x00R\tkubeStateB\b\n" +
+	"\x06target\"}\n" +
+	"\x1eDashboardFilterKubeStateTarget\x126\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\".chalk.artifacts.v1.KubeObjectKindR\x04kind\x12#\n" +
+	"\rdefault_query\x18\x02 \x01(\tR\fdefaultQuery\"i\n" +
+	"\x1cDashboardFilterMetricsTarget\x12I\n" +
+	"\x0fdefault_filters\x18\x01 \x03(\v2 .chalk.artifacts.v1.MetricFilterR\x0edefaultFilters\"c\n" +
+	"\x1bDashboardFilterSourceTarget\x12\x1f\n" +
+	"\vdata_source\x18\x01 \x01(\tR\n" +
+	"dataSource\x12#\n" +
+	"\rdefault_query\x18\x02 \x01(\tR\fdefaultQuery\"\xbc\x06\n" +
 	"\tDashboard\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x03R\x02id\x12*\n" +
 	"\x0eenvironment_id\x18\x02 \x01(\tB\x03\xe0A\x03R\renvironmentId\x12\x12\n" +
@@ -1963,7 +2546,8 @@ const file_chalk_artifacts_v1_dashboard_proto_rawDesc = "" +
 	"visibility\x18\x0e \x01(\x0e2%.chalk.artifacts.v1.ContentVisibilityB\x03\xe0A\x03R\n" +
 	"visibility\x12E\n" +
 	"\vviewer_role\x18\x0f \x01(\x0e2\x1f.chalk.artifacts.v1.ContentRoleB\x03\xe0A\x03R\n" +
-	"viewerRoleB\x0e\n" +
+	"viewerRole\x12\x1e\n" +
+	"\bbuilt_in\x18\x10 \x01(\bB\x03\xe0A\x03R\abuiltInB\x0e\n" +
 	"\f_descriptionB\r\n" +
 	"\v_owner_typeB\v\n" +
 	"\t_owner_id*\xc5\x01\n" +
@@ -1971,7 +2555,11 @@ const file_chalk_artifacts_v1_dashboard_proto_rawDesc = "" +
 	"&NOTEBOOK_CELL_DISPLAY_MODE_UNSPECIFIED\x10\x00\x12%\n" +
 	"!NOTEBOOK_CELL_DISPLAY_MODE_OUTPUT\x10\x01\x12%\n" +
 	"!NOTEBOOK_CELL_DISPLAY_MODE_SOURCE\x10\x02\x120\n" +
-	",NOTEBOOK_CELL_DISPLAY_MODE_SOURCE_AND_OUTPUT\x10\x03B\xd3\x01\n" +
+	",NOTEBOOK_CELL_DISPLAY_MODE_SOURCE_AND_OUTPUT\x10\x03*\x88\x01\n" +
+	"\x14DashboardFilterScope\x12&\n" +
+	"\"DASHBOARD_FILTER_SCOPE_UNSPECIFIED\x10\x00\x12$\n" +
+	" DASHBOARD_FILTER_SCOPE_DASHBOARD\x10\x01\x12\"\n" +
+	"\x1eDASHBOARD_FILTER_SCOPE_SECTION\x10\x02B\xd3\x01\n" +
 	"\x16com.chalk.artifacts.v1B\x0eDashboardProtoP\x01Z?github.com/chalk-ai/chalk-go/gen/chalk/artifacts/v1;artifactsv1\xa2\x02\x03CAX\xaa\x02\x12Chalk.Artifacts.V1\xca\x02\x12Chalk\\Artifacts\\V1\xe2\x02\x1eChalk\\Artifacts\\V1\\GPBMetadata\xea\x02\x14Chalk::Artifacts::V1b\x06proto3"
 
 var (
@@ -1986,84 +2574,108 @@ func file_chalk_artifacts_v1_dashboard_proto_rawDescGZIP() []byte {
 	return file_chalk_artifacts_v1_dashboard_proto_rawDescData
 }
 
-var file_chalk_artifacts_v1_dashboard_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_chalk_artifacts_v1_dashboard_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_chalk_artifacts_v1_dashboard_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_chalk_artifacts_v1_dashboard_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_chalk_artifacts_v1_dashboard_proto_goTypes = []any{
 	(NotebookCellDisplayMode)(0),            // 0: chalk.artifacts.v1.NotebookCellDisplayMode
-	(*GridPosition)(nil),                    // 1: chalk.artifacts.v1.GridPosition
-	(*DashboardWidget)(nil),                 // 2: chalk.artifacts.v1.DashboardWidget
-	(*NotebookCellDisplay)(nil),             // 3: chalk.artifacts.v1.NotebookCellDisplay
-	(*DashboardNotebookCellWidget)(nil),     // 4: chalk.artifacts.v1.DashboardNotebookCellWidget
-	(*DashboardDataWidget)(nil),             // 5: chalk.artifacts.v1.DashboardDataWidget
-	(*DashboardMonitorWidget)(nil),          // 6: chalk.artifacts.v1.DashboardMonitorWidget
-	(*DashboardConnectionHealthWidget)(nil), // 7: chalk.artifacts.v1.DashboardConnectionHealthWidget
-	(*DashboardLatestDeploymentWidget)(nil), // 8: chalk.artifacts.v1.DashboardLatestDeploymentWidget
-	(*DashboardIncidentWidget)(nil),         // 9: chalk.artifacts.v1.DashboardIncidentWidget
-	(*DashboardIncidentFilters)(nil),        // 10: chalk.artifacts.v1.DashboardIncidentFilters
-	(*DashboardMetricQuery)(nil),            // 11: chalk.artifacts.v1.DashboardMetricQuery
-	(*DashboardSourceQuery)(nil),            // 12: chalk.artifacts.v1.DashboardSourceQuery
-	(*DashboardTimeseriesViz)(nil),          // 13: chalk.artifacts.v1.DashboardTimeseriesViz
-	(*DashboardTableColumn)(nil),            // 14: chalk.artifacts.v1.DashboardTableColumn
-	(*DashboardTableViz)(nil),               // 15: chalk.artifacts.v1.DashboardTableViz
-	(*DashboardTreeMapViz)(nil),             // 16: chalk.artifacts.v1.DashboardTreeMapViz
-	(*DashboardPieViz)(nil),                 // 17: chalk.artifacts.v1.DashboardPieViz
-	(*DashboardStatisticViz)(nil),           // 18: chalk.artifacts.v1.DashboardStatisticViz
-	(*ValueColorRule)(nil),                  // 19: chalk.artifacts.v1.ValueColorRule
-	(*ValueColoring)(nil),                   // 20: chalk.artifacts.v1.ValueColoring
-	(*DashboardMarkdownWidget)(nil),         // 21: chalk.artifacts.v1.DashboardMarkdownWidget
-	(*DashboardSectionTitleWidget)(nil),     // 22: chalk.artifacts.v1.DashboardSectionTitleWidget
-	(*Dashboard)(nil),                       // 23: chalk.artifacts.v1.Dashboard
-	(*MetricConfigSeries)(nil),              // 24: chalk.artifacts.v1.MetricConfigSeries
-	(*MetricFormula)(nil),                   // 25: chalk.artifacts.v1.MetricFormula
-	(*v1.AggregateOptions)(nil),             // 26: chalk.searchaggregates.v1.AggregateOptions
-	(*v1.RateOptions)(nil),                  // 27: chalk.searchaggregates.v1.RateOptions
-	(ThresholdKind)(0),                      // 28: chalk.artifacts.v1.ThresholdKind
-	(ValueTone)(0),                          // 29: chalk.artifacts.v1.ValueTone
-	(*timestamppb.Timestamp)(nil),           // 30: google.protobuf.Timestamp
-	(ContentVisibility)(0),                  // 31: chalk.artifacts.v1.ContentVisibility
-	(ContentRole)(0),                        // 32: chalk.artifacts.v1.ContentRole
+	(DashboardFilterScope)(0),               // 1: chalk.artifacts.v1.DashboardFilterScope
+	(*GridPosition)(nil),                    // 2: chalk.artifacts.v1.GridPosition
+	(*DashboardWidget)(nil),                 // 3: chalk.artifacts.v1.DashboardWidget
+	(*NotebookCellDisplay)(nil),             // 4: chalk.artifacts.v1.NotebookCellDisplay
+	(*DashboardNotebookCellWidget)(nil),     // 5: chalk.artifacts.v1.DashboardNotebookCellWidget
+	(*DashboardDataWidget)(nil),             // 6: chalk.artifacts.v1.DashboardDataWidget
+	(*DashboardKubeStateWidget)(nil),        // 7: chalk.artifacts.v1.DashboardKubeStateWidget
+	(*DashboardMonitorWidget)(nil),          // 8: chalk.artifacts.v1.DashboardMonitorWidget
+	(*DashboardConnectionHealthWidget)(nil), // 9: chalk.artifacts.v1.DashboardConnectionHealthWidget
+	(*DashboardLatestDeploymentWidget)(nil), // 10: chalk.artifacts.v1.DashboardLatestDeploymentWidget
+	(*DashboardIncidentWidget)(nil),         // 11: chalk.artifacts.v1.DashboardIncidentWidget
+	(*DashboardIncidentFilters)(nil),        // 12: chalk.artifacts.v1.DashboardIncidentFilters
+	(*DashboardMetricQuery)(nil),            // 13: chalk.artifacts.v1.DashboardMetricQuery
+	(*DashboardSourceQuery)(nil),            // 14: chalk.artifacts.v1.DashboardSourceQuery
+	(*DashboardTimeseriesViz)(nil),          // 15: chalk.artifacts.v1.DashboardTimeseriesViz
+	(*DashboardTableColumn)(nil),            // 16: chalk.artifacts.v1.DashboardTableColumn
+	(*DashboardTableViz)(nil),               // 17: chalk.artifacts.v1.DashboardTableViz
+	(*DashboardTreeMapViz)(nil),             // 18: chalk.artifacts.v1.DashboardTreeMapViz
+	(*DashboardPieViz)(nil),                 // 19: chalk.artifacts.v1.DashboardPieViz
+	(*DashboardStatisticViz)(nil),           // 20: chalk.artifacts.v1.DashboardStatisticViz
+	(*ValueColorRule)(nil),                  // 21: chalk.artifacts.v1.ValueColorRule
+	(*ValueColoring)(nil),                   // 22: chalk.artifacts.v1.ValueColoring
+	(*DashboardMarkdownWidget)(nil),         // 23: chalk.artifacts.v1.DashboardMarkdownWidget
+	(*DashboardSectionTitleWidget)(nil),     // 24: chalk.artifacts.v1.DashboardSectionTitleWidget
+	(*DashboardFilterWidget)(nil),           // 25: chalk.artifacts.v1.DashboardFilterWidget
+	(*DashboardFilterTarget)(nil),           // 26: chalk.artifacts.v1.DashboardFilterTarget
+	(*DashboardFilterKubeStateTarget)(nil),  // 27: chalk.artifacts.v1.DashboardFilterKubeStateTarget
+	(*DashboardFilterMetricsTarget)(nil),    // 28: chalk.artifacts.v1.DashboardFilterMetricsTarget
+	(*DashboardFilterSourceTarget)(nil),     // 29: chalk.artifacts.v1.DashboardFilterSourceTarget
+	(*Dashboard)(nil),                       // 30: chalk.artifacts.v1.Dashboard
+	(KubeObjectKind)(0),                     // 31: chalk.artifacts.v1.KubeObjectKind
+	(*v1.AggregateOptions)(nil),             // 32: chalk.searchaggregates.v1.AggregateOptions
+	(*MetricConfigSeries)(nil),              // 33: chalk.artifacts.v1.MetricConfigSeries
+	(*MetricFormula)(nil),                   // 34: chalk.artifacts.v1.MetricFormula
+	(*v1.RateOptions)(nil),                  // 35: chalk.searchaggregates.v1.RateOptions
+	(ThresholdKind)(0),                      // 36: chalk.artifacts.v1.ThresholdKind
+	(ValueTone)(0),                          // 37: chalk.artifacts.v1.ValueTone
+	(*MetricFilter)(nil),                    // 38: chalk.artifacts.v1.MetricFilter
+	(*timestamppb.Timestamp)(nil),           // 39: google.protobuf.Timestamp
+	(ContentVisibility)(0),                  // 40: chalk.artifacts.v1.ContentVisibility
+	(ContentRole)(0),                        // 41: chalk.artifacts.v1.ContentRole
 }
 var file_chalk_artifacts_v1_dashboard_proto_depIdxs = []int32{
-	1,  // 0: chalk.artifacts.v1.DashboardWidget.position:type_name -> chalk.artifacts.v1.GridPosition
-	5,  // 1: chalk.artifacts.v1.DashboardWidget.data_widget:type_name -> chalk.artifacts.v1.DashboardDataWidget
-	21, // 2: chalk.artifacts.v1.DashboardWidget.markdown:type_name -> chalk.artifacts.v1.DashboardMarkdownWidget
-	22, // 3: chalk.artifacts.v1.DashboardWidget.section_title:type_name -> chalk.artifacts.v1.DashboardSectionTitleWidget
-	4,  // 4: chalk.artifacts.v1.DashboardWidget.notebook_cell:type_name -> chalk.artifacts.v1.DashboardNotebookCellWidget
-	6,  // 5: chalk.artifacts.v1.DashboardWidget.monitor_widget:type_name -> chalk.artifacts.v1.DashboardMonitorWidget
-	8,  // 6: chalk.artifacts.v1.DashboardWidget.latest_deployment:type_name -> chalk.artifacts.v1.DashboardLatestDeploymentWidget
-	9,  // 7: chalk.artifacts.v1.DashboardWidget.incident_widget:type_name -> chalk.artifacts.v1.DashboardIncidentWidget
-	7,  // 8: chalk.artifacts.v1.DashboardWidget.connection_health:type_name -> chalk.artifacts.v1.DashboardConnectionHealthWidget
-	0,  // 9: chalk.artifacts.v1.NotebookCellDisplay.mode:type_name -> chalk.artifacts.v1.NotebookCellDisplayMode
-	3,  // 10: chalk.artifacts.v1.DashboardNotebookCellWidget.display:type_name -> chalk.artifacts.v1.NotebookCellDisplay
-	11, // 11: chalk.artifacts.v1.DashboardDataWidget.metric_query:type_name -> chalk.artifacts.v1.DashboardMetricQuery
-	12, // 12: chalk.artifacts.v1.DashboardDataWidget.source_query:type_name -> chalk.artifacts.v1.DashboardSourceQuery
-	13, // 13: chalk.artifacts.v1.DashboardDataWidget.timeseries:type_name -> chalk.artifacts.v1.DashboardTimeseriesViz
-	15, // 14: chalk.artifacts.v1.DashboardDataWidget.table:type_name -> chalk.artifacts.v1.DashboardTableViz
-	18, // 15: chalk.artifacts.v1.DashboardDataWidget.statistic:type_name -> chalk.artifacts.v1.DashboardStatisticViz
-	16, // 16: chalk.artifacts.v1.DashboardDataWidget.tree_map:type_name -> chalk.artifacts.v1.DashboardTreeMapViz
-	17, // 17: chalk.artifacts.v1.DashboardDataWidget.pie:type_name -> chalk.artifacts.v1.DashboardPieViz
-	10, // 18: chalk.artifacts.v1.DashboardIncidentWidget.filters:type_name -> chalk.artifacts.v1.DashboardIncidentFilters
-	24, // 19: chalk.artifacts.v1.DashboardMetricQuery.series:type_name -> chalk.artifacts.v1.MetricConfigSeries
-	25, // 20: chalk.artifacts.v1.DashboardMetricQuery.formulas:type_name -> chalk.artifacts.v1.MetricFormula
-	26, // 21: chalk.artifacts.v1.DashboardSourceQuery.aggregate_options:type_name -> chalk.searchaggregates.v1.AggregateOptions
-	14, // 22: chalk.artifacts.v1.DashboardTableViz.columns:type_name -> chalk.artifacts.v1.DashboardTableColumn
-	27, // 23: chalk.artifacts.v1.DashboardStatisticViz.rate_options:type_name -> chalk.searchaggregates.v1.RateOptions
-	20, // 24: chalk.artifacts.v1.DashboardStatisticViz.coloring:type_name -> chalk.artifacts.v1.ValueColoring
-	28, // 25: chalk.artifacts.v1.ValueColorRule.comparison:type_name -> chalk.artifacts.v1.ThresholdKind
-	29, // 26: chalk.artifacts.v1.ValueColorRule.tone:type_name -> chalk.artifacts.v1.ValueTone
-	19, // 27: chalk.artifacts.v1.ValueColoring.rules:type_name -> chalk.artifacts.v1.ValueColorRule
-	29, // 28: chalk.artifacts.v1.ValueColoring.default_tone:type_name -> chalk.artifacts.v1.ValueTone
-	2,  // 29: chalk.artifacts.v1.Dashboard.widgets:type_name -> chalk.artifacts.v1.DashboardWidget
-	30, // 30: chalk.artifacts.v1.Dashboard.created_at:type_name -> google.protobuf.Timestamp
-	30, // 31: chalk.artifacts.v1.Dashboard.updated_at:type_name -> google.protobuf.Timestamp
-	30, // 32: chalk.artifacts.v1.Dashboard.viewer_last_viewed_at:type_name -> google.protobuf.Timestamp
-	31, // 33: chalk.artifacts.v1.Dashboard.visibility:type_name -> chalk.artifacts.v1.ContentVisibility
-	32, // 34: chalk.artifacts.v1.Dashboard.viewer_role:type_name -> chalk.artifacts.v1.ContentRole
-	35, // [35:35] is the sub-list for method output_type
-	35, // [35:35] is the sub-list for method input_type
-	35, // [35:35] is the sub-list for extension type_name
-	35, // [35:35] is the sub-list for extension extendee
-	0,  // [0:35] is the sub-list for field type_name
+	2,  // 0: chalk.artifacts.v1.DashboardWidget.position:type_name -> chalk.artifacts.v1.GridPosition
+	6,  // 1: chalk.artifacts.v1.DashboardWidget.data_widget:type_name -> chalk.artifacts.v1.DashboardDataWidget
+	23, // 2: chalk.artifacts.v1.DashboardWidget.markdown:type_name -> chalk.artifacts.v1.DashboardMarkdownWidget
+	24, // 3: chalk.artifacts.v1.DashboardWidget.section_title:type_name -> chalk.artifacts.v1.DashboardSectionTitleWidget
+	5,  // 4: chalk.artifacts.v1.DashboardWidget.notebook_cell:type_name -> chalk.artifacts.v1.DashboardNotebookCellWidget
+	8,  // 5: chalk.artifacts.v1.DashboardWidget.monitor_widget:type_name -> chalk.artifacts.v1.DashboardMonitorWidget
+	10, // 6: chalk.artifacts.v1.DashboardWidget.latest_deployment:type_name -> chalk.artifacts.v1.DashboardLatestDeploymentWidget
+	11, // 7: chalk.artifacts.v1.DashboardWidget.incident_widget:type_name -> chalk.artifacts.v1.DashboardIncidentWidget
+	9,  // 8: chalk.artifacts.v1.DashboardWidget.connection_health:type_name -> chalk.artifacts.v1.DashboardConnectionHealthWidget
+	7,  // 9: chalk.artifacts.v1.DashboardWidget.kube_state:type_name -> chalk.artifacts.v1.DashboardKubeStateWidget
+	25, // 10: chalk.artifacts.v1.DashboardWidget.filter_widget:type_name -> chalk.artifacts.v1.DashboardFilterWidget
+	0,  // 11: chalk.artifacts.v1.NotebookCellDisplay.mode:type_name -> chalk.artifacts.v1.NotebookCellDisplayMode
+	4,  // 12: chalk.artifacts.v1.DashboardNotebookCellWidget.display:type_name -> chalk.artifacts.v1.NotebookCellDisplay
+	13, // 13: chalk.artifacts.v1.DashboardDataWidget.metric_query:type_name -> chalk.artifacts.v1.DashboardMetricQuery
+	14, // 14: chalk.artifacts.v1.DashboardDataWidget.source_query:type_name -> chalk.artifacts.v1.DashboardSourceQuery
+	15, // 15: chalk.artifacts.v1.DashboardDataWidget.timeseries:type_name -> chalk.artifacts.v1.DashboardTimeseriesViz
+	17, // 16: chalk.artifacts.v1.DashboardDataWidget.table:type_name -> chalk.artifacts.v1.DashboardTableViz
+	20, // 17: chalk.artifacts.v1.DashboardDataWidget.statistic:type_name -> chalk.artifacts.v1.DashboardStatisticViz
+	18, // 18: chalk.artifacts.v1.DashboardDataWidget.tree_map:type_name -> chalk.artifacts.v1.DashboardTreeMapViz
+	19, // 19: chalk.artifacts.v1.DashboardDataWidget.pie:type_name -> chalk.artifacts.v1.DashboardPieViz
+	31, // 20: chalk.artifacts.v1.DashboardKubeStateWidget.kind:type_name -> chalk.artifacts.v1.KubeObjectKind
+	32, // 21: chalk.artifacts.v1.DashboardKubeStateWidget.aggregate_options:type_name -> chalk.searchaggregates.v1.AggregateOptions
+	17, // 22: chalk.artifacts.v1.DashboardKubeStateWidget.table:type_name -> chalk.artifacts.v1.DashboardTableViz
+	20, // 23: chalk.artifacts.v1.DashboardKubeStateWidget.statistic:type_name -> chalk.artifacts.v1.DashboardStatisticViz
+	18, // 24: chalk.artifacts.v1.DashboardKubeStateWidget.tree_map:type_name -> chalk.artifacts.v1.DashboardTreeMapViz
+	19, // 25: chalk.artifacts.v1.DashboardKubeStateWidget.pie:type_name -> chalk.artifacts.v1.DashboardPieViz
+	12, // 26: chalk.artifacts.v1.DashboardIncidentWidget.filters:type_name -> chalk.artifacts.v1.DashboardIncidentFilters
+	33, // 27: chalk.artifacts.v1.DashboardMetricQuery.series:type_name -> chalk.artifacts.v1.MetricConfigSeries
+	34, // 28: chalk.artifacts.v1.DashboardMetricQuery.formulas:type_name -> chalk.artifacts.v1.MetricFormula
+	32, // 29: chalk.artifacts.v1.DashboardSourceQuery.aggregate_options:type_name -> chalk.searchaggregates.v1.AggregateOptions
+	16, // 30: chalk.artifacts.v1.DashboardTableViz.columns:type_name -> chalk.artifacts.v1.DashboardTableColumn
+	35, // 31: chalk.artifacts.v1.DashboardStatisticViz.rate_options:type_name -> chalk.searchaggregates.v1.RateOptions
+	22, // 32: chalk.artifacts.v1.DashboardStatisticViz.coloring:type_name -> chalk.artifacts.v1.ValueColoring
+	36, // 33: chalk.artifacts.v1.ValueColorRule.comparison:type_name -> chalk.artifacts.v1.ThresholdKind
+	37, // 34: chalk.artifacts.v1.ValueColorRule.tone:type_name -> chalk.artifacts.v1.ValueTone
+	21, // 35: chalk.artifacts.v1.ValueColoring.rules:type_name -> chalk.artifacts.v1.ValueColorRule
+	37, // 36: chalk.artifacts.v1.ValueColoring.default_tone:type_name -> chalk.artifacts.v1.ValueTone
+	1,  // 37: chalk.artifacts.v1.DashboardFilterWidget.scope:type_name -> chalk.artifacts.v1.DashboardFilterScope
+	26, // 38: chalk.artifacts.v1.DashboardFilterWidget.targets:type_name -> chalk.artifacts.v1.DashboardFilterTarget
+	28, // 39: chalk.artifacts.v1.DashboardFilterTarget.metrics:type_name -> chalk.artifacts.v1.DashboardFilterMetricsTarget
+	29, // 40: chalk.artifacts.v1.DashboardFilterTarget.source:type_name -> chalk.artifacts.v1.DashboardFilterSourceTarget
+	27, // 41: chalk.artifacts.v1.DashboardFilterTarget.kube_state:type_name -> chalk.artifacts.v1.DashboardFilterKubeStateTarget
+	31, // 42: chalk.artifacts.v1.DashboardFilterKubeStateTarget.kind:type_name -> chalk.artifacts.v1.KubeObjectKind
+	38, // 43: chalk.artifacts.v1.DashboardFilterMetricsTarget.default_filters:type_name -> chalk.artifacts.v1.MetricFilter
+	3,  // 44: chalk.artifacts.v1.Dashboard.widgets:type_name -> chalk.artifacts.v1.DashboardWidget
+	39, // 45: chalk.artifacts.v1.Dashboard.created_at:type_name -> google.protobuf.Timestamp
+	39, // 46: chalk.artifacts.v1.Dashboard.updated_at:type_name -> google.protobuf.Timestamp
+	39, // 47: chalk.artifacts.v1.Dashboard.viewer_last_viewed_at:type_name -> google.protobuf.Timestamp
+	40, // 48: chalk.artifacts.v1.Dashboard.visibility:type_name -> chalk.artifacts.v1.ContentVisibility
+	41, // 49: chalk.artifacts.v1.Dashboard.viewer_role:type_name -> chalk.artifacts.v1.ContentRole
+	50, // [50:50] is the sub-list for method output_type
+	50, // [50:50] is the sub-list for method input_type
+	50, // [50:50] is the sub-list for extension type_name
+	50, // [50:50] is the sub-list for extension extendee
+	0,  // [0:50] is the sub-list for field type_name
 }
 
 func init() { file_chalk_artifacts_v1_dashboard_proto_init() }
@@ -2073,6 +2685,7 @@ func file_chalk_artifacts_v1_dashboard_proto_init() {
 	}
 	file_chalk_artifacts_v1_chart_proto_init()
 	file_chalk_artifacts_v1_contentgrant_proto_init()
+	file_chalk_artifacts_v1_kube_object_proto_init()
 	file_chalk_artifacts_v1_value_tone_proto_init()
 	file_chalk_artifacts_v1_dashboard_proto_msgTypes[1].OneofWrappers = []any{
 		(*DashboardWidget_DataWidget)(nil),
@@ -2083,6 +2696,8 @@ func file_chalk_artifacts_v1_dashboard_proto_init() {
 		(*DashboardWidget_LatestDeployment)(nil),
 		(*DashboardWidget_IncidentWidget)(nil),
 		(*DashboardWidget_ConnectionHealth)(nil),
+		(*DashboardWidget_KubeState)(nil),
+		(*DashboardWidget_FilterWidget)(nil),
 	}
 	file_chalk_artifacts_v1_dashboard_proto_msgTypes[4].OneofWrappers = []any{
 		(*DashboardDataWidget_MetricQuery)(nil),
@@ -2093,20 +2708,31 @@ func file_chalk_artifacts_v1_dashboard_proto_init() {
 		(*DashboardDataWidget_TreeMap)(nil),
 		(*DashboardDataWidget_Pie)(nil),
 	}
-	file_chalk_artifacts_v1_dashboard_proto_msgTypes[9].OneofWrappers = []any{}
+	file_chalk_artifacts_v1_dashboard_proto_msgTypes[5].OneofWrappers = []any{
+		(*DashboardKubeStateWidget_Table)(nil),
+		(*DashboardKubeStateWidget_Statistic)(nil),
+		(*DashboardKubeStateWidget_TreeMap)(nil),
+		(*DashboardKubeStateWidget_Pie)(nil),
+	}
 	file_chalk_artifacts_v1_dashboard_proto_msgTypes[10].OneofWrappers = []any{}
 	file_chalk_artifacts_v1_dashboard_proto_msgTypes[11].OneofWrappers = []any{}
 	file_chalk_artifacts_v1_dashboard_proto_msgTypes[12].OneofWrappers = []any{}
 	file_chalk_artifacts_v1_dashboard_proto_msgTypes[13].OneofWrappers = []any{}
-	file_chalk_artifacts_v1_dashboard_proto_msgTypes[17].OneofWrappers = []any{}
-	file_chalk_artifacts_v1_dashboard_proto_msgTypes[22].OneofWrappers = []any{}
+	file_chalk_artifacts_v1_dashboard_proto_msgTypes[14].OneofWrappers = []any{}
+	file_chalk_artifacts_v1_dashboard_proto_msgTypes[18].OneofWrappers = []any{}
+	file_chalk_artifacts_v1_dashboard_proto_msgTypes[24].OneofWrappers = []any{
+		(*DashboardFilterTarget_Metrics)(nil),
+		(*DashboardFilterTarget_Source)(nil),
+		(*DashboardFilterTarget_KubeState)(nil),
+	}
+	file_chalk_artifacts_v1_dashboard_proto_msgTypes[28].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_artifacts_v1_dashboard_proto_rawDesc), len(file_chalk_artifacts_v1_dashboard_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   23,
+			NumEnums:      2,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

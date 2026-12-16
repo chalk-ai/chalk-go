@@ -1223,6 +1223,96 @@ func (*DeleteSandboxSnapshotResponse) Descriptor() ([]byte, []int) {
 	return file_chalk_sandbox_v2_snapshot_service_proto_rawDescGZIP(), []int{15}
 }
 
+// Internal request from the metadata API server after tombstoning a snapshot.
+type DeleteSandboxSnapshotBlobRequest struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	SnapshotId string                 `protobuf:"bytes,1,opt,name=snapshot_id,json=snapshotId,proto3" json:"snapshot_id,omitempty"`
+	// Exact storage URI recorded at capture time.
+	StorageUri    string `protobuf:"bytes,2,opt,name=storage_uri,json=storageUri,proto3" json:"storage_uri,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteSandboxSnapshotBlobRequest) Reset() {
+	*x = DeleteSandboxSnapshotBlobRequest{}
+	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteSandboxSnapshotBlobRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteSandboxSnapshotBlobRequest) ProtoMessage() {}
+
+func (x *DeleteSandboxSnapshotBlobRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteSandboxSnapshotBlobRequest.ProtoReflect.Descriptor instead.
+func (*DeleteSandboxSnapshotBlobRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_sandbox_v2_snapshot_service_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *DeleteSandboxSnapshotBlobRequest) GetSnapshotId() string {
+	if x != nil {
+		return x.SnapshotId
+	}
+	return ""
+}
+
+func (x *DeleteSandboxSnapshotBlobRequest) GetStorageUri() string {
+	if x != nil {
+		return x.StorageUri
+	}
+	return ""
+}
+
+type DeleteSandboxSnapshotBlobResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteSandboxSnapshotBlobResponse) Reset() {
+	*x = DeleteSandboxSnapshotBlobResponse{}
+	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteSandboxSnapshotBlobResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteSandboxSnapshotBlobResponse) ProtoMessage() {}
+
+func (x *DeleteSandboxSnapshotBlobResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteSandboxSnapshotBlobResponse.ProtoReflect.Descriptor instead.
+func (*DeleteSandboxSnapshotBlobResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_sandbox_v2_snapshot_service_proto_rawDescGZIP(), []int{17}
+}
+
 type GetSnapshotStoreCredentialsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -1231,7 +1321,7 @@ type GetSnapshotStoreCredentialsRequest struct {
 
 func (x *GetSnapshotStoreCredentialsRequest) Reset() {
 	*x = GetSnapshotStoreCredentialsRequest{}
-	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[16]
+	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1243,7 +1333,7 @@ func (x *GetSnapshotStoreCredentialsRequest) String() string {
 func (*GetSnapshotStoreCredentialsRequest) ProtoMessage() {}
 
 func (x *GetSnapshotStoreCredentialsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[16]
+	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1256,7 +1346,7 @@ func (x *GetSnapshotStoreCredentialsRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use GetSnapshotStoreCredentialsRequest.ProtoReflect.Descriptor instead.
 func (*GetSnapshotStoreCredentialsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v2_snapshot_service_proto_rawDescGZIP(), []int{16}
+	return file_chalk_sandbox_v2_snapshot_service_proto_rawDescGZIP(), []int{18}
 }
 
 // Mirrors chalk.volume.v2.GetVolumeCredentialsResponse.
@@ -1270,6 +1360,7 @@ type GetSnapshotStoreCredentialsResponse struct {
 	//
 	//	*GetSnapshotStoreCredentialsResponse_Aws
 	//	*GetSnapshotStoreCredentialsResponse_Gcp
+	//	*GetSnapshotStoreCredentialsResponse_Azure
 	Credentials   isGetSnapshotStoreCredentialsResponse_Credentials `protobuf_oneof:"credentials"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1277,7 +1368,7 @@ type GetSnapshotStoreCredentialsResponse struct {
 
 func (x *GetSnapshotStoreCredentialsResponse) Reset() {
 	*x = GetSnapshotStoreCredentialsResponse{}
-	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[17]
+	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1289,7 +1380,7 @@ func (x *GetSnapshotStoreCredentialsResponse) String() string {
 func (*GetSnapshotStoreCredentialsResponse) ProtoMessage() {}
 
 func (x *GetSnapshotStoreCredentialsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[17]
+	mi := &file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1302,7 +1393,7 @@ func (x *GetSnapshotStoreCredentialsResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use GetSnapshotStoreCredentialsResponse.ProtoReflect.Descriptor instead.
 func (*GetSnapshotStoreCredentialsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v2_snapshot_service_proto_rawDescGZIP(), []int{17}
+	return file_chalk_sandbox_v2_snapshot_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetSnapshotStoreCredentialsResponse) GetStorage() *v2.ObjectStoreConfig {
@@ -1351,6 +1442,15 @@ func (x *GetSnapshotStoreCredentialsResponse) GetGcp() *v2.GcpAccessToken {
 	return nil
 }
 
+func (x *GetSnapshotStoreCredentialsResponse) GetAzure() *v2.AzureSasCredentials {
+	if x != nil {
+		if x, ok := x.Credentials.(*GetSnapshotStoreCredentialsResponse_Azure); ok {
+			return x.Azure
+		}
+	}
+	return nil
+}
+
 type isGetSnapshotStoreCredentialsResponse_Credentials interface {
 	isGetSnapshotStoreCredentialsResponse_Credentials()
 }
@@ -1363,9 +1463,16 @@ type GetSnapshotStoreCredentialsResponse_Gcp struct {
 	Gcp *v2.GcpAccessToken `protobuf:"bytes,5,opt,name=gcp,proto3,oneof"`
 }
 
+type GetSnapshotStoreCredentialsResponse_Azure struct {
+	Azure *v2.AzureSasCredentials `protobuf:"bytes,6,opt,name=azure,proto3,oneof"`
+}
+
 func (*GetSnapshotStoreCredentialsResponse_Aws) isGetSnapshotStoreCredentialsResponse_Credentials() {}
 
 func (*GetSnapshotStoreCredentialsResponse_Gcp) isGetSnapshotStoreCredentialsResponse_Credentials() {}
+
+func (*GetSnapshotStoreCredentialsResponse_Azure) isGetSnapshotStoreCredentialsResponse_Credentials() {
+}
 
 var File_chalk_sandbox_v2_snapshot_service_proto protoreflect.FileDescriptor
 
@@ -1457,15 +1564,22 @@ const file_chalk_sandbox_v2_snapshot_service_proto_rawDesc = "" +
 	"\x1cDeleteSandboxSnapshotRequest\x12\x1f\n" +
 	"\vsnapshot_id\x18\x01 \x01(\tR\n" +
 	"snapshotId\"\x1f\n" +
-	"\x1dDeleteSandboxSnapshotResponse\"$\n" +
-	"\"GetSnapshotStoreCredentialsRequest\"\xc6\x02\n" +
+	"\x1dDeleteSandboxSnapshotResponse\"d\n" +
+	" DeleteSandboxSnapshotBlobRequest\x12\x1f\n" +
+	"\vsnapshot_id\x18\x01 \x01(\tR\n" +
+	"snapshotId\x12\x1f\n" +
+	"\vstorage_uri\x18\x02 \x01(\tR\n" +
+	"storageUri\"#\n" +
+	"!DeleteSandboxSnapshotBlobResponse\"$\n" +
+	"\"GetSnapshotStoreCredentialsRequest\"\x8a\x03\n" +
 	"#GetSnapshotStoreCredentialsResponse\x12<\n" +
 	"\astorage\x18\x01 \x01(\v2\".chalk.volume.v2.ObjectStoreConfigR\astorage\x12\x1a\n" +
 	"\bprefixes\x18\x02 \x03(\tR\bprefixes\x129\n" +
 	"\n" +
 	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12@\n" +
 	"\x03aws\x18\x04 \x01(\v2&.chalk.volume.v2.AwsSessionCredentialsB\x04ء'\x01H\x00R\x03aws\x129\n" +
-	"\x03gcp\x18\x05 \x01(\v2\x1f.chalk.volume.v2.GcpAccessTokenB\x04ء'\x01H\x00R\x03gcpB\r\n" +
+	"\x03gcp\x18\x05 \x01(\v2\x1f.chalk.volume.v2.GcpAccessTokenB\x04ء'\x01H\x00R\x03gcp\x12B\n" +
+	"\x05azure\x18\x06 \x01(\v2$.chalk.volume.v2.AzureSasCredentialsB\x04ء'\x01H\x00R\x05azureB\r\n" +
 	"\vcredentials*\xd9\x01\n" +
 	"\x15SandboxSnapshotStatus\x12'\n" +
 	"#SANDBOX_SNAPSHOT_STATUS_UNSPECIFIED\x10\x00\x12#\n" +
@@ -1488,13 +1602,14 @@ const file_chalk_sandbox_v2_snapshot_service_proto_rawDesc = "" +
 	"\x18SandboxSnapshotSortOrder\x12+\n" +
 	"'SANDBOX_SNAPSHOT_SORT_ORDER_UNSPECIFIED\x10\x00\x12$\n" +
 	" SANDBOX_SNAPSHOT_SORT_ORDER_DESC\x10\x01\x12#\n" +
-	"\x1fSANDBOX_SNAPSHOT_SORT_ORDER_ASC\x10\x022\xaf\x06\n" +
-	"\x16SandboxSnapshotService\x12~\n" +
-	"\x14StartSandboxSnapshot\x12-.chalk.sandbox.v2.StartSandboxSnapshotRequest\x1a..chalk.sandbox.v2.StartSandboxSnapshotResponse\"\a\x80}<\x92}\x01\f\x12\x81\x01\n" +
-	"\x15CreateSandboxSnapshot\x12..chalk.sandbox.v2.CreateSandboxSnapshotRequest\x1a/.chalk.sandbox.v2.CreateSandboxSnapshotResponse\"\a\x80}<\x92}\x01\f\x12x\n" +
-	"\x12GetSandboxSnapshot\x12+.chalk.sandbox.v2.GetSandboxSnapshotRequest\x1a,.chalk.sandbox.v2.GetSandboxSnapshotResponse\"\a\x80};\x92}\x01\v\x12~\n" +
-	"\x14ListSandboxSnapshots\x12-.chalk.sandbox.v2.ListSandboxSnapshotsRequest\x1a..chalk.sandbox.v2.ListSandboxSnapshotsResponse\"\a\x80};\x92}\x01\v\x12\x81\x01\n" +
-	"\x15DeleteSandboxSnapshot\x12..chalk.sandbox.v2.DeleteSandboxSnapshotRequest\x1a/.chalk.sandbox.v2.DeleteSandboxSnapshotResponse\"\a\x80}<\x92}\x01\f\x12\x92\x01\n" +
+	"\x1fSANDBOX_SNAPSHOT_SORT_ORDER_ASC\x10\x022\xa9\a\n" +
+	"\x16SandboxSnapshotService\x12z\n" +
+	"\x14StartSandboxSnapshot\x12-.chalk.sandbox.v2.StartSandboxSnapshotRequest\x1a..chalk.sandbox.v2.StartSandboxSnapshotResponse\"\x03\x80}<\x12\x80\x01\n" +
+	"\x15CreateSandboxSnapshot\x12..chalk.sandbox.v2.CreateSandboxSnapshotRequest\x1a/.chalk.sandbox.v2.CreateSandboxSnapshotResponse\"\x06\x80}<\x88\x02\x01\x12t\n" +
+	"\x12GetSandboxSnapshot\x12+.chalk.sandbox.v2.GetSandboxSnapshotRequest\x1a,.chalk.sandbox.v2.GetSandboxSnapshotResponse\"\x03\x80};\x12z\n" +
+	"\x14ListSandboxSnapshots\x12-.chalk.sandbox.v2.ListSandboxSnapshotsRequest\x1a..chalk.sandbox.v2.ListSandboxSnapshotsResponse\"\x03\x80};\x12}\n" +
+	"\x15DeleteSandboxSnapshot\x12..chalk.sandbox.v2.DeleteSandboxSnapshotRequest\x1a/.chalk.sandbox.v2.DeleteSandboxSnapshotResponse\"\x03\x80}<\x12\x89\x01\n" +
+	"\x19DeleteSandboxSnapshotBlob\x122.chalk.sandbox.v2.DeleteSandboxSnapshotBlobRequest\x1a3.chalk.sandbox.v2.DeleteSandboxSnapshotBlobResponse\"\x03\x90\x02\x02\x12\x92\x01\n" +
 	"\x1bGetSnapshotStoreCredentials\x124.chalk.sandbox.v2.GetSnapshotStoreCredentialsRequest\x1a5.chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse\"\x06\x80}\f\x90\x02\x01B\xcb\x01\n" +
 	"\x14com.chalk.sandbox.v2B\x14SnapshotServiceProtoP\x01Z;github.com/chalk-ai/chalk-go/gen/chalk/sandbox/v2;sandboxv2\xa2\x02\x03CSX\xaa\x02\x10Chalk.Sandbox.V2\xca\x02\x10Chalk\\Sandbox\\V2\xe2\x02\x1cChalk\\Sandbox\\V2\\GPBMetadata\xea\x02\x12Chalk::Sandbox::V2b\x06proto3"
 
@@ -1511,7 +1626,7 @@ func file_chalk_sandbox_v2_snapshot_service_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_sandbox_v2_snapshot_service_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_chalk_sandbox_v2_snapshot_service_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_chalk_sandbox_v2_snapshot_service_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_chalk_sandbox_v2_snapshot_service_proto_goTypes = []any{
 	(SandboxSnapshotStatus)(0),                  // 0: chalk.sandbox.v2.SandboxSnapshotStatus
 	(SandboxSnapshotPhase)(0),                   // 1: chalk.sandbox.v2.SandboxSnapshotPhase
@@ -1533,58 +1648,64 @@ var file_chalk_sandbox_v2_snapshot_service_proto_goTypes = []any{
 	(*ListSandboxSnapshotsResponse)(nil),        // 17: chalk.sandbox.v2.ListSandboxSnapshotsResponse
 	(*DeleteSandboxSnapshotRequest)(nil),        // 18: chalk.sandbox.v2.DeleteSandboxSnapshotRequest
 	(*DeleteSandboxSnapshotResponse)(nil),       // 19: chalk.sandbox.v2.DeleteSandboxSnapshotResponse
-	(*GetSnapshotStoreCredentialsRequest)(nil),  // 20: chalk.sandbox.v2.GetSnapshotStoreCredentialsRequest
-	(*GetSnapshotStoreCredentialsResponse)(nil), // 21: chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse
-	(*timestamppb.Timestamp)(nil),               // 22: google.protobuf.Timestamp
-	(*v1.SnapshotCompatibility)(nil),            // 23: chalk.container.v1.SnapshotCompatibility
-	(*v1.ChalkContainerSpec)(nil),               // 24: chalk.container.v1.ChalkContainerSpec
-	(*v11.TagFilter)(nil),                       // 25: chalk.common.v1.TagFilter
-	(*v2.ObjectStoreConfig)(nil),                // 26: chalk.volume.v2.ObjectStoreConfig
-	(*v2.AwsSessionCredentials)(nil),            // 27: chalk.volume.v2.AwsSessionCredentials
-	(*v2.GcpAccessToken)(nil),                   // 28: chalk.volume.v2.GcpAccessToken
+	(*DeleteSandboxSnapshotBlobRequest)(nil),    // 20: chalk.sandbox.v2.DeleteSandboxSnapshotBlobRequest
+	(*DeleteSandboxSnapshotBlobResponse)(nil),   // 21: chalk.sandbox.v2.DeleteSandboxSnapshotBlobResponse
+	(*GetSnapshotStoreCredentialsRequest)(nil),  // 22: chalk.sandbox.v2.GetSnapshotStoreCredentialsRequest
+	(*GetSnapshotStoreCredentialsResponse)(nil), // 23: chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse
+	(*timestamppb.Timestamp)(nil),               // 24: google.protobuf.Timestamp
+	(*v1.SnapshotCompatibility)(nil),            // 25: chalk.container.v1.SnapshotCompatibility
+	(*v1.ChalkContainerSpec)(nil),               // 26: chalk.container.v1.ChalkContainerSpec
+	(*v11.TagFilter)(nil),                       // 27: chalk.common.v1.TagFilter
+	(*v2.ObjectStoreConfig)(nil),                // 28: chalk.volume.v2.ObjectStoreConfig
+	(*v2.AwsSessionCredentials)(nil),            // 29: chalk.volume.v2.AwsSessionCredentials
+	(*v2.GcpAccessToken)(nil),                   // 30: chalk.volume.v2.GcpAccessToken
+	(*v2.AzureSasCredentials)(nil),              // 31: chalk.volume.v2.AzureSasCredentials
 }
 var file_chalk_sandbox_v2_snapshot_service_proto_depIdxs = []int32{
 	1,  // 0: chalk.sandbox.v2.SandboxSnapshotProgress.phase:type_name -> chalk.sandbox.v2.SandboxSnapshotPhase
-	22, // 1: chalk.sandbox.v2.SandboxSnapshotProgress.updated_at:type_name -> google.protobuf.Timestamp
-	23, // 2: chalk.sandbox.v2.HypervisorSnapshot.compatibility:type_name -> chalk.container.v1.SnapshotCompatibility
+	24, // 1: chalk.sandbox.v2.SandboxSnapshotProgress.updated_at:type_name -> google.protobuf.Timestamp
+	25, // 2: chalk.sandbox.v2.HypervisorSnapshot.compatibility:type_name -> chalk.container.v1.SnapshotCompatibility
 	5,  // 3: chalk.sandbox.v2.SandboxSnapshotSpec.gke_pod_snapshot:type_name -> chalk.sandbox.v2.GKEPodSnapshot
 	6,  // 4: chalk.sandbox.v2.SandboxSnapshotSpec.hypervisor_snapshot:type_name -> chalk.sandbox.v2.HypervisorSnapshot
-	24, // 5: chalk.sandbox.v2.SandboxSnapshot.spec:type_name -> chalk.container.v1.ChalkContainerSpec
+	26, // 5: chalk.sandbox.v2.SandboxSnapshot.spec:type_name -> chalk.container.v1.ChalkContainerSpec
 	7,  // 6: chalk.sandbox.v2.SandboxSnapshot.snapshot_spec:type_name -> chalk.sandbox.v2.SandboxSnapshotSpec
 	0,  // 7: chalk.sandbox.v2.SandboxSnapshot.status:type_name -> chalk.sandbox.v2.SandboxSnapshotStatus
-	22, // 8: chalk.sandbox.v2.SandboxSnapshot.created_at:type_name -> google.protobuf.Timestamp
-	22, // 9: chalk.sandbox.v2.SandboxSnapshot.completed_at:type_name -> google.protobuf.Timestamp
+	24, // 8: chalk.sandbox.v2.SandboxSnapshot.created_at:type_name -> google.protobuf.Timestamp
+	24, // 9: chalk.sandbox.v2.SandboxSnapshot.completed_at:type_name -> google.protobuf.Timestamp
 	4,  // 10: chalk.sandbox.v2.SandboxSnapshot.progress:type_name -> chalk.sandbox.v2.SandboxSnapshotProgress
 	8,  // 11: chalk.sandbox.v2.StartSandboxSnapshotResponse.snapshot:type_name -> chalk.sandbox.v2.SandboxSnapshot
 	8,  // 12: chalk.sandbox.v2.CreateSandboxSnapshotResponse.snapshot:type_name -> chalk.sandbox.v2.SandboxSnapshot
 	8,  // 13: chalk.sandbox.v2.GetSandboxSnapshotResponse.snapshot:type_name -> chalk.sandbox.v2.SandboxSnapshot
 	0,  // 14: chalk.sandbox.v2.ListSandboxSnapshotsFilters.status_values:type_name -> chalk.sandbox.v2.SandboxSnapshotStatus
-	25, // 15: chalk.sandbox.v2.ListSandboxSnapshotsFilters.tag_filter:type_name -> chalk.common.v1.TagFilter
+	27, // 15: chalk.sandbox.v2.ListSandboxSnapshotsFilters.tag_filter:type_name -> chalk.common.v1.TagFilter
 	15, // 16: chalk.sandbox.v2.ListSandboxSnapshotsRequest.filters:type_name -> chalk.sandbox.v2.ListSandboxSnapshotsFilters
 	2,  // 17: chalk.sandbox.v2.ListSandboxSnapshotsRequest.sort_column:type_name -> chalk.sandbox.v2.SandboxSnapshotSortColumn
 	3,  // 18: chalk.sandbox.v2.ListSandboxSnapshotsRequest.sort_order:type_name -> chalk.sandbox.v2.SandboxSnapshotSortOrder
 	8,  // 19: chalk.sandbox.v2.ListSandboxSnapshotsResponse.snapshots:type_name -> chalk.sandbox.v2.SandboxSnapshot
-	26, // 20: chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse.storage:type_name -> chalk.volume.v2.ObjectStoreConfig
-	22, // 21: chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse.expires_at:type_name -> google.protobuf.Timestamp
-	27, // 22: chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse.aws:type_name -> chalk.volume.v2.AwsSessionCredentials
-	28, // 23: chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse.gcp:type_name -> chalk.volume.v2.GcpAccessToken
-	9,  // 24: chalk.sandbox.v2.SandboxSnapshotService.StartSandboxSnapshot:input_type -> chalk.sandbox.v2.StartSandboxSnapshotRequest
-	11, // 25: chalk.sandbox.v2.SandboxSnapshotService.CreateSandboxSnapshot:input_type -> chalk.sandbox.v2.CreateSandboxSnapshotRequest
-	13, // 26: chalk.sandbox.v2.SandboxSnapshotService.GetSandboxSnapshot:input_type -> chalk.sandbox.v2.GetSandboxSnapshotRequest
-	16, // 27: chalk.sandbox.v2.SandboxSnapshotService.ListSandboxSnapshots:input_type -> chalk.sandbox.v2.ListSandboxSnapshotsRequest
-	18, // 28: chalk.sandbox.v2.SandboxSnapshotService.DeleteSandboxSnapshot:input_type -> chalk.sandbox.v2.DeleteSandboxSnapshotRequest
-	20, // 29: chalk.sandbox.v2.SandboxSnapshotService.GetSnapshotStoreCredentials:input_type -> chalk.sandbox.v2.GetSnapshotStoreCredentialsRequest
-	10, // 30: chalk.sandbox.v2.SandboxSnapshotService.StartSandboxSnapshot:output_type -> chalk.sandbox.v2.StartSandboxSnapshotResponse
-	12, // 31: chalk.sandbox.v2.SandboxSnapshotService.CreateSandboxSnapshot:output_type -> chalk.sandbox.v2.CreateSandboxSnapshotResponse
-	14, // 32: chalk.sandbox.v2.SandboxSnapshotService.GetSandboxSnapshot:output_type -> chalk.sandbox.v2.GetSandboxSnapshotResponse
-	17, // 33: chalk.sandbox.v2.SandboxSnapshotService.ListSandboxSnapshots:output_type -> chalk.sandbox.v2.ListSandboxSnapshotsResponse
-	19, // 34: chalk.sandbox.v2.SandboxSnapshotService.DeleteSandboxSnapshot:output_type -> chalk.sandbox.v2.DeleteSandboxSnapshotResponse
-	21, // 35: chalk.sandbox.v2.SandboxSnapshotService.GetSnapshotStoreCredentials:output_type -> chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse
-	30, // [30:36] is the sub-list for method output_type
-	24, // [24:30] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	28, // 20: chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse.storage:type_name -> chalk.volume.v2.ObjectStoreConfig
+	24, // 21: chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse.expires_at:type_name -> google.protobuf.Timestamp
+	29, // 22: chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse.aws:type_name -> chalk.volume.v2.AwsSessionCredentials
+	30, // 23: chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse.gcp:type_name -> chalk.volume.v2.GcpAccessToken
+	31, // 24: chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse.azure:type_name -> chalk.volume.v2.AzureSasCredentials
+	9,  // 25: chalk.sandbox.v2.SandboxSnapshotService.StartSandboxSnapshot:input_type -> chalk.sandbox.v2.StartSandboxSnapshotRequest
+	11, // 26: chalk.sandbox.v2.SandboxSnapshotService.CreateSandboxSnapshot:input_type -> chalk.sandbox.v2.CreateSandboxSnapshotRequest
+	13, // 27: chalk.sandbox.v2.SandboxSnapshotService.GetSandboxSnapshot:input_type -> chalk.sandbox.v2.GetSandboxSnapshotRequest
+	16, // 28: chalk.sandbox.v2.SandboxSnapshotService.ListSandboxSnapshots:input_type -> chalk.sandbox.v2.ListSandboxSnapshotsRequest
+	18, // 29: chalk.sandbox.v2.SandboxSnapshotService.DeleteSandboxSnapshot:input_type -> chalk.sandbox.v2.DeleteSandboxSnapshotRequest
+	20, // 30: chalk.sandbox.v2.SandboxSnapshotService.DeleteSandboxSnapshotBlob:input_type -> chalk.sandbox.v2.DeleteSandboxSnapshotBlobRequest
+	22, // 31: chalk.sandbox.v2.SandboxSnapshotService.GetSnapshotStoreCredentials:input_type -> chalk.sandbox.v2.GetSnapshotStoreCredentialsRequest
+	10, // 32: chalk.sandbox.v2.SandboxSnapshotService.StartSandboxSnapshot:output_type -> chalk.sandbox.v2.StartSandboxSnapshotResponse
+	12, // 33: chalk.sandbox.v2.SandboxSnapshotService.CreateSandboxSnapshot:output_type -> chalk.sandbox.v2.CreateSandboxSnapshotResponse
+	14, // 34: chalk.sandbox.v2.SandboxSnapshotService.GetSandboxSnapshot:output_type -> chalk.sandbox.v2.GetSandboxSnapshotResponse
+	17, // 35: chalk.sandbox.v2.SandboxSnapshotService.ListSandboxSnapshots:output_type -> chalk.sandbox.v2.ListSandboxSnapshotsResponse
+	19, // 36: chalk.sandbox.v2.SandboxSnapshotService.DeleteSandboxSnapshot:output_type -> chalk.sandbox.v2.DeleteSandboxSnapshotResponse
+	21, // 37: chalk.sandbox.v2.SandboxSnapshotService.DeleteSandboxSnapshotBlob:output_type -> chalk.sandbox.v2.DeleteSandboxSnapshotBlobResponse
+	23, // 38: chalk.sandbox.v2.SandboxSnapshotService.GetSnapshotStoreCredentials:output_type -> chalk.sandbox.v2.GetSnapshotStoreCredentialsResponse
+	32, // [32:39] is the sub-list for method output_type
+	25, // [25:32] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_chalk_sandbox_v2_snapshot_service_proto_init() }
@@ -1601,9 +1722,10 @@ func file_chalk_sandbox_v2_snapshot_service_proto_init() {
 	file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[11].OneofWrappers = []any{}
 	file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[12].OneofWrappers = []any{}
 	file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[13].OneofWrappers = []any{}
-	file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[17].OneofWrappers = []any{
+	file_chalk_sandbox_v2_snapshot_service_proto_msgTypes[19].OneofWrappers = []any{
 		(*GetSnapshotStoreCredentialsResponse_Aws)(nil),
 		(*GetSnapshotStoreCredentialsResponse_Gcp)(nil),
+		(*GetSnapshotStoreCredentialsResponse_Azure)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1611,7 +1733,7 @@ func file_chalk_sandbox_v2_snapshot_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_sandbox_v2_snapshot_service_proto_rawDesc), len(file_chalk_sandbox_v2_snapshot_service_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   18,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

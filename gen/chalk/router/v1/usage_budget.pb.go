@@ -155,6 +155,7 @@ type UsageBudget struct {
 	// disabled or unavailable.
 	CurrentUsage  *uint64                `protobuf:"varint,9,opt,name=current_usage,json=currentUsage,proto3,oneof" json:"current_usage,omitempty"`
 	NextResetAt   *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=next_reset_at,json=nextResetAt,proto3" json:"next_reset_at,omitempty"`
+	ArchivedBy    *string                `protobuf:"bytes,11,opt,name=archived_by,json=archivedBy,proto3,oneof" json:"archived_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -258,6 +259,13 @@ func (x *UsageBudget) GetNextResetAt() *timestamppb.Timestamp {
 		return x.NextResetAt
 	}
 	return nil
+}
+
+func (x *UsageBudget) GetArchivedBy() string {
+	if x != nil && x.ArchivedBy != nil {
+		return *x.ArchivedBy
+	}
+	return ""
 }
 
 type CreateUsageBudgetRequest struct {
@@ -843,7 +851,7 @@ const file_chalk_router_v1_usage_budget_proto_rawDesc = "" +
 	"\x06period\x18\x02 \x01(\x0e2\".chalk.router.v1.UsageBudgetPeriodR\x06period\x12\x1d\n" +
 	"\aenabled\x18\x03 \x01(\bH\x00R\aenabled\x88\x01\x01B\n" +
 	"\n" +
-	"\b_enabled\"\xae\x03\n" +
+	"\b_enabled\"\xe4\x03\n" +
 	"\vUsageBudget\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05scope\x18\x02 \x01(\tR\x05scope\x12\x19\n" +
@@ -857,8 +865,11 @@ const file_chalk_router_v1_usage_budget_proto_rawDesc = "" +
 	"\x06period\x18\b \x01(\x0e2\".chalk.router.v1.UsageBudgetPeriodR\x06period\x12(\n" +
 	"\rcurrent_usage\x18\t \x01(\x04H\x00R\fcurrentUsage\x88\x01\x01\x12>\n" +
 	"\rnext_reset_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\vnextResetAtB\x10\n" +
-	"\x0e_current_usage\"\x85\x02\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\vnextResetAt\x12$\n" +
+	"\varchived_by\x18\v \x01(\tH\x01R\n" +
+	"archivedBy\x88\x01\x01B\x10\n" +
+	"\x0e_current_usageB\x0e\n" +
+	"\f_archived_by\"\x85\x02\n" +
 	"\x18CreateUsageBudgetRequest\x12\x14\n" +
 	"\x05scope\x18\x01 \x01(\tR\x05scope\x12\x19\n" +
 	"\bscope_id\x18\x02 \x01(\tR\ascopeId\x120\n" +
@@ -906,16 +917,14 @@ const file_chalk_router_v1_usage_budget_proto_rawDesc = "" +
 	"\x1fUSAGE_BUDGET_PERIOD_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19USAGE_BUDGET_PERIOD_DAILY\x10\x01\x12\x1e\n" +
 	"\x1aUSAGE_BUDGET_PERIOD_WEEKLY\x10\x02\x12\x1f\n" +
-	"\x1bUSAGE_BUDGET_PERIOD_MONTHLY\x10\x032\x94\x05\n" +
-	"\x12UsageBudgetService\x12\xaf\x01\n" +
-	"\x11CreateUsageBudget\x12).chalk.router.v1.CreateUsageBudgetRequest\x1a*.chalk.router.v1.CreateUsageBudgetResponse\"C\x80}L\x92}\x01\x02\x92\xd3\x0e8\n" +
-	"\x0erouter_enabled\x12&Enables LLM Gateway access management.\x12s\n" +
-	"\x10ListUsageBudgets\x12(.chalk.router.v1.ListUsageBudgetsRequest\x1a).chalk.router.v1.ListUsageBudgetsResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12s\n" +
-	"\x11UpdateUsageBudget\x12).chalk.router.v1.UpdateUsageBudgetRequest\x1a*.chalk.router.v1.UpdateUsageBudgetResponse\"\a\x80}L\x92}\x01\x02\x12m\n" +
-	"\x0eGetUsageBudget\x12&.chalk.router.v1.GetUsageBudgetRequest\x1a'.chalk.router.v1.GetUsageBudgetResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12s\n" +
-	"\x11DeleteUsageBudget\x12).chalk.router.v1.DeleteUsageBudgetRequest\x1a*.chalk.router.v1.DeleteUsageBudgetResponse\"\a\x80}L\x92}\x01\x02B\xc0\x01\n" +
+	"\x1bUSAGE_BUDGET_PERIOD_MONTHLY\x10\x032\x80\x05\n" +
+	"\x12UsageBudgetService\x12\xab\x01\n" +
+	"\x11CreateUsageBudget\x12).chalk.router.v1.CreateUsageBudgetRequest\x1a*.chalk.router.v1.CreateUsageBudgetResponse\"?\x80}L\x92\xd3\x0e8\n" +
+	"\x0erouter_enabled\x12&Enables LLM Gateway access management.\x12o\n" +
+	"\x10ListUsageBudgets\x12(.chalk.router.v1.ListUsageBudgetsRequest\x1a).chalk.router.v1.ListUsageBudgetsResponse\"\x06\x80}K\x90\x02\x01\x12o\n" +
+	"\x11UpdateUsageBudget\x12).chalk.router.v1.UpdateUsageBudgetRequest\x1a*.chalk.router.v1.UpdateUsageBudgetResponse\"\x03\x80}L\x12i\n" +
+	"\x0eGetUsageBudget\x12&.chalk.router.v1.GetUsageBudgetRequest\x1a'.chalk.router.v1.GetUsageBudgetResponse\"\x06\x80}K\x90\x02\x01\x12o\n" +
+	"\x11DeleteUsageBudget\x12).chalk.router.v1.DeleteUsageBudgetRequest\x1a*.chalk.router.v1.DeleteUsageBudgetResponse\"\x03\x80}LB\xc0\x01\n" +
 	"\x13com.chalk.router.v1B\x10UsageBudgetProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/router/v1;routerv1\xa2\x02\x03CRX\xaa\x02\x0fChalk.Router.V1\xca\x02\x0fChalk\\Router\\V1\xe2\x02\x1bChalk\\Router\\V1\\GPBMetadata\xea\x02\x11Chalk::Router::V1b\x06proto3"
 
 var (

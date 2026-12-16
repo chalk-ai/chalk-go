@@ -6219,12 +6219,12 @@ const file_chalk_server_v1_team_proto_rawDesc = "" +
 	"\x1c_engine_docker_registry_pathB\x1a\n" +
 	"\x18_environment_id_override\"[\n" +
 	"\x19CreateEnvironmentResponse\x12>\n" +
-	"\venvironment\x18\x01 \x01(\v2\x1c.chalk.server.v1.EnvironmentR\venvironment\"\xac\f\n" +
+	"\venvironment\x18\x01 \x01(\v2\x1c.chalk.server.v1.EnvironmentR\venvironment\"\xb2\f\n" +
 	"\x1aUpdateEnvironmentOperation\x12\"\n" +
 	"\n" +
 	"is_default\x18\x06 \x01(\bH\x00R\tisDefault\x88\x01\x01\x12/\n" +
-	"\x11specs_config_json\x18\x01 \x01(\tH\x01R\x0fspecsConfigJson\x88\x01\x01\x12r\n" +
-	"\x13additional_env_vars\x18\x02 \x03(\v2B.chalk.server.v1.UpdateEnvironmentOperation.AdditionalEnvVarsEntryR\x11additionalEnvVars\x12C\n" +
+	"\x11specs_config_json\x18\x01 \x01(\tH\x01R\x0fspecsConfigJson\x88\x01\x01\x12x\n" +
+	"\x13additional_env_vars\x18\x02 \x03(\v2B.chalk.server.v1.UpdateEnvironmentOperation.AdditionalEnvVarsEntryB\x04ء'\x01R\x11additionalEnvVars\x12C\n" +
 	"\x18private_pip_repositories\x18\x03 \x01(\tB\x04ء'\x01H\x02R\x16privatePipRepositories\x88\x01\x01\x12/\n" +
 	"\x11online_store_kind\x18\f \x01(\tH\x03R\x0fonlineStoreKind\x88\x01\x01\x129\n" +
 	"\x13online_store_secret\x18\x04 \x01(\tB\x04ء'\x01H\x04R\x11onlineStoreSecret\x88\x01\x01\x125\n" +
@@ -6619,7 +6619,7 @@ const file_chalk_server_v1_team_proto_rawDesc = "" +
 	"\x12DeleteServiceToken\x12*.chalk.server.v1.DeleteServiceTokenRequest\x1a+.chalk.server.v1.DeleteServiceTokenResponse\"\"\x80}\x15\x8a\xd3\x0e\x1b\b\x02\x12\x17Deleted a service token\x12o\n" +
 	"\x11ListServiceTokens\x12).chalk.server.v1.ListServiceTokensRequest\x1a*.chalk.server.v1.ListServiceTokensResponse\"\x03\x80}\x16\x12\x91\x01\n" +
 	"\x12UpdateServiceToken\x12*.chalk.server.v1.UpdateServiceTokenRequest\x1a+.chalk.server.v1.UpdateServiceTokenResponse\"\"\x80}\x15\x8a\xd3\x0e\x1b\b\x02\x12\x17Updated a service token\x12\x93\x01\n" +
-	"\x10InviteTeamMember\x12(.chalk.server.v1.InviteTeamMemberRequest\x1a).chalk.server.v1.InviteTeamMemberResponse\"*\x80}\a\x8a\xd3\x0e#\b\x02\x12\x1fInvited a user to join the team\x12\xcf\x01\n" +
+	"\x10InviteTeamMember\x12(.chalk.server.v1.InviteTeamMemberRequest\x1a).chalk.server.v1.InviteTeamMemberResponse\"*\x88}\a\x8a\xd3\x0e#\b\x02\x12\x1fInvited a user to join the team\x12\xcf\x01\n" +
 	"\x1cInviteTeamMemberWithTeamRole\x124.chalk.server.v1.InviteTeamMemberWithTeamRoleRequest\x1a5.chalk.server.v1.InviteTeamMemberWithTeamRoleResponse\"B\x88}\a\x8a\xd3\x0e;\b\x02\x127Invited a user to join the team with a team-scoped role\x12\x91\x01\n" +
 	"\x10ExpireTeamInvite\x12(.chalk.server.v1.ExpireTeamInviteRequest\x1a).chalk.server.v1.ExpireTeamInviteResponse\"(\x80}\b\x8a\xd3\x0e!\b\x02\x12\x1dExpired a pending team invite\x12i\n" +
 	"\x0fListTeamInvites\x12'.chalk.server.v1.ListTeamInvitesRequest\x1a(.chalk.server.v1.ListTeamInvitesResponse\"\x03\x80}\t\x12l\n" +
@@ -6648,11 +6648,11 @@ const file_chalk_server_v1_team_proto_rawDesc = "" +
 	"\x8a\xd3\x0e#\b\x02\x12\x1fAdded users to a group manually\x12\xa9\x01\n" +
 	"\x16RemoveScimGroupMembers\x12..chalk.server.v1.RemoveScimGroupMembersRequest\x1a/.chalk.server.v1.RemoveScimGroupMembersResponse\".\x88}\n" +
 	"\x8a\xd3\x0e'\b\x02\x12#Removed users from a group manually\x12\x89\x01\n" +
-	"\x10CreateCustomRole\x12(.chalk.server.v1.CreateCustomRoleRequest\x1a).chalk.server.v1.CreateCustomRoleResponse\" \x80}\n" +
+	"\x10CreateCustomRole\x12(.chalk.server.v1.CreateCustomRoleRequest\x1a).chalk.server.v1.CreateCustomRoleResponse\" \x88}\n" +
 	"\x8a\xd3\x0e\x19\b\x02\x12\x15Created a custom role\x12\x89\x01\n" +
-	"\x10DeleteCustomRole\x12(.chalk.server.v1.DeleteCustomRoleRequest\x1a).chalk.server.v1.DeleteCustomRoleResponse\" \x80}\n" +
+	"\x10DeleteCustomRole\x12(.chalk.server.v1.DeleteCustomRoleRequest\x1a).chalk.server.v1.DeleteCustomRoleResponse\" \x88}\n" +
 	"\x8a\xd3\x0e\x19\b\x02\x12\x15Deleted a custom role\x12\x89\x01\n" +
-	"\x10UpdateCustomRole\x12(.chalk.server.v1.UpdateCustomRoleRequest\x1a).chalk.server.v1.UpdateCustomRoleResponse\" \x80}\n" +
+	"\x10UpdateCustomRole\x12(.chalk.server.v1.UpdateCustomRoleRequest\x1a).chalk.server.v1.UpdateCustomRoleResponse\" \x88}\n" +
 	"\x8a\xd3\x0e\x19\b\x02\x12\x15Updated a custom role\x12]\n" +
 	"\n" +
 	"GetProject\x12\".chalk.server.v1.GetProjectRequest\x1a#.chalk.server.v1.GetProjectResponse\"\x06\x80}\x02\x90\x02\x01B\xb9\x01\n" +

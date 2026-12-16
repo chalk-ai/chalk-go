@@ -54,6 +54,9 @@ const (
 	// EnvironmentServiceDiscoverEnvironmentBucketsProcedure is the fully-qualified name of the
 	// EnvironmentService's DiscoverEnvironmentBuckets RPC.
 	EnvironmentServiceDiscoverEnvironmentBucketsProcedure = "/chalk.server.v1.EnvironmentService/DiscoverEnvironmentBuckets"
+	// EnvironmentServiceProbeCloudStorageProcedure is the fully-qualified name of the
+	// EnvironmentService's ProbeCloudStorage RPC.
+	EnvironmentServiceProbeCloudStorageProcedure = "/chalk.server.v1.EnvironmentService/ProbeCloudStorage"
 )
 
 // EnvironmentServiceClient is a client for the chalk.server.v1.EnvironmentService service.
@@ -74,6 +77,8 @@ type EnvironmentServiceClient interface {
 	DeleteSelfSignupTeam(context.Context, *connect.Request[v1.DeleteSelfSignupTeamRequest]) (*connect.Response[v1.DeleteSelfSignupTeamResponse], error)
 	SetDefaultEnvironment(context.Context, *connect.Request[v1.SetDefaultEnvironmentRequest]) (*connect.Response[v1.SetDefaultEnvironmentResponse], error)
 	DiscoverEnvironmentBuckets(context.Context, *connect.Request[v1.DiscoverEnvironmentBucketsRequest]) (*connect.Response[v1.DiscoverEnvironmentBucketsResponse], error)
+	// Uploads, reads back, and deletes a temporary object, so Connect accepts only POST.
+	ProbeCloudStorage(context.Context, *connect.Request[v1.ProbeCloudStorageRequest]) (*connect.Response[v1.ProbeCloudStorageResponse], error)
 }
 
 // NewEnvironmentServiceClient constructs a client for the chalk.server.v1.EnvironmentService
@@ -130,6 +135,12 @@ func NewEnvironmentServiceClient(httpClient connect.HTTPClient, baseURL string, 
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		probeCloudStorage: connect.NewClient[v1.ProbeCloudStorageRequest, v1.ProbeCloudStorageResponse](
+			httpClient,
+			baseURL+EnvironmentServiceProbeCloudStorageProcedure,
+			connect.WithSchema(environmentServiceMethods.ByName("ProbeCloudStorage")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -142,6 +153,7 @@ type environmentServiceClient struct {
 	deleteSelfSignupTeam                *connect.Client[v1.DeleteSelfSignupTeamRequest, v1.DeleteSelfSignupTeamResponse]
 	setDefaultEnvironment               *connect.Client[v1.SetDefaultEnvironmentRequest, v1.SetDefaultEnvironmentResponse]
 	discoverEnvironmentBuckets          *connect.Client[v1.DiscoverEnvironmentBucketsRequest, v1.DiscoverEnvironmentBucketsResponse]
+	probeCloudStorage                   *connect.Client[v1.ProbeCloudStorageRequest, v1.ProbeCloudStorageResponse]
 }
 
 // SelfServiceCreateTeamAndEnvironment calls
@@ -180,6 +192,11 @@ func (c *environmentServiceClient) DiscoverEnvironmentBuckets(ctx context.Contex
 	return c.discoverEnvironmentBuckets.CallUnary(ctx, req)
 }
 
+// ProbeCloudStorage calls chalk.server.v1.EnvironmentService.ProbeCloudStorage.
+func (c *environmentServiceClient) ProbeCloudStorage(ctx context.Context, req *connect.Request[v1.ProbeCloudStorageRequest]) (*connect.Response[v1.ProbeCloudStorageResponse], error) {
+	return c.probeCloudStorage.CallUnary(ctx, req)
+}
+
 // EnvironmentServiceHandler is an implementation of the chalk.server.v1.EnvironmentService service.
 type EnvironmentServiceHandler interface {
 	SelfServiceCreateTeamAndEnvironment(context.Context, *connect.Request[v1.SelfServiceCreateTeamAndEnvironmentRequest]) (*connect.Response[v1.SelfServiceCreateTeamAndEnvironmentResponse], error)
@@ -198,6 +215,8 @@ type EnvironmentServiceHandler interface {
 	DeleteSelfSignupTeam(context.Context, *connect.Request[v1.DeleteSelfSignupTeamRequest]) (*connect.Response[v1.DeleteSelfSignupTeamResponse], error)
 	SetDefaultEnvironment(context.Context, *connect.Request[v1.SetDefaultEnvironmentRequest]) (*connect.Response[v1.SetDefaultEnvironmentResponse], error)
 	DiscoverEnvironmentBuckets(context.Context, *connect.Request[v1.DiscoverEnvironmentBucketsRequest]) (*connect.Response[v1.DiscoverEnvironmentBucketsResponse], error)
+	// Uploads, reads back, and deletes a temporary object, so Connect accepts only POST.
+	ProbeCloudStorage(context.Context, *connect.Request[v1.ProbeCloudStorageRequest]) (*connect.Response[v1.ProbeCloudStorageResponse], error)
 }
 
 // NewEnvironmentServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -250,6 +269,12 @@ func NewEnvironmentServiceHandler(svc EnvironmentServiceHandler, opts ...connect
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	environmentServiceProbeCloudStorageHandler := connect.NewUnaryHandler(
+		EnvironmentServiceProbeCloudStorageProcedure,
+		svc.ProbeCloudStorage,
+		connect.WithSchema(environmentServiceMethods.ByName("ProbeCloudStorage")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/chalk.server.v1.EnvironmentService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case EnvironmentServiceSelfServiceCreateTeamAndEnvironmentProcedure:
@@ -266,6 +291,8 @@ func NewEnvironmentServiceHandler(svc EnvironmentServiceHandler, opts ...connect
 			environmentServiceSetDefaultEnvironmentHandler.ServeHTTP(w, r)
 		case EnvironmentServiceDiscoverEnvironmentBucketsProcedure:
 			environmentServiceDiscoverEnvironmentBucketsHandler.ServeHTTP(w, r)
+		case EnvironmentServiceProbeCloudStorageProcedure:
+			environmentServiceProbeCloudStorageHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -301,4 +328,8 @@ func (UnimplementedEnvironmentServiceHandler) SetDefaultEnvironment(context.Cont
 
 func (UnimplementedEnvironmentServiceHandler) DiscoverEnvironmentBuckets(context.Context, *connect.Request[v1.DiscoverEnvironmentBucketsRequest]) (*connect.Response[v1.DiscoverEnvironmentBucketsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.EnvironmentService.DiscoverEnvironmentBuckets is not implemented"))
+}
+
+func (UnimplementedEnvironmentServiceHandler) ProbeCloudStorage(context.Context, *connect.Request[v1.ProbeCloudStorageRequest]) (*connect.Response[v1.ProbeCloudStorageResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.EnvironmentService.ProbeCloudStorage is not implemented"))
 }

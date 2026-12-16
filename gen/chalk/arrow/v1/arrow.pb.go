@@ -1162,6 +1162,69 @@ func (x *Extension) GetStorageType() *ArrowType {
 	return nil
 }
 
+// An Arrow dictionary type: values stored once, rows hold integer indices into them.
+type Dictionary struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The integer type of the indices, e.g. int16.
+	IndexType *ArrowType `protobuf:"bytes,1,opt,name=index_type,json=indexType,proto3" json:"index_type,omitempty"`
+	// The type of the distinct values, e.g. utf8.
+	ValueType     *ArrowType `protobuf:"bytes,2,opt,name=value_type,json=valueType,proto3" json:"value_type,omitempty"`
+	Ordered       bool       `protobuf:"varint,3,opt,name=ordered,proto3" json:"ordered,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Dictionary) Reset() {
+	*x = Dictionary{}
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Dictionary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Dictionary) ProtoMessage() {}
+
+func (x *Dictionary) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Dictionary.ProtoReflect.Descriptor instead.
+func (*Dictionary) Descriptor() ([]byte, []int) {
+	return file_chalk_arrow_v1_arrow_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *Dictionary) GetIndexType() *ArrowType {
+	if x != nil {
+		return x.IndexType
+	}
+	return nil
+}
+
+func (x *Dictionary) GetValueType() *ArrowType {
+	if x != nil {
+		return x.ValueType
+	}
+	return nil
+}
+
+func (x *Dictionary) GetOrdered() bool {
+	if x != nil {
+		return x.Ordered
+	}
+	return false
+}
+
 type ExtensionValue struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ExtensionType *Extension             `protobuf:"bytes,1,opt,name=extension_type,json=extensionType,proto3" json:"extension_type,omitempty"`
@@ -1172,7 +1235,7 @@ type ExtensionValue struct {
 
 func (x *ExtensionValue) Reset() {
 	*x = ExtensionValue{}
-	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[17]
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1184,7 +1247,7 @@ func (x *ExtensionValue) String() string {
 func (*ExtensionValue) ProtoMessage() {}
 
 func (x *ExtensionValue) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[17]
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1197,7 +1260,7 @@ func (x *ExtensionValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExtensionValue.ProtoReflect.Descriptor instead.
 func (*ExtensionValue) Descriptor() ([]byte, []int) {
-	return file_chalk_arrow_v1_arrow_proto_rawDescGZIP(), []int{17}
+	return file_chalk_arrow_v1_arrow_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ExtensionValue) GetExtensionType() *Extension {
@@ -1260,7 +1323,7 @@ type ScalarValue struct {
 
 func (x *ScalarValue) Reset() {
 	*x = ScalarValue{}
-	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[18]
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1272,7 +1335,7 @@ func (x *ScalarValue) String() string {
 func (*ScalarValue) ProtoMessage() {}
 
 func (x *ScalarValue) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[18]
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1285,7 +1348,7 @@ func (x *ScalarValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScalarValue.ProtoReflect.Descriptor instead.
 func (*ScalarValue) Descriptor() ([]byte, []int) {
-	return file_chalk_arrow_v1_arrow_proto_rawDescGZIP(), []int{18}
+	return file_chalk_arrow_v1_arrow_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ScalarValue) GetValue() isScalarValue_Value {
@@ -1870,6 +1933,7 @@ type ArrowType struct {
 	//	*ArrowType_Decimal_256
 	//	*ArrowType_Map
 	//	*ArrowType_Extension
+	//	*ArrowType_Dictionary
 	ArrowTypeEnum isArrowType_ArrowTypeEnum `protobuf_oneof:"arrow_type_enum"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1877,7 +1941,7 @@ type ArrowType struct {
 
 func (x *ArrowType) Reset() {
 	*x = ArrowType{}
-	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[19]
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1889,7 +1953,7 @@ func (x *ArrowType) String() string {
 func (*ArrowType) ProtoMessage() {}
 
 func (x *ArrowType) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[19]
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1902,7 +1966,7 @@ func (x *ArrowType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArrowType.ProtoReflect.Descriptor instead.
 func (*ArrowType) Descriptor() ([]byte, []int) {
-	return file_chalk_arrow_v1_arrow_proto_rawDescGZIP(), []int{19}
+	return file_chalk_arrow_v1_arrow_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ArrowType) GetArrowTypeEnum() isArrowType_ArrowTypeEnum {
@@ -2200,6 +2264,15 @@ func (x *ArrowType) GetExtension() *Extension {
 	return nil
 }
 
+func (x *ArrowType) GetDictionary() *Dictionary {
+	if x != nil {
+		if x, ok := x.ArrowTypeEnum.(*ArrowType_Dictionary); ok {
+			return x.Dictionary
+		}
+	}
+	return nil
+}
+
 type isArrowType_ArrowTypeEnum interface {
 	isArrowType_ArrowTypeEnum()
 }
@@ -2335,6 +2408,10 @@ type ArrowType_Extension struct {
 	Extension *Extension `protobuf:"bytes,37,opt,name=extension,proto3,oneof"`
 }
 
+type ArrowType_Dictionary struct {
+	Dictionary *Dictionary `protobuf:"bytes,38,opt,name=dictionary,proto3,oneof"`
+}
+
 func (*ArrowType_None) isArrowType_ArrowTypeEnum() {}
 
 func (*ArrowType_Bool) isArrowType_ArrowTypeEnum() {}
@@ -2399,6 +2476,8 @@ func (*ArrowType_Map) isArrowType_ArrowTypeEnum() {}
 
 func (*ArrowType_Extension) isArrowType_ArrowTypeEnum() {}
 
+func (*ArrowType_Dictionary) isArrowType_ArrowTypeEnum() {}
+
 type EmptyMessage struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -2407,7 +2486,7 @@ type EmptyMessage struct {
 
 func (x *EmptyMessage) Reset() {
 	*x = EmptyMessage{}
-	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[20]
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2419,7 +2498,7 @@ func (x *EmptyMessage) String() string {
 func (*EmptyMessage) ProtoMessage() {}
 
 func (x *EmptyMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[20]
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2432,7 +2511,7 @@ func (x *EmptyMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmptyMessage.ProtoReflect.Descriptor instead.
 func (*EmptyMessage) Descriptor() ([]byte, []int) {
-	return file_chalk_arrow_v1_arrow_proto_rawDescGZIP(), []int{20}
+	return file_chalk_arrow_v1_arrow_proto_rawDescGZIP(), []int{21}
 }
 
 // / A Table, encoded as parquet bytes.
@@ -2445,7 +2524,7 @@ type TableParquetBytes struct {
 
 func (x *TableParquetBytes) Reset() {
 	*x = TableParquetBytes{}
-	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[21]
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2457,7 +2536,7 @@ func (x *TableParquetBytes) String() string {
 func (*TableParquetBytes) ProtoMessage() {}
 
 func (x *TableParquetBytes) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[21]
+	mi := &file_chalk_arrow_v1_arrow_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2470,7 +2549,7 @@ func (x *TableParquetBytes) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TableParquetBytes.ProtoReflect.Descriptor instead.
 func (*TableParquetBytes) Descriptor() ([]byte, []int) {
-	return file_chalk_arrow_v1_arrow_proto_rawDescGZIP(), []int{21}
+	return file_chalk_arrow_v1_arrow_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *TableParquetBytes) GetEncodedParquetBytes() []byte {
@@ -2555,7 +2634,14 @@ const file_chalk_arrow_v1_arrow_proto_rawDesc = "" +
 	"\x05scale\x18\x03 \x01(\x05R\x05scale\"]\n" +
 	"\tExtension\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12<\n" +
-	"\fstorage_type\x18\x02 \x01(\v2\x19.chalk.arrow.v1.ArrowTypeR\vstorageType\"\x94\x01\n" +
+	"\fstorage_type\x18\x02 \x01(\v2\x19.chalk.arrow.v1.ArrowTypeR\vstorageType\"\x9a\x01\n" +
+	"\n" +
+	"Dictionary\x128\n" +
+	"\n" +
+	"index_type\x18\x01 \x01(\v2\x19.chalk.arrow.v1.ArrowTypeR\tindexType\x128\n" +
+	"\n" +
+	"value_type\x18\x02 \x01(\v2\x19.chalk.arrow.v1.ArrowTypeR\tvalueType\x12\x18\n" +
+	"\aordered\x18\x03 \x01(\bR\aordered\"\x94\x01\n" +
 	"\x0eExtensionValue\x12@\n" +
 	"\x0eextension_type\x18\x01 \x01(\v2\x19.chalk.arrow.v1.ExtensionR\rextensionType\x12@\n" +
 	"\rstorage_value\x18\x02 \x01(\v2\x1b.chalk.arrow.v1.ScalarValueR\fstorageValue\"\xef\x0e\n" +
@@ -2605,7 +2691,7 @@ const file_chalk_arrow_v1_arrow_proto_rawDesc = "" +
 	"\x10decimal128_value\x18& \x01(\v2\x1c.chalk.arrow.v1.DecimalValueH\x00R\x0fdecimal128Value\x12I\n" +
 	"\x10decimal256_value\x18' \x01(\v2\x1c.chalk.arrow.v1.DecimalValueH\x00R\x0fdecimal256Value\x12I\n" +
 	"\x0fextension_value\x18( \x01(\v2\x1e.chalk.arrow.v1.ExtensionValueH\x00R\x0eextensionValueB\a\n" +
-	"\x05value\"\x89\x0e\n" +
+	"\x05value\"\xc7\x0e\n" +
 	"\tArrowType\x122\n" +
 	"\x04none\x18\x01 \x01(\v2\x1c.chalk.arrow.v1.EmptyMessageH\x00R\x04none\x122\n" +
 	"\x04bool\x18\x02 \x01(\v2\x1c.chalk.arrow.v1.EmptyMessageH\x00R\x04bool\x128\n" +
@@ -2643,7 +2729,10 @@ const file_chalk_arrow_v1_arrow_proto_rawDesc = "" +
 	"\vdecimal_256\x18# \x01(\v2\x17.chalk.arrow.v1.DecimalH\x00R\n" +
 	"decimal256\x12'\n" +
 	"\x03map\x18$ \x01(\v2\x13.chalk.arrow.v1.MapH\x00R\x03map\x129\n" +
-	"\textension\x18% \x01(\v2\x19.chalk.arrow.v1.ExtensionH\x00R\textensionB\x11\n" +
+	"\textension\x18% \x01(\v2\x19.chalk.arrow.v1.ExtensionH\x00R\textension\x12<\n" +
+	"\n" +
+	"dictionary\x18& \x01(\v2\x1a.chalk.arrow.v1.DictionaryH\x00R\n" +
+	"dictionaryB\x11\n" +
 	"\x0farrow_type_enum\"\x0e\n" +
 	"\fEmptyMessage\"G\n" +
 	"\x11TableParquetBytes\x122\n" +
@@ -2675,7 +2764,7 @@ func file_chalk_arrow_v1_arrow_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_arrow_v1_arrow_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_chalk_arrow_v1_arrow_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_chalk_arrow_v1_arrow_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_chalk_arrow_v1_arrow_proto_goTypes = []any{
 	(TimeUnit)(0),                 // 0: chalk.arrow.v1.TimeUnit
 	(FeatherCompression)(0),       // 1: chalk.arrow.v1.FeatherCompression
@@ -2696,20 +2785,21 @@ var file_chalk_arrow_v1_arrow_proto_goTypes = []any{
 	(*ScalarFixedSizeBinary)(nil), // 16: chalk.arrow.v1.ScalarFixedSizeBinary
 	(*DecimalValue)(nil),          // 17: chalk.arrow.v1.DecimalValue
 	(*Extension)(nil),             // 18: chalk.arrow.v1.Extension
-	(*ExtensionValue)(nil),        // 19: chalk.arrow.v1.ExtensionValue
-	(*ScalarValue)(nil),           // 20: chalk.arrow.v1.ScalarValue
-	(*ArrowType)(nil),             // 21: chalk.arrow.v1.ArrowType
-	(*EmptyMessage)(nil),          // 22: chalk.arrow.v1.EmptyMessage
-	(*TableParquetBytes)(nil),     // 23: chalk.arrow.v1.TableParquetBytes
-	nil,                           // 24: chalk.arrow.v1.Schema.MetadataEntry
-	nil,                           // 25: chalk.arrow.v1.Field.MetadataEntry
+	(*Dictionary)(nil),            // 19: chalk.arrow.v1.Dictionary
+	(*ExtensionValue)(nil),        // 20: chalk.arrow.v1.ExtensionValue
+	(*ScalarValue)(nil),           // 21: chalk.arrow.v1.ScalarValue
+	(*ArrowType)(nil),             // 22: chalk.arrow.v1.ArrowType
+	(*EmptyMessage)(nil),          // 23: chalk.arrow.v1.EmptyMessage
+	(*TableParquetBytes)(nil),     // 24: chalk.arrow.v1.TableParquetBytes
+	nil,                           // 25: chalk.arrow.v1.Schema.MetadataEntry
+	nil,                           // 26: chalk.arrow.v1.Field.MetadataEntry
 }
 var file_chalk_arrow_v1_arrow_proto_depIdxs = []int32{
 	3,  // 0: chalk.arrow.v1.Schema.columns:type_name -> chalk.arrow.v1.Field
-	24, // 1: chalk.arrow.v1.Schema.metadata:type_name -> chalk.arrow.v1.Schema.MetadataEntry
-	21, // 2: chalk.arrow.v1.Field.arrow_type:type_name -> chalk.arrow.v1.ArrowType
+	25, // 1: chalk.arrow.v1.Schema.metadata:type_name -> chalk.arrow.v1.Schema.MetadataEntry
+	22, // 2: chalk.arrow.v1.Field.arrow_type:type_name -> chalk.arrow.v1.ArrowType
 	3,  // 3: chalk.arrow.v1.Field.children:type_name -> chalk.arrow.v1.Field
-	25, // 4: chalk.arrow.v1.Field.metadata:type_name -> chalk.arrow.v1.Field.MetadataEntry
+	26, // 4: chalk.arrow.v1.Field.metadata:type_name -> chalk.arrow.v1.Field.MetadataEntry
 	0,  // 5: chalk.arrow.v1.Timestamp.time_unit:type_name -> chalk.arrow.v1.TimeUnit
 	3,  // 6: chalk.arrow.v1.List.field_type:type_name -> chalk.arrow.v1.Field
 	3,  // 7: chalk.arrow.v1.FixedSizeList.field_type:type_name -> chalk.arrow.v1.Field
@@ -2717,60 +2807,63 @@ var file_chalk_arrow_v1_arrow_proto_depIdxs = []int32{
 	3,  // 9: chalk.arrow.v1.Map.key_field:type_name -> chalk.arrow.v1.Field
 	3,  // 10: chalk.arrow.v1.Map.item_field:type_name -> chalk.arrow.v1.Field
 	2,  // 11: chalk.arrow.v1.ScalarListValue.schema:type_name -> chalk.arrow.v1.Schema
-	20, // 12: chalk.arrow.v1.StructValue.field_values:type_name -> chalk.arrow.v1.ScalarValue
+	21, // 12: chalk.arrow.v1.StructValue.field_values:type_name -> chalk.arrow.v1.ScalarValue
 	3,  // 13: chalk.arrow.v1.StructValue.fields:type_name -> chalk.arrow.v1.Field
-	21, // 14: chalk.arrow.v1.Extension.storage_type:type_name -> chalk.arrow.v1.ArrowType
-	18, // 15: chalk.arrow.v1.ExtensionValue.extension_type:type_name -> chalk.arrow.v1.Extension
-	20, // 16: chalk.arrow.v1.ExtensionValue.storage_value:type_name -> chalk.arrow.v1.ScalarValue
-	21, // 17: chalk.arrow.v1.ScalarValue.null_value:type_name -> chalk.arrow.v1.ArrowType
-	14, // 18: chalk.arrow.v1.ScalarValue.timestamp_value:type_name -> chalk.arrow.v1.ScalarTimestampValue
-	15, // 19: chalk.arrow.v1.ScalarValue.struct_value:type_name -> chalk.arrow.v1.StructValue
-	11, // 20: chalk.arrow.v1.ScalarValue.large_list_value:type_name -> chalk.arrow.v1.ScalarListValue
-	13, // 21: chalk.arrow.v1.ScalarValue.time64_value:type_name -> chalk.arrow.v1.ScalarTime64Value
-	12, // 22: chalk.arrow.v1.ScalarValue.time32_value:type_name -> chalk.arrow.v1.ScalarTime32Value
-	11, // 23: chalk.arrow.v1.ScalarValue.list_value:type_name -> chalk.arrow.v1.ScalarListValue
-	11, // 24: chalk.arrow.v1.ScalarValue.fixed_size_list_value:type_name -> chalk.arrow.v1.ScalarListValue
-	11, // 25: chalk.arrow.v1.ScalarValue.map_value:type_name -> chalk.arrow.v1.ScalarListValue
-	16, // 26: chalk.arrow.v1.ScalarValue.fixed_size_binary_value:type_name -> chalk.arrow.v1.ScalarFixedSizeBinary
-	17, // 27: chalk.arrow.v1.ScalarValue.decimal128_value:type_name -> chalk.arrow.v1.DecimalValue
-	17, // 28: chalk.arrow.v1.ScalarValue.decimal256_value:type_name -> chalk.arrow.v1.DecimalValue
-	19, // 29: chalk.arrow.v1.ScalarValue.extension_value:type_name -> chalk.arrow.v1.ExtensionValue
-	22, // 30: chalk.arrow.v1.ArrowType.none:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 31: chalk.arrow.v1.ArrowType.bool:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 32: chalk.arrow.v1.ArrowType.float64:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 33: chalk.arrow.v1.ArrowType.int64:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 34: chalk.arrow.v1.ArrowType.large_utf8:type_name -> chalk.arrow.v1.EmptyMessage
-	5,  // 35: chalk.arrow.v1.ArrowType.timestamp:type_name -> chalk.arrow.v1.Timestamp
-	22, // 36: chalk.arrow.v1.ArrowType.date64:type_name -> chalk.arrow.v1.EmptyMessage
-	9,  // 37: chalk.arrow.v1.ArrowType.struct:type_name -> chalk.arrow.v1.Struct
-	7,  // 38: chalk.arrow.v1.ArrowType.large_list:type_name -> chalk.arrow.v1.List
-	0,  // 39: chalk.arrow.v1.ArrowType.time64:type_name -> chalk.arrow.v1.TimeUnit
-	0,  // 40: chalk.arrow.v1.ArrowType.duration:type_name -> chalk.arrow.v1.TimeUnit
-	22, // 41: chalk.arrow.v1.ArrowType.utf8:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 42: chalk.arrow.v1.ArrowType.int8:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 43: chalk.arrow.v1.ArrowType.int16:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 44: chalk.arrow.v1.ArrowType.int32:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 45: chalk.arrow.v1.ArrowType.uint8:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 46: chalk.arrow.v1.ArrowType.uint16:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 47: chalk.arrow.v1.ArrowType.uint32:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 48: chalk.arrow.v1.ArrowType.uint64:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 49: chalk.arrow.v1.ArrowType.float16:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 50: chalk.arrow.v1.ArrowType.float32:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 51: chalk.arrow.v1.ArrowType.date32:type_name -> chalk.arrow.v1.EmptyMessage
-	0,  // 52: chalk.arrow.v1.ArrowType.time32:type_name -> chalk.arrow.v1.TimeUnit
-	7,  // 53: chalk.arrow.v1.ArrowType.list:type_name -> chalk.arrow.v1.List
-	8,  // 54: chalk.arrow.v1.ArrowType.fixed_size_list:type_name -> chalk.arrow.v1.FixedSizeList
-	22, // 55: chalk.arrow.v1.ArrowType.binary:type_name -> chalk.arrow.v1.EmptyMessage
-	22, // 56: chalk.arrow.v1.ArrowType.large_binary:type_name -> chalk.arrow.v1.EmptyMessage
-	6,  // 57: chalk.arrow.v1.ArrowType.decimal_128:type_name -> chalk.arrow.v1.Decimal
-	6,  // 58: chalk.arrow.v1.ArrowType.decimal_256:type_name -> chalk.arrow.v1.Decimal
-	10, // 59: chalk.arrow.v1.ArrowType.map:type_name -> chalk.arrow.v1.Map
-	18, // 60: chalk.arrow.v1.ArrowType.extension:type_name -> chalk.arrow.v1.Extension
-	61, // [61:61] is the sub-list for method output_type
-	61, // [61:61] is the sub-list for method input_type
-	61, // [61:61] is the sub-list for extension type_name
-	61, // [61:61] is the sub-list for extension extendee
-	0,  // [0:61] is the sub-list for field type_name
+	22, // 14: chalk.arrow.v1.Extension.storage_type:type_name -> chalk.arrow.v1.ArrowType
+	22, // 15: chalk.arrow.v1.Dictionary.index_type:type_name -> chalk.arrow.v1.ArrowType
+	22, // 16: chalk.arrow.v1.Dictionary.value_type:type_name -> chalk.arrow.v1.ArrowType
+	18, // 17: chalk.arrow.v1.ExtensionValue.extension_type:type_name -> chalk.arrow.v1.Extension
+	21, // 18: chalk.arrow.v1.ExtensionValue.storage_value:type_name -> chalk.arrow.v1.ScalarValue
+	22, // 19: chalk.arrow.v1.ScalarValue.null_value:type_name -> chalk.arrow.v1.ArrowType
+	14, // 20: chalk.arrow.v1.ScalarValue.timestamp_value:type_name -> chalk.arrow.v1.ScalarTimestampValue
+	15, // 21: chalk.arrow.v1.ScalarValue.struct_value:type_name -> chalk.arrow.v1.StructValue
+	11, // 22: chalk.arrow.v1.ScalarValue.large_list_value:type_name -> chalk.arrow.v1.ScalarListValue
+	13, // 23: chalk.arrow.v1.ScalarValue.time64_value:type_name -> chalk.arrow.v1.ScalarTime64Value
+	12, // 24: chalk.arrow.v1.ScalarValue.time32_value:type_name -> chalk.arrow.v1.ScalarTime32Value
+	11, // 25: chalk.arrow.v1.ScalarValue.list_value:type_name -> chalk.arrow.v1.ScalarListValue
+	11, // 26: chalk.arrow.v1.ScalarValue.fixed_size_list_value:type_name -> chalk.arrow.v1.ScalarListValue
+	11, // 27: chalk.arrow.v1.ScalarValue.map_value:type_name -> chalk.arrow.v1.ScalarListValue
+	16, // 28: chalk.arrow.v1.ScalarValue.fixed_size_binary_value:type_name -> chalk.arrow.v1.ScalarFixedSizeBinary
+	17, // 29: chalk.arrow.v1.ScalarValue.decimal128_value:type_name -> chalk.arrow.v1.DecimalValue
+	17, // 30: chalk.arrow.v1.ScalarValue.decimal256_value:type_name -> chalk.arrow.v1.DecimalValue
+	20, // 31: chalk.arrow.v1.ScalarValue.extension_value:type_name -> chalk.arrow.v1.ExtensionValue
+	23, // 32: chalk.arrow.v1.ArrowType.none:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 33: chalk.arrow.v1.ArrowType.bool:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 34: chalk.arrow.v1.ArrowType.float64:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 35: chalk.arrow.v1.ArrowType.int64:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 36: chalk.arrow.v1.ArrowType.large_utf8:type_name -> chalk.arrow.v1.EmptyMessage
+	5,  // 37: chalk.arrow.v1.ArrowType.timestamp:type_name -> chalk.arrow.v1.Timestamp
+	23, // 38: chalk.arrow.v1.ArrowType.date64:type_name -> chalk.arrow.v1.EmptyMessage
+	9,  // 39: chalk.arrow.v1.ArrowType.struct:type_name -> chalk.arrow.v1.Struct
+	7,  // 40: chalk.arrow.v1.ArrowType.large_list:type_name -> chalk.arrow.v1.List
+	0,  // 41: chalk.arrow.v1.ArrowType.time64:type_name -> chalk.arrow.v1.TimeUnit
+	0,  // 42: chalk.arrow.v1.ArrowType.duration:type_name -> chalk.arrow.v1.TimeUnit
+	23, // 43: chalk.arrow.v1.ArrowType.utf8:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 44: chalk.arrow.v1.ArrowType.int8:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 45: chalk.arrow.v1.ArrowType.int16:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 46: chalk.arrow.v1.ArrowType.int32:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 47: chalk.arrow.v1.ArrowType.uint8:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 48: chalk.arrow.v1.ArrowType.uint16:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 49: chalk.arrow.v1.ArrowType.uint32:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 50: chalk.arrow.v1.ArrowType.uint64:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 51: chalk.arrow.v1.ArrowType.float16:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 52: chalk.arrow.v1.ArrowType.float32:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 53: chalk.arrow.v1.ArrowType.date32:type_name -> chalk.arrow.v1.EmptyMessage
+	0,  // 54: chalk.arrow.v1.ArrowType.time32:type_name -> chalk.arrow.v1.TimeUnit
+	7,  // 55: chalk.arrow.v1.ArrowType.list:type_name -> chalk.arrow.v1.List
+	8,  // 56: chalk.arrow.v1.ArrowType.fixed_size_list:type_name -> chalk.arrow.v1.FixedSizeList
+	23, // 57: chalk.arrow.v1.ArrowType.binary:type_name -> chalk.arrow.v1.EmptyMessage
+	23, // 58: chalk.arrow.v1.ArrowType.large_binary:type_name -> chalk.arrow.v1.EmptyMessage
+	6,  // 59: chalk.arrow.v1.ArrowType.decimal_128:type_name -> chalk.arrow.v1.Decimal
+	6,  // 60: chalk.arrow.v1.ArrowType.decimal_256:type_name -> chalk.arrow.v1.Decimal
+	10, // 61: chalk.arrow.v1.ArrowType.map:type_name -> chalk.arrow.v1.Map
+	18, // 62: chalk.arrow.v1.ArrowType.extension:type_name -> chalk.arrow.v1.Extension
+	19, // 63: chalk.arrow.v1.ArrowType.dictionary:type_name -> chalk.arrow.v1.Dictionary
+	64, // [64:64] is the sub-list for method output_type
+	64, // [64:64] is the sub-list for method input_type
+	64, // [64:64] is the sub-list for extension type_name
+	64, // [64:64] is the sub-list for extension extendee
+	0,  // [0:64] is the sub-list for field type_name
 }
 
 func init() { file_chalk_arrow_v1_arrow_proto_init() }
@@ -2792,7 +2885,7 @@ func file_chalk_arrow_v1_arrow_proto_init() {
 		(*ScalarTimestampValue_TimeSecondValue)(nil),
 		(*ScalarTimestampValue_TimeMillisecondValue)(nil),
 	}
-	file_chalk_arrow_v1_arrow_proto_msgTypes[18].OneofWrappers = []any{
+	file_chalk_arrow_v1_arrow_proto_msgTypes[19].OneofWrappers = []any{
 		(*ScalarValue_NullValue)(nil),
 		(*ScalarValue_BoolValue)(nil),
 		(*ScalarValue_Float64Value)(nil),
@@ -2829,7 +2922,7 @@ func file_chalk_arrow_v1_arrow_proto_init() {
 		(*ScalarValue_Decimal256Value)(nil),
 		(*ScalarValue_ExtensionValue)(nil),
 	}
-	file_chalk_arrow_v1_arrow_proto_msgTypes[19].OneofWrappers = []any{
+	file_chalk_arrow_v1_arrow_proto_msgTypes[20].OneofWrappers = []any{
 		(*ArrowType_None)(nil),
 		(*ArrowType_Bool)(nil),
 		(*ArrowType_Float64)(nil),
@@ -2862,6 +2955,7 @@ func file_chalk_arrow_v1_arrow_proto_init() {
 		(*ArrowType_Decimal_256)(nil),
 		(*ArrowType_Map)(nil),
 		(*ArrowType_Extension)(nil),
+		(*ArrowType_Dictionary)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -2869,7 +2963,7 @@ func file_chalk_arrow_v1_arrow_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_arrow_v1_arrow_proto_rawDesc), len(file_chalk_arrow_v1_arrow_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   24,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

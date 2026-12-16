@@ -167,11 +167,15 @@ func (x *LinkToken) GetValidUntil() *timestamppb.Timestamp {
 
 // GET LINK
 type GetLinkSessionRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	LinkCode      string                 `protobuf:"bytes,1,opt,name=link_code,json=linkCode,proto3" json:"link_code,omitempty"`
-	ProjectName   string                 `protobuf:"bytes,2,opt,name=project_name,json=projectName,proto3" json:"project_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	LinkCode    string                 `protobuf:"bytes,1,opt,name=link_code,json=linkCode,proto3" json:"link_code,omitempty"`
+	ProjectName string                 `protobuf:"bytes,2,opt,name=project_name,json=projectName,proto3" json:"project_name,omitempty"`
+	// Optional display hints visible to the user and their team admins.
+	// Send only the short hostname and OS family, without a domain or version.
+	Hostname        *string `protobuf:"bytes,3,opt,name=hostname,proto3,oneof" json:"hostname,omitempty"`
+	OperatingSystem *string `protobuf:"bytes,4,opt,name=operating_system,json=operatingSystem,proto3,oneof" json:"operating_system,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GetLinkSessionRequest) Reset() {
@@ -214,6 +218,20 @@ func (x *GetLinkSessionRequest) GetLinkCode() string {
 func (x *GetLinkSessionRequest) GetProjectName() string {
 	if x != nil {
 		return x.ProjectName
+	}
+	return ""
+}
+
+func (x *GetLinkSessionRequest) GetHostname() string {
+	if x != nil && x.Hostname != nil {
+		return *x.Hostname
+	}
+	return ""
+}
+
+func (x *GetLinkSessionRequest) GetOperatingSystem() string {
+	if x != nil && x.OperatingSystem != nil {
+		return *x.OperatingSystem
 	}
 	return ""
 }
@@ -405,10 +423,14 @@ const file_chalk_server_v1_link_proto_rawDesc = "" +
 	"\x12active_environment\x18\x05 \x01(\tH\x00R\x11activeEnvironment\x88\x01\x01\x12;\n" +
 	"\vvalid_until\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"validUntilB\x15\n" +
-	"\x13_active_environment\"]\n" +
+	"\x13_active_environment\"\xd6\x01\n" +
 	"\x15GetLinkSessionRequest\x12!\n" +
 	"\tlink_code\x18\x01 \x01(\tB\x04ء'\x01R\blinkCode\x12!\n" +
-	"\fproject_name\x18\x02 \x01(\tR\vprojectName\"\xce\x01\n" +
+	"\fproject_name\x18\x02 \x01(\tR\vprojectName\x12%\n" +
+	"\bhostname\x18\x03 \x01(\tB\x04ء'\x01H\x00R\bhostname\x88\x01\x01\x12.\n" +
+	"\x10operating_system\x18\x04 \x01(\tH\x01R\x0foperatingSystem\x88\x01\x01B\v\n" +
+	"\t_hostnameB\x13\n" +
+	"\x11_operating_system\"\xce\x01\n" +
 	"\x16GetLinkSessionResponse\x12:\n" +
 	"\x06status\x18\x01 \x01(\x0e2\".chalk.server.v1.LinkSessionStatusR\x06status\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x125\n" +
@@ -474,6 +496,7 @@ func file_chalk_server_v1_link_proto_init() {
 		return
 	}
 	file_chalk_server_v1_link_proto_msgTypes[0].OneofWrappers = []any{}
+	file_chalk_server_v1_link_proto_msgTypes[1].OneofWrappers = []any{}
 	file_chalk_server_v1_link_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

@@ -893,13 +893,87 @@ func (x *IcebergGlueS3CatalogConfig) GetRegion() string {
 	return ""
 }
 
+// Hive Metastore catalog with HDFS storage and deployment-provided authentication.
+type IcebergHmsHdfsCatalogConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Metastore endpoint in host:port form.
+	HmsUri string `protobuf:"bytes,1,opt,name=hms_uri,json=hmsUri,proto3" json:"hms_uri,omitempty"`
+	// Absolute hdfs:// URI for the warehouse directory.
+	WarehouseUri string `protobuf:"bytes,2,opt,name=warehouse_uri,json=warehouseUri,proto3" json:"warehouse_uri,omitempty"`
+	// Single Hive Metastore namespace identifier.
+	Namespace string `protobuf:"bytes,3,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	// Enables HMS SASL/GSSAPI using deployment-provided client credentials when set.
+	// Full service/hostname@REALM principal; _HOST uses the HMS endpoint hostname.
+	KerberosServicePrincipal *string `protobuf:"bytes,4,opt,name=kerberos_service_principal,json=kerberosServicePrincipal,proto3,oneof" json:"kerberos_service_principal,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *IcebergHmsHdfsCatalogConfig) Reset() {
+	*x = IcebergHmsHdfsCatalogConfig{}
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IcebergHmsHdfsCatalogConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IcebergHmsHdfsCatalogConfig) ProtoMessage() {}
+
+func (x *IcebergHmsHdfsCatalogConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IcebergHmsHdfsCatalogConfig.ProtoReflect.Descriptor instead.
+func (*IcebergHmsHdfsCatalogConfig) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *IcebergHmsHdfsCatalogConfig) GetHmsUri() string {
+	if x != nil {
+		return x.HmsUri
+	}
+	return ""
+}
+
+func (x *IcebergHmsHdfsCatalogConfig) GetWarehouseUri() string {
+	if x != nil {
+		return x.WarehouseUri
+	}
+	return ""
+}
+
+func (x *IcebergHmsHdfsCatalogConfig) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *IcebergHmsHdfsCatalogConfig) GetKerberosServicePrincipal() string {
+	if x != nil && x.KerberosServicePrincipal != nil {
+		return *x.KerberosServicePrincipal
+	}
+	return ""
+}
+
 // Top-level Iceberg config; shared fields go here, catalog-specific fields nested below.
-// Structured to allow extending with other catalog types (e.g. Hive) in the future.
 type IcebergOfflineStoreConnectionConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Catalog:
 	//
 	//	*IcebergOfflineStoreConnectionConfig_GlueS3
+	//	*IcebergOfflineStoreConnectionConfig_HmsHdfs
 	Catalog       isIcebergOfflineStoreConnectionConfig_Catalog `protobuf_oneof:"catalog"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -907,7 +981,7 @@ type IcebergOfflineStoreConnectionConfig struct {
 
 func (x *IcebergOfflineStoreConnectionConfig) Reset() {
 	*x = IcebergOfflineStoreConnectionConfig{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[11]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -919,7 +993,7 @@ func (x *IcebergOfflineStoreConnectionConfig) String() string {
 func (*IcebergOfflineStoreConnectionConfig) ProtoMessage() {}
 
 func (x *IcebergOfflineStoreConnectionConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[11]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -932,7 +1006,7 @@ func (x *IcebergOfflineStoreConnectionConfig) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use IcebergOfflineStoreConnectionConfig.ProtoReflect.Descriptor instead.
 func (*IcebergOfflineStoreConnectionConfig) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{11}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *IcebergOfflineStoreConnectionConfig) GetCatalog() isIcebergOfflineStoreConnectionConfig_Catalog {
@@ -951,6 +1025,15 @@ func (x *IcebergOfflineStoreConnectionConfig) GetGlueS3() *IcebergGlueS3CatalogC
 	return nil
 }
 
+func (x *IcebergOfflineStoreConnectionConfig) GetHmsHdfs() *IcebergHmsHdfsCatalogConfig {
+	if x != nil {
+		if x, ok := x.Catalog.(*IcebergOfflineStoreConnectionConfig_HmsHdfs); ok {
+			return x.HmsHdfs
+		}
+	}
+	return nil
+}
+
 type isIcebergOfflineStoreConnectionConfig_Catalog interface {
 	isIcebergOfflineStoreConnectionConfig_Catalog()
 }
@@ -959,7 +1042,13 @@ type IcebergOfflineStoreConnectionConfig_GlueS3 struct {
 	GlueS3 *IcebergGlueS3CatalogConfig `protobuf:"bytes,1,opt,name=glue_s3,json=glueS3,proto3,oneof"`
 }
 
+type IcebergOfflineStoreConnectionConfig_HmsHdfs struct {
+	HmsHdfs *IcebergHmsHdfsCatalogConfig `protobuf:"bytes,2,opt,name=hms_hdfs,json=hmsHdfs,proto3,oneof"`
+}
+
 func (*IcebergOfflineStoreConnectionConfig_GlueS3) isIcebergOfflineStoreConnectionConfig_Catalog() {}
+
+func (*IcebergOfflineStoreConnectionConfig_HmsHdfs) isIcebergOfflineStoreConnectionConfig_Catalog() {}
 
 // Input config - used in create/update requests
 type OfflineStoreConnectionConfigInput struct {
@@ -979,7 +1068,7 @@ type OfflineStoreConnectionConfigInput struct {
 
 func (x *OfflineStoreConnectionConfigInput) Reset() {
 	*x = OfflineStoreConnectionConfigInput{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[12]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -991,7 +1080,7 @@ func (x *OfflineStoreConnectionConfigInput) String() string {
 func (*OfflineStoreConnectionConfigInput) ProtoMessage() {}
 
 func (x *OfflineStoreConnectionConfigInput) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[12]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1004,7 +1093,7 @@ func (x *OfflineStoreConnectionConfigInput) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use OfflineStoreConnectionConfigInput.ProtoReflect.Descriptor instead.
 func (*OfflineStoreConnectionConfigInput) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{12}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *OfflineStoreConnectionConfigInput) GetConfig() isOfflineStoreConnectionConfigInput_Config {
@@ -1103,7 +1192,7 @@ type OfflineStoreConnectionConfigStored struct {
 
 func (x *OfflineStoreConnectionConfigStored) Reset() {
 	*x = OfflineStoreConnectionConfigStored{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[13]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1115,7 +1204,7 @@ func (x *OfflineStoreConnectionConfigStored) String() string {
 func (*OfflineStoreConnectionConfigStored) ProtoMessage() {}
 
 func (x *OfflineStoreConnectionConfigStored) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[13]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1128,7 +1217,7 @@ func (x *OfflineStoreConnectionConfigStored) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use OfflineStoreConnectionConfigStored.ProtoReflect.Descriptor instead.
 func (*OfflineStoreConnectionConfigStored) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{13}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *OfflineStoreConnectionConfigStored) GetConfig() isOfflineStoreConnectionConfigStored_Config {
@@ -1220,7 +1309,7 @@ type OfflineStoreConnectionInput struct {
 
 func (x *OfflineStoreConnectionInput) Reset() {
 	*x = OfflineStoreConnectionInput{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[14]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1232,7 +1321,7 @@ func (x *OfflineStoreConnectionInput) String() string {
 func (*OfflineStoreConnectionInput) ProtoMessage() {}
 
 func (x *OfflineStoreConnectionInput) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[14]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1245,7 +1334,7 @@ func (x *OfflineStoreConnectionInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OfflineStoreConnectionInput.ProtoReflect.Descriptor instead.
 func (*OfflineStoreConnectionInput) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{14}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *OfflineStoreConnectionInput) GetName() string {
@@ -1278,7 +1367,7 @@ type OfflineStoreConnection struct {
 
 func (x *OfflineStoreConnection) Reset() {
 	*x = OfflineStoreConnection{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[15]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1290,7 +1379,7 @@ func (x *OfflineStoreConnection) String() string {
 func (*OfflineStoreConnection) ProtoMessage() {}
 
 func (x *OfflineStoreConnection) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[15]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1303,7 +1392,7 @@ func (x *OfflineStoreConnection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OfflineStoreConnection.ProtoReflect.Descriptor instead.
 func (*OfflineStoreConnection) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{15}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *OfflineStoreConnection) GetId() string {
@@ -1364,7 +1453,7 @@ type CreateOfflineStoreConnectionRequest struct {
 
 func (x *CreateOfflineStoreConnectionRequest) Reset() {
 	*x = CreateOfflineStoreConnectionRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[16]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1376,7 +1465,7 @@ func (x *CreateOfflineStoreConnectionRequest) String() string {
 func (*CreateOfflineStoreConnectionRequest) ProtoMessage() {}
 
 func (x *CreateOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[16]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1389,7 +1478,7 @@ func (x *CreateOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CreateOfflineStoreConnectionRequest.ProtoReflect.Descriptor instead.
 func (*CreateOfflineStoreConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{16}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *CreateOfflineStoreConnectionRequest) GetConnection() *OfflineStoreConnectionInput {
@@ -1408,7 +1497,7 @@ type CreateOfflineStoreConnectionResponse struct {
 
 func (x *CreateOfflineStoreConnectionResponse) Reset() {
 	*x = CreateOfflineStoreConnectionResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[17]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1420,7 +1509,7 @@ func (x *CreateOfflineStoreConnectionResponse) String() string {
 func (*CreateOfflineStoreConnectionResponse) ProtoMessage() {}
 
 func (x *CreateOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[17]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1433,7 +1522,7 @@ func (x *CreateOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use CreateOfflineStoreConnectionResponse.ProtoReflect.Descriptor instead.
 func (*CreateOfflineStoreConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{17}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CreateOfflineStoreConnectionResponse) GetConnection() *OfflineStoreConnection {
@@ -1452,7 +1541,7 @@ type GetOfflineStoreConnectionRequest struct {
 
 func (x *GetOfflineStoreConnectionRequest) Reset() {
 	*x = GetOfflineStoreConnectionRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[18]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1464,7 +1553,7 @@ func (x *GetOfflineStoreConnectionRequest) String() string {
 func (*GetOfflineStoreConnectionRequest) ProtoMessage() {}
 
 func (x *GetOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[18]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1477,7 +1566,7 @@ func (x *GetOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOfflineStoreConnectionRequest.ProtoReflect.Descriptor instead.
 func (*GetOfflineStoreConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{18}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetOfflineStoreConnectionRequest) GetId() string {
@@ -1496,7 +1585,7 @@ type GetOfflineStoreConnectionResponse struct {
 
 func (x *GetOfflineStoreConnectionResponse) Reset() {
 	*x = GetOfflineStoreConnectionResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[19]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1508,7 +1597,7 @@ func (x *GetOfflineStoreConnectionResponse) String() string {
 func (*GetOfflineStoreConnectionResponse) ProtoMessage() {}
 
 func (x *GetOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[19]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1521,7 +1610,7 @@ func (x *GetOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GetOfflineStoreConnectionResponse.ProtoReflect.Descriptor instead.
 func (*GetOfflineStoreConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{19}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetOfflineStoreConnectionResponse) GetConnection() *OfflineStoreConnection {
@@ -1539,7 +1628,7 @@ type ListOfflineStoreConnectionsRequest struct {
 
 func (x *ListOfflineStoreConnectionsRequest) Reset() {
 	*x = ListOfflineStoreConnectionsRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[20]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1551,7 +1640,7 @@ func (x *ListOfflineStoreConnectionsRequest) String() string {
 func (*ListOfflineStoreConnectionsRequest) ProtoMessage() {}
 
 func (x *ListOfflineStoreConnectionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[20]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1564,7 +1653,7 @@ func (x *ListOfflineStoreConnectionsRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ListOfflineStoreConnectionsRequest.ProtoReflect.Descriptor instead.
 func (*ListOfflineStoreConnectionsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{20}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{21}
 }
 
 type ListOfflineStoreConnectionsResponse struct {
@@ -1576,7 +1665,7 @@ type ListOfflineStoreConnectionsResponse struct {
 
 func (x *ListOfflineStoreConnectionsResponse) Reset() {
 	*x = ListOfflineStoreConnectionsResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[21]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1588,7 +1677,7 @@ func (x *ListOfflineStoreConnectionsResponse) String() string {
 func (*ListOfflineStoreConnectionsResponse) ProtoMessage() {}
 
 func (x *ListOfflineStoreConnectionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[21]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1601,7 +1690,7 @@ func (x *ListOfflineStoreConnectionsResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ListOfflineStoreConnectionsResponse.ProtoReflect.Descriptor instead.
 func (*ListOfflineStoreConnectionsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{21}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListOfflineStoreConnectionsResponse) GetConnections() []*OfflineStoreConnection {
@@ -1622,7 +1711,7 @@ type UpdateOfflineStoreConnectionRequest struct {
 
 func (x *UpdateOfflineStoreConnectionRequest) Reset() {
 	*x = UpdateOfflineStoreConnectionRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[22]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1634,7 +1723,7 @@ func (x *UpdateOfflineStoreConnectionRequest) String() string {
 func (*UpdateOfflineStoreConnectionRequest) ProtoMessage() {}
 
 func (x *UpdateOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[22]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1647,7 +1736,7 @@ func (x *UpdateOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use UpdateOfflineStoreConnectionRequest.ProtoReflect.Descriptor instead.
 func (*UpdateOfflineStoreConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{22}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *UpdateOfflineStoreConnectionRequest) GetId() string {
@@ -1680,7 +1769,7 @@ type UpdateOfflineStoreConnectionResponse struct {
 
 func (x *UpdateOfflineStoreConnectionResponse) Reset() {
 	*x = UpdateOfflineStoreConnectionResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[23]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1692,7 +1781,7 @@ func (x *UpdateOfflineStoreConnectionResponse) String() string {
 func (*UpdateOfflineStoreConnectionResponse) ProtoMessage() {}
 
 func (x *UpdateOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[23]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1705,7 +1794,7 @@ func (x *UpdateOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use UpdateOfflineStoreConnectionResponse.ProtoReflect.Descriptor instead.
 func (*UpdateOfflineStoreConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{23}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *UpdateOfflineStoreConnectionResponse) GetConnection() *OfflineStoreConnection {
@@ -1724,7 +1813,7 @@ type DeleteOfflineStoreConnectionRequest struct {
 
 func (x *DeleteOfflineStoreConnectionRequest) Reset() {
 	*x = DeleteOfflineStoreConnectionRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[24]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1736,7 +1825,7 @@ func (x *DeleteOfflineStoreConnectionRequest) String() string {
 func (*DeleteOfflineStoreConnectionRequest) ProtoMessage() {}
 
 func (x *DeleteOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[24]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1749,7 +1838,7 @@ func (x *DeleteOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use DeleteOfflineStoreConnectionRequest.ProtoReflect.Descriptor instead.
 func (*DeleteOfflineStoreConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{24}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *DeleteOfflineStoreConnectionRequest) GetId() string {
@@ -1767,7 +1856,7 @@ type DeleteOfflineStoreConnectionResponse struct {
 
 func (x *DeleteOfflineStoreConnectionResponse) Reset() {
 	*x = DeleteOfflineStoreConnectionResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[25]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1779,7 +1868,7 @@ func (x *DeleteOfflineStoreConnectionResponse) String() string {
 func (*DeleteOfflineStoreConnectionResponse) ProtoMessage() {}
 
 func (x *DeleteOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[25]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1792,7 +1881,7 @@ func (x *DeleteOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use DeleteOfflineStoreConnectionResponse.ProtoReflect.Descriptor instead.
 func (*DeleteOfflineStoreConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{25}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{26}
 }
 
 type TestOfflineStoreConnectionRequest struct {
@@ -1810,7 +1899,7 @@ type TestOfflineStoreConnectionRequest struct {
 
 func (x *TestOfflineStoreConnectionRequest) Reset() {
 	*x = TestOfflineStoreConnectionRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[26]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1822,7 +1911,7 @@ func (x *TestOfflineStoreConnectionRequest) String() string {
 func (*TestOfflineStoreConnectionRequest) ProtoMessage() {}
 
 func (x *TestOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[26]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1835,7 +1924,7 @@ func (x *TestOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use TestOfflineStoreConnectionRequest.ProtoReflect.Descriptor instead.
 func (*TestOfflineStoreConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{26}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *TestOfflineStoreConnectionRequest) GetConnection() isTestOfflineStoreConnectionRequest_Connection {
@@ -1890,7 +1979,7 @@ type TestOfflineStoreConnectionResponse struct {
 
 func (x *TestOfflineStoreConnectionResponse) Reset() {
 	*x = TestOfflineStoreConnectionResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[27]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1902,7 +1991,7 @@ func (x *TestOfflineStoreConnectionResponse) String() string {
 func (*TestOfflineStoreConnectionResponse) ProtoMessage() {}
 
 func (x *TestOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[27]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1915,7 +2004,7 @@ func (x *TestOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use TestOfflineStoreConnectionResponse.ProtoReflect.Descriptor instead.
 func (*TestOfflineStoreConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{27}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *TestOfflineStoreConnectionResponse) GetSuccess() bool {
@@ -1950,7 +2039,7 @@ type CreateBindingEnvironmentOfflineStoreConnectionRequest struct {
 
 func (x *CreateBindingEnvironmentOfflineStoreConnectionRequest) Reset() {
 	*x = CreateBindingEnvironmentOfflineStoreConnectionRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[28]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1962,7 +2051,7 @@ func (x *CreateBindingEnvironmentOfflineStoreConnectionRequest) String() string 
 func (*CreateBindingEnvironmentOfflineStoreConnectionRequest) ProtoMessage() {}
 
 func (x *CreateBindingEnvironmentOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[28]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1975,7 +2064,7 @@ func (x *CreateBindingEnvironmentOfflineStoreConnectionRequest) ProtoReflect() p
 
 // Deprecated: Use CreateBindingEnvironmentOfflineStoreConnectionRequest.ProtoReflect.Descriptor instead.
 func (*CreateBindingEnvironmentOfflineStoreConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{28}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *CreateBindingEnvironmentOfflineStoreConnectionRequest) GetEnvironmentId() string {
@@ -2007,7 +2096,7 @@ type CreateBindingEnvironmentOfflineStoreConnectionResponse struct {
 
 func (x *CreateBindingEnvironmentOfflineStoreConnectionResponse) Reset() {
 	*x = CreateBindingEnvironmentOfflineStoreConnectionResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[29]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2019,7 +2108,7 @@ func (x *CreateBindingEnvironmentOfflineStoreConnectionResponse) String() string
 func (*CreateBindingEnvironmentOfflineStoreConnectionResponse) ProtoMessage() {}
 
 func (x *CreateBindingEnvironmentOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[29]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2032,7 +2121,7 @@ func (x *CreateBindingEnvironmentOfflineStoreConnectionResponse) ProtoReflect() 
 
 // Deprecated: Use CreateBindingEnvironmentOfflineStoreConnectionResponse.ProtoReflect.Descriptor instead.
 func (*CreateBindingEnvironmentOfflineStoreConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{29}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{30}
 }
 
 type GetBindingEnvironmentOfflineStoreConnectionRequest struct {
@@ -2044,7 +2133,7 @@ type GetBindingEnvironmentOfflineStoreConnectionRequest struct {
 
 func (x *GetBindingEnvironmentOfflineStoreConnectionRequest) Reset() {
 	*x = GetBindingEnvironmentOfflineStoreConnectionRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[30]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2056,7 +2145,7 @@ func (x *GetBindingEnvironmentOfflineStoreConnectionRequest) String() string {
 func (*GetBindingEnvironmentOfflineStoreConnectionRequest) ProtoMessage() {}
 
 func (x *GetBindingEnvironmentOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[30]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2069,7 +2158,7 @@ func (x *GetBindingEnvironmentOfflineStoreConnectionRequest) ProtoReflect() prot
 
 // Deprecated: Use GetBindingEnvironmentOfflineStoreConnectionRequest.ProtoReflect.Descriptor instead.
 func (*GetBindingEnvironmentOfflineStoreConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{30}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GetBindingEnvironmentOfflineStoreConnectionRequest) GetEnvironmentId() string {
@@ -2090,7 +2179,7 @@ type GetBindingEnvironmentOfflineStoreConnectionResponse struct {
 
 func (x *GetBindingEnvironmentOfflineStoreConnectionResponse) Reset() {
 	*x = GetBindingEnvironmentOfflineStoreConnectionResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[31]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2102,7 +2191,7 @@ func (x *GetBindingEnvironmentOfflineStoreConnectionResponse) String() string {
 func (*GetBindingEnvironmentOfflineStoreConnectionResponse) ProtoMessage() {}
 
 func (x *GetBindingEnvironmentOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[31]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2115,7 +2204,7 @@ func (x *GetBindingEnvironmentOfflineStoreConnectionResponse) ProtoReflect() pro
 
 // Deprecated: Use GetBindingEnvironmentOfflineStoreConnectionResponse.ProtoReflect.Descriptor instead.
 func (*GetBindingEnvironmentOfflineStoreConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{31}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GetBindingEnvironmentOfflineStoreConnectionResponse) GetEnvironmentId() string {
@@ -2149,7 +2238,7 @@ type DeleteBindingEnvironmentOfflineStoreConnectionRequest struct {
 
 func (x *DeleteBindingEnvironmentOfflineStoreConnectionRequest) Reset() {
 	*x = DeleteBindingEnvironmentOfflineStoreConnectionRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[32]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2161,7 +2250,7 @@ func (x *DeleteBindingEnvironmentOfflineStoreConnectionRequest) String() string 
 func (*DeleteBindingEnvironmentOfflineStoreConnectionRequest) ProtoMessage() {}
 
 func (x *DeleteBindingEnvironmentOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[32]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2174,7 +2263,7 @@ func (x *DeleteBindingEnvironmentOfflineStoreConnectionRequest) ProtoReflect() p
 
 // Deprecated: Use DeleteBindingEnvironmentOfflineStoreConnectionRequest.ProtoReflect.Descriptor instead.
 func (*DeleteBindingEnvironmentOfflineStoreConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{32}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *DeleteBindingEnvironmentOfflineStoreConnectionRequest) GetEnvironmentId() string {
@@ -2199,7 +2288,7 @@ type DeleteBindingEnvironmentOfflineStoreConnectionResponse struct {
 
 func (x *DeleteBindingEnvironmentOfflineStoreConnectionResponse) Reset() {
 	*x = DeleteBindingEnvironmentOfflineStoreConnectionResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[33]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2211,7 +2300,7 @@ func (x *DeleteBindingEnvironmentOfflineStoreConnectionResponse) String() string
 func (*DeleteBindingEnvironmentOfflineStoreConnectionResponse) ProtoMessage() {}
 
 func (x *DeleteBindingEnvironmentOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[33]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2224,7 +2313,7 @@ func (x *DeleteBindingEnvironmentOfflineStoreConnectionResponse) ProtoReflect() 
 
 // Deprecated: Use DeleteBindingEnvironmentOfflineStoreConnectionResponse.ProtoReflect.Descriptor instead.
 func (*DeleteBindingEnvironmentOfflineStoreConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{33}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{34}
 }
 
 type MigrateOfflineStoreConnectionRequest struct {
@@ -2236,7 +2325,7 @@ type MigrateOfflineStoreConnectionRequest struct {
 
 func (x *MigrateOfflineStoreConnectionRequest) Reset() {
 	*x = MigrateOfflineStoreConnectionRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[34]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2248,7 +2337,7 @@ func (x *MigrateOfflineStoreConnectionRequest) String() string {
 func (*MigrateOfflineStoreConnectionRequest) ProtoMessage() {}
 
 func (x *MigrateOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[34]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2261,7 +2350,7 @@ func (x *MigrateOfflineStoreConnectionRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use MigrateOfflineStoreConnectionRequest.ProtoReflect.Descriptor instead.
 func (*MigrateOfflineStoreConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{34}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *MigrateOfflineStoreConnectionRequest) GetOfflineStoreConnectionId() string {
@@ -2279,7 +2368,7 @@ type MigrateOfflineStoreConnectionResponse struct {
 
 func (x *MigrateOfflineStoreConnectionResponse) Reset() {
 	*x = MigrateOfflineStoreConnectionResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[35]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2291,7 +2380,7 @@ func (x *MigrateOfflineStoreConnectionResponse) String() string {
 func (*MigrateOfflineStoreConnectionResponse) ProtoMessage() {}
 
 func (x *MigrateOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[35]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2304,7 +2393,7 @@ func (x *MigrateOfflineStoreConnectionResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use MigrateOfflineStoreConnectionResponse.ProtoReflect.Descriptor instead.
 func (*MigrateOfflineStoreConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{35}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{36}
 }
 
 // The catalog-level Iceberg optimizer configuration currently returned by AWS Glue.
@@ -2323,7 +2412,7 @@ type IcebergCatalogOptimizationSettings struct {
 
 func (x *IcebergCatalogOptimizationSettings) Reset() {
 	*x = IcebergCatalogOptimizationSettings{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[36]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2335,7 +2424,7 @@ func (x *IcebergCatalogOptimizationSettings) String() string {
 func (*IcebergCatalogOptimizationSettings) ProtoMessage() {}
 
 func (x *IcebergCatalogOptimizationSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[36]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2348,7 +2437,7 @@ func (x *IcebergCatalogOptimizationSettings) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use IcebergCatalogOptimizationSettings.ProtoReflect.Descriptor instead.
 func (*IcebergCatalogOptimizationSettings) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{36}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *IcebergCatalogOptimizationSettings) GetCompaction() map[string]string {
@@ -2395,7 +2484,7 @@ type GetIcebergCatalogOptimizationStatusRequest struct {
 
 func (x *GetIcebergCatalogOptimizationStatusRequest) Reset() {
 	*x = GetIcebergCatalogOptimizationStatusRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[37]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2407,7 +2496,7 @@ func (x *GetIcebergCatalogOptimizationStatusRequest) String() string {
 func (*GetIcebergCatalogOptimizationStatusRequest) ProtoMessage() {}
 
 func (x *GetIcebergCatalogOptimizationStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[37]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2420,7 +2509,7 @@ func (x *GetIcebergCatalogOptimizationStatusRequest) ProtoReflect() protoreflect
 
 // Deprecated: Use GetIcebergCatalogOptimizationStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetIcebergCatalogOptimizationStatusRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{37}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *GetIcebergCatalogOptimizationStatusRequest) GetOfflineStoreConnectionId() string {
@@ -2440,7 +2529,7 @@ type GetIcebergCatalogOptimizationStatusResponse struct {
 
 func (x *GetIcebergCatalogOptimizationStatusResponse) Reset() {
 	*x = GetIcebergCatalogOptimizationStatusResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[38]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2452,7 +2541,7 @@ func (x *GetIcebergCatalogOptimizationStatusResponse) String() string {
 func (*GetIcebergCatalogOptimizationStatusResponse) ProtoMessage() {}
 
 func (x *GetIcebergCatalogOptimizationStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[38]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2465,7 +2554,7 @@ func (x *GetIcebergCatalogOptimizationStatusResponse) ProtoReflect() protoreflec
 
 // Deprecated: Use GetIcebergCatalogOptimizationStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetIcebergCatalogOptimizationStatusResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{38}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *GetIcebergCatalogOptimizationStatusResponse) GetSettings() *IcebergCatalogOptimizationSettings {
@@ -2496,7 +2585,7 @@ type IcebergTableOptimizationOverride struct {
 
 func (x *IcebergTableOptimizationOverride) Reset() {
 	*x = IcebergTableOptimizationOverride{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[39]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2508,7 +2597,7 @@ func (x *IcebergTableOptimizationOverride) String() string {
 func (*IcebergTableOptimizationOverride) ProtoMessage() {}
 
 func (x *IcebergTableOptimizationOverride) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[39]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2521,7 +2610,7 @@ func (x *IcebergTableOptimizationOverride) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IcebergTableOptimizationOverride.ProtoReflect.Descriptor instead.
 func (*IcebergTableOptimizationOverride) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{39}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *IcebergTableOptimizationOverride) GetTableName() string {
@@ -2562,7 +2651,7 @@ type GetIcebergTableOptimizationOverridesRequest struct {
 
 func (x *GetIcebergTableOptimizationOverridesRequest) Reset() {
 	*x = GetIcebergTableOptimizationOverridesRequest{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[40]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2574,7 +2663,7 @@ func (x *GetIcebergTableOptimizationOverridesRequest) String() string {
 func (*GetIcebergTableOptimizationOverridesRequest) ProtoMessage() {}
 
 func (x *GetIcebergTableOptimizationOverridesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[40]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2587,7 +2676,7 @@ func (x *GetIcebergTableOptimizationOverridesRequest) ProtoReflect() protoreflec
 
 // Deprecated: Use GetIcebergTableOptimizationOverridesRequest.ProtoReflect.Descriptor instead.
 func (*GetIcebergTableOptimizationOverridesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{40}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *GetIcebergTableOptimizationOverridesRequest) GetOfflineStoreConnectionId() string {
@@ -2615,7 +2704,7 @@ type GetIcebergTableOptimizationOverridesResponse struct {
 
 func (x *GetIcebergTableOptimizationOverridesResponse) Reset() {
 	*x = GetIcebergTableOptimizationOverridesResponse{}
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[41]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2627,7 +2716,7 @@ func (x *GetIcebergTableOptimizationOverridesResponse) String() string {
 func (*GetIcebergTableOptimizationOverridesResponse) ProtoMessage() {}
 
 func (x *GetIcebergTableOptimizationOverridesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[41]
+	mi := &file_chalk_server_v1_offline_store_connection_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2640,7 +2729,7 @@ func (x *GetIcebergTableOptimizationOverridesResponse) ProtoReflect() protorefle
 
 // Deprecated: Use GetIcebergTableOptimizationOverridesResponse.ProtoReflect.Descriptor instead.
 func (*GetIcebergTableOptimizationOverridesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{41}
+	return file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *GetIcebergTableOptimizationOverridesResponse) GetOverrides() []*IcebergTableOptimizationOverride {
@@ -2754,9 +2843,16 @@ const file_chalk_server_v1_offline_store_connection_proto_rawDesc = "" +
 	"\x06region\x18\x05 \x01(\tH\x02R\x06region\x88\x01\x01B\r\n" +
 	"\v_account_idB\v\n" +
 	"\t_role_arnB\t\n" +
-	"\a_region\"x\n" +
+	"\a_region\"\xdb\x01\n" +
+	"\x1bIcebergHmsHdfsCatalogConfig\x12\x17\n" +
+	"\ahms_uri\x18\x01 \x01(\tR\x06hmsUri\x12#\n" +
+	"\rwarehouse_uri\x18\x02 \x01(\tR\fwarehouseUri\x12\x1c\n" +
+	"\tnamespace\x18\x03 \x01(\tR\tnamespace\x12A\n" +
+	"\x1akerberos_service_principal\x18\x04 \x01(\tH\x00R\x18kerberosServicePrincipal\x88\x01\x01B\x1d\n" +
+	"\x1b_kerberos_service_principal\"\xc3\x01\n" +
 	"#IcebergOfflineStoreConnectionConfig\x12F\n" +
-	"\aglue_s3\x18\x01 \x01(\v2+.chalk.server.v1.IcebergGlueS3CatalogConfigH\x00R\x06glueS3B\t\n" +
+	"\aglue_s3\x18\x01 \x01(\v2+.chalk.server.v1.IcebergGlueS3CatalogConfigH\x00R\x06glueS3\x12I\n" +
+	"\bhms_hdfs\x18\x02 \x01(\v2,.chalk.server.v1.IcebergHmsHdfsCatalogConfigH\x00R\ahmsHdfsB\t\n" +
 	"\acatalog\"\xbd\x03\n" +
 	"!OfflineStoreConnectionConfigInput\x12[\n" +
 	"\tsnowflake\x18\x01 \x01(\v2;.chalk.server.v1.SnowflakeOfflineStoreConnectionConfigInputH\x00R\tsnowflake\x12S\n" +
@@ -2927,7 +3023,7 @@ func file_chalk_server_v1_offline_store_connection_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_server_v1_offline_store_connection_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_chalk_server_v1_offline_store_connection_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
+var file_chalk_server_v1_offline_store_connection_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_chalk_server_v1_offline_store_connection_proto_goTypes = []any{
 	(StorageType)(0),                                               // 0: chalk.server.v1.StorageType
 	(*S3StorageIntegrationConfig)(nil),                             // 1: chalk.server.v1.S3StorageIntegrationConfig
@@ -2941,45 +3037,46 @@ var file_chalk_server_v1_offline_store_connection_proto_goTypes = []any{
 	(*DatabricksOfflineStoreConnectionConfigInput)(nil),            // 9: chalk.server.v1.DatabricksOfflineStoreConnectionConfigInput
 	(*DatabricksOfflineStoreConnectionConfigStored)(nil),           // 10: chalk.server.v1.DatabricksOfflineStoreConnectionConfigStored
 	(*IcebergGlueS3CatalogConfig)(nil),                             // 11: chalk.server.v1.IcebergGlueS3CatalogConfig
-	(*IcebergOfflineStoreConnectionConfig)(nil),                    // 12: chalk.server.v1.IcebergOfflineStoreConnectionConfig
-	(*OfflineStoreConnectionConfigInput)(nil),                      // 13: chalk.server.v1.OfflineStoreConnectionConfigInput
-	(*OfflineStoreConnectionConfigStored)(nil),                     // 14: chalk.server.v1.OfflineStoreConnectionConfigStored
-	(*OfflineStoreConnectionInput)(nil),                            // 15: chalk.server.v1.OfflineStoreConnectionInput
-	(*OfflineStoreConnection)(nil),                                 // 16: chalk.server.v1.OfflineStoreConnection
-	(*CreateOfflineStoreConnectionRequest)(nil),                    // 17: chalk.server.v1.CreateOfflineStoreConnectionRequest
-	(*CreateOfflineStoreConnectionResponse)(nil),                   // 18: chalk.server.v1.CreateOfflineStoreConnectionResponse
-	(*GetOfflineStoreConnectionRequest)(nil),                       // 19: chalk.server.v1.GetOfflineStoreConnectionRequest
-	(*GetOfflineStoreConnectionResponse)(nil),                      // 20: chalk.server.v1.GetOfflineStoreConnectionResponse
-	(*ListOfflineStoreConnectionsRequest)(nil),                     // 21: chalk.server.v1.ListOfflineStoreConnectionsRequest
-	(*ListOfflineStoreConnectionsResponse)(nil),                    // 22: chalk.server.v1.ListOfflineStoreConnectionsResponse
-	(*UpdateOfflineStoreConnectionRequest)(nil),                    // 23: chalk.server.v1.UpdateOfflineStoreConnectionRequest
-	(*UpdateOfflineStoreConnectionResponse)(nil),                   // 24: chalk.server.v1.UpdateOfflineStoreConnectionResponse
-	(*DeleteOfflineStoreConnectionRequest)(nil),                    // 25: chalk.server.v1.DeleteOfflineStoreConnectionRequest
-	(*DeleteOfflineStoreConnectionResponse)(nil),                   // 26: chalk.server.v1.DeleteOfflineStoreConnectionResponse
-	(*TestOfflineStoreConnectionRequest)(nil),                      // 27: chalk.server.v1.TestOfflineStoreConnectionRequest
-	(*TestOfflineStoreConnectionResponse)(nil),                     // 28: chalk.server.v1.TestOfflineStoreConnectionResponse
-	(*CreateBindingEnvironmentOfflineStoreConnectionRequest)(nil),  // 29: chalk.server.v1.CreateBindingEnvironmentOfflineStoreConnectionRequest
-	(*CreateBindingEnvironmentOfflineStoreConnectionResponse)(nil), // 30: chalk.server.v1.CreateBindingEnvironmentOfflineStoreConnectionResponse
-	(*GetBindingEnvironmentOfflineStoreConnectionRequest)(nil),     // 31: chalk.server.v1.GetBindingEnvironmentOfflineStoreConnectionRequest
-	(*GetBindingEnvironmentOfflineStoreConnectionResponse)(nil),    // 32: chalk.server.v1.GetBindingEnvironmentOfflineStoreConnectionResponse
-	(*DeleteBindingEnvironmentOfflineStoreConnectionRequest)(nil),  // 33: chalk.server.v1.DeleteBindingEnvironmentOfflineStoreConnectionRequest
-	(*DeleteBindingEnvironmentOfflineStoreConnectionResponse)(nil), // 34: chalk.server.v1.DeleteBindingEnvironmentOfflineStoreConnectionResponse
-	(*MigrateOfflineStoreConnectionRequest)(nil),                   // 35: chalk.server.v1.MigrateOfflineStoreConnectionRequest
-	(*MigrateOfflineStoreConnectionResponse)(nil),                  // 36: chalk.server.v1.MigrateOfflineStoreConnectionResponse
-	(*IcebergCatalogOptimizationSettings)(nil),                     // 37: chalk.server.v1.IcebergCatalogOptimizationSettings
-	(*GetIcebergCatalogOptimizationStatusRequest)(nil),             // 38: chalk.server.v1.GetIcebergCatalogOptimizationStatusRequest
-	(*GetIcebergCatalogOptimizationStatusResponse)(nil),            // 39: chalk.server.v1.GetIcebergCatalogOptimizationStatusResponse
-	(*IcebergTableOptimizationOverride)(nil),                       // 40: chalk.server.v1.IcebergTableOptimizationOverride
-	(*GetIcebergTableOptimizationOverridesRequest)(nil),            // 41: chalk.server.v1.GetIcebergTableOptimizationOverridesRequest
-	(*GetIcebergTableOptimizationOverridesResponse)(nil),           // 42: chalk.server.v1.GetIcebergTableOptimizationOverridesResponse
-	nil,                           // 43: chalk.server.v1.IcebergCatalogOptimizationSettings.CompactionEntry
-	nil,                           // 44: chalk.server.v1.IcebergCatalogOptimizationSettings.RetentionEntry
-	nil,                           // 45: chalk.server.v1.IcebergCatalogOptimizationSettings.OrphanFileDeletionEntry
-	nil,                           // 46: chalk.server.v1.IcebergTableOptimizationOverride.CompactionEntry
-	nil,                           // 47: chalk.server.v1.IcebergTableOptimizationOverride.RetentionEntry
-	nil,                           // 48: chalk.server.v1.IcebergTableOptimizationOverride.OrphanFileDeletionEntry
-	(*timestamppb.Timestamp)(nil), // 49: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil), // 50: google.protobuf.FieldMask
+	(*IcebergHmsHdfsCatalogConfig)(nil),                            // 12: chalk.server.v1.IcebergHmsHdfsCatalogConfig
+	(*IcebergOfflineStoreConnectionConfig)(nil),                    // 13: chalk.server.v1.IcebergOfflineStoreConnectionConfig
+	(*OfflineStoreConnectionConfigInput)(nil),                      // 14: chalk.server.v1.OfflineStoreConnectionConfigInput
+	(*OfflineStoreConnectionConfigStored)(nil),                     // 15: chalk.server.v1.OfflineStoreConnectionConfigStored
+	(*OfflineStoreConnectionInput)(nil),                            // 16: chalk.server.v1.OfflineStoreConnectionInput
+	(*OfflineStoreConnection)(nil),                                 // 17: chalk.server.v1.OfflineStoreConnection
+	(*CreateOfflineStoreConnectionRequest)(nil),                    // 18: chalk.server.v1.CreateOfflineStoreConnectionRequest
+	(*CreateOfflineStoreConnectionResponse)(nil),                   // 19: chalk.server.v1.CreateOfflineStoreConnectionResponse
+	(*GetOfflineStoreConnectionRequest)(nil),                       // 20: chalk.server.v1.GetOfflineStoreConnectionRequest
+	(*GetOfflineStoreConnectionResponse)(nil),                      // 21: chalk.server.v1.GetOfflineStoreConnectionResponse
+	(*ListOfflineStoreConnectionsRequest)(nil),                     // 22: chalk.server.v1.ListOfflineStoreConnectionsRequest
+	(*ListOfflineStoreConnectionsResponse)(nil),                    // 23: chalk.server.v1.ListOfflineStoreConnectionsResponse
+	(*UpdateOfflineStoreConnectionRequest)(nil),                    // 24: chalk.server.v1.UpdateOfflineStoreConnectionRequest
+	(*UpdateOfflineStoreConnectionResponse)(nil),                   // 25: chalk.server.v1.UpdateOfflineStoreConnectionResponse
+	(*DeleteOfflineStoreConnectionRequest)(nil),                    // 26: chalk.server.v1.DeleteOfflineStoreConnectionRequest
+	(*DeleteOfflineStoreConnectionResponse)(nil),                   // 27: chalk.server.v1.DeleteOfflineStoreConnectionResponse
+	(*TestOfflineStoreConnectionRequest)(nil),                      // 28: chalk.server.v1.TestOfflineStoreConnectionRequest
+	(*TestOfflineStoreConnectionResponse)(nil),                     // 29: chalk.server.v1.TestOfflineStoreConnectionResponse
+	(*CreateBindingEnvironmentOfflineStoreConnectionRequest)(nil),  // 30: chalk.server.v1.CreateBindingEnvironmentOfflineStoreConnectionRequest
+	(*CreateBindingEnvironmentOfflineStoreConnectionResponse)(nil), // 31: chalk.server.v1.CreateBindingEnvironmentOfflineStoreConnectionResponse
+	(*GetBindingEnvironmentOfflineStoreConnectionRequest)(nil),     // 32: chalk.server.v1.GetBindingEnvironmentOfflineStoreConnectionRequest
+	(*GetBindingEnvironmentOfflineStoreConnectionResponse)(nil),    // 33: chalk.server.v1.GetBindingEnvironmentOfflineStoreConnectionResponse
+	(*DeleteBindingEnvironmentOfflineStoreConnectionRequest)(nil),  // 34: chalk.server.v1.DeleteBindingEnvironmentOfflineStoreConnectionRequest
+	(*DeleteBindingEnvironmentOfflineStoreConnectionResponse)(nil), // 35: chalk.server.v1.DeleteBindingEnvironmentOfflineStoreConnectionResponse
+	(*MigrateOfflineStoreConnectionRequest)(nil),                   // 36: chalk.server.v1.MigrateOfflineStoreConnectionRequest
+	(*MigrateOfflineStoreConnectionResponse)(nil),                  // 37: chalk.server.v1.MigrateOfflineStoreConnectionResponse
+	(*IcebergCatalogOptimizationSettings)(nil),                     // 38: chalk.server.v1.IcebergCatalogOptimizationSettings
+	(*GetIcebergCatalogOptimizationStatusRequest)(nil),             // 39: chalk.server.v1.GetIcebergCatalogOptimizationStatusRequest
+	(*GetIcebergCatalogOptimizationStatusResponse)(nil),            // 40: chalk.server.v1.GetIcebergCatalogOptimizationStatusResponse
+	(*IcebergTableOptimizationOverride)(nil),                       // 41: chalk.server.v1.IcebergTableOptimizationOverride
+	(*GetIcebergTableOptimizationOverridesRequest)(nil),            // 42: chalk.server.v1.GetIcebergTableOptimizationOverridesRequest
+	(*GetIcebergTableOptimizationOverridesResponse)(nil),           // 43: chalk.server.v1.GetIcebergTableOptimizationOverridesResponse
+	nil,                           // 44: chalk.server.v1.IcebergCatalogOptimizationSettings.CompactionEntry
+	nil,                           // 45: chalk.server.v1.IcebergCatalogOptimizationSettings.RetentionEntry
+	nil,                           // 46: chalk.server.v1.IcebergCatalogOptimizationSettings.OrphanFileDeletionEntry
+	nil,                           // 47: chalk.server.v1.IcebergTableOptimizationOverride.CompactionEntry
+	nil,                           // 48: chalk.server.v1.IcebergTableOptimizationOverride.RetentionEntry
+	nil,                           // 49: chalk.server.v1.IcebergTableOptimizationOverride.OrphanFileDeletionEntry
+	(*timestamppb.Timestamp)(nil), // 50: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil), // 51: google.protobuf.FieldMask
 }
 var file_chalk_server_v1_offline_store_connection_proto_depIdxs = []int32{
 	1,  // 0: chalk.server.v1.SnowflakeStorageIntegration.s3:type_name -> chalk.server.v1.S3StorageIntegrationConfig
@@ -2989,64 +3086,65 @@ var file_chalk_server_v1_offline_store_connection_proto_depIdxs = []int32{
 	5,  // 4: chalk.server.v1.SnowflakeOfflineStoreConnectionConfigStored.credentials:type_name -> chalk.server.v1.SnowflakeCredentialsStored
 	3,  // 5: chalk.server.v1.SnowflakeOfflineStoreConnectionConfigStored.storage_integration:type_name -> chalk.server.v1.SnowflakeStorageIntegration
 	11, // 6: chalk.server.v1.IcebergOfflineStoreConnectionConfig.glue_s3:type_name -> chalk.server.v1.IcebergGlueS3CatalogConfig
-	6,  // 7: chalk.server.v1.OfflineStoreConnectionConfigInput.snowflake:type_name -> chalk.server.v1.SnowflakeOfflineStoreConnectionConfigInput
-	8,  // 8: chalk.server.v1.OfflineStoreConnectionConfigInput.bigquery:type_name -> chalk.server.v1.BigQueryOfflineStoreConnectionConfig
-	12, // 9: chalk.server.v1.OfflineStoreConnectionConfigInput.iceberg:type_name -> chalk.server.v1.IcebergOfflineStoreConnectionConfig
-	9,  // 10: chalk.server.v1.OfflineStoreConnectionConfigInput.databricks:type_name -> chalk.server.v1.DatabricksOfflineStoreConnectionConfigInput
-	7,  // 11: chalk.server.v1.OfflineStoreConnectionConfigStored.snowflake:type_name -> chalk.server.v1.SnowflakeOfflineStoreConnectionConfigStored
-	8,  // 12: chalk.server.v1.OfflineStoreConnectionConfigStored.bigquery:type_name -> chalk.server.v1.BigQueryOfflineStoreConnectionConfig
-	12, // 13: chalk.server.v1.OfflineStoreConnectionConfigStored.iceberg:type_name -> chalk.server.v1.IcebergOfflineStoreConnectionConfig
-	10, // 14: chalk.server.v1.OfflineStoreConnectionConfigStored.databricks:type_name -> chalk.server.v1.DatabricksOfflineStoreConnectionConfigStored
-	13, // 15: chalk.server.v1.OfflineStoreConnectionInput.config:type_name -> chalk.server.v1.OfflineStoreConnectionConfigInput
-	14, // 16: chalk.server.v1.OfflineStoreConnection.config:type_name -> chalk.server.v1.OfflineStoreConnectionConfigStored
-	49, // 17: chalk.server.v1.OfflineStoreConnection.created_at:type_name -> google.protobuf.Timestamp
-	49, // 18: chalk.server.v1.OfflineStoreConnection.updated_at:type_name -> google.protobuf.Timestamp
-	15, // 19: chalk.server.v1.CreateOfflineStoreConnectionRequest.connection:type_name -> chalk.server.v1.OfflineStoreConnectionInput
-	16, // 20: chalk.server.v1.CreateOfflineStoreConnectionResponse.connection:type_name -> chalk.server.v1.OfflineStoreConnection
-	16, // 21: chalk.server.v1.GetOfflineStoreConnectionResponse.connection:type_name -> chalk.server.v1.OfflineStoreConnection
-	16, // 22: chalk.server.v1.ListOfflineStoreConnectionsResponse.connections:type_name -> chalk.server.v1.OfflineStoreConnection
-	15, // 23: chalk.server.v1.UpdateOfflineStoreConnectionRequest.connection:type_name -> chalk.server.v1.OfflineStoreConnectionInput
-	50, // 24: chalk.server.v1.UpdateOfflineStoreConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
-	16, // 25: chalk.server.v1.UpdateOfflineStoreConnectionResponse.connection:type_name -> chalk.server.v1.OfflineStoreConnection
-	13, // 26: chalk.server.v1.TestOfflineStoreConnectionRequest.config:type_name -> chalk.server.v1.OfflineStoreConnectionConfigInput
-	43, // 27: chalk.server.v1.IcebergCatalogOptimizationSettings.compaction:type_name -> chalk.server.v1.IcebergCatalogOptimizationSettings.CompactionEntry
-	44, // 28: chalk.server.v1.IcebergCatalogOptimizationSettings.retention:type_name -> chalk.server.v1.IcebergCatalogOptimizationSettings.RetentionEntry
-	45, // 29: chalk.server.v1.IcebergCatalogOptimizationSettings.orphan_file_deletion:type_name -> chalk.server.v1.IcebergCatalogOptimizationSettings.OrphanFileDeletionEntry
-	49, // 30: chalk.server.v1.IcebergCatalogOptimizationSettings.last_updated_at:type_name -> google.protobuf.Timestamp
-	37, // 31: chalk.server.v1.GetIcebergCatalogOptimizationStatusResponse.settings:type_name -> chalk.server.v1.IcebergCatalogOptimizationSettings
-	46, // 32: chalk.server.v1.IcebergTableOptimizationOverride.compaction:type_name -> chalk.server.v1.IcebergTableOptimizationOverride.CompactionEntry
-	47, // 33: chalk.server.v1.IcebergTableOptimizationOverride.retention:type_name -> chalk.server.v1.IcebergTableOptimizationOverride.RetentionEntry
-	48, // 34: chalk.server.v1.IcebergTableOptimizationOverride.orphan_file_deletion:type_name -> chalk.server.v1.IcebergTableOptimizationOverride.OrphanFileDeletionEntry
-	40, // 35: chalk.server.v1.GetIcebergTableOptimizationOverridesResponse.overrides:type_name -> chalk.server.v1.IcebergTableOptimizationOverride
-	17, // 36: chalk.server.v1.OfflineStoreConnectionService.CreateOfflineStoreConnection:input_type -> chalk.server.v1.CreateOfflineStoreConnectionRequest
-	19, // 37: chalk.server.v1.OfflineStoreConnectionService.GetOfflineStoreConnection:input_type -> chalk.server.v1.GetOfflineStoreConnectionRequest
-	38, // 38: chalk.server.v1.OfflineStoreConnectionService.GetIcebergCatalogOptimizationStatus:input_type -> chalk.server.v1.GetIcebergCatalogOptimizationStatusRequest
-	41, // 39: chalk.server.v1.OfflineStoreConnectionService.GetIcebergTableOptimizationOverrides:input_type -> chalk.server.v1.GetIcebergTableOptimizationOverridesRequest
-	21, // 40: chalk.server.v1.OfflineStoreConnectionService.ListOfflineStoreConnections:input_type -> chalk.server.v1.ListOfflineStoreConnectionsRequest
-	23, // 41: chalk.server.v1.OfflineStoreConnectionService.UpdateOfflineStoreConnection:input_type -> chalk.server.v1.UpdateOfflineStoreConnectionRequest
-	25, // 42: chalk.server.v1.OfflineStoreConnectionService.DeleteOfflineStoreConnection:input_type -> chalk.server.v1.DeleteOfflineStoreConnectionRequest
-	27, // 43: chalk.server.v1.OfflineStoreConnectionService.TestOfflineStoreConnection:input_type -> chalk.server.v1.TestOfflineStoreConnectionRequest
-	29, // 44: chalk.server.v1.OfflineStoreConnectionService.CreateBindingEnvironmentOfflineStoreConnection:input_type -> chalk.server.v1.CreateBindingEnvironmentOfflineStoreConnectionRequest
-	31, // 45: chalk.server.v1.OfflineStoreConnectionService.GetBindingEnvironmentOfflineStoreConnection:input_type -> chalk.server.v1.GetBindingEnvironmentOfflineStoreConnectionRequest
-	33, // 46: chalk.server.v1.OfflineStoreConnectionService.DeleteBindingEnvironmentOfflineStoreConnection:input_type -> chalk.server.v1.DeleteBindingEnvironmentOfflineStoreConnectionRequest
-	35, // 47: chalk.server.v1.OfflineStoreConnectionService.MigrateOfflineStoreConnection:input_type -> chalk.server.v1.MigrateOfflineStoreConnectionRequest
-	18, // 48: chalk.server.v1.OfflineStoreConnectionService.CreateOfflineStoreConnection:output_type -> chalk.server.v1.CreateOfflineStoreConnectionResponse
-	20, // 49: chalk.server.v1.OfflineStoreConnectionService.GetOfflineStoreConnection:output_type -> chalk.server.v1.GetOfflineStoreConnectionResponse
-	39, // 50: chalk.server.v1.OfflineStoreConnectionService.GetIcebergCatalogOptimizationStatus:output_type -> chalk.server.v1.GetIcebergCatalogOptimizationStatusResponse
-	42, // 51: chalk.server.v1.OfflineStoreConnectionService.GetIcebergTableOptimizationOverrides:output_type -> chalk.server.v1.GetIcebergTableOptimizationOverridesResponse
-	22, // 52: chalk.server.v1.OfflineStoreConnectionService.ListOfflineStoreConnections:output_type -> chalk.server.v1.ListOfflineStoreConnectionsResponse
-	24, // 53: chalk.server.v1.OfflineStoreConnectionService.UpdateOfflineStoreConnection:output_type -> chalk.server.v1.UpdateOfflineStoreConnectionResponse
-	26, // 54: chalk.server.v1.OfflineStoreConnectionService.DeleteOfflineStoreConnection:output_type -> chalk.server.v1.DeleteOfflineStoreConnectionResponse
-	28, // 55: chalk.server.v1.OfflineStoreConnectionService.TestOfflineStoreConnection:output_type -> chalk.server.v1.TestOfflineStoreConnectionResponse
-	30, // 56: chalk.server.v1.OfflineStoreConnectionService.CreateBindingEnvironmentOfflineStoreConnection:output_type -> chalk.server.v1.CreateBindingEnvironmentOfflineStoreConnectionResponse
-	32, // 57: chalk.server.v1.OfflineStoreConnectionService.GetBindingEnvironmentOfflineStoreConnection:output_type -> chalk.server.v1.GetBindingEnvironmentOfflineStoreConnectionResponse
-	34, // 58: chalk.server.v1.OfflineStoreConnectionService.DeleteBindingEnvironmentOfflineStoreConnection:output_type -> chalk.server.v1.DeleteBindingEnvironmentOfflineStoreConnectionResponse
-	36, // 59: chalk.server.v1.OfflineStoreConnectionService.MigrateOfflineStoreConnection:output_type -> chalk.server.v1.MigrateOfflineStoreConnectionResponse
-	48, // [48:60] is the sub-list for method output_type
-	36, // [36:48] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	12, // 7: chalk.server.v1.IcebergOfflineStoreConnectionConfig.hms_hdfs:type_name -> chalk.server.v1.IcebergHmsHdfsCatalogConfig
+	6,  // 8: chalk.server.v1.OfflineStoreConnectionConfigInput.snowflake:type_name -> chalk.server.v1.SnowflakeOfflineStoreConnectionConfigInput
+	8,  // 9: chalk.server.v1.OfflineStoreConnectionConfigInput.bigquery:type_name -> chalk.server.v1.BigQueryOfflineStoreConnectionConfig
+	13, // 10: chalk.server.v1.OfflineStoreConnectionConfigInput.iceberg:type_name -> chalk.server.v1.IcebergOfflineStoreConnectionConfig
+	9,  // 11: chalk.server.v1.OfflineStoreConnectionConfigInput.databricks:type_name -> chalk.server.v1.DatabricksOfflineStoreConnectionConfigInput
+	7,  // 12: chalk.server.v1.OfflineStoreConnectionConfigStored.snowflake:type_name -> chalk.server.v1.SnowflakeOfflineStoreConnectionConfigStored
+	8,  // 13: chalk.server.v1.OfflineStoreConnectionConfigStored.bigquery:type_name -> chalk.server.v1.BigQueryOfflineStoreConnectionConfig
+	13, // 14: chalk.server.v1.OfflineStoreConnectionConfigStored.iceberg:type_name -> chalk.server.v1.IcebergOfflineStoreConnectionConfig
+	10, // 15: chalk.server.v1.OfflineStoreConnectionConfigStored.databricks:type_name -> chalk.server.v1.DatabricksOfflineStoreConnectionConfigStored
+	14, // 16: chalk.server.v1.OfflineStoreConnectionInput.config:type_name -> chalk.server.v1.OfflineStoreConnectionConfigInput
+	15, // 17: chalk.server.v1.OfflineStoreConnection.config:type_name -> chalk.server.v1.OfflineStoreConnectionConfigStored
+	50, // 18: chalk.server.v1.OfflineStoreConnection.created_at:type_name -> google.protobuf.Timestamp
+	50, // 19: chalk.server.v1.OfflineStoreConnection.updated_at:type_name -> google.protobuf.Timestamp
+	16, // 20: chalk.server.v1.CreateOfflineStoreConnectionRequest.connection:type_name -> chalk.server.v1.OfflineStoreConnectionInput
+	17, // 21: chalk.server.v1.CreateOfflineStoreConnectionResponse.connection:type_name -> chalk.server.v1.OfflineStoreConnection
+	17, // 22: chalk.server.v1.GetOfflineStoreConnectionResponse.connection:type_name -> chalk.server.v1.OfflineStoreConnection
+	17, // 23: chalk.server.v1.ListOfflineStoreConnectionsResponse.connections:type_name -> chalk.server.v1.OfflineStoreConnection
+	16, // 24: chalk.server.v1.UpdateOfflineStoreConnectionRequest.connection:type_name -> chalk.server.v1.OfflineStoreConnectionInput
+	51, // 25: chalk.server.v1.UpdateOfflineStoreConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	17, // 26: chalk.server.v1.UpdateOfflineStoreConnectionResponse.connection:type_name -> chalk.server.v1.OfflineStoreConnection
+	14, // 27: chalk.server.v1.TestOfflineStoreConnectionRequest.config:type_name -> chalk.server.v1.OfflineStoreConnectionConfigInput
+	44, // 28: chalk.server.v1.IcebergCatalogOptimizationSettings.compaction:type_name -> chalk.server.v1.IcebergCatalogOptimizationSettings.CompactionEntry
+	45, // 29: chalk.server.v1.IcebergCatalogOptimizationSettings.retention:type_name -> chalk.server.v1.IcebergCatalogOptimizationSettings.RetentionEntry
+	46, // 30: chalk.server.v1.IcebergCatalogOptimizationSettings.orphan_file_deletion:type_name -> chalk.server.v1.IcebergCatalogOptimizationSettings.OrphanFileDeletionEntry
+	50, // 31: chalk.server.v1.IcebergCatalogOptimizationSettings.last_updated_at:type_name -> google.protobuf.Timestamp
+	38, // 32: chalk.server.v1.GetIcebergCatalogOptimizationStatusResponse.settings:type_name -> chalk.server.v1.IcebergCatalogOptimizationSettings
+	47, // 33: chalk.server.v1.IcebergTableOptimizationOverride.compaction:type_name -> chalk.server.v1.IcebergTableOptimizationOverride.CompactionEntry
+	48, // 34: chalk.server.v1.IcebergTableOptimizationOverride.retention:type_name -> chalk.server.v1.IcebergTableOptimizationOverride.RetentionEntry
+	49, // 35: chalk.server.v1.IcebergTableOptimizationOverride.orphan_file_deletion:type_name -> chalk.server.v1.IcebergTableOptimizationOverride.OrphanFileDeletionEntry
+	41, // 36: chalk.server.v1.GetIcebergTableOptimizationOverridesResponse.overrides:type_name -> chalk.server.v1.IcebergTableOptimizationOverride
+	18, // 37: chalk.server.v1.OfflineStoreConnectionService.CreateOfflineStoreConnection:input_type -> chalk.server.v1.CreateOfflineStoreConnectionRequest
+	20, // 38: chalk.server.v1.OfflineStoreConnectionService.GetOfflineStoreConnection:input_type -> chalk.server.v1.GetOfflineStoreConnectionRequest
+	39, // 39: chalk.server.v1.OfflineStoreConnectionService.GetIcebergCatalogOptimizationStatus:input_type -> chalk.server.v1.GetIcebergCatalogOptimizationStatusRequest
+	42, // 40: chalk.server.v1.OfflineStoreConnectionService.GetIcebergTableOptimizationOverrides:input_type -> chalk.server.v1.GetIcebergTableOptimizationOverridesRequest
+	22, // 41: chalk.server.v1.OfflineStoreConnectionService.ListOfflineStoreConnections:input_type -> chalk.server.v1.ListOfflineStoreConnectionsRequest
+	24, // 42: chalk.server.v1.OfflineStoreConnectionService.UpdateOfflineStoreConnection:input_type -> chalk.server.v1.UpdateOfflineStoreConnectionRequest
+	26, // 43: chalk.server.v1.OfflineStoreConnectionService.DeleteOfflineStoreConnection:input_type -> chalk.server.v1.DeleteOfflineStoreConnectionRequest
+	28, // 44: chalk.server.v1.OfflineStoreConnectionService.TestOfflineStoreConnection:input_type -> chalk.server.v1.TestOfflineStoreConnectionRequest
+	30, // 45: chalk.server.v1.OfflineStoreConnectionService.CreateBindingEnvironmentOfflineStoreConnection:input_type -> chalk.server.v1.CreateBindingEnvironmentOfflineStoreConnectionRequest
+	32, // 46: chalk.server.v1.OfflineStoreConnectionService.GetBindingEnvironmentOfflineStoreConnection:input_type -> chalk.server.v1.GetBindingEnvironmentOfflineStoreConnectionRequest
+	34, // 47: chalk.server.v1.OfflineStoreConnectionService.DeleteBindingEnvironmentOfflineStoreConnection:input_type -> chalk.server.v1.DeleteBindingEnvironmentOfflineStoreConnectionRequest
+	36, // 48: chalk.server.v1.OfflineStoreConnectionService.MigrateOfflineStoreConnection:input_type -> chalk.server.v1.MigrateOfflineStoreConnectionRequest
+	19, // 49: chalk.server.v1.OfflineStoreConnectionService.CreateOfflineStoreConnection:output_type -> chalk.server.v1.CreateOfflineStoreConnectionResponse
+	21, // 50: chalk.server.v1.OfflineStoreConnectionService.GetOfflineStoreConnection:output_type -> chalk.server.v1.GetOfflineStoreConnectionResponse
+	40, // 51: chalk.server.v1.OfflineStoreConnectionService.GetIcebergCatalogOptimizationStatus:output_type -> chalk.server.v1.GetIcebergCatalogOptimizationStatusResponse
+	43, // 52: chalk.server.v1.OfflineStoreConnectionService.GetIcebergTableOptimizationOverrides:output_type -> chalk.server.v1.GetIcebergTableOptimizationOverridesResponse
+	23, // 53: chalk.server.v1.OfflineStoreConnectionService.ListOfflineStoreConnections:output_type -> chalk.server.v1.ListOfflineStoreConnectionsResponse
+	25, // 54: chalk.server.v1.OfflineStoreConnectionService.UpdateOfflineStoreConnection:output_type -> chalk.server.v1.UpdateOfflineStoreConnectionResponse
+	27, // 55: chalk.server.v1.OfflineStoreConnectionService.DeleteOfflineStoreConnection:output_type -> chalk.server.v1.DeleteOfflineStoreConnectionResponse
+	29, // 56: chalk.server.v1.OfflineStoreConnectionService.TestOfflineStoreConnection:output_type -> chalk.server.v1.TestOfflineStoreConnectionResponse
+	31, // 57: chalk.server.v1.OfflineStoreConnectionService.CreateBindingEnvironmentOfflineStoreConnection:output_type -> chalk.server.v1.CreateBindingEnvironmentOfflineStoreConnectionResponse
+	33, // 58: chalk.server.v1.OfflineStoreConnectionService.GetBindingEnvironmentOfflineStoreConnection:output_type -> chalk.server.v1.GetBindingEnvironmentOfflineStoreConnectionResponse
+	35, // 59: chalk.server.v1.OfflineStoreConnectionService.DeleteBindingEnvironmentOfflineStoreConnection:output_type -> chalk.server.v1.DeleteBindingEnvironmentOfflineStoreConnectionResponse
+	37, // 60: chalk.server.v1.OfflineStoreConnectionService.MigrateOfflineStoreConnection:output_type -> chalk.server.v1.MigrateOfflineStoreConnectionResponse
+	49, // [49:61] is the sub-list for method output_type
+	37, // [37:49] is the sub-list for method input_type
+	37, // [37:37] is the sub-list for extension type_name
+	37, // [37:37] is the sub-list for extension extendee
+	0,  // [0:37] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_offline_store_connection_proto_init() }
@@ -3065,34 +3163,36 @@ func file_chalk_server_v1_offline_store_connection_proto_init() {
 	file_chalk_server_v1_offline_store_connection_proto_msgTypes[8].OneofWrappers = []any{}
 	file_chalk_server_v1_offline_store_connection_proto_msgTypes[9].OneofWrappers = []any{}
 	file_chalk_server_v1_offline_store_connection_proto_msgTypes[10].OneofWrappers = []any{}
-	file_chalk_server_v1_offline_store_connection_proto_msgTypes[11].OneofWrappers = []any{
-		(*IcebergOfflineStoreConnectionConfig_GlueS3)(nil),
-	}
+	file_chalk_server_v1_offline_store_connection_proto_msgTypes[11].OneofWrappers = []any{}
 	file_chalk_server_v1_offline_store_connection_proto_msgTypes[12].OneofWrappers = []any{
+		(*IcebergOfflineStoreConnectionConfig_GlueS3)(nil),
+		(*IcebergOfflineStoreConnectionConfig_HmsHdfs)(nil),
+	}
+	file_chalk_server_v1_offline_store_connection_proto_msgTypes[13].OneofWrappers = []any{
 		(*OfflineStoreConnectionConfigInput_Snowflake)(nil),
 		(*OfflineStoreConnectionConfigInput_Bigquery)(nil),
 		(*OfflineStoreConnectionConfigInput_Iceberg)(nil),
 		(*OfflineStoreConnectionConfigInput_Databricks)(nil),
 	}
-	file_chalk_server_v1_offline_store_connection_proto_msgTypes[13].OneofWrappers = []any{
+	file_chalk_server_v1_offline_store_connection_proto_msgTypes[14].OneofWrappers = []any{
 		(*OfflineStoreConnectionConfigStored_Snowflake)(nil),
 		(*OfflineStoreConnectionConfigStored_Bigquery)(nil),
 		(*OfflineStoreConnectionConfigStored_Iceberg)(nil),
 		(*OfflineStoreConnectionConfigStored_Databricks)(nil),
 	}
-	file_chalk_server_v1_offline_store_connection_proto_msgTypes[26].OneofWrappers = []any{
+	file_chalk_server_v1_offline_store_connection_proto_msgTypes[27].OneofWrappers = []any{
 		(*TestOfflineStoreConnectionRequest_Id)(nil),
 		(*TestOfflineStoreConnectionRequest_Config)(nil),
 	}
-	file_chalk_server_v1_offline_store_connection_proto_msgTypes[36].OneofWrappers = []any{}
-	file_chalk_server_v1_offline_store_connection_proto_msgTypes[38].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_store_connection_proto_msgTypes[37].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_store_connection_proto_msgTypes[39].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_offline_store_connection_proto_rawDesc), len(file_chalk_server_v1_offline_store_connection_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   48,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

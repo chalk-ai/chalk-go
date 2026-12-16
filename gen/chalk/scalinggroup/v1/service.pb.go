@@ -770,6 +770,25 @@ type ScalingGroupSpec struct {
 	//	chalk.ai/app-name:        display name; lists the group on the environment's Apps page
 	//	chalk.ai/app-description: short description shown on the app tile
 	//	chalk.ai/app-logo:        https:// or data:image/ URL of the app's logo
+	//
+	// A group that serves a datasource declares it, so the dashboard shows the group's catalog:
+	//
+	//	chalk.ai/datasource-kind:         "flightsql": the container serves Arrow Flight SQL on its
+	//	                                  port, reached through the group's named hostname
+	//	chalk.ai/flightsql-catalog:       the Flight SQL catalog to list (FLIGHTSQL_CATALOG)
+	//	chalk.ai/flightsql-dialect:       the SQL dialect the server speaks (FLIGHTSQL_DIALECT)
+	//	chalk.ai/flightsql-username-env:  the container env var holding the username
+	//	chalk.ai/flightsql-password-env:  the container env var holding the password
+	//	chalk.ai/flightsql-token-env:     the container env var holding a bearer token
+	//	chalk.ai/flightsql-pushdown-functions: the functions the server evaluates, one Arrow-typed
+	//	                                  signature per `;` or line, such as
+	//	                                  `strpos(large_utf8, large_utf8) -> int64` or
+	//	                                  `regexp_like(utf8, utf8) -> bool as regexp_matches`, so
+	//	                                  filters that call them are pushed to it
+	//	                                  (FLIGHTSQL_PUSHDOWN_FUNCTIONS)
+	//
+	// The *-env keys name variables of this container (env_vars or secret_refs), so the
+	// credentials the server is started with are the ones the catalog connects with.
 	Metadata      map[string]string `protobuf:"bytes,3,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -860,7 +879,10 @@ type ScalingGroupResponse struct {
 	// Agent that originally created the scaling group.
 	CreatedBy *string `protobuf:"bytes,15,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`
 	// Cluster where this scaling group is placed.
-	ClusterId     string `protobuf:"bytes,16,opt,name=cluster_id,json=clusterId,proto3" json:"cluster_id,omitempty"`
+	ClusterId string `protobuf:"bytes,16,opt,name=cluster_id,json=clusterId,proto3" json:"cluster_id,omitempty"`
+	// Weighted split across live revisions, with every target resolved to a revision ID.
+	// Absent when revision_id receives all traffic; otherwise revision_id is one of its targets.
+	Traffic       *ScalingGroupTraffic `protobuf:"bytes,17,opt,name=traffic,proto3,oneof" json:"traffic,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1007,6 +1029,13 @@ func (x *ScalingGroupResponse) GetClusterId() string {
 	return ""
 }
 
+func (x *ScalingGroupResponse) GetTraffic() *ScalingGroupTraffic {
+	if x != nil {
+		return x.Traffic
+	}
+	return nil
+}
+
 type CreateScalingGroupRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Spec          *ScalingGroupSpec      `protobuf:"bytes,1,opt,name=spec,proto3" json:"spec,omitempty"`
@@ -1095,8 +1124,11 @@ func (x *CreateScalingGroupResponse) GetScalingGroup() *ScalingGroupResponse {
 	return nil
 }
 
-// A single-target serving policy. This release accepts one target at 100%; the
-// repeated shape permits future traffic splitting without replacing Update.
+// A serving policy: 1 to 14 targets whose percents sum to 100. More than one target
+// splits traffic across revisions. Each revision must expose a port and use the same
+// protocol and resources. A request carrying the
+// x-chalk-scaling-group-revision header reaches that revision regardless of percent, so
+// a 0% target can be exercised before it takes live traffic.
 type ScalingGroupTraffic struct {
 	state         protoimpl.MessageState       `protogen:"open.v1"`
 	Targets       []*ScalingGroupTrafficTarget `protobuf:"bytes,1,rep,name=targets,proto3" json:"targets,omitempty"`
@@ -1232,8 +1264,9 @@ func (*ScalingGroupTrafficTarget_ScalingGroupRevisionId) isScalingGroupTrafficTa
 
 func (*ScalingGroupTrafficTarget_LatestRevision) isScalingGroupTrafficTarget_RevisionTarget() {}
 
-// Changes a scaling group's whole immutable spec, its selected traffic target,
-// or both. A spec change appends a revision; traffic-only updates do not.
+// Changes a scaling group's whole immutable spec, its traffic policy, or both. A
+// spec change appends a revision; traffic-only updates do not. A spec change without
+// traffic sends all traffic to the new revision, ending any split.
 type UpdateScalingGroupRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ScalingGroupId string                 `protobuf:"bytes,1,opt,name=scaling_group_id,json=scalingGroupId,proto3" json:"scaling_group_id,omitempty"`
@@ -2550,7 +2583,8 @@ type UpdateScalingGroupStatusRequest struct {
 	// When present, used to reject stale timestamped observations. Legacy clients may omit it.
 	ObservedAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=observed_at,json=observedAt,proto3,oneof" json:"observed_at,omitempty"`
 	// Additional diagnostic info for status.
-	StatusDetails *string `protobuf:"bytes,9,opt,name=status_details,json=statusDetails,proto3,oneof" json:"status_details,omitempty"`
+	StatusDetails *string      `protobuf:"bytes,9,opt,name=status_details,json=statusDetails,proto3,oneof" json:"status_details,omitempty"`
+	HostType      *v1.HostType `protobuf:"varint,10,opt,name=host_type,json=hostType,proto3,enum=chalk.container.v1.HostType,oneof" json:"host_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2646,6 +2680,13 @@ func (x *UpdateScalingGroupStatusRequest) GetStatusDetails() string {
 		return *x.StatusDetails
 	}
 	return ""
+}
+
+func (x *UpdateScalingGroupStatusRequest) GetHostType() v1.HostType {
+	if x != nil && x.HostType != nil {
+		return *x.HostType
+	}
+	return v1.HostType(0)
 }
 
 type BatchUpdateScalingGroupStatusRequest struct {
@@ -2776,7 +2817,7 @@ const file_chalk_scalinggroup_v1_service_proto_rawDesc = "" +
 	"\bmetadata\x18\x03 \x03(\v25.chalk.scalinggroup.v1.ScalingGroupSpec.MetadataEntryR\bmetadata\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf6\x06\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd2\a\n" +
 	"\x14ScalingGroupResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1f\n" +
@@ -2800,7 +2841,8 @@ const file_chalk_scalinggroup_v1_service_proto_rawDesc = "" +
 	"\n" +
 	"created_by\x18\x0f \x01(\tB\x03\xe0A\x03H\x04R\tcreatedBy\x88\x01\x01\x12\x1d\n" +
 	"\n" +
-	"cluster_id\x18\x10 \x01(\tR\tclusterId\x1aS\n" +
+	"cluster_id\x18\x10 \x01(\tR\tclusterId\x12N\n" +
+	"\atraffic\x18\x11 \x01(\v2*.chalk.scalinggroup.v1.ScalingGroupTrafficB\x03\xe0A\x03H\x05R\atraffic\x88\x01\x01\x1aS\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12,\n" +
 	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value:\x028\x01B\x11\n" +
@@ -2809,7 +2851,9 @@ const file_chalk_scalinggroup_v1_service_proto_rawDesc = "" +
 	"\n" +
 	"\b_web_urlB\x11\n" +
 	"\x0f_status_detailsB\r\n" +
-	"\v_created_by\"X\n" +
+	"\v_created_byB\n" +
+	"\n" +
+	"\b_traffic\"X\n" +
 	"\x19CreateScalingGroupRequest\x12;\n" +
 	"\x04spec\x18\x01 \x01(\v2'.chalk.scalinggroup.v1.ScalingGroupSpecR\x04spec\"n\n" +
 	"\x1aCreateScalingGroupResponse\x12P\n" +
@@ -2951,7 +2995,7 @@ const file_chalk_scalinggroup_v1_service_proto_rawDesc = "" +
 	"\x03_idB\a\n" +
 	"\x05_name\"n\n" +
 	"\x1aDeleteScalingGroupResponse\x12P\n" +
-	"\rscaling_group\x18\x01 \x01(\v2+.chalk.scalinggroup.v1.ScalingGroupResponseR\fscalingGroup\"\xb4\x04\n" +
+	"\rscaling_group\x18\x01 \x01(\v2+.chalk.scalinggroup.v1.ScalingGroupResponseR\fscalingGroup\"\x82\x05\n" +
 	"\x1fUpdateScalingGroupStatusRequest\x12(\n" +
 	"\x10scaling_group_id\x18\x01 \x01(\tR\x0escalingGroupId\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12*\n" +
@@ -2962,13 +3006,17 @@ const file_chalk_scalinggroup_v1_service_proto_rawDesc = "" +
 	"\x12available_replicas\x18\a \x01(\x05H\x03R\x11availableReplicas\x88\x01\x01\x12@\n" +
 	"\vobserved_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampH\x04R\n" +
 	"observedAt\x88\x01\x01\x12*\n" +
-	"\x0estatus_details\x18\t \x01(\tH\x05R\rstatusDetails\x88\x01\x01B\x11\n" +
+	"\x0estatus_details\x18\t \x01(\tH\x05R\rstatusDetails\x88\x01\x01\x12>\n" +
+	"\thost_type\x18\n" +
+	" \x01(\x0e2\x1c.chalk.container.v1.HostTypeH\x06R\bhostType\x88\x01\x01B\x11\n" +
 	"\x0f_status_messageB\x13\n" +
 	"\x11_desired_replicasB\x11\n" +
 	"\x0f_ready_replicasB\x15\n" +
 	"\x13_available_replicasB\x0e\n" +
 	"\f_observed_atB\x11\n" +
-	"\x0f_status_details\"x\n" +
+	"\x0f_status_detailsB\f\n" +
+	"\n" +
+	"_host_type\"x\n" +
 	"$BatchUpdateScalingGroupStatusRequest\x12P\n" +
 	"\aupdates\x18\x01 \x03(\v26.chalk.scalinggroup.v1.UpdateScalingGroupStatusRequestR\aupdates\"'\n" +
 	"%BatchUpdateScalingGroupStatusResponse*\x9f\x01\n" +
@@ -3002,18 +3050,18 @@ const file_chalk_scalinggroup_v1_service_proto_rawDesc = "" +
 	"(SCALING_GROUP_REPLICA_STATUS_TERMINATING\x10\x06\x12+\n" +
 	"'SCALING_GROUP_REPLICA_STATUS_TERMINATED\x10\a\x12&\n" +
 	"\"SCALING_GROUP_REPLICA_STATUS_ERROR\x10\b\x12(\n" +
-	"$SCALING_GROUP_REPLICA_STATUS_UNKNOWN\x10\t2\xbc\v\n" +
-	"\x1aScalingGroupManagerService\x12\xd9\x01\n" +
-	"\x12CreateScalingGroup\x120.chalk.scalinggroup.v1.CreateScalingGroupRequest\x1a1.chalk.scalinggroup.v1.CreateScalingGroupResponse\"^\x80}?\x92}\x01\f\x92\xd3\x0eS\n" +
-	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12\xd9\x01\n" +
-	"\x12UpdateScalingGroup\x120.chalk.scalinggroup.v1.UpdateScalingGroupRequest\x1a1.chalk.scalinggroup.v1.UpdateScalingGroupResponse\"^\x80}?\x92}\x01\x0e\x92\xd3\x0eS\n" +
-	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12y\n" +
-	"\x0fGetScalingGroup\x12-.chalk.scalinggroup.v1.GetScalingGroupRequest\x1a..chalk.scalinggroup.v1.GetScalingGroupResponse\"\a\x80}>\x92}\x01\v\x12\x7f\n" +
-	"\x11ListScalingGroups\x12/.chalk.scalinggroup.v1.ListScalingGroupsRequest\x1a0.chalk.scalinggroup.v1.ListScalingGroupsResponse\"\a\x80}>\x92}\x01\v\x12\x94\x01\n" +
-	"\x18ListScalingGroupReplicas\x126.chalk.scalinggroup.v1.ListScalingGroupReplicasRequest\x1a7.chalk.scalinggroup.v1.ListScalingGroupReplicasResponse\"\a\x80}>\x92}\x01\v\x12\x82\x01\n" +
-	"\x12DeleteScalingGroup\x120.chalk.scalinggroup.v1.DeleteScalingGroupRequest\x1a1.chalk.scalinggroup.v1.DeleteScalingGroupResponse\"\a\x80}?\x92}\x01\x0e\x12\x91\x01\n" +
-	"\x17GetScalingGroupRevision\x125.chalk.scalinggroup.v1.GetScalingGroupRevisionRequest\x1a6.chalk.scalinggroup.v1.GetScalingGroupRevisionResponse\"\a\x80}>\x92}\x01\v\x12\x97\x01\n" +
-	"\x19ListScalingGroupRevisions\x127.chalk.scalinggroup.v1.ListScalingGroupRevisionsRequest\x1a8.chalk.scalinggroup.v1.ListScalingGroupRevisionsResponse\"\a\x80}>\x92}\x01\v\x12\x9f\x01\n" +
+	"$SCALING_GROUP_REPLICA_STATUS_UNKNOWN\x10\t2\x9b\v\n" +
+	"\x1aScalingGroupManagerService\x12\xd5\x01\n" +
+	"\x12CreateScalingGroup\x120.chalk.scalinggroup.v1.CreateScalingGroupRequest\x1a1.chalk.scalinggroup.v1.CreateScalingGroupResponse\"Z\x80}?\x92\xd3\x0eS\n" +
+	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12\xd5\x01\n" +
+	"\x12UpdateScalingGroup\x120.chalk.scalinggroup.v1.UpdateScalingGroupRequest\x1a1.chalk.scalinggroup.v1.UpdateScalingGroupResponse\"Z\x80}?\x92\xd3\x0eS\n" +
+	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12u\n" +
+	"\x0fGetScalingGroup\x12-.chalk.scalinggroup.v1.GetScalingGroupRequest\x1a..chalk.scalinggroup.v1.GetScalingGroupResponse\"\x03\x80}>\x12{\n" +
+	"\x11ListScalingGroups\x12/.chalk.scalinggroup.v1.ListScalingGroupsRequest\x1a0.chalk.scalinggroup.v1.ListScalingGroupsResponse\"\x03\x80}>\x12\x90\x01\n" +
+	"\x18ListScalingGroupReplicas\x126.chalk.scalinggroup.v1.ListScalingGroupReplicasRequest\x1a7.chalk.scalinggroup.v1.ListScalingGroupReplicasResponse\"\x03\x80}>\x12~\n" +
+	"\x12DeleteScalingGroup\x120.chalk.scalinggroup.v1.DeleteScalingGroupRequest\x1a1.chalk.scalinggroup.v1.DeleteScalingGroupResponse\"\x03\x80}?\x12\x8d\x01\n" +
+	"\x17GetScalingGroupRevision\x125.chalk.scalinggroup.v1.GetScalingGroupRevisionRequest\x1a6.chalk.scalinggroup.v1.GetScalingGroupRevisionResponse\"\x03\x80}>\x12\x93\x01\n" +
+	"\x19ListScalingGroupRevisions\x127.chalk.scalinggroup.v1.ListScalingGroupRevisionsRequest\x1a8.chalk.scalinggroup.v1.ListScalingGroupRevisionsResponse\"\x03\x80}>\x12\x9f\x01\n" +
 	"\x1dBatchUpdateScalingGroupStatus\x12;.chalk.scalinggroup.v1.BatchUpdateScalingGroupStatusRequest\x1a<.chalk.scalinggroup.v1.BatchUpdateScalingGroupStatusResponse\"\x03\x80}!B\xe6\x01\n" +
 	"\x19com.chalk.scalinggroup.v1B\fServiceProtoP\x01ZEgithub.com/chalk-ai/chalk-go/gen/chalk/scalinggroup/v1;scalinggroupv1\xa2\x02\x03CSX\xaa\x02\x15Chalk.Scalinggroup.V1\xca\x02\x15Chalk\\Scalinggroup\\V1\xe2\x02!Chalk\\Scalinggroup\\V1\\GPBMetadata\xea\x02\x17Chalk::Scalinggroup::V1b\x06proto3"
 
@@ -3080,7 +3128,8 @@ var file_chalk_scalinggroup_v1_service_proto_goTypes = []any{
 	(*emptypb.Empty)(nil),         // 45: google.protobuf.Empty
 	(*fieldmaskpb.FieldMask)(nil), // 46: google.protobuf.FieldMask
 	(*v11.TagFilter)(nil),         // 47: chalk.common.v1.TagFilter
-	(*structpb.Value)(nil),        // 48: google.protobuf.Value
+	(v1.HostType)(0),              // 48: chalk.container.v1.HostType
+	(*structpb.Value)(nil),        // 49: google.protobuf.Value
 }
 var file_chalk_scalinggroup_v1_service_proto_depIdxs = []int32{
 	7,  // 0: chalk.scalinggroup.v1.ScalingSpec.function_queue_depth_trigger:type_name -> chalk.scalinggroup.v1.FunctionQueueDepthScalingTrigger
@@ -3098,62 +3147,64 @@ var file_chalk_scalinggroup_v1_service_proto_depIdxs = []int32{
 	44, // 12: chalk.scalinggroup.v1.ScalingGroupResponse.updated_at:type_name -> google.protobuf.Timestamp
 	44, // 13: chalk.scalinggroup.v1.ScalingGroupResponse.deleted_at:type_name -> google.protobuf.Timestamp
 	40, // 14: chalk.scalinggroup.v1.ScalingGroupResponse.metadata:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse.MetadataEntry
-	12, // 15: chalk.scalinggroup.v1.CreateScalingGroupRequest.spec:type_name -> chalk.scalinggroup.v1.ScalingGroupSpec
-	13, // 16: chalk.scalinggroup.v1.CreateScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
-	17, // 17: chalk.scalinggroup.v1.ScalingGroupTraffic.targets:type_name -> chalk.scalinggroup.v1.ScalingGroupTrafficTarget
-	45, // 18: chalk.scalinggroup.v1.ScalingGroupTrafficTarget.latest_revision:type_name -> google.protobuf.Empty
-	12, // 19: chalk.scalinggroup.v1.UpdateScalingGroupRequest.spec:type_name -> chalk.scalinggroup.v1.ScalingGroupSpec
-	16, // 20: chalk.scalinggroup.v1.UpdateScalingGroupRequest.traffic:type_name -> chalk.scalinggroup.v1.ScalingGroupTraffic
-	46, // 21: chalk.scalinggroup.v1.UpdateScalingGroupRequest.update_mask:type_name -> google.protobuf.FieldMask
-	13, // 22: chalk.scalinggroup.v1.UpdateScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
-	4,  // 23: chalk.scalinggroup.v1.GetScalingGroupRequest.visibility:type_name -> chalk.scalinggroup.v1.ScalingGroupVisibility
-	13, // 24: chalk.scalinggroup.v1.GetScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
-	23, // 25: chalk.scalinggroup.v1.ListScalingGroupsRequest.filters:type_name -> chalk.scalinggroup.v1.ListScalingGroupsFilters
-	2,  // 26: chalk.scalinggroup.v1.ListScalingGroupsRequest.sort_column:type_name -> chalk.scalinggroup.v1.ScalingGroupSortColumn
-	3,  // 27: chalk.scalinggroup.v1.ListScalingGroupsRequest.sort_order:type_name -> chalk.scalinggroup.v1.ScalingGroupSortOrder
-	4,  // 28: chalk.scalinggroup.v1.ListScalingGroupsFilters.visibility:type_name -> chalk.scalinggroup.v1.ScalingGroupVisibility
-	41, // 29: chalk.scalinggroup.v1.ListScalingGroupsFilters.tags:type_name -> chalk.scalinggroup.v1.ListScalingGroupsFilters.TagsEntry
-	47, // 30: chalk.scalinggroup.v1.ListScalingGroupsFilters.tag_filter:type_name -> chalk.common.v1.TagFilter
-	13, // 31: chalk.scalinggroup.v1.ListScalingGroupsResponse.scaling_groups:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
-	12, // 32: chalk.scalinggroup.v1.ScalingGroupRevisionResponse.spec:type_name -> chalk.scalinggroup.v1.ScalingGroupSpec
-	44, // 33: chalk.scalinggroup.v1.ScalingGroupRevisionResponse.created_at:type_name -> google.protobuf.Timestamp
-	42, // 34: chalk.scalinggroup.v1.ScalingGroupRevisionResponse.metadata:type_name -> chalk.scalinggroup.v1.ScalingGroupRevisionResponse.MetadataEntry
-	44, // 35: chalk.scalinggroup.v1.ScalingGroupRevisionResponse.deleted_at:type_name -> google.protobuf.Timestamp
-	25, // 36: chalk.scalinggroup.v1.GetScalingGroupRevisionResponse.revision:type_name -> chalk.scalinggroup.v1.ScalingGroupRevisionResponse
-	29, // 37: chalk.scalinggroup.v1.ListScalingGroupRevisionsRequest.filters:type_name -> chalk.scalinggroup.v1.ListScalingGroupRevisionsFilters
-	4,  // 38: chalk.scalinggroup.v1.ListScalingGroupRevisionsFilters.visibility:type_name -> chalk.scalinggroup.v1.ScalingGroupVisibility
-	25, // 39: chalk.scalinggroup.v1.ListScalingGroupRevisionsResponse.revisions:type_name -> chalk.scalinggroup.v1.ScalingGroupRevisionResponse
-	5,  // 40: chalk.scalinggroup.v1.ScalingGroupReplica.status:type_name -> chalk.scalinggroup.v1.ScalingGroupReplicaStatus
-	44, // 41: chalk.scalinggroup.v1.ScalingGroupReplica.created_at:type_name -> google.protobuf.Timestamp
-	32, // 42: chalk.scalinggroup.v1.ListScalingGroupReplicasResponse.replicas:type_name -> chalk.scalinggroup.v1.ScalingGroupReplica
-	13, // 43: chalk.scalinggroup.v1.DeleteScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
-	44, // 44: chalk.scalinggroup.v1.UpdateScalingGroupStatusRequest.observed_at:type_name -> google.protobuf.Timestamp
-	36, // 45: chalk.scalinggroup.v1.BatchUpdateScalingGroupStatusRequest.updates:type_name -> chalk.scalinggroup.v1.UpdateScalingGroupStatusRequest
-	48, // 46: chalk.scalinggroup.v1.ScalingGroupResponse.MetadataEntry.value:type_name -> google.protobuf.Value
-	48, // 47: chalk.scalinggroup.v1.ScalingGroupRevisionResponse.MetadataEntry.value:type_name -> google.protobuf.Value
-	14, // 48: chalk.scalinggroup.v1.ScalingGroupManagerService.CreateScalingGroup:input_type -> chalk.scalinggroup.v1.CreateScalingGroupRequest
-	18, // 49: chalk.scalinggroup.v1.ScalingGroupManagerService.UpdateScalingGroup:input_type -> chalk.scalinggroup.v1.UpdateScalingGroupRequest
-	20, // 50: chalk.scalinggroup.v1.ScalingGroupManagerService.GetScalingGroup:input_type -> chalk.scalinggroup.v1.GetScalingGroupRequest
-	22, // 51: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroups:input_type -> chalk.scalinggroup.v1.ListScalingGroupsRequest
-	31, // 52: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroupReplicas:input_type -> chalk.scalinggroup.v1.ListScalingGroupReplicasRequest
-	34, // 53: chalk.scalinggroup.v1.ScalingGroupManagerService.DeleteScalingGroup:input_type -> chalk.scalinggroup.v1.DeleteScalingGroupRequest
-	26, // 54: chalk.scalinggroup.v1.ScalingGroupManagerService.GetScalingGroupRevision:input_type -> chalk.scalinggroup.v1.GetScalingGroupRevisionRequest
-	28, // 55: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroupRevisions:input_type -> chalk.scalinggroup.v1.ListScalingGroupRevisionsRequest
-	37, // 56: chalk.scalinggroup.v1.ScalingGroupManagerService.BatchUpdateScalingGroupStatus:input_type -> chalk.scalinggroup.v1.BatchUpdateScalingGroupStatusRequest
-	15, // 57: chalk.scalinggroup.v1.ScalingGroupManagerService.CreateScalingGroup:output_type -> chalk.scalinggroup.v1.CreateScalingGroupResponse
-	19, // 58: chalk.scalinggroup.v1.ScalingGroupManagerService.UpdateScalingGroup:output_type -> chalk.scalinggroup.v1.UpdateScalingGroupResponse
-	21, // 59: chalk.scalinggroup.v1.ScalingGroupManagerService.GetScalingGroup:output_type -> chalk.scalinggroup.v1.GetScalingGroupResponse
-	24, // 60: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroups:output_type -> chalk.scalinggroup.v1.ListScalingGroupsResponse
-	33, // 61: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroupReplicas:output_type -> chalk.scalinggroup.v1.ListScalingGroupReplicasResponse
-	35, // 62: chalk.scalinggroup.v1.ScalingGroupManagerService.DeleteScalingGroup:output_type -> chalk.scalinggroup.v1.DeleteScalingGroupResponse
-	27, // 63: chalk.scalinggroup.v1.ScalingGroupManagerService.GetScalingGroupRevision:output_type -> chalk.scalinggroup.v1.GetScalingGroupRevisionResponse
-	30, // 64: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroupRevisions:output_type -> chalk.scalinggroup.v1.ListScalingGroupRevisionsResponse
-	38, // 65: chalk.scalinggroup.v1.ScalingGroupManagerService.BatchUpdateScalingGroupStatus:output_type -> chalk.scalinggroup.v1.BatchUpdateScalingGroupStatusResponse
-	57, // [57:66] is the sub-list for method output_type
-	48, // [48:57] is the sub-list for method input_type
-	48, // [48:48] is the sub-list for extension type_name
-	48, // [48:48] is the sub-list for extension extendee
-	0,  // [0:48] is the sub-list for field type_name
+	16, // 15: chalk.scalinggroup.v1.ScalingGroupResponse.traffic:type_name -> chalk.scalinggroup.v1.ScalingGroupTraffic
+	12, // 16: chalk.scalinggroup.v1.CreateScalingGroupRequest.spec:type_name -> chalk.scalinggroup.v1.ScalingGroupSpec
+	13, // 17: chalk.scalinggroup.v1.CreateScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
+	17, // 18: chalk.scalinggroup.v1.ScalingGroupTraffic.targets:type_name -> chalk.scalinggroup.v1.ScalingGroupTrafficTarget
+	45, // 19: chalk.scalinggroup.v1.ScalingGroupTrafficTarget.latest_revision:type_name -> google.protobuf.Empty
+	12, // 20: chalk.scalinggroup.v1.UpdateScalingGroupRequest.spec:type_name -> chalk.scalinggroup.v1.ScalingGroupSpec
+	16, // 21: chalk.scalinggroup.v1.UpdateScalingGroupRequest.traffic:type_name -> chalk.scalinggroup.v1.ScalingGroupTraffic
+	46, // 22: chalk.scalinggroup.v1.UpdateScalingGroupRequest.update_mask:type_name -> google.protobuf.FieldMask
+	13, // 23: chalk.scalinggroup.v1.UpdateScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
+	4,  // 24: chalk.scalinggroup.v1.GetScalingGroupRequest.visibility:type_name -> chalk.scalinggroup.v1.ScalingGroupVisibility
+	13, // 25: chalk.scalinggroup.v1.GetScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
+	23, // 26: chalk.scalinggroup.v1.ListScalingGroupsRequest.filters:type_name -> chalk.scalinggroup.v1.ListScalingGroupsFilters
+	2,  // 27: chalk.scalinggroup.v1.ListScalingGroupsRequest.sort_column:type_name -> chalk.scalinggroup.v1.ScalingGroupSortColumn
+	3,  // 28: chalk.scalinggroup.v1.ListScalingGroupsRequest.sort_order:type_name -> chalk.scalinggroup.v1.ScalingGroupSortOrder
+	4,  // 29: chalk.scalinggroup.v1.ListScalingGroupsFilters.visibility:type_name -> chalk.scalinggroup.v1.ScalingGroupVisibility
+	41, // 30: chalk.scalinggroup.v1.ListScalingGroupsFilters.tags:type_name -> chalk.scalinggroup.v1.ListScalingGroupsFilters.TagsEntry
+	47, // 31: chalk.scalinggroup.v1.ListScalingGroupsFilters.tag_filter:type_name -> chalk.common.v1.TagFilter
+	13, // 32: chalk.scalinggroup.v1.ListScalingGroupsResponse.scaling_groups:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
+	12, // 33: chalk.scalinggroup.v1.ScalingGroupRevisionResponse.spec:type_name -> chalk.scalinggroup.v1.ScalingGroupSpec
+	44, // 34: chalk.scalinggroup.v1.ScalingGroupRevisionResponse.created_at:type_name -> google.protobuf.Timestamp
+	42, // 35: chalk.scalinggroup.v1.ScalingGroupRevisionResponse.metadata:type_name -> chalk.scalinggroup.v1.ScalingGroupRevisionResponse.MetadataEntry
+	44, // 36: chalk.scalinggroup.v1.ScalingGroupRevisionResponse.deleted_at:type_name -> google.protobuf.Timestamp
+	25, // 37: chalk.scalinggroup.v1.GetScalingGroupRevisionResponse.revision:type_name -> chalk.scalinggroup.v1.ScalingGroupRevisionResponse
+	29, // 38: chalk.scalinggroup.v1.ListScalingGroupRevisionsRequest.filters:type_name -> chalk.scalinggroup.v1.ListScalingGroupRevisionsFilters
+	4,  // 39: chalk.scalinggroup.v1.ListScalingGroupRevisionsFilters.visibility:type_name -> chalk.scalinggroup.v1.ScalingGroupVisibility
+	25, // 40: chalk.scalinggroup.v1.ListScalingGroupRevisionsResponse.revisions:type_name -> chalk.scalinggroup.v1.ScalingGroupRevisionResponse
+	5,  // 41: chalk.scalinggroup.v1.ScalingGroupReplica.status:type_name -> chalk.scalinggroup.v1.ScalingGroupReplicaStatus
+	44, // 42: chalk.scalinggroup.v1.ScalingGroupReplica.created_at:type_name -> google.protobuf.Timestamp
+	32, // 43: chalk.scalinggroup.v1.ListScalingGroupReplicasResponse.replicas:type_name -> chalk.scalinggroup.v1.ScalingGroupReplica
+	13, // 44: chalk.scalinggroup.v1.DeleteScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
+	44, // 45: chalk.scalinggroup.v1.UpdateScalingGroupStatusRequest.observed_at:type_name -> google.protobuf.Timestamp
+	48, // 46: chalk.scalinggroup.v1.UpdateScalingGroupStatusRequest.host_type:type_name -> chalk.container.v1.HostType
+	36, // 47: chalk.scalinggroup.v1.BatchUpdateScalingGroupStatusRequest.updates:type_name -> chalk.scalinggroup.v1.UpdateScalingGroupStatusRequest
+	49, // 48: chalk.scalinggroup.v1.ScalingGroupResponse.MetadataEntry.value:type_name -> google.protobuf.Value
+	49, // 49: chalk.scalinggroup.v1.ScalingGroupRevisionResponse.MetadataEntry.value:type_name -> google.protobuf.Value
+	14, // 50: chalk.scalinggroup.v1.ScalingGroupManagerService.CreateScalingGroup:input_type -> chalk.scalinggroup.v1.CreateScalingGroupRequest
+	18, // 51: chalk.scalinggroup.v1.ScalingGroupManagerService.UpdateScalingGroup:input_type -> chalk.scalinggroup.v1.UpdateScalingGroupRequest
+	20, // 52: chalk.scalinggroup.v1.ScalingGroupManagerService.GetScalingGroup:input_type -> chalk.scalinggroup.v1.GetScalingGroupRequest
+	22, // 53: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroups:input_type -> chalk.scalinggroup.v1.ListScalingGroupsRequest
+	31, // 54: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroupReplicas:input_type -> chalk.scalinggroup.v1.ListScalingGroupReplicasRequest
+	34, // 55: chalk.scalinggroup.v1.ScalingGroupManagerService.DeleteScalingGroup:input_type -> chalk.scalinggroup.v1.DeleteScalingGroupRequest
+	26, // 56: chalk.scalinggroup.v1.ScalingGroupManagerService.GetScalingGroupRevision:input_type -> chalk.scalinggroup.v1.GetScalingGroupRevisionRequest
+	28, // 57: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroupRevisions:input_type -> chalk.scalinggroup.v1.ListScalingGroupRevisionsRequest
+	37, // 58: chalk.scalinggroup.v1.ScalingGroupManagerService.BatchUpdateScalingGroupStatus:input_type -> chalk.scalinggroup.v1.BatchUpdateScalingGroupStatusRequest
+	15, // 59: chalk.scalinggroup.v1.ScalingGroupManagerService.CreateScalingGroup:output_type -> chalk.scalinggroup.v1.CreateScalingGroupResponse
+	19, // 60: chalk.scalinggroup.v1.ScalingGroupManagerService.UpdateScalingGroup:output_type -> chalk.scalinggroup.v1.UpdateScalingGroupResponse
+	21, // 61: chalk.scalinggroup.v1.ScalingGroupManagerService.GetScalingGroup:output_type -> chalk.scalinggroup.v1.GetScalingGroupResponse
+	24, // 62: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroups:output_type -> chalk.scalinggroup.v1.ListScalingGroupsResponse
+	33, // 63: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroupReplicas:output_type -> chalk.scalinggroup.v1.ListScalingGroupReplicasResponse
+	35, // 64: chalk.scalinggroup.v1.ScalingGroupManagerService.DeleteScalingGroup:output_type -> chalk.scalinggroup.v1.DeleteScalingGroupResponse
+	27, // 65: chalk.scalinggroup.v1.ScalingGroupManagerService.GetScalingGroupRevision:output_type -> chalk.scalinggroup.v1.GetScalingGroupRevisionResponse
+	30, // 66: chalk.scalinggroup.v1.ScalingGroupManagerService.ListScalingGroupRevisions:output_type -> chalk.scalinggroup.v1.ListScalingGroupRevisionsResponse
+	38, // 67: chalk.scalinggroup.v1.ScalingGroupManagerService.BatchUpdateScalingGroupStatus:output_type -> chalk.scalinggroup.v1.BatchUpdateScalingGroupStatusResponse
+	59, // [59:68] is the sub-list for method output_type
+	50, // [50:59] is the sub-list for method input_type
+	50, // [50:50] is the sub-list for extension type_name
+	50, // [50:50] is the sub-list for extension extendee
+	0,  // [0:50] is the sub-list for field type_name
 }
 
 func init() { file_chalk_scalinggroup_v1_service_proto_init() }

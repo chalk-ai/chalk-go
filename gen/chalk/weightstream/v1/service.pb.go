@@ -1513,16 +1513,16 @@ const file_chalk_weightstream_v1_service_proto_rawDesc = "" +
 	"\x17WeightStreamVersionKind\x12*\n" +
 	"&WEIGHT_STREAM_VERSION_KIND_UNSPECIFIED\x10\x00\x12'\n" +
 	"#WEIGHT_STREAM_VERSION_KIND_KEYFRAME\x10\x01\x12$\n" +
-	" WEIGHT_STREAM_VERSION_KIND_PATCH\x10\x022\xf4\b\n" +
-	"\x13WeightStreamService\x12\x82\x01\n" +
-	"\x12CreateWeightStream\x120.chalk.weightstream.v1.CreateWeightStreamRequest\x1a1.chalk.weightstream.v1.CreateWeightStreamResponse\"\a\x80}3\x92}\x01\f\x12y\n" +
-	"\x0fGetWeightStream\x12-.chalk.weightstream.v1.GetWeightStreamRequest\x1a..chalk.weightstream.v1.GetWeightStreamResponse\"\a\x80}2\x92}\x01\v\x12\x7f\n" +
-	"\x11ListWeightStreams\x12/.chalk.weightstream.v1.ListWeightStreamsRequest\x1a0.chalk.weightstream.v1.ListWeightStreamsResponse\"\a\x80}2\x92}\x01\v\x12\x97\x01\n" +
-	"\x19RecordWeightStreamVersion\x127.chalk.weightstream.v1.RecordWeightStreamVersionRequest\x1a8.chalk.weightstream.v1.RecordWeightStreamVersionResponse\"\a\x80}3\x92}\x01\x0e\x12\x94\x01\n" +
-	"\x18ListWeightStreamVersions\x126.chalk.weightstream.v1.ListWeightStreamVersionsRequest\x1a7.chalk.weightstream.v1.ListWeightStreamVersionsResponse\"\a\x80}2\x92}\x01\v\x12\x82\x01\n" +
-	"\x12SetWeightStreamPin\x120.chalk.weightstream.v1.SetWeightStreamPinRequest\x1a1.chalk.weightstream.v1.SetWeightStreamPinResponse\"\a\x80}5\x92}\x01\x0e\x12\x88\x01\n" +
-	"\x14ClearWeightStreamPin\x122.chalk.weightstream.v1.ClearWeightStreamPinRequest\x1a3.chalk.weightstream.v1.ClearWeightStreamPinResponse\"\a\x80}5\x92}\x01\x0e\x12\x9a\x01\n" +
-	"\x1aPromoteWeightStreamVersion\x128.chalk.weightstream.v1.PromoteWeightStreamVersionRequest\x1a9.chalk.weightstream.v1.PromoteWeightStreamVersionResponse\"\a\x80}3\x92}\x01\fB\xe6\x01\n" +
+	" WEIGHT_STREAM_VERSION_KIND_PATCH\x10\x022\xd2\b\n" +
+	"\x13WeightStreamService\x12~\n" +
+	"\x12CreateWeightStream\x120.chalk.weightstream.v1.CreateWeightStreamRequest\x1a1.chalk.weightstream.v1.CreateWeightStreamResponse\"\x03\x80}3\x12u\n" +
+	"\x0fGetWeightStream\x12-.chalk.weightstream.v1.GetWeightStreamRequest\x1a..chalk.weightstream.v1.GetWeightStreamResponse\"\x03\x80}2\x12{\n" +
+	"\x11ListWeightStreams\x12/.chalk.weightstream.v1.ListWeightStreamsRequest\x1a0.chalk.weightstream.v1.ListWeightStreamsResponse\"\x03\x80}2\x12\x93\x01\n" +
+	"\x19RecordWeightStreamVersion\x127.chalk.weightstream.v1.RecordWeightStreamVersionRequest\x1a8.chalk.weightstream.v1.RecordWeightStreamVersionResponse\"\x03\x80}3\x12\x90\x01\n" +
+	"\x18ListWeightStreamVersions\x126.chalk.weightstream.v1.ListWeightStreamVersionsRequest\x1a7.chalk.weightstream.v1.ListWeightStreamVersionsResponse\"\x03\x80}2\x12~\n" +
+	"\x12SetWeightStreamPin\x120.chalk.weightstream.v1.SetWeightStreamPinRequest\x1a1.chalk.weightstream.v1.SetWeightStreamPinResponse\"\x03\x80}5\x12\x84\x01\n" +
+	"\x14ClearWeightStreamPin\x122.chalk.weightstream.v1.ClearWeightStreamPinRequest\x1a3.chalk.weightstream.v1.ClearWeightStreamPinResponse\"\x03\x80}5\x12\x96\x01\n" +
+	"\x1aPromoteWeightStreamVersion\x128.chalk.weightstream.v1.PromoteWeightStreamVersionRequest\x1a9.chalk.weightstream.v1.PromoteWeightStreamVersionResponse\"\x03\x80}3B\xe6\x01\n" +
 	"\x19com.chalk.weightstream.v1B\fServiceProtoP\x01ZEgithub.com/chalk-ai/chalk-go/gen/chalk/weightstream/v1;weightstreamv1\xa2\x02\x03CWX\xaa\x02\x15Chalk.Weightstream.V1\xca\x02\x15Chalk\\Weightstream\\V1\xe2\x02!Chalk\\Weightstream\\V1\\GPBMetadata\xea\x02\x17Chalk::Weightstream::V1b\x06proto3"
 
 var (

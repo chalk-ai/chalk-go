@@ -24,8 +24,9 @@ const (
 
 type GetCatalogRoutingTableRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// When present, return only these immutable function versions, keyed by version ID.
-	// Missing inline source remains optional and may become available on a subsequent call.
+	// Retired source lookup. Use BatchGetFunctionExpressions for version-pinned artifacts.
+	//
+	// Deprecated: Marked as deprecated in chalk/server/v1/catalog_routing.proto.
 	FunctionVersionIds []string `protobuf:"bytes,1,rep,name=function_version_ids,json=functionVersionIds,proto3" json:"function_version_ids,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -61,6 +62,7 @@ func (*GetCatalogRoutingTableRequest) Descriptor() ([]byte, []int) {
 	return file_chalk_server_v1_catalog_routing_proto_rawDescGZIP(), []int{0}
 }
 
+// Deprecated: Marked as deprecated in chalk/server/v1/catalog_routing.proto.
 func (x *GetCatalogRoutingTableRequest) GetFunctionVersionIds() []string {
 	if x != nil {
 		return x.FunctionVersionIds
@@ -120,13 +122,13 @@ var File_chalk_server_v1_catalog_routing_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_catalog_routing_proto_rawDesc = "" +
 	"\n" +
-	"%chalk/server/v1/catalog_routing.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\"Q\n" +
-	"\x1dGetCatalogRoutingTableRequest\x120\n" +
-	"\x14function_version_ids\x18\x01 \x03(\tR\x12functionVersionIds\"]\n" +
+	"%chalk/server/v1/catalog_routing.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\"U\n" +
+	"\x1dGetCatalogRoutingTableRequest\x124\n" +
+	"\x14function_version_ids\x18\x01 \x03(\tB\x02\x18\x01R\x12functionVersionIds\"]\n" +
 	"\x1eGetCatalogRoutingTableResponse\x12;\n" +
 	"\x1amodel_endpoint_config_json\x18\x01 \x01(\tR\x17modelEndpointConfigJson2\x97\x01\n" +
 	"\x15CatalogRoutingService\x12~\n" +
-	"\x16GetCatalogRoutingTable\x12..chalk.server.v1.GetCatalogRoutingTableRequest\x1a/.chalk.server.v1.GetCatalogRoutingTableResponse\"\x03\x80}\vB\xc3\x01\n" +
+	"\x16GetCatalogRoutingTable\x12..chalk.server.v1.GetCatalogRoutingTableRequest\x1a/.chalk.server.v1.GetCatalogRoutingTableResponse\"\x03\x80}-B\xc3\x01\n" +
 	"\x13com.chalk.server.v1B\x13CatalogRoutingProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/server/v1;serverv1\xa2\x02\x03CSX\xaa\x02\x0fChalk.Server.V1\xca\x02\x0fChalk\\Server\\V1\xe2\x02\x1bChalk\\Server\\V1\\GPBMetadata\xea\x02\x11Chalk::Server::V1b\x06proto3"
 
 var (

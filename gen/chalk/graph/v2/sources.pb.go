@@ -23,6 +23,57 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type StreamSourceOptionsMode int32
+
+const (
+	// Every option, client defaults included. A reader cannot tell a default from a value the user
+	// wrote, so it treats an option at its client default as unset and fills it from the source's
+	// integration variables.
+	StreamSourceOptionsMode_STREAM_SOURCE_OPTIONS_MODE_UNSPECIFIED StreamSourceOptionsMode = 0
+	// Only the options the user wrote; a reader fills every other option from the source's
+	// integration variables and defaults.
+	StreamSourceOptionsMode_STREAM_SOURCE_OPTIONS_MODE_WRITTEN StreamSourceOptionsMode = 1
+)
+
+// Enum value maps for StreamSourceOptionsMode.
+var (
+	StreamSourceOptionsMode_name = map[int32]string{
+		0: "STREAM_SOURCE_OPTIONS_MODE_UNSPECIFIED",
+		1: "STREAM_SOURCE_OPTIONS_MODE_WRITTEN",
+	}
+	StreamSourceOptionsMode_value = map[string]int32{
+		"STREAM_SOURCE_OPTIONS_MODE_UNSPECIFIED": 0,
+		"STREAM_SOURCE_OPTIONS_MODE_WRITTEN":     1,
+	}
+)
+
+func (x StreamSourceOptionsMode) Enum() *StreamSourceOptionsMode {
+	p := new(StreamSourceOptionsMode)
+	*p = x
+	return p
+}
+
+func (x StreamSourceOptionsMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (StreamSourceOptionsMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_graph_v2_sources_proto_enumTypes[0].Descriptor()
+}
+
+func (StreamSourceOptionsMode) Type() protoreflect.EnumType {
+	return &file_chalk_graph_v2_sources_proto_enumTypes[0]
+}
+
+func (x StreamSourceOptionsMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use StreamSourceOptionsMode.Descriptor instead.
+func (StreamSourceOptionsMode) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_graph_v2_sources_proto_rawDescGZIP(), []int{0}
+}
+
 // Pointer to an underlying database source -- used by native sql resolvers to identify which DB they are for
 type DatabaseSourceReference struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -273,7 +324,9 @@ type StreamSource struct {
 	// The (customer provided) name for the stream source. The default source for the given type is represented by the empty string
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// Additional source-specific options. DO NOT STORE CREDENTIALS IN HERE.
-	Options       map[string]*structpb.Value `protobuf:"bytes,3,rep,name=options,proto3" json:"options,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Options map[string]*structpb.Value `protobuf:"bytes,3,rep,name=options,proto3" json:"options,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Which options `options` holds.
+	OptionsMode   StreamSourceOptionsMode `protobuf:"varint,4,opt,name=options_mode,json=optionsMode,proto3,enum=chalk.graph.v2.StreamSourceOptionsMode" json:"options_mode,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -327,6 +380,13 @@ func (x *StreamSource) GetOptions() map[string]*structpb.Value {
 		return x.Options
 	}
 	return nil
+}
+
+func (x *StreamSource) GetOptionsMode() StreamSourceOptionsMode {
+	if x != nil {
+		return x.OptionsMode
+	}
+	return StreamSourceOptionsMode_STREAM_SOURCE_OPTIONS_MODE_UNSPECIFIED
 }
 
 type SourceSecrets struct {
@@ -402,12 +462,13 @@ const file_chalk_graph_v2_sources_proto_rawDesc = "" +
 	"\x15StreamSourceReference\x12\x1f\n" +
 	"\vsource_type\x18\x01 \x01(\tR\n" +
 	"sourceType\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"\xdc\x01\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\xa8\x02\n" +
 	"\fStreamSource\x12\x1f\n" +
 	"\vsource_type\x18\x01 \x01(\tR\n" +
 	"sourceType\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12C\n" +
-	"\aoptions\x18\x03 \x03(\v2).chalk.graph.v2.StreamSource.OptionsEntryR\aoptions\x1aR\n" +
+	"\aoptions\x18\x03 \x03(\v2).chalk.graph.v2.StreamSource.OptionsEntryR\aoptions\x12J\n" +
+	"\foptions_mode\x18\x04 \x01(\x0e2'.chalk.graph.v2.StreamSourceOptionsModeR\voptionsMode\x1aR\n" +
 	"\fOptionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12,\n" +
 	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value:\x028\x01\"\x97\x01\n" +
@@ -415,7 +476,10 @@ const file_chalk_graph_v2_sources_proto_rawDesc = "" +
 	"\asecrets\x18\x01 \x03(\v2*.chalk.graph.v2.SourceSecrets.SecretsEntryB\x04ء'\x01R\asecrets\x1a:\n" +
 	"\fSecretsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\xb5\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01*m\n" +
+	"\x17StreamSourceOptionsMode\x12*\n" +
+	"&STREAM_SOURCE_OPTIONS_MODE_UNSPECIFIED\x10\x00\x12&\n" +
+	"\"STREAM_SOURCE_OPTIONS_MODE_WRITTEN\x10\x01B\xb5\x01\n" +
 	"\x12com.chalk.graph.v2B\fSourcesProtoP\x01Z7github.com/chalk-ai/chalk-go/gen/chalk/graph/v2;graphv2\xa2\x02\x03CGX\xaa\x02\x0eChalk.Graph.V2\xca\x02\x0eChalk\\Graph\\V2\xe2\x02\x1aChalk\\Graph\\V2\\GPBMetadata\xea\x02\x10Chalk::Graph::V2b\x06proto3"
 
 var (
@@ -430,34 +494,37 @@ func file_chalk_graph_v2_sources_proto_rawDescGZIP() []byte {
 	return file_chalk_graph_v2_sources_proto_rawDescData
 }
 
+var file_chalk_graph_v2_sources_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_chalk_graph_v2_sources_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_chalk_graph_v2_sources_proto_goTypes = []any{
-	(*DatabaseSourceReference)(nil), // 0: chalk.graph.v2.DatabaseSourceReference
-	(*DatabaseSource)(nil),          // 1: chalk.graph.v2.DatabaseSource
-	(*DatabaseSourceGroup)(nil),     // 2: chalk.graph.v2.DatabaseSourceGroup
-	(*StreamSourceReference)(nil),   // 3: chalk.graph.v2.StreamSourceReference
-	(*StreamSource)(nil),            // 4: chalk.graph.v2.StreamSource
-	(*SourceSecrets)(nil),           // 5: chalk.graph.v2.SourceSecrets
-	nil,                             // 6: chalk.graph.v2.DatabaseSource.OptionsEntry
-	nil,                             // 7: chalk.graph.v2.DatabaseSourceGroup.TaggedSourcesEntry
-	nil,                             // 8: chalk.graph.v2.StreamSource.OptionsEntry
-	nil,                             // 9: chalk.graph.v2.SourceSecrets.SecretsEntry
-	(*structpb.Value)(nil),          // 10: google.protobuf.Value
+	(StreamSourceOptionsMode)(0),    // 0: chalk.graph.v2.StreamSourceOptionsMode
+	(*DatabaseSourceReference)(nil), // 1: chalk.graph.v2.DatabaseSourceReference
+	(*DatabaseSource)(nil),          // 2: chalk.graph.v2.DatabaseSource
+	(*DatabaseSourceGroup)(nil),     // 3: chalk.graph.v2.DatabaseSourceGroup
+	(*StreamSourceReference)(nil),   // 4: chalk.graph.v2.StreamSourceReference
+	(*StreamSource)(nil),            // 5: chalk.graph.v2.StreamSource
+	(*SourceSecrets)(nil),           // 6: chalk.graph.v2.SourceSecrets
+	nil,                             // 7: chalk.graph.v2.DatabaseSource.OptionsEntry
+	nil,                             // 8: chalk.graph.v2.DatabaseSourceGroup.TaggedSourcesEntry
+	nil,                             // 9: chalk.graph.v2.StreamSource.OptionsEntry
+	nil,                             // 10: chalk.graph.v2.SourceSecrets.SecretsEntry
+	(*structpb.Value)(nil),          // 11: google.protobuf.Value
 }
 var file_chalk_graph_v2_sources_proto_depIdxs = []int32{
-	6,  // 0: chalk.graph.v2.DatabaseSource.options:type_name -> chalk.graph.v2.DatabaseSource.OptionsEntry
-	0,  // 1: chalk.graph.v2.DatabaseSourceGroup.default_source:type_name -> chalk.graph.v2.DatabaseSourceReference
-	7,  // 2: chalk.graph.v2.DatabaseSourceGroup.tagged_sources:type_name -> chalk.graph.v2.DatabaseSourceGroup.TaggedSourcesEntry
-	8,  // 3: chalk.graph.v2.StreamSource.options:type_name -> chalk.graph.v2.StreamSource.OptionsEntry
-	9,  // 4: chalk.graph.v2.SourceSecrets.secrets:type_name -> chalk.graph.v2.SourceSecrets.SecretsEntry
-	10, // 5: chalk.graph.v2.DatabaseSource.OptionsEntry.value:type_name -> google.protobuf.Value
-	0,  // 6: chalk.graph.v2.DatabaseSourceGroup.TaggedSourcesEntry.value:type_name -> chalk.graph.v2.DatabaseSourceReference
-	10, // 7: chalk.graph.v2.StreamSource.OptionsEntry.value:type_name -> google.protobuf.Value
-	8,  // [8:8] is the sub-list for method output_type
-	8,  // [8:8] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	7,  // 0: chalk.graph.v2.DatabaseSource.options:type_name -> chalk.graph.v2.DatabaseSource.OptionsEntry
+	1,  // 1: chalk.graph.v2.DatabaseSourceGroup.default_source:type_name -> chalk.graph.v2.DatabaseSourceReference
+	8,  // 2: chalk.graph.v2.DatabaseSourceGroup.tagged_sources:type_name -> chalk.graph.v2.DatabaseSourceGroup.TaggedSourcesEntry
+	9,  // 3: chalk.graph.v2.StreamSource.options:type_name -> chalk.graph.v2.StreamSource.OptionsEntry
+	0,  // 4: chalk.graph.v2.StreamSource.options_mode:type_name -> chalk.graph.v2.StreamSourceOptionsMode
+	10, // 5: chalk.graph.v2.SourceSecrets.secrets:type_name -> chalk.graph.v2.SourceSecrets.SecretsEntry
+	11, // 6: chalk.graph.v2.DatabaseSource.OptionsEntry.value:type_name -> google.protobuf.Value
+	1,  // 7: chalk.graph.v2.DatabaseSourceGroup.TaggedSourcesEntry.value:type_name -> chalk.graph.v2.DatabaseSourceReference
+	11, // 8: chalk.graph.v2.StreamSource.OptionsEntry.value:type_name -> google.protobuf.Value
+	9,  // [9:9] is the sub-list for method output_type
+	9,  // [9:9] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_chalk_graph_v2_sources_proto_init() }
@@ -470,13 +537,14 @@ func file_chalk_graph_v2_sources_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_graph_v2_sources_proto_rawDesc), len(file_chalk_graph_v2_sources_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_chalk_graph_v2_sources_proto_goTypes,
 		DependencyIndexes: file_chalk_graph_v2_sources_proto_depIdxs,
+		EnumInfos:         file_chalk_graph_v2_sources_proto_enumTypes,
 		MessageInfos:      file_chalk_graph_v2_sources_proto_msgTypes,
 	}.Build()
 	File_chalk_graph_v2_sources_proto = out.File

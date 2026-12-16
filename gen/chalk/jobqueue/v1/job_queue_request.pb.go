@@ -1020,8 +1020,11 @@ type AggregationBackfillJobRequest struct {
 	// A summary backfill's companion run: online tiles only, bounded below by the
 	// summary read horizon, with a watermark separate from the summary run's.
 	SummaryHorizonCompanion bool `protobuf:"varint,23,opt,name=summary_horizon_companion,json=summaryHorizonCompanion,proto3" json:"summary_horizon_companion,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// The branch whose tile overlay this run writes: branch-keyed offline tile manifests and
+	// branch-scoped summaries, leaving the environment's primary tiles untouched.
+	TileOverlayBranch *string `protobuf:"bytes,24,opt,name=tile_overlay_branch,json=tileOverlayBranch,proto3,oneof" json:"tile_overlay_branch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *AggregationBackfillJobRequest) Reset() {
@@ -1208,6 +1211,13 @@ func (x *AggregationBackfillJobRequest) GetSummaryHorizonCompanion() bool {
 	return false
 }
 
+func (x *AggregationBackfillJobRequest) GetTileOverlayBranch() string {
+	if x != nil && x.TileOverlayBranch != nil {
+		return *x.TileOverlayBranch
+	}
+	return ""
+}
+
 type ChalkSqlRunJobRequest struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
 	Query                 string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
@@ -1233,9 +1243,11 @@ type ChalkSqlRunJobRequest struct {
 	// attribution field, not an authorization boundary.
 	RequesterId *string `protobuf:"bytes,13,opt,name=requester_id,json=requesterId,proto3,oneof" json:"requester_id,omitempty"`
 	// Query-history annotations, forwarded from ExecuteSqlQueryRequest.metadata.
-	Metadata      map[string]string `protobuf:"bytes,14,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Metadata map[string]string `protobuf:"bytes,14,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Execute the query without writing its result rows.
+	DiscardResults bool `protobuf:"varint,15,opt,name=discard_results,json=discardResults,proto3" json:"discard_results,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ChalkSqlRunJobRequest) Reset() {
@@ -1364,6 +1376,13 @@ func (x *ChalkSqlRunJobRequest) GetMetadata() map[string]string {
 		return x.Metadata
 	}
 	return nil
+}
+
+func (x *ChalkSqlRunJobRequest) GetDiscardResults() bool {
+	if x != nil {
+		return x.DiscardResults
+	}
+	return false
 }
 
 type DataframeRunJobRequest struct {
@@ -3262,6 +3281,59 @@ func (*OfflineQueryHwmIdentifier_CronQueryName) isOfflineQueryHwmIdentifier_Valu
 
 func (*OfflineQueryHwmIdentifier_ResolverFqn) isOfflineQueryHwmIdentifier_Value() {}
 
+// Inclusive observation bounds. At least one bound is required by request validation.
+type NamespaceFilter struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	FeatureTimeMin *string                `protobuf:"bytes,1,opt,name=feature_time_min,json=featureTimeMin,proto3,oneof" json:"feature_time_min,omitempty"`
+	FeatureTimeMax *string                `protobuf:"bytes,2,opt,name=feature_time_max,json=featureTimeMax,proto3,oneof" json:"feature_time_max,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *NamespaceFilter) Reset() {
+	*x = NamespaceFilter{}
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NamespaceFilter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NamespaceFilter) ProtoMessage() {}
+
+func (x *NamespaceFilter) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NamespaceFilter.ProtoReflect.Descriptor instead.
+func (*NamespaceFilter) Descriptor() ([]byte, []int) {
+	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *NamespaceFilter) GetFeatureTimeMin() string {
+	if x != nil && x.FeatureTimeMin != nil {
+		return *x.FeatureTimeMin
+	}
+	return ""
+}
+
+func (x *NamespaceFilter) GetFeatureTimeMax() string {
+	if x != nil && x.FeatureTimeMax != nil {
+		return *x.FeatureTimeMax
+	}
+	return ""
+}
+
 type OfflineQueryJobBody struct {
 	state                         protoimpl.MessageState `protogen:"open.v1"`
 	Output                        []string               `protobuf:"bytes,1,rep,name=output,proto3" json:"output,omitempty"`
@@ -3336,14 +3408,15 @@ type OfflineQueryJobBody struct {
 	PersistGivens                    bool                                 `protobuf:"varint,68,opt,name=persist_givens,json=persistGivens,proto3" json:"persist_givens,omitempty"`
 	RequesterId                      *string                              `protobuf:"bytes,69,opt,name=requester_id,json=requesterId,proto3,oneof" json:"requester_id,omitempty"`
 	// Optional destination to write query outputs to directly.
-	WriteTo       *v12.OfflineQueryWriteTo `protobuf:"bytes,72,opt,name=write_to,json=writeTo,proto3,oneof" json:"write_to,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	WriteTo          *v12.OfflineQueryWriteTo    `protobuf:"bytes,72,opt,name=write_to,json=writeTo,proto3,oneof" json:"write_to,omitempty"`
+	NamespaceFilters map[string]*NamespaceFilter `protobuf:"bytes,73,rep,name=namespace_filters,json=namespaceFilters,proto3" json:"namespace_filters,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *OfflineQueryJobBody) Reset() {
 	*x = OfflineQueryJobBody{}
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[33]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3355,7 +3428,7 @@ func (x *OfflineQueryJobBody) String() string {
 func (*OfflineQueryJobBody) ProtoMessage() {}
 
 func (x *OfflineQueryJobBody) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[33]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3368,7 +3441,7 @@ func (x *OfflineQueryJobBody) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OfflineQueryJobBody.ProtoReflect.Descriptor instead.
 func (*OfflineQueryJobBody) Descriptor() ([]byte, []int) {
-	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{33}
+	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *OfflineQueryJobBody) GetOutput() []string {
@@ -3868,6 +3941,13 @@ func (x *OfflineQueryJobBody) GetWriteTo() *v12.OfflineQueryWriteTo {
 	return nil
 }
 
+func (x *OfflineQueryJobBody) GetNamespaceFilters() map[string]*NamespaceFilter {
+	if x != nil {
+		return x.NamespaceFilters
+	}
+	return nil
+}
+
 type OfflineQueryWorkerIdentifier struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	RevisionId      string                 `protobuf:"bytes,1,opt,name=revision_id,json=revisionId,proto3" json:"revision_id,omitempty"`
@@ -3885,7 +3965,7 @@ type OfflineQueryWorkerIdentifier struct {
 
 func (x *OfflineQueryWorkerIdentifier) Reset() {
 	*x = OfflineQueryWorkerIdentifier{}
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[34]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3897,7 +3977,7 @@ func (x *OfflineQueryWorkerIdentifier) String() string {
 func (*OfflineQueryWorkerIdentifier) ProtoMessage() {}
 
 func (x *OfflineQueryWorkerIdentifier) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[34]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3910,7 +3990,7 @@ func (x *OfflineQueryWorkerIdentifier) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OfflineQueryWorkerIdentifier.ProtoReflect.Descriptor instead.
 func (*OfflineQueryWorkerIdentifier) Descriptor() ([]byte, []int) {
-	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{34}
+	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *OfflineQueryWorkerIdentifier) GetRevisionId() string {
@@ -3985,7 +4065,7 @@ type PlannerOptionsStringList struct {
 
 func (x *PlannerOptionsStringList) Reset() {
 	*x = PlannerOptionsStringList{}
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[35]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3997,7 +4077,7 @@ func (x *PlannerOptionsStringList) String() string {
 func (*PlannerOptionsStringList) ProtoMessage() {}
 
 func (x *PlannerOptionsStringList) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[35]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4010,7 +4090,7 @@ func (x *PlannerOptionsStringList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlannerOptionsStringList.ProtoReflect.Descriptor instead.
 func (*PlannerOptionsStringList) Descriptor() ([]byte, []int) {
-	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{35}
+	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *PlannerOptionsStringList) GetValues() []string {
@@ -4030,7 +4110,7 @@ type PlannerOptionsStringPair struct {
 
 func (x *PlannerOptionsStringPair) Reset() {
 	*x = PlannerOptionsStringPair{}
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[36]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4042,7 +4122,7 @@ func (x *PlannerOptionsStringPair) String() string {
 func (*PlannerOptionsStringPair) ProtoMessage() {}
 
 func (x *PlannerOptionsStringPair) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[36]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4055,7 +4135,7 @@ func (x *PlannerOptionsStringPair) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlannerOptionsStringPair.ProtoReflect.Descriptor instead.
 func (*PlannerOptionsStringPair) Descriptor() ([]byte, []int) {
-	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{36}
+	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *PlannerOptionsStringPair) GetKey() string {
@@ -4081,7 +4161,7 @@ type PlannerOptionsStringPairs struct {
 
 func (x *PlannerOptionsStringPairs) Reset() {
 	*x = PlannerOptionsStringPairs{}
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[37]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4093,7 +4173,7 @@ func (x *PlannerOptionsStringPairs) String() string {
 func (*PlannerOptionsStringPairs) ProtoMessage() {}
 
 func (x *PlannerOptionsStringPairs) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[37]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4106,7 +4186,7 @@ func (x *PlannerOptionsStringPairs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlannerOptionsStringPairs.ProtoReflect.Descriptor instead.
 func (*PlannerOptionsStringPairs) Descriptor() ([]byte, []int) {
-	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{37}
+	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *PlannerOptionsStringPairs) GetValues() []*PlannerOptionsStringPair {
@@ -4346,6 +4426,9 @@ type PlannerOptions struct {
 	// Run a DataFrame resolver only on the rows whose outputs the online store did not serve,
 	// without should_cache_fallback_on_recompute's offline-store lookup.
 	DataframeResolverSkipCacheHits *bool `protobuf:"varint,147,opt,name=dataframe_resolver_skip_cache_hits,json=dataframeResolverSkipCacheHits,proto3,oneof" json:"dataframe_resolver_skip_cache_hits,omitempty"`
+	// When set, a time-dependent sub-plan join picks each local row's latest foreign row with a
+	// hash as-of join instead of joining every foreign row with the same key and keeping the top one.
+	SubPlanJoinHashAsof *bool `protobuf:"varint,148,opt,name=sub_plan_join_hash_asof,json=subPlanJoinHashAsof,proto3,oneof" json:"sub_plan_join_hash_asof,omitempty"`
 	// When set, an offline-store read split into several statements stages its spine once and every
 	// statement reads that table, instead of each staging its own copy. Absent => the deployment
 	// default (CHALK_PLANNER_SHARE_STAGED_SPINE).
@@ -4365,13 +4448,36 @@ type PlannerOptions struct {
 	// When positive, a buffered materialized aggregation's raw-event head merges the events of each key that no input
 	// row can tell apart, in cells of this many seconds, before its sorted window. Absent or 0 => every event is sorted.
 	HeadWindowPreaggregationGrainSeconds *int64 `protobuf:"varint,154,opt,name=head_window_preaggregation_grain_seconds,json=headWindowPreaggregationGrainSeconds,proto3,oneof" json:"head_window_preaggregation_grain_seconds,omitempty"`
-	unknownFields                        protoimpl.UnknownFields
-	sizeCache                            protoimpl.SizeCache
+	// Spools the left side of a merge join that holds an async lookup so both sides' lookups overlap.
+	// Absent => false.
+	BufferMergeJoinLookups *bool `protobuf:"varint,155,opt,name=buffer_merge_join_lookups,json=bufferMergeJoinLookups,proto3,oneof" json:"buffer_merge_join_lookups,omitempty"`
+	// Whether a summary-backed window whose summary is missing or expired re-reads every bucket of its window.
+	// False reads only the newest buckets, so the window's value covers just the newest horizon. Absent => true.
+	SummaryTileFallbackReads *bool `protobuf:"varint,156,opt,name=summary_tile_fallback_reads,json=summaryTileFallbackReads,proto3,oneof" json:"summary_tile_fallback_reads,omitempty"`
+	// Row sampling for persist_values_offline_store, applied in this order. A SQL boolean expression over the
+	// persisted columns' feature fqns; rows where it is not true are dropped. Absent => every row.
+	PersistValuesOfflineStoreFilter *string `protobuf:"bytes,157,opt,name=persist_values_offline_store_filter,json=persistValuesOfflineStoreFilter,proto3,oneof" json:"persist_values_offline_store_filter,omitempty"`
+	// The percent (0-100) of the remaining rows persisted, each drawn independently. Absent => 100.
+	PersistValuesOfflineStoreSamplePercent *float64 `protobuf:"fixed64,158,opt,name=persist_values_offline_store_sample_percent,json=persistValuesOfflineStoreSamplePercent,proto3,oneof" json:"persist_values_offline_store_sample_percent,omitempty"`
+	// The most rows persisted per second, per engine process and persisted table; the excess is dropped.
+	// Absent => unlimited.
+	PersistValuesOfflineStoreMaxRowsPerSecond *float64 `protobuf:"fixed64,159,opt,name=persist_values_offline_store_max_rows_per_second,json=persistValuesOfflineStoreMaxRowsPerSecond,proto3,oneof" json:"persist_values_offline_store_max_rows_per_second,omitempty"`
+	// Classify online query success by requested output metadata instead of internal errors.
+	// Absent => false, preserving legacy error-based classification.
+	QuerySuccessByOutputValidity *bool `protobuf:"varint,160,opt,name=query_success_by_output_validity,json=querySuccessByOutputValidity,proto3,oneof" json:"query_success_by_output_validity,omitempty"`
+	// Read a has-one feature that only a parent-namespace resolver produces from the online store before running
+	// that resolver. Absent => true.
+	CacheParentResolvedHasOneOutputs *bool `protobuf:"varint,161,opt,name=cache_parent_resolved_has_one_outputs,json=cacheParentResolvedHasOneOutputs,proto3,oneof" json:"cache_parent_resolved_has_one_outputs,omitempty"`
+	// Match the rows of a has-many that a resolver builds from more of its parent row than the join key to that parent
+	// row alone, rather than to every parent row sharing its key. Absent => true.
+	JoinDocumentStyleHasManyResultsToExactRow *bool `protobuf:"varint,162,opt,name=join_document_style_has_many_results_to_exact_row,json=joinDocumentStyleHasManyResultsToExactRow,proto3,oneof" json:"join_document_style_has_many_results_to_exact_row,omitempty"`
+	unknownFields                             protoimpl.UnknownFields
+	sizeCache                                 protoimpl.SizeCache
 }
 
 func (x *PlannerOptions) Reset() {
 	*x = PlannerOptions{}
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[38]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4383,7 +4489,7 @@ func (x *PlannerOptions) String() string {
 func (*PlannerOptions) ProtoMessage() {}
 
 func (x *PlannerOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[38]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4396,7 +4502,7 @@ func (x *PlannerOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlannerOptions.ProtoReflect.Descriptor instead.
 func (*PlannerOptions) Descriptor() ([]byte, []int) {
-	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{38}
+	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *PlannerOptions) GetShouldAutoPartitionSpine() bool {
@@ -5429,6 +5535,13 @@ func (x *PlannerOptions) GetDataframeResolverSkipCacheHits() bool {
 	return false
 }
 
+func (x *PlannerOptions) GetSubPlanJoinHashAsof() bool {
+	if x != nil && x.SubPlanJoinHashAsof != nil {
+		return *x.SubPlanJoinHashAsof
+	}
+	return false
+}
+
 func (x *PlannerOptions) GetShareStagedSpine() bool {
 	if x != nil && x.ShareStagedSpine != nil {
 		return *x.ShareStagedSpine
@@ -5471,6 +5584,62 @@ func (x *PlannerOptions) GetHeadWindowPreaggregationGrainSeconds() int64 {
 	return 0
 }
 
+func (x *PlannerOptions) GetBufferMergeJoinLookups() bool {
+	if x != nil && x.BufferMergeJoinLookups != nil {
+		return *x.BufferMergeJoinLookups
+	}
+	return false
+}
+
+func (x *PlannerOptions) GetSummaryTileFallbackReads() bool {
+	if x != nil && x.SummaryTileFallbackReads != nil {
+		return *x.SummaryTileFallbackReads
+	}
+	return false
+}
+
+func (x *PlannerOptions) GetPersistValuesOfflineStoreFilter() string {
+	if x != nil && x.PersistValuesOfflineStoreFilter != nil {
+		return *x.PersistValuesOfflineStoreFilter
+	}
+	return ""
+}
+
+func (x *PlannerOptions) GetPersistValuesOfflineStoreSamplePercent() float64 {
+	if x != nil && x.PersistValuesOfflineStoreSamplePercent != nil {
+		return *x.PersistValuesOfflineStoreSamplePercent
+	}
+	return 0
+}
+
+func (x *PlannerOptions) GetPersistValuesOfflineStoreMaxRowsPerSecond() float64 {
+	if x != nil && x.PersistValuesOfflineStoreMaxRowsPerSecond != nil {
+		return *x.PersistValuesOfflineStoreMaxRowsPerSecond
+	}
+	return 0
+}
+
+func (x *PlannerOptions) GetQuerySuccessByOutputValidity() bool {
+	if x != nil && x.QuerySuccessByOutputValidity != nil {
+		return *x.QuerySuccessByOutputValidity
+	}
+	return false
+}
+
+func (x *PlannerOptions) GetCacheParentResolvedHasOneOutputs() bool {
+	if x != nil && x.CacheParentResolvedHasOneOutputs != nil {
+		return *x.CacheParentResolvedHasOneOutputs
+	}
+	return false
+}
+
+func (x *PlannerOptions) GetJoinDocumentStyleHasManyResultsToExactRow() bool {
+	if x != nil && x.JoinDocumentStyleHasManyResultsToExactRow != nil {
+		return *x.JoinDocumentStyleHasManyResultsToExactRow
+	}
+	return false
+}
+
 type UnloadResolverJobRequest struct {
 	state                protoimpl.MessageState        `protogen:"open.v1"`
 	Output               []string                      `protobuf:"bytes,1,rep,name=output,proto3" json:"output,omitempty"`
@@ -5495,7 +5664,7 @@ type UnloadResolverJobRequest struct {
 
 func (x *UnloadResolverJobRequest) Reset() {
 	*x = UnloadResolverJobRequest{}
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[39]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5507,7 +5676,7 @@ func (x *UnloadResolverJobRequest) String() string {
 func (*UnloadResolverJobRequest) ProtoMessage() {}
 
 func (x *UnloadResolverJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[39]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5520,7 +5689,7 @@ func (x *UnloadResolverJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnloadResolverJobRequest.ProtoReflect.Descriptor instead.
 func (*UnloadResolverJobRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{39}
+	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *UnloadResolverJobRequest) GetOutput() []string {
@@ -5645,7 +5814,7 @@ type ScriptTaskJobRequest struct {
 
 func (x *ScriptTaskJobRequest) Reset() {
 	*x = ScriptTaskJobRequest{}
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[40]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5657,7 +5826,7 @@ func (x *ScriptTaskJobRequest) String() string {
 func (*ScriptTaskJobRequest) ProtoMessage() {}
 
 func (x *ScriptTaskJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[40]
+	mi := &file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5670,7 +5839,7 @@ func (x *ScriptTaskJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScriptTaskJobRequest.ProtoReflect.Descriptor instead.
 func (*ScriptTaskJobRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{40}
+	return file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ScriptTaskJobRequest) GetRequest() *v12.ScriptTaskRequest {
@@ -5763,7 +5932,7 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"\x18ScheduledQueryJobRequest\x12B\n" +
 	"\arequest\x18\x01 \x01(\v2&.chalk.jobqueue.v1.OfflineQueryJobBodyH\x00R\arequest\x12+\n" +
 	"\x10request_filename\x18\x02 \x01(\tH\x00R\x0frequestFilenameB\x11\n" +
-	"\x0frequest_payload\"\x9f\n" +
+	"\x0frequest_payload\"\xec\n" +
 	"\n" +
 	"\x1dAggregationBackfillJobRequest\x12\x1a\n" +
 	"\bfeatures\x18\x01 \x03(\tR\bfeatures\x12$\n" +
@@ -5793,7 +5962,8 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"num_shards\x18\x14 \x01(\x05H\rR\tnumShards\x88\x01\x01\x129\n" +
 	"\x16include_partial_bucket\x18\x15 \x01(\bH\x0eR\x14includePartialBucket\x88\x01\x01\x124\n" +
 	"\x16store_online_summaries\x18\x16 \x01(\bR\x14storeOnlineSummaries\x12:\n" +
-	"\x19summary_horizon_companion\x18\x17 \x01(\bR\x17summaryHorizonCompanionB\x0e\n" +
+	"\x19summary_horizon_companion\x18\x17 \x01(\bR\x17summaryHorizonCompanion\x123\n" +
+	"\x13tile_overlay_branch\x18\x18 \x01(\tH\x0fR\x11tileOverlayBranch\x88\x01\x01B\x0e\n" +
 	"\f_lower_boundB\x0e\n" +
 	"\f_upper_boundB\v\n" +
 	"\t_resolverB\x18\n" +
@@ -5808,7 +5978,9 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"\x16_workflow_manifest_uriB\x12\n" +
 	"\x10_planner_optionsB\r\n" +
 	"\v_num_shardsB\x19\n" +
-	"\x17_include_partial_bucket\"\xe0\t\n" +
+	"\x17_include_partial_bucketB\x16\n" +
+	"\x14_tile_overlay_branch\"\x89\n" +
+	"\n" +
 	"\x15ChalkSqlRunJobRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12&\n" +
 	"\foperation_id\x18\x02 \x01(\tH\x00R\voperationId\x88\x01\x01\x12*\n" +
@@ -5826,7 +5998,8 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"\renv_overrides\x18\v \x03(\v2:.chalk.jobqueue.v1.ChalkSqlRunJobRequest.EnvOverridesEntryR\fenvOverrides\x12D\n" +
 	"\tresources\x18\f \x01(\v2!.chalk.common.v1.ResourceRequestsH\x06R\tresources\x88\x01\x01\x12&\n" +
 	"\frequester_id\x18\r \x01(\tH\aR\vrequesterId\x88\x01\x01\x12R\n" +
-	"\bmetadata\x18\x0e \x03(\v26.chalk.jobqueue.v1.ChalkSqlRunJobRequest.MetadataEntryR\bmetadata\x1a]\n" +
+	"\bmetadata\x18\x0e \x03(\v26.chalk.jobqueue.v1.ChalkSqlRunJobRequest.MetadataEntryR\bmetadata\x12'\n" +
+	"\x0fdiscard_results\x18\x0f \x01(\bR\x0ediscardResults\x1a]\n" +
 	"\x17CompilationOptionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12,\n" +
 	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value:\x028\x01\x1a?\n" +
@@ -6034,7 +6207,12 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"\x19OfflineQueryHwmIdentifier\x12(\n" +
 	"\x0fcron_query_name\x18\x01 \x01(\tH\x00R\rcronQueryName\x12#\n" +
 	"\fresolver_fqn\x18\x02 \x01(\tH\x00R\vresolverFqnB\a\n" +
-	"\x05value\"\xa2&\n" +
+	"\x05value\"\x99\x01\n" +
+	"\x0fNamespaceFilter\x12-\n" +
+	"\x10feature_time_min\x18\x01 \x01(\tH\x00R\x0efeatureTimeMin\x88\x01\x01\x12-\n" +
+	"\x10feature_time_max\x18\x02 \x01(\tH\x01R\x0efeatureTimeMax\x88\x01\x01B\x13\n" +
+	"\x11_feature_time_minB\x13\n" +
+	"\x11_feature_time_max\"\xf6'\n" +
 	"\x13OfflineQueryJobBody\x12\x16\n" +
 	"\x06output\x18\x01 \x03(\tR\x06output\x12-\n" +
 	"\x12output_expressions\x18\x02 \x03(\tR\x11outputExpressions\x12'\n" +
@@ -6116,13 +6294,17 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"\x12preferred_resolver\x18C \x01(\tH'R\x11preferredResolver\x88\x01\x01\x12%\n" +
 	"\x0epersist_givens\x18D \x01(\bR\rpersistGivens\x12&\n" +
 	"\frequester_id\x18E \x01(\tH(R\vrequesterId\x88\x01\x01\x12D\n" +
-	"\bwrite_to\x18H \x01(\v2$.chalk.common.v1.OfflineQueryWriteToH)R\awriteTo\x88\x01\x01\x1al\n" +
+	"\bwrite_to\x18H \x01(\v2$.chalk.common.v1.OfflineQueryWriteToH)R\awriteTo\x88\x01\x01\x12i\n" +
+	"\x11namespace_filters\x18I \x03(\v2<.chalk.jobqueue.v1.OfflineQueryJobBody.NamespaceFiltersEntryR\x10namespaceFilters\x1al\n" +
 	"\x11QueryContextEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12A\n" +
 	"\x05value\x18\x02 \x01(\v2+.chalk.jobqueue.v1.OfflineQueryContextValueR\x05value:\x028\x01\x1a?\n" +
 	"\x11EnvOverridesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\t\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1ag\n" +
+	"\x15NamespaceFiltersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x128\n" +
+	"\x05value\x18\x02 \x01(\v2\".chalk.jobqueue.v1.NamespaceFilterR\x05value:\x028\x01B\t\n" +
 	"\a_job_idB\x0e\n" +
 	"\f_max_samplesB\x15\n" +
 	"\x13_max_cache_age_secsB\f\n" +
@@ -6192,7 +6374,7 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\"`\n" +
 	"\x19PlannerOptionsStringPairs\x12C\n" +
-	"\x06values\x18\x01 \x03(\v2+.chalk.jobqueue.v1.PlannerOptionsStringPairR\x06values\"Ј\x01\n" +
+	"\x06values\x18\x01 \x03(\v2+.chalk.jobqueue.v1.PlannerOptionsStringPairR\x06values\"\xba\x91\x01\n" +
 	"\x0ePlannerOptions\x12B\n" +
 	"\x1bshould_auto_partition_spine\x18\x01 \x01(\bH\x00R\x18shouldAutoPartitionSpine\x88\x01\x01\x12O\n" +
 	"\"should_cache_fallback_on_recompute\x18\x02 \x01(\bH\x01R\x1eshouldCacheFallbackOnRecompute\x88\x01\x01\x12O\n" +
@@ -6343,13 +6525,22 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"\x1asliding_window_aggregation\x18\x90\x01 \x01(\bH\x8f\x01R\x18slidingWindowAggregation\x88\x01\x01\x12C\n" +
 	"\x1bnative_has_many_invoker_udf\x18\x91\x01 \x01(\bH\x90\x01R\x17nativeHasManyInvokerUdf\x88\x01\x01\x12D\n" +
 	"\x1buse_aggregate_summary_tiles\x18\x92\x01 \x01(\bH\x91\x01R\x18useAggregateSummaryTiles\x88\x01\x01\x12Q\n" +
-	"\"dataframe_resolver_skip_cache_hits\x18\x93\x01 \x01(\bH\x92\x01R\x1edataframeResolverSkipCacheHits\x88\x01\x01\x123\n" +
-	"\x12share_staged_spine\x18\x95\x01 \x01(\bH\x93\x01R\x10shareStagedSpine\x88\x01\x01\x12F\n" +
-	"\x1ccoalesce_summary_tile_tables\x18\x96\x01 \x01(\bH\x94\x01R\x19coalesceSummaryTileTables\x88\x01\x01\x127\n" +
-	"\x14tile_asof_correction\x18\x97\x01 \x01(\bH\x95\x01R\x12tileAsofCorrection\x88\x01\x01\x12V\n" +
-	"%tile_asof_correction_fixed_group_keys\x18\x98\x01 \x01(\bH\x96\x01R tileAsofCorrectionFixedGroupKeys\x88\x01\x01\x12S\n" +
-	"#read_change_point_relations_unkeyed\x18\x99\x01 \x01(\bH\x97\x01R\x1freadChangePointRelationsUnkeyed\x88\x01\x01\x12]\n" +
-	"(head_window_preaggregation_grain_seconds\x18\x9a\x01 \x01(\x03H\x98\x01R$headWindowPreaggregationGrainSeconds\x88\x01\x01B\x1e\n" +
+	"\"dataframe_resolver_skip_cache_hits\x18\x93\x01 \x01(\bH\x92\x01R\x1edataframeResolverSkipCacheHits\x88\x01\x01\x12;\n" +
+	"\x17sub_plan_join_hash_asof\x18\x94\x01 \x01(\bH\x93\x01R\x13subPlanJoinHashAsof\x88\x01\x01\x123\n" +
+	"\x12share_staged_spine\x18\x95\x01 \x01(\bH\x94\x01R\x10shareStagedSpine\x88\x01\x01\x12F\n" +
+	"\x1ccoalesce_summary_tile_tables\x18\x96\x01 \x01(\bH\x95\x01R\x19coalesceSummaryTileTables\x88\x01\x01\x127\n" +
+	"\x14tile_asof_correction\x18\x97\x01 \x01(\bH\x96\x01R\x12tileAsofCorrection\x88\x01\x01\x12V\n" +
+	"%tile_asof_correction_fixed_group_keys\x18\x98\x01 \x01(\bH\x97\x01R tileAsofCorrectionFixedGroupKeys\x88\x01\x01\x12S\n" +
+	"#read_change_point_relations_unkeyed\x18\x99\x01 \x01(\bH\x98\x01R\x1freadChangePointRelationsUnkeyed\x88\x01\x01\x12]\n" +
+	"(head_window_preaggregation_grain_seconds\x18\x9a\x01 \x01(\x03H\x99\x01R$headWindowPreaggregationGrainSeconds\x88\x01\x01\x12@\n" +
+	"\x19buffer_merge_join_lookups\x18\x9b\x01 \x01(\bH\x9a\x01R\x16bufferMergeJoinLookups\x88\x01\x01\x12D\n" +
+	"\x1bsummary_tile_fallback_reads\x18\x9c\x01 \x01(\bH\x9b\x01R\x18summaryTileFallbackReads\x88\x01\x01\x12S\n" +
+	"#persist_values_offline_store_filter\x18\x9d\x01 \x01(\tH\x9c\x01R\x1fpersistValuesOfflineStoreFilter\x88\x01\x01\x12b\n" +
+	"+persist_values_offline_store_sample_percent\x18\x9e\x01 \x01(\x01H\x9d\x01R&persistValuesOfflineStoreSamplePercent\x88\x01\x01\x12j\n" +
+	"0persist_values_offline_store_max_rows_per_second\x18\x9f\x01 \x01(\x01H\x9e\x01R)persistValuesOfflineStoreMaxRowsPerSecond\x88\x01\x01\x12M\n" +
+	" query_success_by_output_validity\x18\xa0\x01 \x01(\bH\x9f\x01R\x1cquerySuccessByOutputValidity\x88\x01\x01\x12V\n" +
+	"%cache_parent_resolved_has_one_outputs\x18\xa1\x01 \x01(\bH\xa0\x01R cacheParentResolvedHasOneOutputs\x88\x01\x01\x12k\n" +
+	"1join_document_style_has_many_results_to_exact_row\x18\xa2\x01 \x01(\bH\xa1\x01R)joinDocumentStyleHasManyResultsToExactRow\x88\x01\x01B\x1e\n" +
 	"\x1c_should_auto_partition_spineB%\n" +
 	"#_should_cache_fallback_on_recomputeB$\n" +
 	"\"_deduplicate_identical_underscoresB#\n" +
@@ -6496,13 +6687,22 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"\x1b_sliding_window_aggregationB\x1e\n" +
 	"\x1c_native_has_many_invoker_udfB\x1e\n" +
 	"\x1c_use_aggregate_summary_tilesB%\n" +
-	"#_dataframe_resolver_skip_cache_hitsB\x15\n" +
+	"#_dataframe_resolver_skip_cache_hitsB\x1a\n" +
+	"\x18_sub_plan_join_hash_asofB\x15\n" +
 	"\x13_share_staged_spineB\x1f\n" +
 	"\x1d_coalesce_summary_tile_tablesB\x17\n" +
 	"\x15_tile_asof_correctionB(\n" +
 	"&_tile_asof_correction_fixed_group_keysB&\n" +
 	"$_read_change_point_relations_unkeyedB+\n" +
-	")_head_window_preaggregation_grain_seconds\"\xd2\x06\n" +
+	")_head_window_preaggregation_grain_secondsB\x1c\n" +
+	"\x1a_buffer_merge_join_lookupsB\x1e\n" +
+	"\x1c_summary_tile_fallback_readsB&\n" +
+	"$_persist_values_offline_store_filterB.\n" +
+	",_persist_values_offline_store_sample_percentB3\n" +
+	"1_persist_values_offline_store_max_rows_per_secondB#\n" +
+	"!_query_success_by_output_validityB(\n" +
+	"&_cache_parent_resolved_has_one_outputsB4\n" +
+	"2_join_document_style_has_many_results_to_exact_row\"\xd2\x06\n" +
 	"\x18UnloadResolverJobRequest\x12\x16\n" +
 	"\x06output\x18\x01 \x03(\tR\x06output\x12-\n" +
 	"\x12destination_format\x18\x02 \x01(\tR\x11destinationFormat\x12\x15\n" +
@@ -6554,7 +6754,7 @@ func file_chalk_jobqueue_v1_job_queue_request_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_jobqueue_v1_job_queue_request_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes = make([]protoimpl.MessageInfo, 50)
+var file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes = make([]protoimpl.MessageInfo, 52)
 var file_chalk_jobqueue_v1_job_queue_request_proto_goTypes = []any{
 	(ExecutionStrategy)(0),                          // 0: chalk.jobqueue.v1.ExecutionStrategy
 	(*JobQueueRequest)(nil),                         // 1: chalk.jobqueue.v1.JobQueueRequest
@@ -6590,35 +6790,37 @@ var file_chalk_jobqueue_v1_job_queue_request_proto_goTypes = []any{
 	(*UnloadResolverSpec)(nil),                      // 31: chalk.jobqueue.v1.UnloadResolverSpec
 	(*OfflineQueryPersistenceSettings)(nil),         // 32: chalk.jobqueue.v1.OfflineQueryPersistenceSettings
 	(*OfflineQueryHwmIdentifier)(nil),               // 33: chalk.jobqueue.v1.OfflineQueryHwmIdentifier
-	(*OfflineQueryJobBody)(nil),                     // 34: chalk.jobqueue.v1.OfflineQueryJobBody
-	(*OfflineQueryWorkerIdentifier)(nil),            // 35: chalk.jobqueue.v1.OfflineQueryWorkerIdentifier
-	(*PlannerOptionsStringList)(nil),                // 36: chalk.jobqueue.v1.PlannerOptionsStringList
-	(*PlannerOptionsStringPair)(nil),                // 37: chalk.jobqueue.v1.PlannerOptionsStringPair
-	(*PlannerOptionsStringPairs)(nil),               // 38: chalk.jobqueue.v1.PlannerOptionsStringPairs
-	(*PlannerOptions)(nil),                          // 39: chalk.jobqueue.v1.PlannerOptions
-	(*UnloadResolverJobRequest)(nil),                // 40: chalk.jobqueue.v1.UnloadResolverJobRequest
-	(*ScriptTaskJobRequest)(nil),                    // 41: chalk.jobqueue.v1.ScriptTaskJobRequest
-	nil,                                             // 42: chalk.jobqueue.v1.ChalkSqlRunJobRequest.CompilationOptionsEntry
-	nil,                                             // 43: chalk.jobqueue.v1.ChalkSqlRunJobRequest.EnvOverridesEntry
-	nil,                                             // 44: chalk.jobqueue.v1.ChalkSqlRunJobRequest.MetadataEntry
-	nil,                                             // 45: chalk.jobqueue.v1.MetaplanJobQueueRequestTemplate.EnvPayloadEntry
-	nil,                                             // 46: chalk.jobqueue.v1.PlanQueryJobRequest.StalenessEntry
-	nil,                                             // 47: chalk.jobqueue.v1.PlanQueryJobRequest.MetaEntry
-	nil,                                             // 48: chalk.jobqueue.v1.OfflineQueryUriInput.ColumnNameToFeatureNameEntry
-	nil,                                             // 49: chalk.jobqueue.v1.OfflineQueryJobBody.QueryContextEntry
-	nil,                                             // 50: chalk.jobqueue.v1.OfflineQueryJobBody.EnvOverridesEntry
-	(*durationpb.Duration)(nil),                     // 51: google.protobuf.Duration
-	(*v1.MaterializedFeatureView)(nil),              // 52: chalk.graph.v1.MaterializedFeatureView
-	(*timestamppb.Timestamp)(nil),                   // 53: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                           // 54: google.protobuf.Empty
-	(*v11.FeaturePermissions)(nil),                  // 55: chalk.auth.v1.FeaturePermissions
-	(*v12.ResourceRequests)(nil),                    // 56: chalk.common.v1.ResourceRequests
-	(*v12.OnlineQueryContext)(nil),                  // 57: chalk.common.v1.OnlineQueryContext
-	(*v12.FeatureEncodingOptions)(nil),              // 58: chalk.common.v1.FeatureEncodingOptions
-	(*structpb.ListValue)(nil),                      // 59: google.protobuf.ListValue
-	(*v12.OfflineQueryWriteTo)(nil),                 // 60: chalk.common.v1.OfflineQueryWriteTo
-	(*v12.ScriptTaskRequest)(nil),                   // 61: chalk.common.v1.ScriptTaskRequest
-	(*structpb.Value)(nil),                          // 62: google.protobuf.Value
+	(*NamespaceFilter)(nil),                         // 34: chalk.jobqueue.v1.NamespaceFilter
+	(*OfflineQueryJobBody)(nil),                     // 35: chalk.jobqueue.v1.OfflineQueryJobBody
+	(*OfflineQueryWorkerIdentifier)(nil),            // 36: chalk.jobqueue.v1.OfflineQueryWorkerIdentifier
+	(*PlannerOptionsStringList)(nil),                // 37: chalk.jobqueue.v1.PlannerOptionsStringList
+	(*PlannerOptionsStringPair)(nil),                // 38: chalk.jobqueue.v1.PlannerOptionsStringPair
+	(*PlannerOptionsStringPairs)(nil),               // 39: chalk.jobqueue.v1.PlannerOptionsStringPairs
+	(*PlannerOptions)(nil),                          // 40: chalk.jobqueue.v1.PlannerOptions
+	(*UnloadResolverJobRequest)(nil),                // 41: chalk.jobqueue.v1.UnloadResolverJobRequest
+	(*ScriptTaskJobRequest)(nil),                    // 42: chalk.jobqueue.v1.ScriptTaskJobRequest
+	nil,                                             // 43: chalk.jobqueue.v1.ChalkSqlRunJobRequest.CompilationOptionsEntry
+	nil,                                             // 44: chalk.jobqueue.v1.ChalkSqlRunJobRequest.EnvOverridesEntry
+	nil,                                             // 45: chalk.jobqueue.v1.ChalkSqlRunJobRequest.MetadataEntry
+	nil,                                             // 46: chalk.jobqueue.v1.MetaplanJobQueueRequestTemplate.EnvPayloadEntry
+	nil,                                             // 47: chalk.jobqueue.v1.PlanQueryJobRequest.StalenessEntry
+	nil,                                             // 48: chalk.jobqueue.v1.PlanQueryJobRequest.MetaEntry
+	nil,                                             // 49: chalk.jobqueue.v1.OfflineQueryUriInput.ColumnNameToFeatureNameEntry
+	nil,                                             // 50: chalk.jobqueue.v1.OfflineQueryJobBody.QueryContextEntry
+	nil,                                             // 51: chalk.jobqueue.v1.OfflineQueryJobBody.EnvOverridesEntry
+	nil,                                             // 52: chalk.jobqueue.v1.OfflineQueryJobBody.NamespaceFiltersEntry
+	(*durationpb.Duration)(nil),                     // 53: google.protobuf.Duration
+	(*v1.MaterializedFeatureView)(nil),              // 54: chalk.graph.v1.MaterializedFeatureView
+	(*timestamppb.Timestamp)(nil),                   // 55: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                           // 56: google.protobuf.Empty
+	(*v11.FeaturePermissions)(nil),                  // 57: chalk.auth.v1.FeaturePermissions
+	(*v12.ResourceRequests)(nil),                    // 58: chalk.common.v1.ResourceRequests
+	(*v12.OnlineQueryContext)(nil),                  // 59: chalk.common.v1.OnlineQueryContext
+	(*v12.FeatureEncodingOptions)(nil),              // 60: chalk.common.v1.FeatureEncodingOptions
+	(*structpb.ListValue)(nil),                      // 61: google.protobuf.ListValue
+	(*v12.OfflineQueryWriteTo)(nil),                 // 62: chalk.common.v1.OfflineQueryWriteTo
+	(*v12.ScriptTaskRequest)(nil),                   // 63: chalk.common.v1.ScriptTaskRequest
+	(*structpb.Value)(nil),                          // 64: google.protobuf.Value
 }
 var file_chalk_jobqueue_v1_job_queue_request_proto_depIdxs = []int32{
 	7,  // 0: chalk.jobqueue.v1.JobQueueRequest.offline_query_request:type_name -> chalk.jobqueue.v1.OfflineQueryJobRequest
@@ -6628,52 +6830,52 @@ var file_chalk_jobqueue_v1_job_queue_request_proto_depIdxs = []int32{
 	11, // 4: chalk.jobqueue.v1.JobQueueRequest.dataframe_run_request:type_name -> chalk.jobqueue.v1.DataframeRunJobRequest
 	12, // 5: chalk.jobqueue.v1.JobQueueRequest.metaplan_run_request:type_name -> chalk.jobqueue.v1.MetaplanRunJobRequest
 	16, // 6: chalk.jobqueue.v1.JobQueueRequest.plan_query_request:type_name -> chalk.jobqueue.v1.PlanQueryJobRequest
-	40, // 7: chalk.jobqueue.v1.JobQueueRequest.unload_resolver_request:type_name -> chalk.jobqueue.v1.UnloadResolverJobRequest
-	41, // 8: chalk.jobqueue.v1.JobQueueRequest.script_task_request:type_name -> chalk.jobqueue.v1.ScriptTaskJobRequest
+	41, // 7: chalk.jobqueue.v1.JobQueueRequest.unload_resolver_request:type_name -> chalk.jobqueue.v1.UnloadResolverJobRequest
+	42, // 8: chalk.jobqueue.v1.JobQueueRequest.script_task_request:type_name -> chalk.jobqueue.v1.ScriptTaskJobRequest
 	4,  // 9: chalk.jobqueue.v1.JobQueueRequest.fill_wide_tables_request:type_name -> chalk.jobqueue.v1.FillWideTablesJobRequest
 	6,  // 10: chalk.jobqueue.v1.JobQueueRequest.compact_wide_tables_request:type_name -> chalk.jobqueue.v1.CompactWideTablesJobRequest
 	3,  // 11: chalk.jobqueue.v1.JobQueueRequest.catalog_introspection_request:type_name -> chalk.jobqueue.v1.CatalogIntrospectionJobRequest
 	2,  // 12: chalk.jobqueue.v1.JobQueueRequest.revision_publication_request:type_name -> chalk.jobqueue.v1.RevisionPublicationJobRequest
-	51, // 13: chalk.jobqueue.v1.FillWideTablesJobRequest.time_resolution:type_name -> google.protobuf.Duration
-	51, // 14: chalk.jobqueue.v1.FillWideTablesJobRequest.lookback_retention_period:type_name -> google.protobuf.Duration
+	53, // 13: chalk.jobqueue.v1.FillWideTablesJobRequest.time_resolution:type_name -> google.protobuf.Duration
+	53, // 14: chalk.jobqueue.v1.FillWideTablesJobRequest.lookback_retention_period:type_name -> google.protobuf.Duration
 	5,  // 15: chalk.jobqueue.v1.FillWideTablesJobRequest.fill_override:type_name -> chalk.jobqueue.v1.FillWideTablesOverride
-	52, // 16: chalk.jobqueue.v1.FillWideTablesOverride.materialized_feature_view:type_name -> chalk.graph.v1.MaterializedFeatureView
-	53, // 17: chalk.jobqueue.v1.FillWideTablesOverride.inserted_at_lower_bound_exclusive:type_name -> google.protobuf.Timestamp
-	53, // 18: chalk.jobqueue.v1.FillWideTablesOverride.inserted_at_upper_bound_inclusive:type_name -> google.protobuf.Timestamp
-	53, // 19: chalk.jobqueue.v1.FillWideTablesOverride.observed_at_upper_bound_exclusive:type_name -> google.protobuf.Timestamp
-	54, // 20: chalk.jobqueue.v1.CompactWideTablesJobRequest.all_namespaces:type_name -> google.protobuf.Empty
-	53, // 21: chalk.jobqueue.v1.CompactWideTablesJobRequest.observed_at_lower_bound_inclusive:type_name -> google.protobuf.Timestamp
-	53, // 22: chalk.jobqueue.v1.CompactWideTablesJobRequest.observed_at_upper_bound_exclusive:type_name -> google.protobuf.Timestamp
-	34, // 23: chalk.jobqueue.v1.OfflineQueryJobRequest.request:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody
-	35, // 24: chalk.jobqueue.v1.OfflineQueryJobRequest.identifier:type_name -> chalk.jobqueue.v1.OfflineQueryWorkerIdentifier
-	34, // 25: chalk.jobqueue.v1.ScheduledQueryJobRequest.request:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody
-	39, // 26: chalk.jobqueue.v1.AggregationBackfillJobRequest.planner_options:type_name -> chalk.jobqueue.v1.PlannerOptions
-	55, // 27: chalk.jobqueue.v1.ChalkSqlRunJobRequest.agent_permission_snapshot:type_name -> chalk.auth.v1.FeaturePermissions
-	42, // 28: chalk.jobqueue.v1.ChalkSqlRunJobRequest.compilation_options:type_name -> chalk.jobqueue.v1.ChalkSqlRunJobRequest.CompilationOptionsEntry
-	43, // 29: chalk.jobqueue.v1.ChalkSqlRunJobRequest.env_overrides:type_name -> chalk.jobqueue.v1.ChalkSqlRunJobRequest.EnvOverridesEntry
-	56, // 30: chalk.jobqueue.v1.ChalkSqlRunJobRequest.resources:type_name -> chalk.common.v1.ResourceRequests
-	44, // 31: chalk.jobqueue.v1.ChalkSqlRunJobRequest.metadata:type_name -> chalk.jobqueue.v1.ChalkSqlRunJobRequest.MetadataEntry
+	54, // 16: chalk.jobqueue.v1.FillWideTablesOverride.materialized_feature_view:type_name -> chalk.graph.v1.MaterializedFeatureView
+	55, // 17: chalk.jobqueue.v1.FillWideTablesOverride.inserted_at_lower_bound_exclusive:type_name -> google.protobuf.Timestamp
+	55, // 18: chalk.jobqueue.v1.FillWideTablesOverride.inserted_at_upper_bound_inclusive:type_name -> google.protobuf.Timestamp
+	55, // 19: chalk.jobqueue.v1.FillWideTablesOverride.observed_at_upper_bound_exclusive:type_name -> google.protobuf.Timestamp
+	56, // 20: chalk.jobqueue.v1.CompactWideTablesJobRequest.all_namespaces:type_name -> google.protobuf.Empty
+	55, // 21: chalk.jobqueue.v1.CompactWideTablesJobRequest.observed_at_lower_bound_inclusive:type_name -> google.protobuf.Timestamp
+	55, // 22: chalk.jobqueue.v1.CompactWideTablesJobRequest.observed_at_upper_bound_exclusive:type_name -> google.protobuf.Timestamp
+	35, // 23: chalk.jobqueue.v1.OfflineQueryJobRequest.request:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody
+	36, // 24: chalk.jobqueue.v1.OfflineQueryJobRequest.identifier:type_name -> chalk.jobqueue.v1.OfflineQueryWorkerIdentifier
+	35, // 25: chalk.jobqueue.v1.ScheduledQueryJobRequest.request:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody
+	40, // 26: chalk.jobqueue.v1.AggregationBackfillJobRequest.planner_options:type_name -> chalk.jobqueue.v1.PlannerOptions
+	57, // 27: chalk.jobqueue.v1.ChalkSqlRunJobRequest.agent_permission_snapshot:type_name -> chalk.auth.v1.FeaturePermissions
+	43, // 28: chalk.jobqueue.v1.ChalkSqlRunJobRequest.compilation_options:type_name -> chalk.jobqueue.v1.ChalkSqlRunJobRequest.CompilationOptionsEntry
+	44, // 29: chalk.jobqueue.v1.ChalkSqlRunJobRequest.env_overrides:type_name -> chalk.jobqueue.v1.ChalkSqlRunJobRequest.EnvOverridesEntry
+	58, // 30: chalk.jobqueue.v1.ChalkSqlRunJobRequest.resources:type_name -> chalk.common.v1.ResourceRequests
+	45, // 31: chalk.jobqueue.v1.ChalkSqlRunJobRequest.metadata:type_name -> chalk.jobqueue.v1.ChalkSqlRunJobRequest.MetadataEntry
 	13, // 32: chalk.jobqueue.v1.MetaplanRunJobRequest.plan_scheduled_query_request:type_name -> chalk.jobqueue.v1.MetaplanPlanScheduledQueryRequest
 	14, // 33: chalk.jobqueue.v1.MetaplanRunJobRequest.plan_offline_query_request:type_name -> chalk.jobqueue.v1.MetaplanPlanOfflineQueryRequest
-	34, // 34: chalk.jobqueue.v1.MetaplanPlanScheduledQueryRequest.original_query_body:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody
+	35, // 34: chalk.jobqueue.v1.MetaplanPlanScheduledQueryRequest.original_query_body:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody
 	15, // 35: chalk.jobqueue.v1.MetaplanPlanScheduledQueryRequest.job_queue_request_template:type_name -> chalk.jobqueue.v1.MetaplanJobQueueRequestTemplate
 	15, // 36: chalk.jobqueue.v1.MetaplanPlanScheduledQueryRequest.metaplan_job_template:type_name -> chalk.jobqueue.v1.MetaplanJobQueueRequestTemplate
-	34, // 37: chalk.jobqueue.v1.MetaplanPlanOfflineQueryRequest.query:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody
+	35, // 37: chalk.jobqueue.v1.MetaplanPlanOfflineQueryRequest.query:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody
 	15, // 38: chalk.jobqueue.v1.MetaplanPlanOfflineQueryRequest.job_queue_request_template:type_name -> chalk.jobqueue.v1.MetaplanJobQueueRequestTemplate
 	15, // 39: chalk.jobqueue.v1.MetaplanPlanOfflineQueryRequest.metaplan_job_template:type_name -> chalk.jobqueue.v1.MetaplanJobQueueRequestTemplate
-	45, // 40: chalk.jobqueue.v1.MetaplanJobQueueRequestTemplate.env_payload:type_name -> chalk.jobqueue.v1.MetaplanJobQueueRequestTemplate.EnvPayloadEntry
-	46, // 41: chalk.jobqueue.v1.PlanQueryJobRequest.staleness:type_name -> chalk.jobqueue.v1.PlanQueryJobRequest.StalenessEntry
-	57, // 42: chalk.jobqueue.v1.PlanQueryJobRequest.context:type_name -> chalk.common.v1.OnlineQueryContext
-	47, // 43: chalk.jobqueue.v1.PlanQueryJobRequest.meta:type_name -> chalk.jobqueue.v1.PlanQueryJobRequest.MetaEntry
-	58, // 44: chalk.jobqueue.v1.PlanQueryJobRequest.encoding_options:type_name -> chalk.common.v1.FeatureEncodingOptions
-	39, // 45: chalk.jobqueue.v1.PlanQueryJobRequest.planner_options:type_name -> chalk.jobqueue.v1.PlannerOptions
+	46, // 40: chalk.jobqueue.v1.MetaplanJobQueueRequestTemplate.env_payload:type_name -> chalk.jobqueue.v1.MetaplanJobQueueRequestTemplate.EnvPayloadEntry
+	47, // 41: chalk.jobqueue.v1.PlanQueryJobRequest.staleness:type_name -> chalk.jobqueue.v1.PlanQueryJobRequest.StalenessEntry
+	59, // 42: chalk.jobqueue.v1.PlanQueryJobRequest.context:type_name -> chalk.common.v1.OnlineQueryContext
+	48, // 43: chalk.jobqueue.v1.PlanQueryJobRequest.meta:type_name -> chalk.jobqueue.v1.PlanQueryJobRequest.MetaEntry
+	60, // 44: chalk.jobqueue.v1.PlanQueryJobRequest.encoding_options:type_name -> chalk.common.v1.FeatureEncodingOptions
+	40, // 45: chalk.jobqueue.v1.PlanQueryJobRequest.planner_options:type_name -> chalk.jobqueue.v1.PlannerOptions
 	17, // 46: chalk.jobqueue.v1.OfflineQueryFeatureName.feature_names:type_name -> chalk.jobqueue.v1.OfflineQueryStringList
-	51, // 47: chalk.jobqueue.v1.OfflineQueryDeadlineOptions.shard_deadline:type_name -> google.protobuf.Duration
-	51, // 48: chalk.jobqueue.v1.OfflineQueryDeadlineOptions.query_deadline:type_name -> google.protobuf.Duration
+	53, // 47: chalk.jobqueue.v1.OfflineQueryDeadlineOptions.shard_deadline:type_name -> google.protobuf.Duration
+	53, // 48: chalk.jobqueue.v1.OfflineQueryDeadlineOptions.query_deadline:type_name -> google.protobuf.Duration
 	17, // 49: chalk.jobqueue.v1.OfflineQueryRecomputeFeatures.features:type_name -> chalk.jobqueue.v1.OfflineQueryStringList
-	59, // 50: chalk.jobqueue.v1.OfflineQueryLiteralInput.values:type_name -> google.protobuf.ListValue
+	61, // 50: chalk.jobqueue.v1.OfflineQueryLiteralInput.values:type_name -> google.protobuf.ListValue
 	23, // 51: chalk.jobqueue.v1.OfflineQueryShardedLiteralInput.inputs:type_name -> chalk.jobqueue.v1.OfflineQueryLiteralInput
-	48, // 52: chalk.jobqueue.v1.OfflineQueryUriInput.column_name_to_feature_name:type_name -> chalk.jobqueue.v1.OfflineQueryUriInput.ColumnNameToFeatureNameEntry
+	49, // 52: chalk.jobqueue.v1.OfflineQueryUriInput.column_name_to_feature_name:type_name -> chalk.jobqueue.v1.OfflineQueryUriInput.ColumnNameToFeatureNameEntry
 	23, // 53: chalk.jobqueue.v1.OfflineQueryInputSpec.literal:type_name -> chalk.jobqueue.v1.OfflineQueryLiteralInput
 	24, // 54: chalk.jobqueue.v1.OfflineQueryInputSpec.sharded_literal:type_name -> chalk.jobqueue.v1.OfflineQueryShardedLiteralInput
 	25, // 55: chalk.jobqueue.v1.OfflineQueryInputSpec.uploaded_parquet_sharded:type_name -> chalk.jobqueue.v1.OfflineQueryUploadedParquetShardedInput
@@ -6682,38 +6884,40 @@ var file_chalk_jobqueue_v1_job_queue_request_proto_depIdxs = []int32{
 	28, // 58: chalk.jobqueue.v1.OfflineQueryInputSpec.manifest:type_name -> chalk.jobqueue.v1.OfflineQueryManifestInput
 	29, // 59: chalk.jobqueue.v1.OfflineQueryInputSpec.givens_parquet_filename:type_name -> chalk.jobqueue.v1.OfflineQueryGivensParquetFilename
 	30, // 60: chalk.jobqueue.v1.OfflineQueryJobBody.input:type_name -> chalk.jobqueue.v1.OfflineQueryInputSpec
-	56, // 61: chalk.jobqueue.v1.OfflineQueryJobBody.resources:type_name -> chalk.common.v1.ResourceRequests
+	58, // 61: chalk.jobqueue.v1.OfflineQueryJobBody.resources:type_name -> chalk.common.v1.ResourceRequests
 	21, // 62: chalk.jobqueue.v1.OfflineQueryJobBody.recompute_features:type_name -> chalk.jobqueue.v1.OfflineQueryRecomputeFeatures
 	22, // 63: chalk.jobqueue.v1.OfflineQueryJobBody.explain:type_name -> chalk.jobqueue.v1.OfflineQueryExplain
-	49, // 64: chalk.jobqueue.v1.OfflineQueryJobBody.query_context:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody.QueryContextEntry
-	39, // 65: chalk.jobqueue.v1.OfflineQueryJobBody.planner_options:type_name -> chalk.jobqueue.v1.PlannerOptions
-	50, // 66: chalk.jobqueue.v1.OfflineQueryJobBody.env_overrides:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody.EnvOverridesEntry
+	50, // 64: chalk.jobqueue.v1.OfflineQueryJobBody.query_context:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody.QueryContextEntry
+	40, // 65: chalk.jobqueue.v1.OfflineQueryJobBody.planner_options:type_name -> chalk.jobqueue.v1.PlannerOptions
+	51, // 66: chalk.jobqueue.v1.OfflineQueryJobBody.env_overrides:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody.EnvOverridesEntry
 	31, // 67: chalk.jobqueue.v1.OfflineQueryJobBody.unload_resolvers:type_name -> chalk.jobqueue.v1.UnloadResolverSpec
 	20, // 68: chalk.jobqueue.v1.OfflineQueryJobBody.completion_deadline:type_name -> chalk.jobqueue.v1.OfflineQueryDeadlineOptions
 	32, // 69: chalk.jobqueue.v1.OfflineQueryJobBody.persistence_settings:type_name -> chalk.jobqueue.v1.OfflineQueryPersistenceSettings
 	33, // 70: chalk.jobqueue.v1.OfflineQueryJobBody.hwm_identifier:type_name -> chalk.jobqueue.v1.OfflineQueryHwmIdentifier
-	60, // 71: chalk.jobqueue.v1.OfflineQueryJobBody.write_to:type_name -> chalk.common.v1.OfflineQueryWriteTo
-	56, // 72: chalk.jobqueue.v1.OfflineQueryWorkerIdentifier.resources:type_name -> chalk.common.v1.ResourceRequests
-	37, // 73: chalk.jobqueue.v1.PlannerOptionsStringPairs.values:type_name -> chalk.jobqueue.v1.PlannerOptionsStringPair
-	36, // 74: chalk.jobqueue.v1.PlannerOptions.skip_rewriter_inputs_for_resolvers_override:type_name -> chalk.jobqueue.v1.PlannerOptionsStringList
-	36, // 75: chalk.jobqueue.v1.PlannerOptions.persist_values_parquet_partition_by:type_name -> chalk.jobqueue.v1.PlannerOptionsStringList
-	36, // 76: chalk.jobqueue.v1.PlannerOptions.use_materialized_offline_query_for_features:type_name -> chalk.jobqueue.v1.PlannerOptionsStringList
-	36, // 77: chalk.jobqueue.v1.PlannerOptions.disable_continuous_queries_for_features:type_name -> chalk.jobqueue.v1.PlannerOptionsStringList
-	38, // 78: chalk.jobqueue.v1.PlannerOptions.extra_compilation_options:type_name -> chalk.jobqueue.v1.PlannerOptionsStringPairs
-	36, // 79: chalk.jobqueue.v1.PlannerOptions.excluded_offline_store_operation_kinds:type_name -> chalk.jobqueue.v1.PlannerOptionsStringList
-	0,  // 80: chalk.jobqueue.v1.PlannerOptions.execution_strategy:type_name -> chalk.jobqueue.v1.ExecutionStrategy
-	56, // 81: chalk.jobqueue.v1.UnloadResolverJobRequest.resources:type_name -> chalk.common.v1.ResourceRequests
-	39, // 82: chalk.jobqueue.v1.UnloadResolverJobRequest.planner_options:type_name -> chalk.jobqueue.v1.PlannerOptions
-	35, // 83: chalk.jobqueue.v1.UnloadResolverJobRequest.identifier:type_name -> chalk.jobqueue.v1.OfflineQueryWorkerIdentifier
-	61, // 84: chalk.jobqueue.v1.ScriptTaskJobRequest.request:type_name -> chalk.common.v1.ScriptTaskRequest
-	62, // 85: chalk.jobqueue.v1.ChalkSqlRunJobRequest.CompilationOptionsEntry.value:type_name -> google.protobuf.Value
-	18, // 86: chalk.jobqueue.v1.OfflineQueryUriInput.ColumnNameToFeatureNameEntry.value:type_name -> chalk.jobqueue.v1.OfflineQueryFeatureName
-	19, // 87: chalk.jobqueue.v1.OfflineQueryJobBody.QueryContextEntry.value:type_name -> chalk.jobqueue.v1.OfflineQueryContextValue
-	88, // [88:88] is the sub-list for method output_type
-	88, // [88:88] is the sub-list for method input_type
-	88, // [88:88] is the sub-list for extension type_name
-	88, // [88:88] is the sub-list for extension extendee
-	0,  // [0:88] is the sub-list for field type_name
+	62, // 71: chalk.jobqueue.v1.OfflineQueryJobBody.write_to:type_name -> chalk.common.v1.OfflineQueryWriteTo
+	52, // 72: chalk.jobqueue.v1.OfflineQueryJobBody.namespace_filters:type_name -> chalk.jobqueue.v1.OfflineQueryJobBody.NamespaceFiltersEntry
+	58, // 73: chalk.jobqueue.v1.OfflineQueryWorkerIdentifier.resources:type_name -> chalk.common.v1.ResourceRequests
+	38, // 74: chalk.jobqueue.v1.PlannerOptionsStringPairs.values:type_name -> chalk.jobqueue.v1.PlannerOptionsStringPair
+	37, // 75: chalk.jobqueue.v1.PlannerOptions.skip_rewriter_inputs_for_resolvers_override:type_name -> chalk.jobqueue.v1.PlannerOptionsStringList
+	37, // 76: chalk.jobqueue.v1.PlannerOptions.persist_values_parquet_partition_by:type_name -> chalk.jobqueue.v1.PlannerOptionsStringList
+	37, // 77: chalk.jobqueue.v1.PlannerOptions.use_materialized_offline_query_for_features:type_name -> chalk.jobqueue.v1.PlannerOptionsStringList
+	37, // 78: chalk.jobqueue.v1.PlannerOptions.disable_continuous_queries_for_features:type_name -> chalk.jobqueue.v1.PlannerOptionsStringList
+	39, // 79: chalk.jobqueue.v1.PlannerOptions.extra_compilation_options:type_name -> chalk.jobqueue.v1.PlannerOptionsStringPairs
+	37, // 80: chalk.jobqueue.v1.PlannerOptions.excluded_offline_store_operation_kinds:type_name -> chalk.jobqueue.v1.PlannerOptionsStringList
+	0,  // 81: chalk.jobqueue.v1.PlannerOptions.execution_strategy:type_name -> chalk.jobqueue.v1.ExecutionStrategy
+	58, // 82: chalk.jobqueue.v1.UnloadResolverJobRequest.resources:type_name -> chalk.common.v1.ResourceRequests
+	40, // 83: chalk.jobqueue.v1.UnloadResolverJobRequest.planner_options:type_name -> chalk.jobqueue.v1.PlannerOptions
+	36, // 84: chalk.jobqueue.v1.UnloadResolverJobRequest.identifier:type_name -> chalk.jobqueue.v1.OfflineQueryWorkerIdentifier
+	63, // 85: chalk.jobqueue.v1.ScriptTaskJobRequest.request:type_name -> chalk.common.v1.ScriptTaskRequest
+	64, // 86: chalk.jobqueue.v1.ChalkSqlRunJobRequest.CompilationOptionsEntry.value:type_name -> google.protobuf.Value
+	18, // 87: chalk.jobqueue.v1.OfflineQueryUriInput.ColumnNameToFeatureNameEntry.value:type_name -> chalk.jobqueue.v1.OfflineQueryFeatureName
+	19, // 88: chalk.jobqueue.v1.OfflineQueryJobBody.QueryContextEntry.value:type_name -> chalk.jobqueue.v1.OfflineQueryContextValue
+	34, // 89: chalk.jobqueue.v1.OfflineQueryJobBody.NamespaceFiltersEntry.value:type_name -> chalk.jobqueue.v1.NamespaceFilter
+	90, // [90:90] is the sub-list for method output_type
+	90, // [90:90] is the sub-list for method input_type
+	90, // [90:90] is the sub-list for extension type_name
+	90, // [90:90] is the sub-list for extension extendee
+	0,  // [0:90] is the sub-list for field type_name
 }
 
 func init() { file_chalk_jobqueue_v1_job_queue_request_proto_init() }
@@ -6799,15 +7003,16 @@ func file_chalk_jobqueue_v1_job_queue_request_proto_init() {
 	}
 	file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[33].OneofWrappers = []any{}
 	file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[34].OneofWrappers = []any{}
-	file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[38].OneofWrappers = []any{}
+	file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[35].OneofWrappers = []any{}
 	file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[39].OneofWrappers = []any{}
+	file_chalk_jobqueue_v1_job_queue_request_proto_msgTypes[40].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc), len(file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   50,
+			NumMessages:   52,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

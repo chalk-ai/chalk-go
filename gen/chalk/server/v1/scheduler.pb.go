@@ -10,6 +10,7 @@ import (
 	v11 "github.com/chalk-ai/chalk-go/gen/chalk/aggregate/v1"
 	_ "github.com/chalk-ai/chalk-go/gen/chalk/auth/v1"
 	v1 "github.com/chalk-ai/chalk-go/gen/chalk/common/v1"
+	_ "github.com/chalk-ai/chalk-go/gen/chalk/utils/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
@@ -1847,11 +1848,316 @@ func (x *GetLatestHighWaterMarkResponse) GetHighWaterMark() *HighWaterMark {
 	return nil
 }
 
+type ScheduledJobDefinition struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Name               string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Kind               string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	Schedule           string                 `protobuf:"bytes,3,opt,name=schedule,proto3" json:"schedule,omitempty"`
+	Status             CronControlStatus      `protobuf:"varint,4,opt,name=status,proto3,enum=chalk.server.v1.CronControlStatus" json:"status,omitempty"`
+	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	WorkflowScheduleId *string                `protobuf:"bytes,6,opt,name=workflow_schedule_id,json=workflowScheduleId,proto3,oneof" json:"workflow_schedule_id,omitempty"`
+	ResourceGroup      *string                `protobuf:"bytes,7,opt,name=resource_group,json=resourceGroup,proto3,oneof" json:"resource_group,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *ScheduledJobDefinition) Reset() {
+	*x = ScheduledJobDefinition{}
+	mi := &file_chalk_server_v1_scheduler_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ScheduledJobDefinition) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ScheduledJobDefinition) ProtoMessage() {}
+
+func (x *ScheduledJobDefinition) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_scheduler_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ScheduledJobDefinition.ProtoReflect.Descriptor instead.
+func (*ScheduledJobDefinition) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_scheduler_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *ScheduledJobDefinition) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ScheduledJobDefinition) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *ScheduledJobDefinition) GetSchedule() string {
+	if x != nil {
+		return x.Schedule
+	}
+	return ""
+}
+
+func (x *ScheduledJobDefinition) GetStatus() CronControlStatus {
+	if x != nil {
+		return x.Status
+	}
+	return CronControlStatus_CRON_CONTROL_STATUS_UNSPECIFIED
+}
+
+func (x *ScheduledJobDefinition) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *ScheduledJobDefinition) GetWorkflowScheduleId() string {
+	if x != nil && x.WorkflowScheduleId != nil {
+		return *x.WorkflowScheduleId
+	}
+	return ""
+}
+
+func (x *ScheduledJobDefinition) GetResourceGroup() string {
+	if x != nil && x.ResourceGroup != nil {
+		return *x.ResourceGroup
+	}
+	return ""
+}
+
+type ListScheduledJobsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Resolve one name across deployment definitions and SQL schedules. Ambiguous names fail.
+	// Mutually exclusive with filter.
+	Name *string `protobuf:"bytes,1,opt,name=name,proto3,oneof" json:"name,omitempty"`
+	// Boolean expression of exact key:value terms.
+	// Supports AND, OR, NOT, and parentheses. Quote string values as needed.
+	Filter        *string `protobuf:"bytes,2,opt,name=filter,proto3,oneof" json:"filter,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListScheduledJobsRequest) Reset() {
+	*x = ListScheduledJobsRequest{}
+	mi := &file_chalk_server_v1_scheduler_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListScheduledJobsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListScheduledJobsRequest) ProtoMessage() {}
+
+func (x *ListScheduledJobsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_scheduler_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListScheduledJobsRequest.ProtoReflect.Descriptor instead.
+func (*ListScheduledJobsRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_scheduler_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *ListScheduledJobsRequest) GetName() string {
+	if x != nil && x.Name != nil {
+		return *x.Name
+	}
+	return ""
+}
+
+func (x *ListScheduledJobsRequest) GetFilter() string {
+	if x != nil && x.Filter != nil {
+		return *x.Filter
+	}
+	return ""
+}
+
+type ListScheduledJobsResponse struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	Jobs          []*ScheduledJobDefinition `protobuf:"bytes,1,rep,name=jobs,proto3" json:"jobs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListScheduledJobsResponse) Reset() {
+	*x = ListScheduledJobsResponse{}
+	mi := &file_chalk_server_v1_scheduler_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListScheduledJobsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListScheduledJobsResponse) ProtoMessage() {}
+
+func (x *ListScheduledJobsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_scheduler_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListScheduledJobsResponse.ProtoReflect.Descriptor instead.
+func (*ListScheduledJobsResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_scheduler_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *ListScheduledJobsResponse) GetJobs() []*ScheduledJobDefinition {
+	if x != nil {
+		return x.Jobs
+	}
+	return nil
+}
+
+type SetScheduledJobStateRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Name     string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Status   CronControlStatus      `protobuf:"varint,2,opt,name=status,proto3,enum=chalk.server.v1.CronControlStatus" json:"status,omitempty"`
+	IfExists bool                   `protobuf:"varint,3,opt,name=if_exists,json=ifExists,proto3" json:"if_exists,omitempty"`
+	// Mutually exclusive with status. Applies only to SQL jobs.
+	ResourceGroup *string `protobuf:"bytes,4,opt,name=resource_group,json=resourceGroup,proto3,oneof" json:"resource_group,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetScheduledJobStateRequest) Reset() {
+	*x = SetScheduledJobStateRequest{}
+	mi := &file_chalk_server_v1_scheduler_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetScheduledJobStateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetScheduledJobStateRequest) ProtoMessage() {}
+
+func (x *SetScheduledJobStateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_scheduler_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetScheduledJobStateRequest.ProtoReflect.Descriptor instead.
+func (*SetScheduledJobStateRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_scheduler_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *SetScheduledJobStateRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SetScheduledJobStateRequest) GetStatus() CronControlStatus {
+	if x != nil {
+		return x.Status
+	}
+	return CronControlStatus_CRON_CONTROL_STATUS_UNSPECIFIED
+}
+
+func (x *SetScheduledJobStateRequest) GetIfExists() bool {
+	if x != nil {
+		return x.IfExists
+	}
+	return false
+}
+
+func (x *SetScheduledJobStateRequest) GetResourceGroup() string {
+	if x != nil && x.ResourceGroup != nil {
+		return *x.ResourceGroup
+	}
+	return ""
+}
+
+type SetScheduledJobStateResponse struct {
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Job           *ScheduledJobDefinition `protobuf:"bytes,1,opt,name=job,proto3,oneof" json:"job,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetScheduledJobStateResponse) Reset() {
+	*x = SetScheduledJobStateResponse{}
+	mi := &file_chalk_server_v1_scheduler_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetScheduledJobStateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetScheduledJobStateResponse) ProtoMessage() {}
+
+func (x *SetScheduledJobStateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_scheduler_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetScheduledJobStateResponse.ProtoReflect.Descriptor instead.
+func (*SetScheduledJobStateResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_scheduler_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *SetScheduledJobStateResponse) GetJob() *ScheduledJobDefinition {
+	if x != nil {
+		return x.Job
+	}
+	return nil
+}
+
 var File_chalk_server_v1_scheduler_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_scheduler_proto_rawDesc = "" +
 	"\n" +
-	"\x1fchalk/server/v1/scheduler.proto\x12\x0fchalk.server.v1\x1a!chalk/aggregate/v1/backfill.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a#chalk/common/v1/offline_query.proto\x1a\x1bchalk/server/v1/batch.proto\x1a)chalk/server/v1/scheduled_query_run.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe8\x06\n" +
+	"\x1fchalk/server/v1/scheduler.proto\x12\x0fchalk.server.v1\x1a!chalk/aggregate/v1/backfill.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a#chalk/common/v1/offline_query.proto\x1a\x1bchalk/server/v1/batch.proto\x1a)chalk/server/v1/scheduled_query_run.proto\x1a\x1bchalk/utils/v1/filter.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe8\x06\n" +
 	"\x0fCronResolverRun\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12%\n" +
 	"\x0eenvironment_id\x18\x02 \x01(\tR\renvironmentId\x12!\n" +
@@ -2037,7 +2343,40 @@ const file_chalk_server_v1_scheduler_proto_rawDesc = "" +
 	"\x19_last_execution_timestamp\"\x81\x01\n" +
 	"\x1eGetLatestHighWaterMarkResponse\x12K\n" +
 	"\x0fhigh_water_mark\x18\x01 \x01(\v2\x1e.chalk.server.v1.HighWaterMarkH\x00R\rhighWaterMark\x88\x01\x01B\x12\n" +
-	"\x10_high_water_mark*\x9c\x01\n" +
+	"\x10_high_water_mark\"\xe2\x02\n" +
+	"\x16ScheduledJobDefinition\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x1a\n" +
+	"\bschedule\x18\x03 \x01(\tR\bschedule\x12:\n" +
+	"\x06status\x18\x04 \x01(\x0e2\".chalk.server.v1.CronControlStatusR\x06status\x129\n" +
+	"\n" +
+	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x125\n" +
+	"\x14workflow_schedule_id\x18\x06 \x01(\tH\x00R\x12workflowScheduleId\x88\x01\x01\x12*\n" +
+	"\x0eresource_group\x18\a \x01(\tH\x01R\rresourceGroup\x88\x01\x01B\x17\n" +
+	"\x15_workflow_schedule_idB\x11\n" +
+	"\x0f_resource_group\"\xbf\x02\n" +
+	"\x18ListScheduledJobsRequest\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12\xf5\x01\n" +
+	"\x06filter\x18\x02 \x01(\tB\xd7\x01\xf2\xa1'\xd2\x01\n" +
+	"[\n" +
+	"\x04kind\x12QJob kind. Use sql, scheduled_query, scheduled_resolver, or scheduled_aggregation.\x18\x01\n" +
+	"\x19\n" +
+	"\x04name\x12\x0fExact job name.\x18\x01\n" +
+	"X\n" +
+	"\x06job_id\x12LSQL schedule ID or kind:name for other jobs. Quote IDs that contain a colon.\x18\x01H\x01R\x06filter\x88\x01\x01B\a\n" +
+	"\x05_nameB\t\n" +
+	"\a_filter\"X\n" +
+	"\x19ListScheduledJobsResponse\x12;\n" +
+	"\x04jobs\x18\x01 \x03(\v2'.chalk.server.v1.ScheduledJobDefinitionR\x04jobs\"\xc9\x01\n" +
+	"\x1bSetScheduledJobStateRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12:\n" +
+	"\x06status\x18\x02 \x01(\x0e2\".chalk.server.v1.CronControlStatusR\x06status\x12\x1b\n" +
+	"\tif_exists\x18\x03 \x01(\bR\bifExists\x12*\n" +
+	"\x0eresource_group\x18\x04 \x01(\tH\x00R\rresourceGroup\x88\x01\x01B\x11\n" +
+	"\x0f_resource_group\"f\n" +
+	"\x1cSetScheduledJobStateResponse\x12>\n" +
+	"\x03job\x18\x01 \x01(\v2'.chalk.server.v1.ScheduledJobDefinitionH\x00R\x03job\x88\x01\x01B\x06\n" +
+	"\x04_job*\x9c\x01\n" +
 	"\x12CronRunTriggerKind\x12%\n" +
 	"!CRON_RUN_TRIGGER_KIND_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cCRON_RUN_TRIGGER_KIND_MANUAL\x10\x01\x12\x1d\n" +
@@ -2051,8 +2390,10 @@ const file_chalk_server_v1_scheduler_proto_rawDesc = "" +
 	"\x1eCRON_RUN_STATUS_FILTER_WORKING\x10\x04\x12#\n" +
 	"\x1fCRON_RUN_STATUS_FILTER_CANCELED\x10\x05\x12\"\n" +
 	"\x1eCRON_RUN_STATUS_FILTER_SKIPPED\x10\x06\x12!\n" +
-	"\x1dCRON_RUN_STATUS_FILTER_QUEUED\x10\a2\xb4\v\n" +
-	"\x10SchedulerService\x12\x87\x01\n" +
+	"\x1dCRON_RUN_STATUS_FILTER_QUEUED\x10\a2\x9f\r\n" +
+	"\x10SchedulerService\x12o\n" +
+	"\x11ListScheduledJobs\x12).chalk.server.v1.ListScheduledJobsRequest\x1a*.chalk.server.v1.ListScheduledJobsResponse\"\x03\x80}\x10\x12x\n" +
+	"\x14SetScheduledJobState\x12,.chalk.server.v1.SetScheduledJobStateRequest\x1a-.chalk.server.v1.SetScheduledJobStateResponse\"\x03\x80}\x11\x12\x87\x01\n" +
 	"\x19ManualTriggerCronResolver\x121.chalk.server.v1.ManualTriggerCronResolverRequest\x1a2.chalk.server.v1.ManualTriggerCronResolverResponse\"\x03\x80}\x11\x12\x8d\x01\n" +
 	"\x1bManualTriggerScheduledQuery\x123.chalk.server.v1.ManualTriggerScheduledQueryRequest\x1a4.chalk.server.v1.ManualTriggerScheduledQueryResponse\"\x03\x80}\x11\x12\xb1\x01\n" +
 	"'ManualTriggerScheduledAggregateBackfill\x12?.chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest\x1a@.chalk.server.v1.ManualTriggerScheduledAggregateBackfillResponse\"\x03\x80}\x11\x12\x81\x01\n" +
@@ -2078,7 +2419,7 @@ func file_chalk_server_v1_scheduler_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_server_v1_scheduler_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_chalk_server_v1_scheduler_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_chalk_server_v1_scheduler_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_chalk_server_v1_scheduler_proto_goTypes = []any{
 	(CronRunTriggerKind)(0),                                 // 0: chalk.server.v1.CronRunTriggerKind
 	(CronRunStatusFilter)(0),                                // 1: chalk.server.v1.CronRunStatusFilter
@@ -2108,92 +2449,106 @@ var file_chalk_server_v1_scheduler_proto_goTypes = []any{
 	(*GetLatestHighWaterMarkRequest)(nil),                   // 25: chalk.server.v1.GetLatestHighWaterMarkRequest
 	(*HighWaterMark)(nil),                                   // 26: chalk.server.v1.HighWaterMark
 	(*GetLatestHighWaterMarkResponse)(nil),                  // 27: chalk.server.v1.GetLatestHighWaterMarkResponse
-	nil,                                                     // 28: chalk.server.v1.ManualTriggerScheduledQueryRequest.PlannerOptionsEntry
-	nil,                                                     // 29: chalk.server.v1.ManualTriggerScheduledQueryRequest.EnvOverridesEntry
-	nil,                                                     // 30: chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.PlannerOptionsEntry
-	nil,                                                     // 31: chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.EnvOverridesEntry
-	(*timestamppb.Timestamp)(nil),                           // 32: google.protobuf.Timestamp
-	(*BatchOperation)(nil),                                  // 33: chalk.server.v1.BatchOperation
-	(*v1.PersistenceSettings)(nil),                          // 34: chalk.common.v1.PersistenceSettings
-	(*v1.UnloadResolverSpec)(nil),                           // 35: chalk.common.v1.UnloadResolverSpec
-	(*ScheduledQueryRun)(nil),                               // 36: chalk.server.v1.ScheduledQueryRun
-	(*v11.AggregateBackfillJob)(nil),                        // 37: chalk.aggregate.v1.AggregateBackfillJob
-	(OperationStatus)(0),                                    // 38: chalk.server.v1.OperationStatus
-	(*ResolverOperation)(nil),                               // 39: chalk.server.v1.ResolverOperation
-	(CronControlStatus)(0),                                  // 40: chalk.server.v1.CronControlStatus
-	(*fieldmaskpb.FieldMask)(nil),                           // 41: google.protobuf.FieldMask
-	(*structpb.Value)(nil),                                  // 42: google.protobuf.Value
+	(*ScheduledJobDefinition)(nil),                          // 28: chalk.server.v1.ScheduledJobDefinition
+	(*ListScheduledJobsRequest)(nil),                        // 29: chalk.server.v1.ListScheduledJobsRequest
+	(*ListScheduledJobsResponse)(nil),                       // 30: chalk.server.v1.ListScheduledJobsResponse
+	(*SetScheduledJobStateRequest)(nil),                     // 31: chalk.server.v1.SetScheduledJobStateRequest
+	(*SetScheduledJobStateResponse)(nil),                    // 32: chalk.server.v1.SetScheduledJobStateResponse
+	nil,                                                     // 33: chalk.server.v1.ManualTriggerScheduledQueryRequest.PlannerOptionsEntry
+	nil,                                                     // 34: chalk.server.v1.ManualTriggerScheduledQueryRequest.EnvOverridesEntry
+	nil,                                                     // 35: chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.PlannerOptionsEntry
+	nil,                                                     // 36: chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.EnvOverridesEntry
+	(*timestamppb.Timestamp)(nil),                           // 37: google.protobuf.Timestamp
+	(*BatchOperation)(nil),                                  // 38: chalk.server.v1.BatchOperation
+	(*v1.PersistenceSettings)(nil),                          // 39: chalk.common.v1.PersistenceSettings
+	(*v1.UnloadResolverSpec)(nil),                           // 40: chalk.common.v1.UnloadResolverSpec
+	(*ScheduledQueryRun)(nil),                               // 41: chalk.server.v1.ScheduledQueryRun
+	(*v11.AggregateBackfillJob)(nil),                        // 42: chalk.aggregate.v1.AggregateBackfillJob
+	(OperationStatus)(0),                                    // 43: chalk.server.v1.OperationStatus
+	(*ResolverOperation)(nil),                               // 44: chalk.server.v1.ResolverOperation
+	(CronControlStatus)(0),                                  // 45: chalk.server.v1.CronControlStatus
+	(*fieldmaskpb.FieldMask)(nil),                           // 46: google.protobuf.FieldMask
+	(*structpb.Value)(nil),                                  // 47: google.protobuf.Value
 }
 var file_chalk_server_v1_scheduler_proto_depIdxs = []int32{
-	32, // 0: chalk.server.v1.CronResolverRun.created_at:type_name -> google.protobuf.Timestamp
-	32, // 1: chalk.server.v1.CronResolverRun.end:type_name -> google.protobuf.Timestamp
-	33, // 2: chalk.server.v1.CronResolverRun.batch:type_name -> chalk.server.v1.BatchOperation
+	37, // 0: chalk.server.v1.CronResolverRun.created_at:type_name -> google.protobuf.Timestamp
+	37, // 1: chalk.server.v1.CronResolverRun.end:type_name -> google.protobuf.Timestamp
+	38, // 2: chalk.server.v1.CronResolverRun.batch:type_name -> chalk.server.v1.BatchOperation
 	0,  // 3: chalk.server.v1.CronResolverRun.trigger_kind:type_name -> chalk.server.v1.CronRunTriggerKind
-	32, // 4: chalk.server.v1.CronResolverRun.lower_bound:type_name -> google.protobuf.Timestamp
-	32, // 5: chalk.server.v1.CronResolverRun.upper_bound:type_name -> google.protobuf.Timestamp
-	32, // 6: chalk.server.v1.ManualTriggerCronResolverRequest.lower_bound:type_name -> google.protobuf.Timestamp
-	32, // 7: chalk.server.v1.ManualTriggerCronResolverRequest.upper_bound:type_name -> google.protobuf.Timestamp
-	34, // 8: chalk.server.v1.ManualTriggerCronResolverRequest.persistence_settings:type_name -> chalk.common.v1.PersistenceSettings
+	37, // 4: chalk.server.v1.CronResolverRun.lower_bound:type_name -> google.protobuf.Timestamp
+	37, // 5: chalk.server.v1.CronResolverRun.upper_bound:type_name -> google.protobuf.Timestamp
+	37, // 6: chalk.server.v1.ManualTriggerCronResolverRequest.lower_bound:type_name -> google.protobuf.Timestamp
+	37, // 7: chalk.server.v1.ManualTriggerCronResolverRequest.upper_bound:type_name -> google.protobuf.Timestamp
+	39, // 8: chalk.server.v1.ManualTriggerCronResolverRequest.persistence_settings:type_name -> chalk.common.v1.PersistenceSettings
 	2,  // 9: chalk.server.v1.ManualTriggerCronResolverResponse.cron_resolver_run:type_name -> chalk.server.v1.CronResolverRun
-	28, // 10: chalk.server.v1.ManualTriggerScheduledQueryRequest.planner_options:type_name -> chalk.server.v1.ManualTriggerScheduledQueryRequest.PlannerOptionsEntry
-	29, // 11: chalk.server.v1.ManualTriggerScheduledQueryRequest.env_overrides:type_name -> chalk.server.v1.ManualTriggerScheduledQueryRequest.EnvOverridesEntry
-	35, // 12: chalk.server.v1.ManualTriggerScheduledQueryRequest.unload_resolvers:type_name -> chalk.common.v1.UnloadResolverSpec
-	36, // 13: chalk.server.v1.ManualTriggerScheduledQueryResponse.scheduled_query_run:type_name -> chalk.server.v1.ScheduledQueryRun
-	30, // 14: chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.planner_options:type_name -> chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.PlannerOptionsEntry
-	31, // 15: chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.env_overrides:type_name -> chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.EnvOverridesEntry
-	37, // 16: chalk.server.v1.ManualTriggerScheduledAggregateBackfillResponse.aggregate_backfill_job:type_name -> chalk.aggregate.v1.AggregateBackfillJob
+	33, // 10: chalk.server.v1.ManualTriggerScheduledQueryRequest.planner_options:type_name -> chalk.server.v1.ManualTriggerScheduledQueryRequest.PlannerOptionsEntry
+	34, // 11: chalk.server.v1.ManualTriggerScheduledQueryRequest.env_overrides:type_name -> chalk.server.v1.ManualTriggerScheduledQueryRequest.EnvOverridesEntry
+	40, // 12: chalk.server.v1.ManualTriggerScheduledQueryRequest.unload_resolvers:type_name -> chalk.common.v1.UnloadResolverSpec
+	41, // 13: chalk.server.v1.ManualTriggerScheduledQueryResponse.scheduled_query_run:type_name -> chalk.server.v1.ScheduledQueryRun
+	35, // 14: chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.planner_options:type_name -> chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.PlannerOptionsEntry
+	36, // 15: chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.env_overrides:type_name -> chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.EnvOverridesEntry
+	42, // 16: chalk.server.v1.ManualTriggerScheduledAggregateBackfillResponse.aggregate_backfill_job:type_name -> chalk.aggregate.v1.AggregateBackfillJob
 	2,  // 17: chalk.server.v1.GetScheduledResolverRunResponse.run:type_name -> chalk.server.v1.CronResolverRun
-	32, // 18: chalk.server.v1.ListScheduledResolverRunsRequest.cursor:type_name -> google.protobuf.Timestamp
-	38, // 19: chalk.server.v1.ListScheduledResolverRunsRequest.status_filter:type_name -> chalk.server.v1.OperationStatus
-	32, // 20: chalk.server.v1.ListScheduledResolverRunsRequest.start:type_name -> google.protobuf.Timestamp
-	32, // 21: chalk.server.v1.ListScheduledResolverRunsRequest.end:type_name -> google.protobuf.Timestamp
+	37, // 18: chalk.server.v1.ListScheduledResolverRunsRequest.cursor:type_name -> google.protobuf.Timestamp
+	43, // 19: chalk.server.v1.ListScheduledResolverRunsRequest.status_filter:type_name -> chalk.server.v1.OperationStatus
+	37, // 20: chalk.server.v1.ListScheduledResolverRunsRequest.start:type_name -> google.protobuf.Timestamp
+	37, // 21: chalk.server.v1.ListScheduledResolverRunsRequest.end:type_name -> google.protobuf.Timestamp
 	1,  // 22: chalk.server.v1.ListScheduledResolverRunsRequest.status_filters:type_name -> chalk.server.v1.CronRunStatusFilter
 	2,  // 23: chalk.server.v1.ListScheduledResolverRunsResponse.runs:type_name -> chalk.server.v1.CronResolverRun
 	2,  // 24: chalk.server.v1.CancelScheduledResolverRunResponse.cron_run:type_name -> chalk.server.v1.CronResolverRun
-	38, // 25: chalk.server.v1.ScheduledResolverRunInfo.status:type_name -> chalk.server.v1.OperationStatus
-	39, // 26: chalk.server.v1.ScheduledResolverRunInfo.resolvers:type_name -> chalk.server.v1.ResolverOperation
+	43, // 25: chalk.server.v1.ScheduledResolverRunInfo.status:type_name -> chalk.server.v1.OperationStatus
+	44, // 26: chalk.server.v1.ScheduledResolverRunInfo.resolvers:type_name -> chalk.server.v1.ResolverOperation
 	20, // 27: chalk.server.v1.ScheduledResolverInfo.control:type_name -> chalk.server.v1.ScheduledResolverControl
 	16, // 28: chalk.server.v1.ScheduledResolverInfo.latest_run:type_name -> chalk.server.v1.ScheduledResolverRunInfo
 	17, // 29: chalk.server.v1.GetActiveScheduledResolversResponse.scheduled_resolvers:type_name -> chalk.server.v1.ScheduledResolverInfo
-	40, // 30: chalk.server.v1.ScheduledResolverControl.status:type_name -> chalk.server.v1.CronControlStatus
-	32, // 31: chalk.server.v1.ScheduledResolverControl.created_at:type_name -> google.protobuf.Timestamp
-	32, // 32: chalk.server.v1.ScheduledResolverControl.updated_at:type_name -> google.protobuf.Timestamp
+	45, // 30: chalk.server.v1.ScheduledResolverControl.status:type_name -> chalk.server.v1.CronControlStatus
+	37, // 31: chalk.server.v1.ScheduledResolverControl.created_at:type_name -> google.protobuf.Timestamp
+	37, // 32: chalk.server.v1.ScheduledResolverControl.updated_at:type_name -> google.protobuf.Timestamp
 	20, // 33: chalk.server.v1.GetScheduledResolverControlResponse.control:type_name -> chalk.server.v1.ScheduledResolverControl
-	40, // 34: chalk.server.v1.UpdateScheduledResolverControlOperation.status:type_name -> chalk.server.v1.CronControlStatus
+	45, // 34: chalk.server.v1.UpdateScheduledResolverControlOperation.status:type_name -> chalk.server.v1.CronControlStatus
 	22, // 35: chalk.server.v1.UpdateScheduledResolverControlRequest.update:type_name -> chalk.server.v1.UpdateScheduledResolverControlOperation
-	41, // 36: chalk.server.v1.UpdateScheduledResolverControlRequest.update_mask:type_name -> google.protobuf.FieldMask
+	46, // 36: chalk.server.v1.UpdateScheduledResolverControlRequest.update_mask:type_name -> google.protobuf.FieldMask
 	20, // 37: chalk.server.v1.UpdateScheduledResolverControlResponse.control:type_name -> chalk.server.v1.ScheduledResolverControl
-	32, // 38: chalk.server.v1.HighWaterMark.max_ingested_timestamp:type_name -> google.protobuf.Timestamp
-	32, // 39: chalk.server.v1.HighWaterMark.last_execution_timestamp:type_name -> google.protobuf.Timestamp
-	32, // 40: chalk.server.v1.HighWaterMark.created_at:type_name -> google.protobuf.Timestamp
+	37, // 38: chalk.server.v1.HighWaterMark.max_ingested_timestamp:type_name -> google.protobuf.Timestamp
+	37, // 39: chalk.server.v1.HighWaterMark.last_execution_timestamp:type_name -> google.protobuf.Timestamp
+	37, // 40: chalk.server.v1.HighWaterMark.created_at:type_name -> google.protobuf.Timestamp
 	26, // 41: chalk.server.v1.GetLatestHighWaterMarkResponse.high_water_mark:type_name -> chalk.server.v1.HighWaterMark
-	42, // 42: chalk.server.v1.ManualTriggerScheduledQueryRequest.PlannerOptionsEntry.value:type_name -> google.protobuf.Value
-	42, // 43: chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.PlannerOptionsEntry.value:type_name -> google.protobuf.Value
-	3,  // 44: chalk.server.v1.SchedulerService.ManualTriggerCronResolver:input_type -> chalk.server.v1.ManualTriggerCronResolverRequest
-	5,  // 45: chalk.server.v1.SchedulerService.ManualTriggerScheduledQuery:input_type -> chalk.server.v1.ManualTriggerScheduledQueryRequest
-	7,  // 46: chalk.server.v1.SchedulerService.ManualTriggerScheduledAggregateBackfill:input_type -> chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest
-	9,  // 47: chalk.server.v1.SchedulerService.GetScheduledResolverRun:input_type -> chalk.server.v1.GetScheduledResolverRunRequest
-	11, // 48: chalk.server.v1.SchedulerService.ListScheduledResolverRuns:input_type -> chalk.server.v1.ListScheduledResolverRunsRequest
-	13, // 49: chalk.server.v1.SchedulerService.CancelScheduledResolverRun:input_type -> chalk.server.v1.CancelScheduledResolverRunRequest
-	15, // 50: chalk.server.v1.SchedulerService.GetActiveScheduledResolvers:input_type -> chalk.server.v1.GetActiveScheduledResolversRequest
-	19, // 51: chalk.server.v1.SchedulerService.GetScheduledResolverControl:input_type -> chalk.server.v1.GetScheduledResolverControlRequest
-	23, // 52: chalk.server.v1.SchedulerService.UpdateScheduledResolverControl:input_type -> chalk.server.v1.UpdateScheduledResolverControlRequest
-	25, // 53: chalk.server.v1.SchedulerService.GetLatestHighWaterMark:input_type -> chalk.server.v1.GetLatestHighWaterMarkRequest
-	4,  // 54: chalk.server.v1.SchedulerService.ManualTriggerCronResolver:output_type -> chalk.server.v1.ManualTriggerCronResolverResponse
-	6,  // 55: chalk.server.v1.SchedulerService.ManualTriggerScheduledQuery:output_type -> chalk.server.v1.ManualTriggerScheduledQueryResponse
-	8,  // 56: chalk.server.v1.SchedulerService.ManualTriggerScheduledAggregateBackfill:output_type -> chalk.server.v1.ManualTriggerScheduledAggregateBackfillResponse
-	10, // 57: chalk.server.v1.SchedulerService.GetScheduledResolverRun:output_type -> chalk.server.v1.GetScheduledResolverRunResponse
-	12, // 58: chalk.server.v1.SchedulerService.ListScheduledResolverRuns:output_type -> chalk.server.v1.ListScheduledResolverRunsResponse
-	14, // 59: chalk.server.v1.SchedulerService.CancelScheduledResolverRun:output_type -> chalk.server.v1.CancelScheduledResolverRunResponse
-	18, // 60: chalk.server.v1.SchedulerService.GetActiveScheduledResolvers:output_type -> chalk.server.v1.GetActiveScheduledResolversResponse
-	21, // 61: chalk.server.v1.SchedulerService.GetScheduledResolverControl:output_type -> chalk.server.v1.GetScheduledResolverControlResponse
-	24, // 62: chalk.server.v1.SchedulerService.UpdateScheduledResolverControl:output_type -> chalk.server.v1.UpdateScheduledResolverControlResponse
-	27, // 63: chalk.server.v1.SchedulerService.GetLatestHighWaterMark:output_type -> chalk.server.v1.GetLatestHighWaterMarkResponse
-	54, // [54:64] is the sub-list for method output_type
-	44, // [44:54] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	45, // 42: chalk.server.v1.ScheduledJobDefinition.status:type_name -> chalk.server.v1.CronControlStatus
+	37, // 43: chalk.server.v1.ScheduledJobDefinition.created_at:type_name -> google.protobuf.Timestamp
+	28, // 44: chalk.server.v1.ListScheduledJobsResponse.jobs:type_name -> chalk.server.v1.ScheduledJobDefinition
+	45, // 45: chalk.server.v1.SetScheduledJobStateRequest.status:type_name -> chalk.server.v1.CronControlStatus
+	28, // 46: chalk.server.v1.SetScheduledJobStateResponse.job:type_name -> chalk.server.v1.ScheduledJobDefinition
+	47, // 47: chalk.server.v1.ManualTriggerScheduledQueryRequest.PlannerOptionsEntry.value:type_name -> google.protobuf.Value
+	47, // 48: chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest.PlannerOptionsEntry.value:type_name -> google.protobuf.Value
+	29, // 49: chalk.server.v1.SchedulerService.ListScheduledJobs:input_type -> chalk.server.v1.ListScheduledJobsRequest
+	31, // 50: chalk.server.v1.SchedulerService.SetScheduledJobState:input_type -> chalk.server.v1.SetScheduledJobStateRequest
+	3,  // 51: chalk.server.v1.SchedulerService.ManualTriggerCronResolver:input_type -> chalk.server.v1.ManualTriggerCronResolverRequest
+	5,  // 52: chalk.server.v1.SchedulerService.ManualTriggerScheduledQuery:input_type -> chalk.server.v1.ManualTriggerScheduledQueryRequest
+	7,  // 53: chalk.server.v1.SchedulerService.ManualTriggerScheduledAggregateBackfill:input_type -> chalk.server.v1.ManualTriggerScheduledAggregateBackfillRequest
+	9,  // 54: chalk.server.v1.SchedulerService.GetScheduledResolverRun:input_type -> chalk.server.v1.GetScheduledResolverRunRequest
+	11, // 55: chalk.server.v1.SchedulerService.ListScheduledResolverRuns:input_type -> chalk.server.v1.ListScheduledResolverRunsRequest
+	13, // 56: chalk.server.v1.SchedulerService.CancelScheduledResolverRun:input_type -> chalk.server.v1.CancelScheduledResolverRunRequest
+	15, // 57: chalk.server.v1.SchedulerService.GetActiveScheduledResolvers:input_type -> chalk.server.v1.GetActiveScheduledResolversRequest
+	19, // 58: chalk.server.v1.SchedulerService.GetScheduledResolverControl:input_type -> chalk.server.v1.GetScheduledResolverControlRequest
+	23, // 59: chalk.server.v1.SchedulerService.UpdateScheduledResolverControl:input_type -> chalk.server.v1.UpdateScheduledResolverControlRequest
+	25, // 60: chalk.server.v1.SchedulerService.GetLatestHighWaterMark:input_type -> chalk.server.v1.GetLatestHighWaterMarkRequest
+	30, // 61: chalk.server.v1.SchedulerService.ListScheduledJobs:output_type -> chalk.server.v1.ListScheduledJobsResponse
+	32, // 62: chalk.server.v1.SchedulerService.SetScheduledJobState:output_type -> chalk.server.v1.SetScheduledJobStateResponse
+	4,  // 63: chalk.server.v1.SchedulerService.ManualTriggerCronResolver:output_type -> chalk.server.v1.ManualTriggerCronResolverResponse
+	6,  // 64: chalk.server.v1.SchedulerService.ManualTriggerScheduledQuery:output_type -> chalk.server.v1.ManualTriggerScheduledQueryResponse
+	8,  // 65: chalk.server.v1.SchedulerService.ManualTriggerScheduledAggregateBackfill:output_type -> chalk.server.v1.ManualTriggerScheduledAggregateBackfillResponse
+	10, // 66: chalk.server.v1.SchedulerService.GetScheduledResolverRun:output_type -> chalk.server.v1.GetScheduledResolverRunResponse
+	12, // 67: chalk.server.v1.SchedulerService.ListScheduledResolverRuns:output_type -> chalk.server.v1.ListScheduledResolverRunsResponse
+	14, // 68: chalk.server.v1.SchedulerService.CancelScheduledResolverRun:output_type -> chalk.server.v1.CancelScheduledResolverRunResponse
+	18, // 69: chalk.server.v1.SchedulerService.GetActiveScheduledResolvers:output_type -> chalk.server.v1.GetActiveScheduledResolversResponse
+	21, // 70: chalk.server.v1.SchedulerService.GetScheduledResolverControl:output_type -> chalk.server.v1.GetScheduledResolverControlResponse
+	24, // 71: chalk.server.v1.SchedulerService.UpdateScheduledResolverControl:output_type -> chalk.server.v1.UpdateScheduledResolverControlResponse
+	27, // 72: chalk.server.v1.SchedulerService.GetLatestHighWaterMark:output_type -> chalk.server.v1.GetLatestHighWaterMarkResponse
+	61, // [61:73] is the sub-list for method output_type
+	49, // [49:61] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_scheduler_proto_init() }
@@ -2219,13 +2574,17 @@ func file_chalk_server_v1_scheduler_proto_init() {
 	file_chalk_server_v1_scheduler_proto_msgTypes[23].OneofWrappers = []any{}
 	file_chalk_server_v1_scheduler_proto_msgTypes[24].OneofWrappers = []any{}
 	file_chalk_server_v1_scheduler_proto_msgTypes[25].OneofWrappers = []any{}
+	file_chalk_server_v1_scheduler_proto_msgTypes[26].OneofWrappers = []any{}
+	file_chalk_server_v1_scheduler_proto_msgTypes[27].OneofWrappers = []any{}
+	file_chalk_server_v1_scheduler_proto_msgTypes[29].OneofWrappers = []any{}
+	file_chalk_server_v1_scheduler_proto_msgTypes[30].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_scheduler_proto_rawDesc), len(file_chalk_server_v1_scheduler_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   30,
+			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -33,6 +33,7 @@ const (
 	EnvironmentSuspensionSource_ENVIRONMENT_SUSPENSION_SOURCE_UNSPECIFIED EnvironmentSuspensionSource = 0
 	EnvironmentSuspensionSource_ENVIRONMENT_SUSPENSION_SOURCE_CUSTOMER    EnvironmentSuspensionSource = 1
 	EnvironmentSuspensionSource_ENVIRONMENT_SUSPENSION_SOURCE_ADMIN       EnvironmentSuspensionSource = 2
+	EnvironmentSuspensionSource_ENVIRONMENT_SUSPENSION_SOURCE_AUTO_IDLE   EnvironmentSuspensionSource = 3
 )
 
 // Enum value maps for EnvironmentSuspensionSource.
@@ -41,11 +42,13 @@ var (
 		0: "ENVIRONMENT_SUSPENSION_SOURCE_UNSPECIFIED",
 		1: "ENVIRONMENT_SUSPENSION_SOURCE_CUSTOMER",
 		2: "ENVIRONMENT_SUSPENSION_SOURCE_ADMIN",
+		3: "ENVIRONMENT_SUSPENSION_SOURCE_AUTO_IDLE",
 	}
 	EnvironmentSuspensionSource_value = map[string]int32{
 		"ENVIRONMENT_SUSPENSION_SOURCE_UNSPECIFIED": 0,
 		"ENVIRONMENT_SUSPENSION_SOURCE_CUSTOMER":    1,
 		"ENVIRONMENT_SUSPENSION_SOURCE_ADMIN":       2,
+		"ENVIRONMENT_SUSPENSION_SOURCE_AUTO_IDLE":   3,
 	}
 )
 
@@ -512,6 +515,53 @@ func (x DiscoveredBucketRole) Number() protoreflect.EnumNumber {
 // Deprecated: Use DiscoveredBucketRole.Descriptor instead.
 func (DiscoveredBucketRole) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_server_v1_environment_proto_rawDescGZIP(), []int{6}
+}
+
+// Numeric values are stored in environment_activity.activity_type.
+type EnvironmentActivityType int32
+
+const (
+	EnvironmentActivityType_ENVIRONMENT_ACTIVITY_TYPE_UNSPECIFIED       EnvironmentActivityType = 0
+	EnvironmentActivityType_ENVIRONMENT_ACTIVITY_TYPE_JOB_QUEUE_POLLING EnvironmentActivityType = 1
+)
+
+// Enum value maps for EnvironmentActivityType.
+var (
+	EnvironmentActivityType_name = map[int32]string{
+		0: "ENVIRONMENT_ACTIVITY_TYPE_UNSPECIFIED",
+		1: "ENVIRONMENT_ACTIVITY_TYPE_JOB_QUEUE_POLLING",
+	}
+	EnvironmentActivityType_value = map[string]int32{
+		"ENVIRONMENT_ACTIVITY_TYPE_UNSPECIFIED":       0,
+		"ENVIRONMENT_ACTIVITY_TYPE_JOB_QUEUE_POLLING": 1,
+	}
+)
+
+func (x EnvironmentActivityType) Enum() *EnvironmentActivityType {
+	p := new(EnvironmentActivityType)
+	*p = x
+	return p
+}
+
+func (x EnvironmentActivityType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (EnvironmentActivityType) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_server_v1_environment_proto_enumTypes[7].Descriptor()
+}
+
+func (EnvironmentActivityType) Type() protoreflect.EnumType {
+	return &file_chalk_server_v1_environment_proto_enumTypes[7]
+}
+
+func (x EnvironmentActivityType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use EnvironmentActivityType.Descriptor instead.
+func (EnvironmentActivityType) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_server_v1_environment_proto_rawDescGZIP(), []int{7}
 }
 
 type EnvironmentObjectStorageConfig struct {
@@ -1899,9 +1949,13 @@ type DiscoveredBucket struct {
 	// The configuration key that produced this bucket (e.g. an env var name,
 	// an environment_buckets field, etc.). Useful for debugging.
 	ConfigKey string `protobuf:"bytes,5,opt,name=config_key,json=configKey,proto3" json:"config_key,omitempty"`
-	// Probe of read permission against this bucket (e.g. HeadBucket on S3).
+	// Unset. Use ProbeCloudStorage to check read access.
+	//
+	// Deprecated: Marked as deprecated in chalk/server/v1/environment.proto.
 	Read *DiscoveredBucketProbe `protobuf:"bytes,6,opt,name=read,proto3" json:"read,omitempty"`
-	// Probe of write permission against this bucket (small write+delete).
+	// Unset. Use ProbeCloudStorage to check write access.
+	//
+	// Deprecated: Marked as deprecated in chalk/server/v1/environment.proto.
 	Write *DiscoveredBucketProbe `protobuf:"bytes,7,opt,name=write,proto3" json:"write,omitempty"`
 	// Whether this bucket is configured per-environment or shared at the cluster level.
 	Scope         DiscoveredBucketScope `protobuf:"varint,8,opt,name=scope,proto3,enum=chalk.server.v1.DiscoveredBucketScope" json:"scope,omitempty"`
@@ -1974,6 +2028,7 @@ func (x *DiscoveredBucket) GetConfigKey() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in chalk/server/v1/environment.proto.
 func (x *DiscoveredBucket) GetRead() *DiscoveredBucketProbe {
 	if x != nil {
 		return x.Read
@@ -1981,6 +2036,7 @@ func (x *DiscoveredBucket) GetRead() *DiscoveredBucketProbe {
 	return nil
 }
 
+// Deprecated: Marked as deprecated in chalk/server/v1/environment.proto.
 func (x *DiscoveredBucket) GetWrite() *DiscoveredBucketProbe {
 	if x != nil {
 		return x.Write
@@ -1997,9 +2053,9 @@ func (x *DiscoveredBucket) GetScope() DiscoveredBucketScope {
 
 type DiscoverEnvironmentBucketsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// If true, only the configured bucket list is returned without performing any
-	// live read/write probes. Useful when the caller does not want the latency or
-	// side-effects of probing.
+	// Ignored. Discovery never probes buckets; use ProbeCloudStorage.
+	//
+	// Deprecated: Marked as deprecated in chalk/server/v1/environment.proto.
 	SkipProbes    bool `protobuf:"varint,1,opt,name=skip_probes,json=skipProbes,proto3" json:"skip_probes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2035,6 +2091,7 @@ func (*DiscoverEnvironmentBucketsRequest) Descriptor() ([]byte, []int) {
 	return file_chalk_server_v1_environment_proto_rawDescGZIP(), []int{16}
 }
 
+// Deprecated: Marked as deprecated in chalk/server/v1/environment.proto.
 func (x *DiscoverEnvironmentBucketsRequest) GetSkipProbes() bool {
 	if x != nil {
 		return x.SkipProbes
@@ -2086,6 +2143,220 @@ func (x *DiscoverEnvironmentBucketsResponse) GetBuckets() []*DiscoveredBucket {
 	return nil
 }
 
+type ProbeCloudStorageRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The environment or cluster whose credentials access the bucket.
+	//
+	// Types that are valid to be assigned to Target:
+	//
+	//	*ProbeCloudStorageRequest_EnvironmentId
+	//	*ProbeCloudStorageRequest_ClusterId
+	Target isProbeCloudStorageRequest_Target `protobuf_oneof:"target"`
+	// Types that are valid to be assigned to Bucket:
+	//
+	//	*ProbeCloudStorageRequest_Uri
+	//	*ProbeCloudStorageRequest_CloudStorageId
+	Bucket        isProbeCloudStorageRequest_Bucket `protobuf_oneof:"bucket"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProbeCloudStorageRequest) Reset() {
+	*x = ProbeCloudStorageRequest{}
+	mi := &file_chalk_server_v1_environment_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProbeCloudStorageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProbeCloudStorageRequest) ProtoMessage() {}
+
+func (x *ProbeCloudStorageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_environment_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProbeCloudStorageRequest.ProtoReflect.Descriptor instead.
+func (*ProbeCloudStorageRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_environment_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ProbeCloudStorageRequest) GetTarget() isProbeCloudStorageRequest_Target {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *ProbeCloudStorageRequest) GetEnvironmentId() string {
+	if x != nil {
+		if x, ok := x.Target.(*ProbeCloudStorageRequest_EnvironmentId); ok {
+			return x.EnvironmentId
+		}
+	}
+	return ""
+}
+
+func (x *ProbeCloudStorageRequest) GetClusterId() string {
+	if x != nil {
+		if x, ok := x.Target.(*ProbeCloudStorageRequest_ClusterId); ok {
+			return x.ClusterId
+		}
+	}
+	return ""
+}
+
+func (x *ProbeCloudStorageRequest) GetBucket() isProbeCloudStorageRequest_Bucket {
+	if x != nil {
+		return x.Bucket
+	}
+	return nil
+}
+
+func (x *ProbeCloudStorageRequest) GetUri() string {
+	if x != nil {
+		if x, ok := x.Bucket.(*ProbeCloudStorageRequest_Uri); ok {
+			return x.Uri
+		}
+	}
+	return ""
+}
+
+func (x *ProbeCloudStorageRequest) GetCloudStorageId() string {
+	if x != nil {
+		if x, ok := x.Bucket.(*ProbeCloudStorageRequest_CloudStorageId); ok {
+			return x.CloudStorageId
+		}
+	}
+	return ""
+}
+
+type isProbeCloudStorageRequest_Target interface {
+	isProbeCloudStorageRequest_Target()
+}
+
+type ProbeCloudStorageRequest_EnvironmentId struct {
+	EnvironmentId string `protobuf:"bytes,1,opt,name=environment_id,json=environmentId,proto3,oneof"`
+}
+
+type ProbeCloudStorageRequest_ClusterId struct {
+	ClusterId string `protobuf:"bytes,2,opt,name=cluster_id,json=clusterId,proto3,oneof"`
+}
+
+func (*ProbeCloudStorageRequest_EnvironmentId) isProbeCloudStorageRequest_Target() {}
+
+func (*ProbeCloudStorageRequest_ClusterId) isProbeCloudStorageRequest_Target() {}
+
+type isProbeCloudStorageRequest_Bucket interface {
+	isProbeCloudStorageRequest_Bucket()
+}
+
+type ProbeCloudStorageRequest_Uri struct {
+	// A bucket configured for the target: a DiscoveredBucket name for an
+	// environment, or the volume bucket for a cluster.
+	Uri string `protobuf:"bytes,3,opt,name=uri,proto3,oneof"`
+}
+
+type ProbeCloudStorageRequest_CloudStorageId struct {
+	// A registered cloud storage, so a binding can be checked before it is saved.
+	CloudStorageId string `protobuf:"bytes,4,opt,name=cloud_storage_id,json=cloudStorageId,proto3,oneof"`
+}
+
+func (*ProbeCloudStorageRequest_Uri) isProbeCloudStorageRequest_Bucket() {}
+
+func (*ProbeCloudStorageRequest_CloudStorageId) isProbeCloudStorageRequest_Bucket() {}
+
+type ProbeCloudStorageResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The probed bucket, without credentials, query, or fragment.
+	Uri string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
+	// Uploading a temporary object under the .chalk-discover/ prefix.
+	Write *DiscoveredBucketProbe `protobuf:"bytes,2,opt,name=write,proto3" json:"write,omitempty"`
+	// Reading the temporary object back.
+	Read *DiscoveredBucketProbe `protobuf:"bytes,3,opt,name=read,proto3" json:"read,omitempty"`
+	// Deleting the temporary object. A failure leaves that object in the bucket.
+	Cleanup *DiscoveredBucketProbe `protobuf:"bytes,4,opt,name=cleanup,proto3" json:"cleanup,omitempty"`
+	// A user-facing explanation when the server skipped the entire test.
+	SkipReason    string `protobuf:"bytes,5,opt,name=skip_reason,json=skipReason,proto3" json:"skip_reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProbeCloudStorageResponse) Reset() {
+	*x = ProbeCloudStorageResponse{}
+	mi := &file_chalk_server_v1_environment_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProbeCloudStorageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProbeCloudStorageResponse) ProtoMessage() {}
+
+func (x *ProbeCloudStorageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_environment_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProbeCloudStorageResponse.ProtoReflect.Descriptor instead.
+func (*ProbeCloudStorageResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_environment_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ProbeCloudStorageResponse) GetUri() string {
+	if x != nil {
+		return x.Uri
+	}
+	return ""
+}
+
+func (x *ProbeCloudStorageResponse) GetWrite() *DiscoveredBucketProbe {
+	if x != nil {
+		return x.Write
+	}
+	return nil
+}
+
+func (x *ProbeCloudStorageResponse) GetRead() *DiscoveredBucketProbe {
+	if x != nil {
+		return x.Read
+	}
+	return nil
+}
+
+func (x *ProbeCloudStorageResponse) GetCleanup() *DiscoveredBucketProbe {
+	if x != nil {
+		return x.Cleanup
+	}
+	return nil
+}
+
+func (x *ProbeCloudStorageResponse) GetSkipReason() string {
+	if x != nil {
+		return x.SkipReason
+	}
+	return ""
+}
+
 var File_chalk_server_v1_environment_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_environment_proto_rawDesc = "" +
@@ -2095,7 +2366,7 @@ const file_chalk_server_v1_environment_proto_rawDesc = "" +
 	"\x0edataset_bucket\x18\x01 \x01(\tR\rdatasetBucket\x12,\n" +
 	"\x12plan_stages_bucket\x18\x02 \x01(\tR\x10planStagesBucket\x120\n" +
 	"\x14source_bundle_bucket\x18\x03 \x01(\tR\x12sourceBundleBucket\x122\n" +
-	"\x15model_registry_bucket\x18\x04 \x01(\tR\x13modelRegistryBucket\"\xcd1\n" +
+	"\x15model_registry_bucket\x18\x04 \x01(\tR\x13modelRegistryBucket\"\xd71\n" +
 	"\vEnvironment\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x05R\x04name\x12\"\n" +
 	"\n" +
@@ -2137,9 +2408,9 @@ const file_chalk_server_v1_environment_proto_rawDesc = "" +
 	"\x10cloud_tenancy_id\x18  \x01(\tB\x03\xe0A\x03H\x1aR\x0ecloudTenancyId\x88\x01\x01\x12:\n" +
 	"\x14source_bundle_bucket\x18! \x01(\tB\x03\xe0A\x03H\x1bR\x12sourceBundleBucket\x88\x01\x01\x12G\n" +
 	"\x1bengine_docker_registry_path\x18\" \x01(\tB\x03\xe0A\x05H\x1cR\x18engineDockerRegistryPath\x88\x01\x01\x121\n" +
-	"\x0fdefault_planner\x18# \x01(\tB\x03\xe0A\x03H\x1dR\x0edefaultPlanner\x88\x01\x01\x12c\n" +
-	"\x13additional_env_vars\x18$ \x03(\v23.chalk.server.v1.Environment.AdditionalEnvVarsEntryR\x11additionalEnvVars\x12u\n" +
-	"\x18additional_cron_env_vars\x18% \x03(\v27.chalk.server.v1.Environment.AdditionalCronEnvVarsEntryB\x03\xe0A\x03R\x15additionalCronEnvVars\x12C\n" +
+	"\x0fdefault_planner\x18# \x01(\tB\x03\xe0A\x03H\x1dR\x0edefaultPlanner\x88\x01\x01\x12i\n" +
+	"\x13additional_env_vars\x18$ \x03(\v23.chalk.server.v1.Environment.AdditionalEnvVarsEntryB\x04ء'\x01R\x11additionalEnvVars\x12y\n" +
+	"\x18additional_cron_env_vars\x18% \x03(\v27.chalk.server.v1.Environment.AdditionalCronEnvVarsEntryB\a\xe0A\x03ء'\x01R\x15additionalCronEnvVars\x12C\n" +
 	"\x18private_pip_repositories\x18& \x01(\tB\x04ء'\x01H\x1eR\x16privatePipRepositories\x88\x01\x01\x12\"\n" +
 	"\n" +
 	"is_sandbox\x18' \x01(\bB\x03\xe0A\x03R\tisSandbox\x12N\n" +
@@ -2293,7 +2564,7 @@ const file_chalk_server_v1_environment_proto_rawDesc = "" +
 	"\x15DiscoveredBucketProbe\x12\x0e\n" +
 	"\x02ok\x18\x01 \x01(\bR\x02ok\x12\x14\n" +
 	"\x05error\x18\x02 \x01(\tR\x05error\x12\x18\n" +
-	"\askipped\x18\x03 \x01(\bR\askipped\"\x98\x03\n" +
+	"\askipped\x18\x03 \x01(\bR\askipped\"\xa0\x03\n" +
 	"\x10DiscoveredBucket\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x129\n" +
 	"\x04role\x18\x02 \x01(\x0e2%.chalk.server.v1.DiscoveredBucketRoleR\x04role\x12\x1d\n" +
@@ -2301,19 +2572,35 @@ const file_chalk_server_v1_environment_proto_rawDesc = "" +
 	"role_label\x18\x03 \x01(\tR\troleLabel\x12?\n" +
 	"\x06source\x18\x04 \x01(\x0e2'.chalk.server.v1.DiscoveredBucketSourceR\x06source\x12\x1d\n" +
 	"\n" +
-	"config_key\x18\x05 \x01(\tR\tconfigKey\x12:\n" +
-	"\x04read\x18\x06 \x01(\v2&.chalk.server.v1.DiscoveredBucketProbeR\x04read\x12<\n" +
-	"\x05write\x18\a \x01(\v2&.chalk.server.v1.DiscoveredBucketProbeR\x05write\x12<\n" +
-	"\x05scope\x18\b \x01(\x0e2&.chalk.server.v1.DiscoveredBucketScopeR\x05scope\"D\n" +
-	"!DiscoverEnvironmentBucketsRequest\x12\x1f\n" +
-	"\vskip_probes\x18\x01 \x01(\bR\n" +
+	"config_key\x18\x05 \x01(\tR\tconfigKey\x12>\n" +
+	"\x04read\x18\x06 \x01(\v2&.chalk.server.v1.DiscoveredBucketProbeB\x02\x18\x01R\x04read\x12@\n" +
+	"\x05write\x18\a \x01(\v2&.chalk.server.v1.DiscoveredBucketProbeB\x02\x18\x01R\x05write\x12<\n" +
+	"\x05scope\x18\b \x01(\x0e2&.chalk.server.v1.DiscoveredBucketScopeR\x05scope\"H\n" +
+	"!DiscoverEnvironmentBucketsRequest\x12#\n" +
+	"\vskip_probes\x18\x01 \x01(\bB\x02\x18\x01R\n" +
 	"skipProbes\"a\n" +
 	"\"DiscoverEnvironmentBucketsResponse\x12;\n" +
-	"\abuckets\x18\x01 \x03(\v2!.chalk.server.v1.DiscoveredBucketR\abuckets*\xa1\x01\n" +
+	"\abuckets\x18\x01 \x03(\v2!.chalk.server.v1.DiscoveredBucketR\abuckets\"\xb8\x01\n" +
+	"\x18ProbeCloudStorageRequest\x12'\n" +
+	"\x0eenvironment_id\x18\x01 \x01(\tH\x00R\renvironmentId\x12\x1f\n" +
+	"\n" +
+	"cluster_id\x18\x02 \x01(\tH\x00R\tclusterId\x12\x12\n" +
+	"\x03uri\x18\x03 \x01(\tH\x01R\x03uri\x12*\n" +
+	"\x10cloud_storage_id\x18\x04 \x01(\tH\x01R\x0ecloudStorageIdB\b\n" +
+	"\x06targetB\b\n" +
+	"\x06bucket\"\x8a\x02\n" +
+	"\x19ProbeCloudStorageResponse\x12\x10\n" +
+	"\x03uri\x18\x01 \x01(\tR\x03uri\x12<\n" +
+	"\x05write\x18\x02 \x01(\v2&.chalk.server.v1.DiscoveredBucketProbeR\x05write\x12:\n" +
+	"\x04read\x18\x03 \x01(\v2&.chalk.server.v1.DiscoveredBucketProbeR\x04read\x12@\n" +
+	"\acleanup\x18\x04 \x01(\v2&.chalk.server.v1.DiscoveredBucketProbeR\acleanup\x12\x1f\n" +
+	"\vskip_reason\x18\x05 \x01(\tR\n" +
+	"skipReason*\xce\x01\n" +
 	"\x1bEnvironmentSuspensionSource\x12-\n" +
 	")ENVIRONMENT_SUSPENSION_SOURCE_UNSPECIFIED\x10\x00\x12*\n" +
 	"&ENVIRONMENT_SUSPENSION_SOURCE_CUSTOMER\x10\x01\x12'\n" +
-	"#ENVIRONMENT_SUSPENSION_SOURCE_ADMIN\x10\x02*\xd1\x01\n" +
+	"#ENVIRONMENT_SUSPENSION_SOURCE_ADMIN\x10\x02\x12+\n" +
+	"'ENVIRONMENT_SUSPENSION_SOURCE_AUTO_IDLE\x10\x03*\xd1\x01\n" +
 	"\x11CloudProviderKind\x12#\n" +
 	"\x1fCLOUD_PROVIDER_KIND_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bCLOUD_PROVIDER_KIND_UNKNOWN\x10\x01\x12\x1b\n" +
@@ -2375,7 +2662,11 @@ const file_chalk_server_v1_environment_proto_rawDesc = "" +
 	"(DISCOVERED_BUCKET_ROLE_INGESTER_SNAPSHOT\x10\t\x12(\n" +
 	"$DISCOVERED_BUCKET_ROLE_STREAMING_LOG\x10\n" +
 	"\x12 \n" +
-	"\x1cDISCOVERED_BUCKET_ROLE_OTHER\x10\v2\xb8\t\n" +
+	"\x1cDISCOVERED_BUCKET_ROLE_OTHER\x10\v*u\n" +
+	"\x17EnvironmentActivityType\x12)\n" +
+	"%ENVIRONMENT_ACTIVITY_TYPE_UNSPECIFIED\x10\x00\x12/\n" +
+	"+ENVIRONMENT_ACTIVITY_TYPE_JOB_QUEUE_POLLING\x10\x012\xa9\n" +
+	"\n" +
 	"\x12EnvironmentService\x12\xe4\x01\n" +
 	"#SelfServiceCreateTeamAndEnvironment\x12;.chalk.server.v1.SelfServiceCreateTeamAndEnvironmentRequest\x1a<.chalk.server.v1.SelfServiceCreateTeamAndEnvironmentResponse\"B\x80}\x1d\x8a\xd3\x0e;\b\x02\x127Created a self-service team and its initial environment\x12\xa9\x01\n" +
 	"\x13CreateEnvironmentV2\x12+.chalk.server.v1.CreateEnvironmentV2Request\x1a,.chalk.server.v1.CreateEnvironmentV2Response\"7\x88} \x8a\xd3\x0e0\b\x02\x12,Created an environment and its configuration\x12\xa3\x01\n" +
@@ -2383,7 +2674,8 @@ const file_chalk_server_v1_environment_proto_rawDesc = "" +
 	"\x11DeleteEnvironment\x12).chalk.server.v1.DeleteEnvironmentRequest\x1a*.chalk.server.v1.DeleteEnvironmentResponse\"!\x88} \x8a\xd3\x0e\x1a\b\x02\x12\x16Deleted an environment\x12\x9a\x01\n" +
 	"\x14DeleteSelfSignupTeam\x12,.chalk.server.v1.DeleteSelfSignupTeamRequest\x1a-.chalk.server.v1.DeleteSelfSignupTeamResponse\"%\x80}\x1b\x8a\xd3\x0e\x1e\b\x02\x12\x1aDeleted a self-signup team\x12\xab\x01\n" +
 	"\x15SetDefaultEnvironment\x12-.chalk.server.v1.SetDefaultEnvironmentRequest\x1a..chalk.server.v1.SetDefaultEnvironmentResponse\"3\x88} \x8a\xd3\x0e,\b\x02\x12(Set the default environment for the team\x12\x8d\x01\n" +
-	"\x1aDiscoverEnvironmentBuckets\x122.chalk.server.v1.DiscoverEnvironmentBucketsRequest\x1a3.chalk.server.v1.DiscoverEnvironmentBucketsResponse\"\x06\x80}\x02\x90\x02\x01B\xc0\x01\n" +
+	"\x1aDiscoverEnvironmentBuckets\x122.chalk.server.v1.DiscoverEnvironmentBucketsRequest\x1a3.chalk.server.v1.DiscoverEnvironmentBucketsResponse\"\x06\x80}\x02\x90\x02\x01\x12o\n" +
+	"\x11ProbeCloudStorage\x12).chalk.server.v1.ProbeCloudStorageRequest\x1a*.chalk.server.v1.ProbeCloudStorageResponse\"\x03\x80}\x02B\xc0\x01\n" +
 	"\x13com.chalk.server.v1B\x10EnvironmentProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/server/v1;serverv1\xa2\x02\x03CSX\xaa\x02\x0fChalk.Server.V1\xca\x02\x0fChalk\\Server\\V1\xe2\x02\x1bChalk\\Server\\V1\\GPBMetadata\xea\x02\x11Chalk::Server::V1b\x06proto3"
 
 var (
@@ -2398,8 +2690,8 @@ func file_chalk_server_v1_environment_proto_rawDescGZIP() []byte {
 	return file_chalk_server_v1_environment_proto_rawDescData
 }
 
-var file_chalk_server_v1_environment_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_chalk_server_v1_environment_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_chalk_server_v1_environment_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
+var file_chalk_server_v1_environment_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_chalk_server_v1_environment_proto_goTypes = []any{
 	(EnvironmentSuspensionSource)(0),                    // 0: chalk.server.v1.EnvironmentSuspensionSource
 	(CloudProviderKind)(0),                              // 1: chalk.server.v1.CloudProviderKind
@@ -2408,86 +2700,94 @@ var file_chalk_server_v1_environment_proto_goTypes = []any{
 	(DiscoveredBucketSource)(0),                         // 4: chalk.server.v1.DiscoveredBucketSource
 	(DiscoveredBucketScope)(0),                          // 5: chalk.server.v1.DiscoveredBucketScope
 	(DiscoveredBucketRole)(0),                           // 6: chalk.server.v1.DiscoveredBucketRole
-	(*EnvironmentObjectStorageConfig)(nil),              // 7: chalk.server.v1.EnvironmentObjectStorageConfig
-	(*Environment)(nil),                                 // 8: chalk.server.v1.Environment
-	(*CreateEnvironmentV2Request)(nil),                  // 9: chalk.server.v1.CreateEnvironmentV2Request
-	(*CreateEnvironmentV2Response)(nil),                 // 10: chalk.server.v1.CreateEnvironmentV2Response
-	(*SelfServiceCreateTeamAndEnvironmentRequest)(nil),  // 11: chalk.server.v1.SelfServiceCreateTeamAndEnvironmentRequest
-	(*SelfServiceCreateTeamAndEnvironmentResponse)(nil), // 12: chalk.server.v1.SelfServiceCreateTeamAndEnvironmentResponse
-	(*UpdateEnvironmentV2Request)(nil),                  // 13: chalk.server.v1.UpdateEnvironmentV2Request
-	(*UpdateEnvironmentV2Response)(nil),                 // 14: chalk.server.v1.UpdateEnvironmentV2Response
-	(*DeleteEnvironmentRequest)(nil),                    // 15: chalk.server.v1.DeleteEnvironmentRequest
-	(*DeleteEnvironmentResponse)(nil),                   // 16: chalk.server.v1.DeleteEnvironmentResponse
-	(*DeleteSelfSignupTeamRequest)(nil),                 // 17: chalk.server.v1.DeleteSelfSignupTeamRequest
-	(*DeleteSelfSignupTeamResponse)(nil),                // 18: chalk.server.v1.DeleteSelfSignupTeamResponse
-	(*SetDefaultEnvironmentRequest)(nil),                // 19: chalk.server.v1.SetDefaultEnvironmentRequest
-	(*SetDefaultEnvironmentResponse)(nil),               // 20: chalk.server.v1.SetDefaultEnvironmentResponse
-	(*DiscoveredBucketProbe)(nil),                       // 21: chalk.server.v1.DiscoveredBucketProbe
-	(*DiscoveredBucket)(nil),                            // 22: chalk.server.v1.DiscoveredBucket
-	(*DiscoverEnvironmentBucketsRequest)(nil),           // 23: chalk.server.v1.DiscoverEnvironmentBucketsRequest
-	(*DiscoverEnvironmentBucketsResponse)(nil),          // 24: chalk.server.v1.DiscoverEnvironmentBucketsResponse
-	nil,                           // 25: chalk.server.v1.Environment.AdditionalEnvVarsEntry
-	nil,                           // 26: chalk.server.v1.Environment.AdditionalCronEnvVarsEntry
-	nil,                           // 27: chalk.server.v1.Environment.SpecConfigJsonEntry
-	nil,                           // 28: chalk.server.v1.Environment.InternalMetadataEntry
-	nil,                           // 29: chalk.server.v1.Environment.CustomerMetadataEntry
-	(*CloudConfig)(nil),           // 30: chalk.server.v1.CloudConfig
-	(*timestamppb.Timestamp)(nil), // 31: google.protobuf.Timestamp
-	(ClusterClass)(0),             // 32: chalk.server.v1.ClusterClass
-	(*fieldmaskpb.FieldMask)(nil), // 33: google.protobuf.FieldMask
-	(*v1.FieldChange)(nil),        // 34: chalk.utils.v1.FieldChange
-	(*structpb.Value)(nil),        // 35: google.protobuf.Value
+	(EnvironmentActivityType)(0),                        // 7: chalk.server.v1.EnvironmentActivityType
+	(*EnvironmentObjectStorageConfig)(nil),              // 8: chalk.server.v1.EnvironmentObjectStorageConfig
+	(*Environment)(nil),                                 // 9: chalk.server.v1.Environment
+	(*CreateEnvironmentV2Request)(nil),                  // 10: chalk.server.v1.CreateEnvironmentV2Request
+	(*CreateEnvironmentV2Response)(nil),                 // 11: chalk.server.v1.CreateEnvironmentV2Response
+	(*SelfServiceCreateTeamAndEnvironmentRequest)(nil),  // 12: chalk.server.v1.SelfServiceCreateTeamAndEnvironmentRequest
+	(*SelfServiceCreateTeamAndEnvironmentResponse)(nil), // 13: chalk.server.v1.SelfServiceCreateTeamAndEnvironmentResponse
+	(*UpdateEnvironmentV2Request)(nil),                  // 14: chalk.server.v1.UpdateEnvironmentV2Request
+	(*UpdateEnvironmentV2Response)(nil),                 // 15: chalk.server.v1.UpdateEnvironmentV2Response
+	(*DeleteEnvironmentRequest)(nil),                    // 16: chalk.server.v1.DeleteEnvironmentRequest
+	(*DeleteEnvironmentResponse)(nil),                   // 17: chalk.server.v1.DeleteEnvironmentResponse
+	(*DeleteSelfSignupTeamRequest)(nil),                 // 18: chalk.server.v1.DeleteSelfSignupTeamRequest
+	(*DeleteSelfSignupTeamResponse)(nil),                // 19: chalk.server.v1.DeleteSelfSignupTeamResponse
+	(*SetDefaultEnvironmentRequest)(nil),                // 20: chalk.server.v1.SetDefaultEnvironmentRequest
+	(*SetDefaultEnvironmentResponse)(nil),               // 21: chalk.server.v1.SetDefaultEnvironmentResponse
+	(*DiscoveredBucketProbe)(nil),                       // 22: chalk.server.v1.DiscoveredBucketProbe
+	(*DiscoveredBucket)(nil),                            // 23: chalk.server.v1.DiscoveredBucket
+	(*DiscoverEnvironmentBucketsRequest)(nil),           // 24: chalk.server.v1.DiscoverEnvironmentBucketsRequest
+	(*DiscoverEnvironmentBucketsResponse)(nil),          // 25: chalk.server.v1.DiscoverEnvironmentBucketsResponse
+	(*ProbeCloudStorageRequest)(nil),                    // 26: chalk.server.v1.ProbeCloudStorageRequest
+	(*ProbeCloudStorageResponse)(nil),                   // 27: chalk.server.v1.ProbeCloudStorageResponse
+	nil,                                                 // 28: chalk.server.v1.Environment.AdditionalEnvVarsEntry
+	nil,                                                 // 29: chalk.server.v1.Environment.AdditionalCronEnvVarsEntry
+	nil,                                                 // 30: chalk.server.v1.Environment.SpecConfigJsonEntry
+	nil,                                                 // 31: chalk.server.v1.Environment.InternalMetadataEntry
+	nil,                                                 // 32: chalk.server.v1.Environment.CustomerMetadataEntry
+	(*CloudConfig)(nil),                                 // 33: chalk.server.v1.CloudConfig
+	(*timestamppb.Timestamp)(nil),                       // 34: google.protobuf.Timestamp
+	(ClusterClass)(0),                                   // 35: chalk.server.v1.ClusterClass
+	(*fieldmaskpb.FieldMask)(nil),                       // 36: google.protobuf.FieldMask
+	(*v1.FieldChange)(nil),                              // 37: chalk.utils.v1.FieldChange
+	(*structpb.Value)(nil),                              // 38: google.protobuf.Value
 }
 var file_chalk_server_v1_environment_proto_depIdxs = []int32{
-	25, // 0: chalk.server.v1.Environment.additional_env_vars:type_name -> chalk.server.v1.Environment.AdditionalEnvVarsEntry
-	26, // 1: chalk.server.v1.Environment.additional_cron_env_vars:type_name -> chalk.server.v1.Environment.AdditionalCronEnvVarsEntry
+	28, // 0: chalk.server.v1.Environment.additional_env_vars:type_name -> chalk.server.v1.Environment.AdditionalEnvVarsEntry
+	29, // 1: chalk.server.v1.Environment.additional_cron_env_vars:type_name -> chalk.server.v1.Environment.AdditionalCronEnvVarsEntry
 	1,  // 2: chalk.server.v1.Environment.cloud_provider:type_name -> chalk.server.v1.CloudProviderKind
-	30, // 3: chalk.server.v1.Environment.cloud_config:type_name -> chalk.server.v1.CloudConfig
-	27, // 4: chalk.server.v1.Environment.spec_config_json:type_name -> chalk.server.v1.Environment.SpecConfigJsonEntry
-	31, // 5: chalk.server.v1.Environment.archived_at:type_name -> google.protobuf.Timestamp
-	7,  // 6: chalk.server.v1.Environment.environment_buckets:type_name -> chalk.server.v1.EnvironmentObjectStorageConfig
-	31, // 7: chalk.server.v1.Environment.suspended_at:type_name -> google.protobuf.Timestamp
+	33, // 3: chalk.server.v1.Environment.cloud_config:type_name -> chalk.server.v1.CloudConfig
+	30, // 4: chalk.server.v1.Environment.spec_config_json:type_name -> chalk.server.v1.Environment.SpecConfigJsonEntry
+	34, // 5: chalk.server.v1.Environment.archived_at:type_name -> google.protobuf.Timestamp
+	8,  // 6: chalk.server.v1.Environment.environment_buckets:type_name -> chalk.server.v1.EnvironmentObjectStorageConfig
+	34, // 7: chalk.server.v1.Environment.suspended_at:type_name -> google.protobuf.Timestamp
 	3,  // 8: chalk.server.v1.Environment.default_build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
 	2,  // 9: chalk.server.v1.Environment.vector_db_kind:type_name -> chalk.server.v1.VectorDBKind
-	28, // 10: chalk.server.v1.Environment.internal_metadata:type_name -> chalk.server.v1.Environment.InternalMetadataEntry
-	29, // 11: chalk.server.v1.Environment.customer_metadata:type_name -> chalk.server.v1.Environment.CustomerMetadataEntry
-	32, // 12: chalk.server.v1.Environment.primary_linked_cluster_class:type_name -> chalk.server.v1.ClusterClass
+	31, // 10: chalk.server.v1.Environment.internal_metadata:type_name -> chalk.server.v1.Environment.InternalMetadataEntry
+	32, // 11: chalk.server.v1.Environment.customer_metadata:type_name -> chalk.server.v1.Environment.CustomerMetadataEntry
+	35, // 12: chalk.server.v1.Environment.primary_linked_cluster_class:type_name -> chalk.server.v1.ClusterClass
 	0,  // 13: chalk.server.v1.Environment.suspension_source:type_name -> chalk.server.v1.EnvironmentSuspensionSource
-	8,  // 14: chalk.server.v1.CreateEnvironmentV2Request.environment:type_name -> chalk.server.v1.Environment
-	8,  // 15: chalk.server.v1.CreateEnvironmentV2Response.environment:type_name -> chalk.server.v1.Environment
-	8,  // 16: chalk.server.v1.SelfServiceCreateTeamAndEnvironmentResponse.environment:type_name -> chalk.server.v1.Environment
-	8,  // 17: chalk.server.v1.UpdateEnvironmentV2Request.environment:type_name -> chalk.server.v1.Environment
-	33, // 18: chalk.server.v1.UpdateEnvironmentV2Request.update_mask:type_name -> google.protobuf.FieldMask
-	8,  // 19: chalk.server.v1.UpdateEnvironmentV2Response.environment:type_name -> chalk.server.v1.Environment
-	34, // 20: chalk.server.v1.UpdateEnvironmentV2Response.field_changes:type_name -> chalk.utils.v1.FieldChange
+	9,  // 14: chalk.server.v1.CreateEnvironmentV2Request.environment:type_name -> chalk.server.v1.Environment
+	9,  // 15: chalk.server.v1.CreateEnvironmentV2Response.environment:type_name -> chalk.server.v1.Environment
+	9,  // 16: chalk.server.v1.SelfServiceCreateTeamAndEnvironmentResponse.environment:type_name -> chalk.server.v1.Environment
+	9,  // 17: chalk.server.v1.UpdateEnvironmentV2Request.environment:type_name -> chalk.server.v1.Environment
+	36, // 18: chalk.server.v1.UpdateEnvironmentV2Request.update_mask:type_name -> google.protobuf.FieldMask
+	9,  // 19: chalk.server.v1.UpdateEnvironmentV2Response.environment:type_name -> chalk.server.v1.Environment
+	37, // 20: chalk.server.v1.UpdateEnvironmentV2Response.field_changes:type_name -> chalk.utils.v1.FieldChange
 	6,  // 21: chalk.server.v1.DiscoveredBucket.role:type_name -> chalk.server.v1.DiscoveredBucketRole
 	4,  // 22: chalk.server.v1.DiscoveredBucket.source:type_name -> chalk.server.v1.DiscoveredBucketSource
-	21, // 23: chalk.server.v1.DiscoveredBucket.read:type_name -> chalk.server.v1.DiscoveredBucketProbe
-	21, // 24: chalk.server.v1.DiscoveredBucket.write:type_name -> chalk.server.v1.DiscoveredBucketProbe
+	22, // 23: chalk.server.v1.DiscoveredBucket.read:type_name -> chalk.server.v1.DiscoveredBucketProbe
+	22, // 24: chalk.server.v1.DiscoveredBucket.write:type_name -> chalk.server.v1.DiscoveredBucketProbe
 	5,  // 25: chalk.server.v1.DiscoveredBucket.scope:type_name -> chalk.server.v1.DiscoveredBucketScope
-	22, // 26: chalk.server.v1.DiscoverEnvironmentBucketsResponse.buckets:type_name -> chalk.server.v1.DiscoveredBucket
-	35, // 27: chalk.server.v1.Environment.SpecConfigJsonEntry.value:type_name -> google.protobuf.Value
-	35, // 28: chalk.server.v1.Environment.InternalMetadataEntry.value:type_name -> google.protobuf.Value
-	35, // 29: chalk.server.v1.Environment.CustomerMetadataEntry.value:type_name -> google.protobuf.Value
-	11, // 30: chalk.server.v1.EnvironmentService.SelfServiceCreateTeamAndEnvironment:input_type -> chalk.server.v1.SelfServiceCreateTeamAndEnvironmentRequest
-	9,  // 31: chalk.server.v1.EnvironmentService.CreateEnvironmentV2:input_type -> chalk.server.v1.CreateEnvironmentV2Request
-	13, // 32: chalk.server.v1.EnvironmentService.UpdateEnvironmentV2:input_type -> chalk.server.v1.UpdateEnvironmentV2Request
-	15, // 33: chalk.server.v1.EnvironmentService.DeleteEnvironment:input_type -> chalk.server.v1.DeleteEnvironmentRequest
-	17, // 34: chalk.server.v1.EnvironmentService.DeleteSelfSignupTeam:input_type -> chalk.server.v1.DeleteSelfSignupTeamRequest
-	19, // 35: chalk.server.v1.EnvironmentService.SetDefaultEnvironment:input_type -> chalk.server.v1.SetDefaultEnvironmentRequest
-	23, // 36: chalk.server.v1.EnvironmentService.DiscoverEnvironmentBuckets:input_type -> chalk.server.v1.DiscoverEnvironmentBucketsRequest
-	12, // 37: chalk.server.v1.EnvironmentService.SelfServiceCreateTeamAndEnvironment:output_type -> chalk.server.v1.SelfServiceCreateTeamAndEnvironmentResponse
-	10, // 38: chalk.server.v1.EnvironmentService.CreateEnvironmentV2:output_type -> chalk.server.v1.CreateEnvironmentV2Response
-	14, // 39: chalk.server.v1.EnvironmentService.UpdateEnvironmentV2:output_type -> chalk.server.v1.UpdateEnvironmentV2Response
-	16, // 40: chalk.server.v1.EnvironmentService.DeleteEnvironment:output_type -> chalk.server.v1.DeleteEnvironmentResponse
-	18, // 41: chalk.server.v1.EnvironmentService.DeleteSelfSignupTeam:output_type -> chalk.server.v1.DeleteSelfSignupTeamResponse
-	20, // 42: chalk.server.v1.EnvironmentService.SetDefaultEnvironment:output_type -> chalk.server.v1.SetDefaultEnvironmentResponse
-	24, // 43: chalk.server.v1.EnvironmentService.DiscoverEnvironmentBuckets:output_type -> chalk.server.v1.DiscoverEnvironmentBucketsResponse
-	37, // [37:44] is the sub-list for method output_type
-	30, // [30:37] is the sub-list for method input_type
-	30, // [30:30] is the sub-list for extension type_name
-	30, // [30:30] is the sub-list for extension extendee
-	0,  // [0:30] is the sub-list for field type_name
+	23, // 26: chalk.server.v1.DiscoverEnvironmentBucketsResponse.buckets:type_name -> chalk.server.v1.DiscoveredBucket
+	22, // 27: chalk.server.v1.ProbeCloudStorageResponse.write:type_name -> chalk.server.v1.DiscoveredBucketProbe
+	22, // 28: chalk.server.v1.ProbeCloudStorageResponse.read:type_name -> chalk.server.v1.DiscoveredBucketProbe
+	22, // 29: chalk.server.v1.ProbeCloudStorageResponse.cleanup:type_name -> chalk.server.v1.DiscoveredBucketProbe
+	38, // 30: chalk.server.v1.Environment.SpecConfigJsonEntry.value:type_name -> google.protobuf.Value
+	38, // 31: chalk.server.v1.Environment.InternalMetadataEntry.value:type_name -> google.protobuf.Value
+	38, // 32: chalk.server.v1.Environment.CustomerMetadataEntry.value:type_name -> google.protobuf.Value
+	12, // 33: chalk.server.v1.EnvironmentService.SelfServiceCreateTeamAndEnvironment:input_type -> chalk.server.v1.SelfServiceCreateTeamAndEnvironmentRequest
+	10, // 34: chalk.server.v1.EnvironmentService.CreateEnvironmentV2:input_type -> chalk.server.v1.CreateEnvironmentV2Request
+	14, // 35: chalk.server.v1.EnvironmentService.UpdateEnvironmentV2:input_type -> chalk.server.v1.UpdateEnvironmentV2Request
+	16, // 36: chalk.server.v1.EnvironmentService.DeleteEnvironment:input_type -> chalk.server.v1.DeleteEnvironmentRequest
+	18, // 37: chalk.server.v1.EnvironmentService.DeleteSelfSignupTeam:input_type -> chalk.server.v1.DeleteSelfSignupTeamRequest
+	20, // 38: chalk.server.v1.EnvironmentService.SetDefaultEnvironment:input_type -> chalk.server.v1.SetDefaultEnvironmentRequest
+	24, // 39: chalk.server.v1.EnvironmentService.DiscoverEnvironmentBuckets:input_type -> chalk.server.v1.DiscoverEnvironmentBucketsRequest
+	26, // 40: chalk.server.v1.EnvironmentService.ProbeCloudStorage:input_type -> chalk.server.v1.ProbeCloudStorageRequest
+	13, // 41: chalk.server.v1.EnvironmentService.SelfServiceCreateTeamAndEnvironment:output_type -> chalk.server.v1.SelfServiceCreateTeamAndEnvironmentResponse
+	11, // 42: chalk.server.v1.EnvironmentService.CreateEnvironmentV2:output_type -> chalk.server.v1.CreateEnvironmentV2Response
+	15, // 43: chalk.server.v1.EnvironmentService.UpdateEnvironmentV2:output_type -> chalk.server.v1.UpdateEnvironmentV2Response
+	17, // 44: chalk.server.v1.EnvironmentService.DeleteEnvironment:output_type -> chalk.server.v1.DeleteEnvironmentResponse
+	19, // 45: chalk.server.v1.EnvironmentService.DeleteSelfSignupTeam:output_type -> chalk.server.v1.DeleteSelfSignupTeamResponse
+	21, // 46: chalk.server.v1.EnvironmentService.SetDefaultEnvironment:output_type -> chalk.server.v1.SetDefaultEnvironmentResponse
+	25, // 47: chalk.server.v1.EnvironmentService.DiscoverEnvironmentBuckets:output_type -> chalk.server.v1.DiscoverEnvironmentBucketsResponse
+	27, // 48: chalk.server.v1.EnvironmentService.ProbeCloudStorage:output_type -> chalk.server.v1.ProbeCloudStorageResponse
+	41, // [41:49] is the sub-list for method output_type
+	33, // [33:41] is the sub-list for method input_type
+	33, // [33:33] is the sub-list for extension type_name
+	33, // [33:33] is the sub-list for extension extendee
+	0,  // [0:33] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_environment_proto_init() }
@@ -2499,13 +2799,19 @@ func file_chalk_server_v1_environment_proto_init() {
 	file_chalk_server_v1_cluster_class_proto_init()
 	file_chalk_server_v1_environment_proto_msgTypes[1].OneofWrappers = []any{}
 	file_chalk_server_v1_environment_proto_msgTypes[4].OneofWrappers = []any{}
+	file_chalk_server_v1_environment_proto_msgTypes[18].OneofWrappers = []any{
+		(*ProbeCloudStorageRequest_EnvironmentId)(nil),
+		(*ProbeCloudStorageRequest_ClusterId)(nil),
+		(*ProbeCloudStorageRequest_Uri)(nil),
+		(*ProbeCloudStorageRequest_CloudStorageId)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_environment_proto_rawDesc), len(file_chalk_server_v1_environment_proto_rawDesc)),
-			NumEnums:      7,
-			NumMessages:   23,
+			NumEnums:      8,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
