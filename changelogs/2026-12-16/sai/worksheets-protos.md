@@ -1,0 +1,1 @@
+- Restore generated Go and Connect bindings for SQL Explorer worksheets under `gen/chalk/worksheets/v1`.
