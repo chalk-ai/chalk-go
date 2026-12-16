@@ -30,6 +30,7 @@ import (
 	"github.com/chalk-ai/chalk-go/gen/chalk/server/v1/serverv1connect"
 	"github.com/chalk-ai/chalk-go/internal"
 	"github.com/chalk-ai/chalk-go/internal/ptr"
+	"github.com/chalk-ai/chalk-go/queryretry"
 	"github.com/cockroachdb/errors"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -561,7 +562,7 @@ func (c *clientImpl) sendRequest(ctx context.Context, args *sendRequestParams) e
 	}
 
 	(c.logger).Debugf("Sending request to ", request.URL)
-	res, err := c.httpClient.Do(request)
+	res, err := queryretry.Do(c.httpClient.Do, request, c.config.GetAPIServer().Value)
 	if err != nil {
 		return err
 	}
@@ -631,7 +632,7 @@ func (c *clientImpl) retryRequest(
 	}
 
 	setAuthHeaders(newRequest.Header, authSnapshot)
-	res, err := c.httpClient.Do(newRequest)
+	res, err := queryretry.Do(c.httpClient.Do, newRequest, c.config.GetAPIServer().Value)
 	if err != nil {
 		return nil, err
 	}

@@ -2,10 +2,14 @@ package chalk
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
 	aggregatev1 "github.com/chalk-ai/chalk-go/gen/chalk/aggregate/v1"
@@ -311,4 +315,49 @@ func TestGRPCBranchHeadersPersistAcrossCalls(t *testing.T) {
 
 	assert.Equal(t, 0, engineCaptured.count())
 	assert.Equal(t, 2, apiCaptured.count())
+}
+
+func TestGRPCWake(t *testing.T) {
+	for _, direct := range []bool{true, false} {
+		var calls atomic.Int32
+		authPath, authHandler := serverv1connect.NewAuthServiceHandler(&minimalAuthHandler{})
+		_, ok := enginev1connect.NewQueryServiceHandler(&headerCapturingQueryHandler{captured: &capturedHeaders{}})
+		server := startUnencryptedHTTP2Server(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.HasPrefix(r.URL.Path, authPath) {
+				authHandler.ServeHTTP(w, r)
+				return
+			}
+			if calls.Add(1) == 1 {
+				_ = connect.NewErrorWriter().Write(w, r, connect.NewError(connect.CodeUnavailable, errors.New("upstream connect error")))
+				return
+			}
+			ok.ServeHTTP(w, r)
+		}))
+		api := server.URL
+		if direct {
+			api = startAPIServer(t, &capturedHeaders{}).URL
+		}
+		client := newTestGRPCClient(t, api, server.URL, "")
+		_, err := client.OnlineQueryBulk(t.Context(), OnlineQueryParamsComplete{})
+		if direct {
+			assert.NoError(t, err)
+			assert.Equal(t, int32(2), calls.Load())
+		} else {
+			assert.Error(t, err)
+			assert.Equal(t, int32(1), calls.Load())
+		}
+	}
+}
+
+func TestGRPCWakeTimeout(t *testing.T) {
+	var calls atomic.Int32
+	server := startUnencryptedHTTP2Server(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		_ = connect.NewErrorWriter().Write(w, r, connect.NewError(connect.CodeUnavailable, errors.New("no healthy upstream")))
+	}))
+	client, err := NewGRPCClient(t.Context(), &GRPCClientConfig{ClientId: "test", ClientSecret: "test", EnvironmentId: "test-env", ApiServer: startAPIServer(t, &capturedHeaders{}).URL, QueryServer: server.URL, SkipEnvironmentNameMapping: true, SkipEngineMapping: true, Timeout: 150 * time.Millisecond})
+	assert.NoError(t, err)
+	_, err = client.OnlineQueryBulk(t.Context(), OnlineQueryParamsComplete{})
+	assert.ErrorIs(t, err, context.DeadlineExceeded)
+	assert.Equal(t, int32(1), calls.Load())
 }

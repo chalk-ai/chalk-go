@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/chalk-ai/chalk-go/auth"
+	"github.com/chalk-ai/chalk-go/queryretry"
 
 	"connectrpc.com/connect"
 	"github.com/apache/arrow-go/v18/arrow"
@@ -39,6 +40,7 @@ type grpcClientImpl struct {
 	timeout       *time.Duration
 
 	featureWriteClient    featureWriteClient
+	directQuery           bool
 	queryClient           enginev1connect.QueryServiceClient
 	branchQueryClient     enginev1connect.QueryServiceClient
 	graphClient           serverv1connect.GraphServiceClient
@@ -299,6 +301,7 @@ func newGrpcClient(ctx context.Context, configs ...*GRPCClientConfig) (*grpcClie
 		config:                configManager,
 		tokenManager:          tokenManager,
 		featureWriteClient:    featureWriteClient,
+		directQuery:           queryretry.Direct(resolvedQueryServer, apiServerURL),
 		queryClient:           queryClient,
 		branchQueryClient:     branchQueryClient,
 		graphClient:           graphClient,
@@ -632,7 +635,21 @@ func (c *grpcClientImpl) onlineQueryBulk(
 	if rpcSpan.IsRecording() {
 		rpcSpan.SetAttributes(attrInputsBytes.Int(len(req.Msg.GetInputsFeather())))
 	}
-	res, err := c.getQueryClient(hasBranch).OnlineQueryBulk(rpcCtx, req)
+	client := c.getQueryClient(hasBranch)
+	rpcCtx, cancel := internal.GetContextWithTimeout(rpcCtx, c.timeout)
+	defer cancel()
+	res, err := client.OnlineQueryBulk(rpcCtx, req)
+	var backoff queryretry.Backoff
+	var rpcErr *connect.Error
+	for !hasBranch && c.directQuery && errors.As(err, &rpcErr) && rpcErr.Code() == connect.CodeUnavailable && queryretry.IsGatewayError([]byte(rpcErr.Message())) {
+		if !backoff.Wait(rpcCtx) {
+			if rpcCtx.Err() != nil {
+				err = rpcCtx.Err()
+			}
+			break
+		}
+		res, err = client.OnlineQueryBulk(rpcCtx, req)
+	}
 	transportTrace.finish(rpcSpan)
 	if err != nil {
 		endSpan(rpcSpan, err)
