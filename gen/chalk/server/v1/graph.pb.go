@@ -740,7 +740,13 @@ type GetGraphRequest struct {
 	DeploymentId string                 `protobuf:"bytes,1,opt,name=deployment_id,json=deploymentId,proto3" json:"deployment_id,omitempty"`
 	// Absent = full graph (backward compatible). Kept distinct from an empty
 	// GraphFetchOptions so a future default (e.g. excluding by default) stays expressible.
-	FetchOptions  *GraphFetchOptions `protobuf:"bytes,2,opt,name=fetch_options,json=fetchOptions,proto3,oneof" json:"fetch_options,omitempty"`
+	FetchOptions *GraphFetchOptions `protobuf:"bytes,2,opt,name=fetch_options,json=fetchOptions,proto3,oneof" json:"fetch_options,omitempty"`
+	// Paths are relative to GetGraphResponse, using proto snake_case names.
+	// Absent or empty returns the full response for backward compatibility.
+	// For example, "export" omits the deprecated duplicate graph, while
+	// "export.logs" returns only validation logs. Unknown paths are rejected.
+	// fetch_options exclusions still apply within selected fields.
+	ReadMask      *fieldmaskpb.FieldMask `protobuf:"bytes,3,opt,name=read_mask,json=readMask,proto3" json:"read_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -785,6 +791,13 @@ func (x *GetGraphRequest) GetDeploymentId() string {
 func (x *GetGraphRequest) GetFetchOptions() *GraphFetchOptions {
 	if x != nil {
 		return x.FetchOptions
+	}
+	return nil
+}
+
+func (x *GetGraphRequest) GetReadMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.ReadMask
 	}
 	return nil
 }
@@ -3444,10 +3457,11 @@ const file_chalk_server_v1_graph_proto_rawDesc = "" +
 	"\x13UpdateGraphResponse\"\xa7\x01\n" +
 	"\x11GraphFetchOptions\x12F\n" +
 	"\x1fexclude_resolver_postprocessing\x18\x01 \x01(\bR\x1dexcludeResolverPostprocessing\x12J\n" +
-	"\"exclude_stream_resolver_parse_info\x18\x02 \x01(\bR\x1eexcludeStreamResolverParseInfo\"\x96\x01\n" +
+	"\"exclude_stream_resolver_parse_info\x18\x02 \x01(\bR\x1eexcludeStreamResolverParseInfo\"\xcf\x01\n" +
 	"\x0fGetGraphRequest\x12#\n" +
 	"\rdeployment_id\x18\x01 \x01(\tR\fdeploymentId\x12L\n" +
-	"\rfetch_options\x18\x02 \x01(\v2\".chalk.server.v1.GraphFetchOptionsH\x00R\ffetchOptions\x88\x01\x01B\x10\n" +
+	"\rfetch_options\x18\x02 \x01(\v2\".chalk.server.v1.GraphFetchOptionsH\x00R\ffetchOptions\x88\x01\x01\x127\n" +
+	"\tread_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMaskB\x10\n" +
 	"\x0e_fetch_options\"\xe4\x01\n" +
 	"\x10GetGraphResponse\x12/\n" +
 	"\x05graph\x18\x01 \x01(\v2\x15.chalk.graph.v1.GraphB\x02\x18\x01R\x05graph\x12'\n" +
@@ -3756,94 +3770,95 @@ var file_chalk_server_v1_graph_proto_depIdxs = []int32{
 	63, // 3: chalk.server.v1.UpdateGraphRequest.graph:type_name -> chalk.graph.v1.Graph
 	64, // 4: chalk.server.v1.UpdateGraphRequest.export:type_name -> chalk.artifacts.v1.Export
 	9,  // 5: chalk.server.v1.GetGraphRequest.fetch_options:type_name -> chalk.server.v1.GraphFetchOptions
-	63, // 6: chalk.server.v1.GetGraphResponse.graph:type_name -> chalk.graph.v1.Graph
-	64, // 7: chalk.server.v1.GetGraphResponse.export:type_name -> chalk.artifacts.v1.Export
-	65, // 8: chalk.server.v1.GetResolverRequest.read_mask:type_name -> google.protobuf.FieldMask
-	66, // 9: chalk.server.v1.GetResolverResponse.resolver:type_name -> chalk.graph.v1.Resolver
-	65, // 10: chalk.server.v1.GetStreamResolverRequest.read_mask:type_name -> google.protobuf.FieldMask
-	67, // 11: chalk.server.v1.GetStreamResolverResponse.stream_resolver:type_name -> chalk.graph.v1.StreamResolver
-	16, // 12: chalk.server.v1.GetCodegenFeaturesFromGraphRequest.python_version:type_name -> chalk.server.v1.PythonVersion
-	68, // 13: chalk.server.v1.GetCodegenFeaturesFromGraphResponse.errors:type_name -> chalk.common.v1.ChalkError
-	20, // 14: chalk.server.v1.GraphMutation.add_streaming_resolver:type_name -> chalk.server.v1.AddStreamingResolver
-	21, // 15: chalk.server.v1.GraphMutation.update_streaming_resolver:type_name -> chalk.server.v1.UpdateStreamingResolver
-	22, // 16: chalk.server.v1.GraphMutation.delete_streaming_resolver:type_name -> chalk.server.v1.DeleteStreamingResolver
-	26, // 17: chalk.server.v1.GraphMutation.add_feature:type_name -> chalk.server.v1.AddFeature
-	27, // 18: chalk.server.v1.GraphMutation.update_feature:type_name -> chalk.server.v1.UpdateFeature
-	28, // 19: chalk.server.v1.GraphMutation.delete_feature:type_name -> chalk.server.v1.DeleteFeature
-	29, // 20: chalk.server.v1.GraphMutation.add_feature_set:type_name -> chalk.server.v1.AddFeatureSet
-	30, // 21: chalk.server.v1.GraphMutation.update_feature_set:type_name -> chalk.server.v1.UpdateFeatureSet
-	31, // 22: chalk.server.v1.GraphMutation.delete_feature_set:type_name -> chalk.server.v1.DeleteFeatureSet
-	23, // 23: chalk.server.v1.GraphMutation.add_resolver:type_name -> chalk.server.v1.AddResolver
-	24, // 24: chalk.server.v1.GraphMutation.update_resolver:type_name -> chalk.server.v1.UpdateResolver
-	25, // 25: chalk.server.v1.GraphMutation.delete_resolver:type_name -> chalk.server.v1.DeleteResolver
-	67, // 26: chalk.server.v1.AddStreamingResolver.resolver:type_name -> chalk.graph.v1.StreamResolver
-	67, // 27: chalk.server.v1.UpdateStreamingResolver.resolver:type_name -> chalk.graph.v1.StreamResolver
-	66, // 28: chalk.server.v1.AddResolver.resolver:type_name -> chalk.graph.v1.Resolver
-	66, // 29: chalk.server.v1.UpdateResolver.resolver:type_name -> chalk.graph.v1.Resolver
-	69, // 30: chalk.server.v1.AddFeature.feature:type_name -> chalk.graph.v1.FeatureType
-	69, // 31: chalk.server.v1.UpdateFeature.feature:type_name -> chalk.graph.v1.FeatureType
-	70, // 32: chalk.server.v1.AddFeatureSet.feature_set:type_name -> chalk.graph.v1.FeatureSet
-	70, // 33: chalk.server.v1.UpdateFeatureSet.feature_set:type_name -> chalk.graph.v1.FeatureSet
-	19, // 34: chalk.server.v1.ApplyGraphUpdatesRequest.mutations:type_name -> chalk.server.v1.GraphMutation
-	19, // 35: chalk.server.v1.TestGraphMutationsRequest.mutations:type_name -> chalk.server.v1.GraphMutation
-	64, // 36: chalk.server.v1.TestGraphMutationsResponse.export:type_name -> chalk.artifacts.v1.Export
-	68, // 37: chalk.server.v1.TestGraphMutationsResponse.errors:type_name -> chalk.common.v1.ChalkError
-	57, // 38: chalk.server.v1.TableLineage.features:type_name -> chalk.server.v1.TableLineage.FeaturesEntry
-	58, // 39: chalk.server.v1.DataSourceLineage.tables:type_name -> chalk.server.v1.DataSourceLineage.TablesEntry
-	59, // 40: chalk.server.v1.ResolverDataLineage.data_sources:type_name -> chalk.server.v1.ResolverDataLineage.DataSourcesEntry
-	60, // 41: chalk.server.v1.GetDataLineageIndexResponse.resolver_data_lineage:type_name -> chalk.server.v1.GetDataLineageIndexResponse.ResolverDataLineageEntry
-	61, // 42: chalk.server.v1.GetScheduledQueryLineageIndexResponse.scheduled_queries:type_name -> chalk.server.v1.GetScheduledQueryLineageIndexResponse.ScheduledQueriesEntry
-	45, // 43: chalk.server.v1.GetOfflineStoreTableResponse.tables:type_name -> chalk.server.v1.OfflineTable
-	45, // 44: chalk.server.v1.GetAllOfflineStoreTablesResponse.tables:type_name -> chalk.server.v1.OfflineTable
-	0,  // 45: chalk.server.v1.DiffDeploymentsRequest.diff_mode:type_name -> chalk.server.v1.DiffMode
-	71, // 46: chalk.server.v1.DiffDeploymentsResponse.diff:type_name -> chalk.artifacts.v1.ExportDiff
-	0,  // 47: chalk.server.v1.SmartDiffDeploymentRequest.diff_mode:type_name -> chalk.server.v1.DiffMode
-	71, // 48: chalk.server.v1.SmartDiffDeploymentResponse.diff:type_name -> chalk.artifacts.v1.ExportDiff
-	64, // 49: chalk.server.v1.DiffCandidateRequest.candidate:type_name -> chalk.artifacts.v1.Export
-	0,  // 50: chalk.server.v1.DiffCandidateRequest.diff_mode:type_name -> chalk.server.v1.DiffMode
-	71, // 51: chalk.server.v1.DiffCandidateResponse.diff:type_name -> chalk.artifacts.v1.ExportDiff
-	36, // 52: chalk.server.v1.TableLineage.FeaturesEntry.value:type_name -> chalk.server.v1.ColumnList
-	37, // 53: chalk.server.v1.DataSourceLineage.TablesEntry.value:type_name -> chalk.server.v1.TableLineage
-	38, // 54: chalk.server.v1.ResolverDataLineage.DataSourcesEntry.value:type_name -> chalk.server.v1.DataSourceLineage
-	39, // 55: chalk.server.v1.GetDataLineageIndexResponse.ResolverDataLineageEntry.value:type_name -> chalk.server.v1.ResolverDataLineage
-	42, // 56: chalk.server.v1.GetScheduledQueryLineageIndexResponse.ScheduledQueriesEntry.value:type_name -> chalk.server.v1.ScheduledQueryLineage
-	3,  // 57: chalk.server.v1.GraphService.GetFeatureSQL:input_type -> chalk.server.v1.GetFeatureSQLRequest
-	6,  // 58: chalk.server.v1.GraphService.GetFeaturesMetadata:input_type -> chalk.server.v1.GetFeaturesMetadataRequest
-	10, // 59: chalk.server.v1.GraphService.GetGraph:input_type -> chalk.server.v1.GetGraphRequest
-	12, // 60: chalk.server.v1.GraphService.GetResolver:input_type -> chalk.server.v1.GetResolverRequest
-	14, // 61: chalk.server.v1.GraphService.GetStreamResolver:input_type -> chalk.server.v1.GetStreamResolverRequest
-	7,  // 62: chalk.server.v1.GraphService.UpdateGraph:input_type -> chalk.server.v1.UpdateGraphRequest
-	17, // 63: chalk.server.v1.GraphService.GetCodegenFeaturesFromGraph:input_type -> chalk.server.v1.GetCodegenFeaturesFromGraphRequest
-	32, // 64: chalk.server.v1.GraphService.ApplyGraphUpdates:input_type -> chalk.server.v1.ApplyGraphUpdatesRequest
-	34, // 65: chalk.server.v1.GraphService.TestGraphMutations:input_type -> chalk.server.v1.TestGraphMutationsRequest
-	40, // 66: chalk.server.v1.GraphService.GetDataLineageIndex:input_type -> chalk.server.v1.GetDataLineageIndexRequest
-	43, // 67: chalk.server.v1.GraphService.GetScheduledQueryLineageIndex:input_type -> chalk.server.v1.GetScheduledQueryLineageIndexRequest
-	46, // 68: chalk.server.v1.GraphService.GetOfflineStoreTable:input_type -> chalk.server.v1.GetOfflineStoreTableRequest
-	49, // 69: chalk.server.v1.GraphService.GetAllOfflineStoreTables:input_type -> chalk.server.v1.GetAllOfflineStoreTablesRequest
-	51, // 70: chalk.server.v1.GraphService.DiffDeployments:input_type -> chalk.server.v1.DiffDeploymentsRequest
-	53, // 71: chalk.server.v1.GraphService.SmartDiffDeployment:input_type -> chalk.server.v1.SmartDiffDeploymentRequest
-	55, // 72: chalk.server.v1.GraphService.DiffCandidate:input_type -> chalk.server.v1.DiffCandidateRequest
-	2,  // 73: chalk.server.v1.GraphService.GetFeatureSQL:output_type -> chalk.server.v1.GetFeatureSQLResponse
-	5,  // 74: chalk.server.v1.GraphService.GetFeaturesMetadata:output_type -> chalk.server.v1.GetFeaturesMetadataResponse
-	11, // 75: chalk.server.v1.GraphService.GetGraph:output_type -> chalk.server.v1.GetGraphResponse
-	13, // 76: chalk.server.v1.GraphService.GetResolver:output_type -> chalk.server.v1.GetResolverResponse
-	15, // 77: chalk.server.v1.GraphService.GetStreamResolver:output_type -> chalk.server.v1.GetStreamResolverResponse
-	8,  // 78: chalk.server.v1.GraphService.UpdateGraph:output_type -> chalk.server.v1.UpdateGraphResponse
-	18, // 79: chalk.server.v1.GraphService.GetCodegenFeaturesFromGraph:output_type -> chalk.server.v1.GetCodegenFeaturesFromGraphResponse
-	33, // 80: chalk.server.v1.GraphService.ApplyGraphUpdates:output_type -> chalk.server.v1.ApplyGraphUpdatesResponse
-	35, // 81: chalk.server.v1.GraphService.TestGraphMutations:output_type -> chalk.server.v1.TestGraphMutationsResponse
-	41, // 82: chalk.server.v1.GraphService.GetDataLineageIndex:output_type -> chalk.server.v1.GetDataLineageIndexResponse
-	44, // 83: chalk.server.v1.GraphService.GetScheduledQueryLineageIndex:output_type -> chalk.server.v1.GetScheduledQueryLineageIndexResponse
-	47, // 84: chalk.server.v1.GraphService.GetOfflineStoreTable:output_type -> chalk.server.v1.GetOfflineStoreTableResponse
-	50, // 85: chalk.server.v1.GraphService.GetAllOfflineStoreTables:output_type -> chalk.server.v1.GetAllOfflineStoreTablesResponse
-	52, // 86: chalk.server.v1.GraphService.DiffDeployments:output_type -> chalk.server.v1.DiffDeploymentsResponse
-	54, // 87: chalk.server.v1.GraphService.SmartDiffDeployment:output_type -> chalk.server.v1.SmartDiffDeploymentResponse
-	56, // 88: chalk.server.v1.GraphService.DiffCandidate:output_type -> chalk.server.v1.DiffCandidateResponse
-	73, // [73:89] is the sub-list for method output_type
-	57, // [57:73] is the sub-list for method input_type
-	57, // [57:57] is the sub-list for extension type_name
-	57, // [57:57] is the sub-list for extension extendee
-	0,  // [0:57] is the sub-list for field type_name
+	65, // 6: chalk.server.v1.GetGraphRequest.read_mask:type_name -> google.protobuf.FieldMask
+	63, // 7: chalk.server.v1.GetGraphResponse.graph:type_name -> chalk.graph.v1.Graph
+	64, // 8: chalk.server.v1.GetGraphResponse.export:type_name -> chalk.artifacts.v1.Export
+	65, // 9: chalk.server.v1.GetResolverRequest.read_mask:type_name -> google.protobuf.FieldMask
+	66, // 10: chalk.server.v1.GetResolverResponse.resolver:type_name -> chalk.graph.v1.Resolver
+	65, // 11: chalk.server.v1.GetStreamResolverRequest.read_mask:type_name -> google.protobuf.FieldMask
+	67, // 12: chalk.server.v1.GetStreamResolverResponse.stream_resolver:type_name -> chalk.graph.v1.StreamResolver
+	16, // 13: chalk.server.v1.GetCodegenFeaturesFromGraphRequest.python_version:type_name -> chalk.server.v1.PythonVersion
+	68, // 14: chalk.server.v1.GetCodegenFeaturesFromGraphResponse.errors:type_name -> chalk.common.v1.ChalkError
+	20, // 15: chalk.server.v1.GraphMutation.add_streaming_resolver:type_name -> chalk.server.v1.AddStreamingResolver
+	21, // 16: chalk.server.v1.GraphMutation.update_streaming_resolver:type_name -> chalk.server.v1.UpdateStreamingResolver
+	22, // 17: chalk.server.v1.GraphMutation.delete_streaming_resolver:type_name -> chalk.server.v1.DeleteStreamingResolver
+	26, // 18: chalk.server.v1.GraphMutation.add_feature:type_name -> chalk.server.v1.AddFeature
+	27, // 19: chalk.server.v1.GraphMutation.update_feature:type_name -> chalk.server.v1.UpdateFeature
+	28, // 20: chalk.server.v1.GraphMutation.delete_feature:type_name -> chalk.server.v1.DeleteFeature
+	29, // 21: chalk.server.v1.GraphMutation.add_feature_set:type_name -> chalk.server.v1.AddFeatureSet
+	30, // 22: chalk.server.v1.GraphMutation.update_feature_set:type_name -> chalk.server.v1.UpdateFeatureSet
+	31, // 23: chalk.server.v1.GraphMutation.delete_feature_set:type_name -> chalk.server.v1.DeleteFeatureSet
+	23, // 24: chalk.server.v1.GraphMutation.add_resolver:type_name -> chalk.server.v1.AddResolver
+	24, // 25: chalk.server.v1.GraphMutation.update_resolver:type_name -> chalk.server.v1.UpdateResolver
+	25, // 26: chalk.server.v1.GraphMutation.delete_resolver:type_name -> chalk.server.v1.DeleteResolver
+	67, // 27: chalk.server.v1.AddStreamingResolver.resolver:type_name -> chalk.graph.v1.StreamResolver
+	67, // 28: chalk.server.v1.UpdateStreamingResolver.resolver:type_name -> chalk.graph.v1.StreamResolver
+	66, // 29: chalk.server.v1.AddResolver.resolver:type_name -> chalk.graph.v1.Resolver
+	66, // 30: chalk.server.v1.UpdateResolver.resolver:type_name -> chalk.graph.v1.Resolver
+	69, // 31: chalk.server.v1.AddFeature.feature:type_name -> chalk.graph.v1.FeatureType
+	69, // 32: chalk.server.v1.UpdateFeature.feature:type_name -> chalk.graph.v1.FeatureType
+	70, // 33: chalk.server.v1.AddFeatureSet.feature_set:type_name -> chalk.graph.v1.FeatureSet
+	70, // 34: chalk.server.v1.UpdateFeatureSet.feature_set:type_name -> chalk.graph.v1.FeatureSet
+	19, // 35: chalk.server.v1.ApplyGraphUpdatesRequest.mutations:type_name -> chalk.server.v1.GraphMutation
+	19, // 36: chalk.server.v1.TestGraphMutationsRequest.mutations:type_name -> chalk.server.v1.GraphMutation
+	64, // 37: chalk.server.v1.TestGraphMutationsResponse.export:type_name -> chalk.artifacts.v1.Export
+	68, // 38: chalk.server.v1.TestGraphMutationsResponse.errors:type_name -> chalk.common.v1.ChalkError
+	57, // 39: chalk.server.v1.TableLineage.features:type_name -> chalk.server.v1.TableLineage.FeaturesEntry
+	58, // 40: chalk.server.v1.DataSourceLineage.tables:type_name -> chalk.server.v1.DataSourceLineage.TablesEntry
+	59, // 41: chalk.server.v1.ResolverDataLineage.data_sources:type_name -> chalk.server.v1.ResolverDataLineage.DataSourcesEntry
+	60, // 42: chalk.server.v1.GetDataLineageIndexResponse.resolver_data_lineage:type_name -> chalk.server.v1.GetDataLineageIndexResponse.ResolverDataLineageEntry
+	61, // 43: chalk.server.v1.GetScheduledQueryLineageIndexResponse.scheduled_queries:type_name -> chalk.server.v1.GetScheduledQueryLineageIndexResponse.ScheduledQueriesEntry
+	45, // 44: chalk.server.v1.GetOfflineStoreTableResponse.tables:type_name -> chalk.server.v1.OfflineTable
+	45, // 45: chalk.server.v1.GetAllOfflineStoreTablesResponse.tables:type_name -> chalk.server.v1.OfflineTable
+	0,  // 46: chalk.server.v1.DiffDeploymentsRequest.diff_mode:type_name -> chalk.server.v1.DiffMode
+	71, // 47: chalk.server.v1.DiffDeploymentsResponse.diff:type_name -> chalk.artifacts.v1.ExportDiff
+	0,  // 48: chalk.server.v1.SmartDiffDeploymentRequest.diff_mode:type_name -> chalk.server.v1.DiffMode
+	71, // 49: chalk.server.v1.SmartDiffDeploymentResponse.diff:type_name -> chalk.artifacts.v1.ExportDiff
+	64, // 50: chalk.server.v1.DiffCandidateRequest.candidate:type_name -> chalk.artifacts.v1.Export
+	0,  // 51: chalk.server.v1.DiffCandidateRequest.diff_mode:type_name -> chalk.server.v1.DiffMode
+	71, // 52: chalk.server.v1.DiffCandidateResponse.diff:type_name -> chalk.artifacts.v1.ExportDiff
+	36, // 53: chalk.server.v1.TableLineage.FeaturesEntry.value:type_name -> chalk.server.v1.ColumnList
+	37, // 54: chalk.server.v1.DataSourceLineage.TablesEntry.value:type_name -> chalk.server.v1.TableLineage
+	38, // 55: chalk.server.v1.ResolverDataLineage.DataSourcesEntry.value:type_name -> chalk.server.v1.DataSourceLineage
+	39, // 56: chalk.server.v1.GetDataLineageIndexResponse.ResolverDataLineageEntry.value:type_name -> chalk.server.v1.ResolverDataLineage
+	42, // 57: chalk.server.v1.GetScheduledQueryLineageIndexResponse.ScheduledQueriesEntry.value:type_name -> chalk.server.v1.ScheduledQueryLineage
+	3,  // 58: chalk.server.v1.GraphService.GetFeatureSQL:input_type -> chalk.server.v1.GetFeatureSQLRequest
+	6,  // 59: chalk.server.v1.GraphService.GetFeaturesMetadata:input_type -> chalk.server.v1.GetFeaturesMetadataRequest
+	10, // 60: chalk.server.v1.GraphService.GetGraph:input_type -> chalk.server.v1.GetGraphRequest
+	12, // 61: chalk.server.v1.GraphService.GetResolver:input_type -> chalk.server.v1.GetResolverRequest
+	14, // 62: chalk.server.v1.GraphService.GetStreamResolver:input_type -> chalk.server.v1.GetStreamResolverRequest
+	7,  // 63: chalk.server.v1.GraphService.UpdateGraph:input_type -> chalk.server.v1.UpdateGraphRequest
+	17, // 64: chalk.server.v1.GraphService.GetCodegenFeaturesFromGraph:input_type -> chalk.server.v1.GetCodegenFeaturesFromGraphRequest
+	32, // 65: chalk.server.v1.GraphService.ApplyGraphUpdates:input_type -> chalk.server.v1.ApplyGraphUpdatesRequest
+	34, // 66: chalk.server.v1.GraphService.TestGraphMutations:input_type -> chalk.server.v1.TestGraphMutationsRequest
+	40, // 67: chalk.server.v1.GraphService.GetDataLineageIndex:input_type -> chalk.server.v1.GetDataLineageIndexRequest
+	43, // 68: chalk.server.v1.GraphService.GetScheduledQueryLineageIndex:input_type -> chalk.server.v1.GetScheduledQueryLineageIndexRequest
+	46, // 69: chalk.server.v1.GraphService.GetOfflineStoreTable:input_type -> chalk.server.v1.GetOfflineStoreTableRequest
+	49, // 70: chalk.server.v1.GraphService.GetAllOfflineStoreTables:input_type -> chalk.server.v1.GetAllOfflineStoreTablesRequest
+	51, // 71: chalk.server.v1.GraphService.DiffDeployments:input_type -> chalk.server.v1.DiffDeploymentsRequest
+	53, // 72: chalk.server.v1.GraphService.SmartDiffDeployment:input_type -> chalk.server.v1.SmartDiffDeploymentRequest
+	55, // 73: chalk.server.v1.GraphService.DiffCandidate:input_type -> chalk.server.v1.DiffCandidateRequest
+	2,  // 74: chalk.server.v1.GraphService.GetFeatureSQL:output_type -> chalk.server.v1.GetFeatureSQLResponse
+	5,  // 75: chalk.server.v1.GraphService.GetFeaturesMetadata:output_type -> chalk.server.v1.GetFeaturesMetadataResponse
+	11, // 76: chalk.server.v1.GraphService.GetGraph:output_type -> chalk.server.v1.GetGraphResponse
+	13, // 77: chalk.server.v1.GraphService.GetResolver:output_type -> chalk.server.v1.GetResolverResponse
+	15, // 78: chalk.server.v1.GraphService.GetStreamResolver:output_type -> chalk.server.v1.GetStreamResolverResponse
+	8,  // 79: chalk.server.v1.GraphService.UpdateGraph:output_type -> chalk.server.v1.UpdateGraphResponse
+	18, // 80: chalk.server.v1.GraphService.GetCodegenFeaturesFromGraph:output_type -> chalk.server.v1.GetCodegenFeaturesFromGraphResponse
+	33, // 81: chalk.server.v1.GraphService.ApplyGraphUpdates:output_type -> chalk.server.v1.ApplyGraphUpdatesResponse
+	35, // 82: chalk.server.v1.GraphService.TestGraphMutations:output_type -> chalk.server.v1.TestGraphMutationsResponse
+	41, // 83: chalk.server.v1.GraphService.GetDataLineageIndex:output_type -> chalk.server.v1.GetDataLineageIndexResponse
+	44, // 84: chalk.server.v1.GraphService.GetScheduledQueryLineageIndex:output_type -> chalk.server.v1.GetScheduledQueryLineageIndexResponse
+	47, // 85: chalk.server.v1.GraphService.GetOfflineStoreTable:output_type -> chalk.server.v1.GetOfflineStoreTableResponse
+	50, // 86: chalk.server.v1.GraphService.GetAllOfflineStoreTables:output_type -> chalk.server.v1.GetAllOfflineStoreTablesResponse
+	52, // 87: chalk.server.v1.GraphService.DiffDeployments:output_type -> chalk.server.v1.DiffDeploymentsResponse
+	54, // 88: chalk.server.v1.GraphService.SmartDiffDeployment:output_type -> chalk.server.v1.SmartDiffDeploymentResponse
+	56, // 89: chalk.server.v1.GraphService.DiffCandidate:output_type -> chalk.server.v1.DiffCandidateResponse
+	74, // [74:90] is the sub-list for method output_type
+	58, // [58:74] is the sub-list for method input_type
+	58, // [58:58] is the sub-list for extension type_name
+	58, // [58:58] is the sub-list for extension extendee
+	0,  // [0:58] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_graph_proto_init() }

@@ -1077,6 +1077,12 @@ type NotebookOutputDataframe struct {
 	// order. `percentiles` may be empty on an entry whose counts are populated —
 	// see chalk.common.v1.ColumnProfile.
 	ColumnProfiles []*v1.ColumnProfile `protobuf:"bytes,3,rep,name=column_profiles,json=columnProfiles,proto3" json:"column_profiles,omitempty"`
+	// The direct producer is independent of the rows' storage backing.
+	//
+	// Types that are valid to be assigned to Origin:
+	//
+	//	*NotebookOutputDataframe_SqlQuery
+	Origin isNotebookOutputDataframe_Origin `protobuf_oneof:"origin"`
 	// Types that are valid to be assigned to Backing:
 	//
 	//	*NotebookOutputDataframe_Inline
@@ -1140,6 +1146,22 @@ func (x *NotebookOutputDataframe) GetColumnProfiles() []*v1.ColumnProfile {
 	return nil
 }
 
+func (x *NotebookOutputDataframe) GetOrigin() isNotebookOutputDataframe_Origin {
+	if x != nil {
+		return x.Origin
+	}
+	return nil
+}
+
+func (x *NotebookOutputDataframe) GetSqlQuery() *NotebookOutputSqlResultRef {
+	if x != nil {
+		if x, ok := x.Origin.(*NotebookOutputDataframe_SqlQuery); ok {
+			return x.SqlQuery
+		}
+	}
+	return nil
+}
+
 func (x *NotebookOutputDataframe) GetBacking() isNotebookOutputDataframe_Backing {
 	if x != nil {
 		return x.Backing
@@ -1191,6 +1213,17 @@ func (x *NotebookOutputDataframe) GetBlob() *NotebookOutputBlobRef {
 	}
 	return nil
 }
+
+type isNotebookOutputDataframe_Origin interface {
+	isNotebookOutputDataframe_Origin()
+}
+
+type NotebookOutputDataframe_SqlQuery struct {
+	// Cached results retain the original execution's reference.
+	SqlQuery *NotebookOutputSqlResultRef `protobuf:"bytes,4,opt,name=sql_query,json=sqlQuery,proto3,oneof"`
+}
+
+func (*NotebookOutputDataframe_SqlQuery) isNotebookOutputDataframe_Origin() {}
 
 type isNotebookOutputDataframe_Backing interface {
 	isNotebookOutputDataframe_Backing()
@@ -2643,19 +2676,21 @@ const file_chalk_notebook_v1_runtime_proto_rawDesc = "" +
 	"\x0econtent_sha256\x18\x05 \x01(\tR\rcontentSha256\"\x93\x01\n" +
 	"\x14NotebookSqlCacheInfo\x12N\n" +
 	"\x15warehouse_executed_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x13warehouseExecutedAt\x12+\n" +
-	"\x12source_cell_run_id\x18\x02 \x01(\tR\x0fsourceCellRunId\"\x8d\x05\n" +
+	"\x12source_cell_run_id\x18\x02 \x01(\tR\x0fsourceCellRunId\"\xe5\x05\n" +
 	"\x17NotebookOutputDataframe\x12K\n" +
 	"\apreview\x18\x01 \x01(\v21.chalk.notebook.v1.NotebookOutputDataframePreviewR\apreview\x12F\n" +
 	"\n" +
 	"cache_info\x18\x02 \x01(\v2'.chalk.notebook.v1.NotebookSqlCacheInfoR\tcacheInfo\x12G\n" +
-	"\x0fcolumn_profiles\x18\x03 \x03(\v2\x1e.chalk.common.v1.ColumnProfileR\x0ecolumnProfiles\x12J\n" +
+	"\x0fcolumn_profiles\x18\x03 \x03(\v2\x1e.chalk.common.v1.ColumnProfileR\x0ecolumnProfiles\x12L\n" +
+	"\tsql_query\x18\x04 \x01(\v2-.chalk.notebook.v1.NotebookOutputSqlResultRefH\x00R\bsqlQuery\x12J\n" +
 	"\x06inline\x18\n" +
-	" \x01(\v20.chalk.notebook.v1.NotebookOutputInlineDataframeH\x00R\x06inline\x12T\n" +
-	"\x0edataset_output\x18\v \x01(\v2+.chalk.notebook.v1.NotebookOutputDatasetRefH\x00R\rdatasetOutput\x12N\n" +
+	" \x01(\v20.chalk.notebook.v1.NotebookOutputInlineDataframeH\x01R\x06inline\x12T\n" +
+	"\x0edataset_output\x18\v \x01(\v2+.chalk.notebook.v1.NotebookOutputDatasetRefH\x01R\rdatasetOutput\x12N\n" +
 	"\n" +
-	"sql_result\x18\f \x01(\v2-.chalk.notebook.v1.NotebookOutputSqlResultRefH\x00R\tsqlResult\x12W\n" +
-	"\rpython_object\x18\r \x01(\v20.chalk.notebook.v1.NotebookOutputPythonObjectRefH\x00R\fpythonObject\x12>\n" +
-	"\x04blob\x18\x0e \x01(\v2(.chalk.notebook.v1.NotebookOutputBlobRefH\x00R\x04blobB\t\n" +
+	"sql_result\x18\f \x01(\v2-.chalk.notebook.v1.NotebookOutputSqlResultRefH\x01R\tsqlResult\x12W\n" +
+	"\rpython_object\x18\r \x01(\v20.chalk.notebook.v1.NotebookOutputPythonObjectRefH\x01R\fpythonObject\x12>\n" +
+	"\x04blob\x18\x0e \x01(\v2(.chalk.notebook.v1.NotebookOutputBlobRefH\x01R\x04blobB\b\n" +
+	"\x06originB\t\n" +
 	"\abacking\"E\n" +
 	"\x12NotebookOutputText\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x12\x1b\n" +
@@ -2900,50 +2935,51 @@ var file_chalk_notebook_v1_runtime_proto_depIdxs = []int32{
 	8,  // 7: chalk.notebook.v1.NotebookOutputDataframe.preview:type_name -> chalk.notebook.v1.NotebookOutputDataframePreview
 	15, // 8: chalk.notebook.v1.NotebookOutputDataframe.cache_info:type_name -> chalk.notebook.v1.NotebookSqlCacheInfo
 	32, // 9: chalk.notebook.v1.NotebookOutputDataframe.column_profiles:type_name -> chalk.common.v1.ColumnProfile
-	9,  // 10: chalk.notebook.v1.NotebookOutputDataframe.inline:type_name -> chalk.notebook.v1.NotebookOutputInlineDataframe
-	11, // 11: chalk.notebook.v1.NotebookOutputDataframe.dataset_output:type_name -> chalk.notebook.v1.NotebookOutputDatasetRef
-	12, // 12: chalk.notebook.v1.NotebookOutputDataframe.sql_result:type_name -> chalk.notebook.v1.NotebookOutputSqlResultRef
-	13, // 13: chalk.notebook.v1.NotebookOutputDataframe.python_object:type_name -> chalk.notebook.v1.NotebookOutputPythonObjectRef
-	14, // 14: chalk.notebook.v1.NotebookOutputDataframe.blob:type_name -> chalk.notebook.v1.NotebookOutputBlobRef
-	20, // 15: chalk.notebook.v1.NotebookPythonStackFrame.context_lines:type_name -> chalk.notebook.v1.NotebookPythonStackFrameContextLine
-	21, // 16: chalk.notebook.v1.NotebookOutputError.stack_frames:type_name -> chalk.notebook.v1.NotebookPythonStackFrame
-	33, // 17: chalk.notebook.v1.NotebookOutputVariable.scalar_value:type_name -> chalk.arrow.v1.ScalarValue
-	4,  // 18: chalk.notebook.v1.NotebookOutputVariable.variable_kind:type_name -> chalk.notebook.v1.NotebookVariableKind
-	8,  // 19: chalk.notebook.v1.NotebookOutputVariable.dataframe_preview:type_name -> chalk.notebook.v1.NotebookOutputDataframePreview
-	24, // 20: chalk.notebook.v1.NotebookOutputVariables.variables:type_name -> chalk.notebook.v1.NotebookOutputVariable
-	3,  // 21: chalk.notebook.v1.NotebookOutputChunk.kind:type_name -> chalk.notebook.v1.NotebookOutputChunkKind
-	31, // 22: chalk.notebook.v1.NotebookOutputChunk.created_at:type_name -> google.protobuf.Timestamp
-	17, // 23: chalk.notebook.v1.NotebookOutputChunk.text_output:type_name -> chalk.notebook.v1.NotebookOutputText
-	19, // 24: chalk.notebook.v1.NotebookOutputChunk.display:type_name -> chalk.notebook.v1.NotebookOutputDisplay
-	22, // 25: chalk.notebook.v1.NotebookOutputChunk.error:type_name -> chalk.notebook.v1.NotebookOutputError
-	16, // 26: chalk.notebook.v1.NotebookOutputChunk.dataframe:type_name -> chalk.notebook.v1.NotebookOutputDataframe
-	23, // 27: chalk.notebook.v1.NotebookOutputChunk.status_output:type_name -> chalk.notebook.v1.NotebookOutputStatus
-	25, // 28: chalk.notebook.v1.NotebookOutputChunk.variables:type_name -> chalk.notebook.v1.NotebookOutputVariables
-	18, // 29: chalk.notebook.v1.NotebookOutputChunk.chart:type_name -> chalk.notebook.v1.NotebookOutputChart
-	2,  // 30: chalk.notebook.v1.NotebookRunEvent.event_type:type_name -> chalk.notebook.v1.NotebookRunEventType
-	0,  // 31: chalk.notebook.v1.NotebookRunEvent.status:type_name -> chalk.notebook.v1.NotebookRunStatus
-	31, // 32: chalk.notebook.v1.NotebookRunEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	26, // 33: chalk.notebook.v1.NotebookRunEvent.output:type_name -> chalk.notebook.v1.NotebookOutputChunk
-	6,  // 34: chalk.notebook.v1.NotebookRunEvent.kernel:type_name -> chalk.notebook.v1.NotebookRunKernel
-	0,  // 35: chalk.notebook.v1.NotebookCellResult.status:type_name -> chalk.notebook.v1.NotebookRunStatus
-	31, // 36: chalk.notebook.v1.NotebookCellResult.started_at:type_name -> google.protobuf.Timestamp
-	31, // 37: chalk.notebook.v1.NotebookCellResult.finished_at:type_name -> google.protobuf.Timestamp
-	26, // 38: chalk.notebook.v1.NotebookCellResult.outputs:type_name -> chalk.notebook.v1.NotebookOutputChunk
-	6,  // 39: chalk.notebook.v1.NotebookCellResult.kernel:type_name -> chalk.notebook.v1.NotebookRunKernel
-	0,  // 40: chalk.notebook.v1.NotebookRunSummary.status:type_name -> chalk.notebook.v1.NotebookRunStatus
-	31, // 41: chalk.notebook.v1.NotebookRunSummary.created_at:type_name -> google.protobuf.Timestamp
-	31, // 42: chalk.notebook.v1.NotebookRunSummary.started_at:type_name -> google.protobuf.Timestamp
-	31, // 43: chalk.notebook.v1.NotebookRunSummary.finished_at:type_name -> google.protobuf.Timestamp
-	6,  // 44: chalk.notebook.v1.NotebookRunSummary.kernel:type_name -> chalk.notebook.v1.NotebookRunKernel
-	0,  // 45: chalk.notebook.v1.NotebookCellRunHistoryEntry.status:type_name -> chalk.notebook.v1.NotebookRunStatus
-	31, // 46: chalk.notebook.v1.NotebookCellRunHistoryEntry.started_at:type_name -> google.protobuf.Timestamp
-	31, // 47: chalk.notebook.v1.NotebookCellRunHistoryEntry.finished_at:type_name -> google.protobuf.Timestamp
-	31, // 48: chalk.notebook.v1.NotebookCellRunHistoryEntry.created_at:type_name -> google.protobuf.Timestamp
-	49, // [49:49] is the sub-list for method output_type
-	49, // [49:49] is the sub-list for method input_type
-	49, // [49:49] is the sub-list for extension type_name
-	49, // [49:49] is the sub-list for extension extendee
-	0,  // [0:49] is the sub-list for field type_name
+	12, // 10: chalk.notebook.v1.NotebookOutputDataframe.sql_query:type_name -> chalk.notebook.v1.NotebookOutputSqlResultRef
+	9,  // 11: chalk.notebook.v1.NotebookOutputDataframe.inline:type_name -> chalk.notebook.v1.NotebookOutputInlineDataframe
+	11, // 12: chalk.notebook.v1.NotebookOutputDataframe.dataset_output:type_name -> chalk.notebook.v1.NotebookOutputDatasetRef
+	12, // 13: chalk.notebook.v1.NotebookOutputDataframe.sql_result:type_name -> chalk.notebook.v1.NotebookOutputSqlResultRef
+	13, // 14: chalk.notebook.v1.NotebookOutputDataframe.python_object:type_name -> chalk.notebook.v1.NotebookOutputPythonObjectRef
+	14, // 15: chalk.notebook.v1.NotebookOutputDataframe.blob:type_name -> chalk.notebook.v1.NotebookOutputBlobRef
+	20, // 16: chalk.notebook.v1.NotebookPythonStackFrame.context_lines:type_name -> chalk.notebook.v1.NotebookPythonStackFrameContextLine
+	21, // 17: chalk.notebook.v1.NotebookOutputError.stack_frames:type_name -> chalk.notebook.v1.NotebookPythonStackFrame
+	33, // 18: chalk.notebook.v1.NotebookOutputVariable.scalar_value:type_name -> chalk.arrow.v1.ScalarValue
+	4,  // 19: chalk.notebook.v1.NotebookOutputVariable.variable_kind:type_name -> chalk.notebook.v1.NotebookVariableKind
+	8,  // 20: chalk.notebook.v1.NotebookOutputVariable.dataframe_preview:type_name -> chalk.notebook.v1.NotebookOutputDataframePreview
+	24, // 21: chalk.notebook.v1.NotebookOutputVariables.variables:type_name -> chalk.notebook.v1.NotebookOutputVariable
+	3,  // 22: chalk.notebook.v1.NotebookOutputChunk.kind:type_name -> chalk.notebook.v1.NotebookOutputChunkKind
+	31, // 23: chalk.notebook.v1.NotebookOutputChunk.created_at:type_name -> google.protobuf.Timestamp
+	17, // 24: chalk.notebook.v1.NotebookOutputChunk.text_output:type_name -> chalk.notebook.v1.NotebookOutputText
+	19, // 25: chalk.notebook.v1.NotebookOutputChunk.display:type_name -> chalk.notebook.v1.NotebookOutputDisplay
+	22, // 26: chalk.notebook.v1.NotebookOutputChunk.error:type_name -> chalk.notebook.v1.NotebookOutputError
+	16, // 27: chalk.notebook.v1.NotebookOutputChunk.dataframe:type_name -> chalk.notebook.v1.NotebookOutputDataframe
+	23, // 28: chalk.notebook.v1.NotebookOutputChunk.status_output:type_name -> chalk.notebook.v1.NotebookOutputStatus
+	25, // 29: chalk.notebook.v1.NotebookOutputChunk.variables:type_name -> chalk.notebook.v1.NotebookOutputVariables
+	18, // 30: chalk.notebook.v1.NotebookOutputChunk.chart:type_name -> chalk.notebook.v1.NotebookOutputChart
+	2,  // 31: chalk.notebook.v1.NotebookRunEvent.event_type:type_name -> chalk.notebook.v1.NotebookRunEventType
+	0,  // 32: chalk.notebook.v1.NotebookRunEvent.status:type_name -> chalk.notebook.v1.NotebookRunStatus
+	31, // 33: chalk.notebook.v1.NotebookRunEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	26, // 34: chalk.notebook.v1.NotebookRunEvent.output:type_name -> chalk.notebook.v1.NotebookOutputChunk
+	6,  // 35: chalk.notebook.v1.NotebookRunEvent.kernel:type_name -> chalk.notebook.v1.NotebookRunKernel
+	0,  // 36: chalk.notebook.v1.NotebookCellResult.status:type_name -> chalk.notebook.v1.NotebookRunStatus
+	31, // 37: chalk.notebook.v1.NotebookCellResult.started_at:type_name -> google.protobuf.Timestamp
+	31, // 38: chalk.notebook.v1.NotebookCellResult.finished_at:type_name -> google.protobuf.Timestamp
+	26, // 39: chalk.notebook.v1.NotebookCellResult.outputs:type_name -> chalk.notebook.v1.NotebookOutputChunk
+	6,  // 40: chalk.notebook.v1.NotebookCellResult.kernel:type_name -> chalk.notebook.v1.NotebookRunKernel
+	0,  // 41: chalk.notebook.v1.NotebookRunSummary.status:type_name -> chalk.notebook.v1.NotebookRunStatus
+	31, // 42: chalk.notebook.v1.NotebookRunSummary.created_at:type_name -> google.protobuf.Timestamp
+	31, // 43: chalk.notebook.v1.NotebookRunSummary.started_at:type_name -> google.protobuf.Timestamp
+	31, // 44: chalk.notebook.v1.NotebookRunSummary.finished_at:type_name -> google.protobuf.Timestamp
+	6,  // 45: chalk.notebook.v1.NotebookRunSummary.kernel:type_name -> chalk.notebook.v1.NotebookRunKernel
+	0,  // 46: chalk.notebook.v1.NotebookCellRunHistoryEntry.status:type_name -> chalk.notebook.v1.NotebookRunStatus
+	31, // 47: chalk.notebook.v1.NotebookCellRunHistoryEntry.started_at:type_name -> google.protobuf.Timestamp
+	31, // 48: chalk.notebook.v1.NotebookCellRunHistoryEntry.finished_at:type_name -> google.protobuf.Timestamp
+	31, // 49: chalk.notebook.v1.NotebookCellRunHistoryEntry.created_at:type_name -> google.protobuf.Timestamp
+	50, // [50:50] is the sub-list for method output_type
+	50, // [50:50] is the sub-list for method input_type
+	50, // [50:50] is the sub-list for extension type_name
+	50, // [50:50] is the sub-list for extension extendee
+	0,  // [0:50] is the sub-list for field type_name
 }
 
 func init() { file_chalk_notebook_v1_runtime_proto_init() }
@@ -2952,6 +2988,7 @@ func file_chalk_notebook_v1_runtime_proto_init() {
 		return
 	}
 	file_chalk_notebook_v1_runtime_proto_msgTypes[11].OneofWrappers = []any{
+		(*NotebookOutputDataframe_SqlQuery)(nil),
 		(*NotebookOutputDataframe_Inline)(nil),
 		(*NotebookOutputDataframe_DatasetOutput)(nil),
 		(*NotebookOutputDataframe_SqlResult)(nil),

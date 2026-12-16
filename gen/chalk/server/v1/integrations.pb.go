@@ -50,6 +50,12 @@ const (
 	IntegrationKind_INTEGRATION_KIND_HUGGINGFACE IntegrationKind = 20
 	// A Turbopuffer account, served as a vector store datasource: each namespace is a ChalkSQL table.
 	IntegrationKind_INTEGRATION_KIND_TURBOPUFFER IntegrationKind = 21
+	// A Linear workspace, served as a ChalkSQL catalog of its issues, projects, teams and views.
+	IntegrationKind_INTEGRATION_KIND_LINEAR IntegrationKind = 22
+	// A Salesforce org, served as a ChalkSQL catalog with a table per queryable sObject.
+	IntegrationKind_INTEGRATION_KIND_SALESFORCE IntegrationKind = 23
+	// An Apache Iceberg catalog (currently only REST catalogs such as Snowflake Horizon).
+	IntegrationKind_INTEGRATION_KIND_ICEBERG IntegrationKind = 24
 )
 
 // Enum value maps for IntegrationKind.
@@ -77,6 +83,9 @@ var (
 		19: "INTEGRATION_KIND_MSSQL",
 		20: "INTEGRATION_KIND_HUGGINGFACE",
 		21: "INTEGRATION_KIND_TURBOPUFFER",
+		22: "INTEGRATION_KIND_LINEAR",
+		23: "INTEGRATION_KIND_SALESFORCE",
+		24: "INTEGRATION_KIND_ICEBERG",
 	}
 	IntegrationKind_value = map[string]int32{
 		"INTEGRATION_KIND_UNSPECIFIED": 0,
@@ -101,6 +110,9 @@ var (
 		"INTEGRATION_KIND_MSSQL":       19,
 		"INTEGRATION_KIND_HUGGINGFACE": 20,
 		"INTEGRATION_KIND_TURBOPUFFER": 21,
+		"INTEGRATION_KIND_LINEAR":      22,
+		"INTEGRATION_KIND_SALESFORCE":  23,
+		"INTEGRATION_KIND_ICEBERG":     24,
 	}
 )
 
@@ -2487,7 +2499,7 @@ const file_chalk_server_v1_integrations_proto_rawDesc = "" +
 	" ListSnowflakeNamedStagesResponse\x12<\n" +
 	"\x06stages\x18\x01 \x03(\v2$.chalk.server.v1.SnowflakeNamedStageR\x06stages\x12\x1c\n" +
 	"\ttruncated\x18\x02 \x01(\bR\ttruncated\x12e\n" +
-	"\x14storage_integrations\x18\x03 \x03(\v22.chalk.server.v1.SnowflakeUnloadStorageIntegrationR\x13storageIntegrations*\xab\x05\n" +
+	"\x14storage_integrations\x18\x03 \x03(\v22.chalk.server.v1.SnowflakeUnloadStorageIntegrationR\x13storageIntegrations*\x87\x06\n" +
 	"\x0fIntegrationKind\x12 \n" +
 	"\x1cINTEGRATION_KIND_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17INTEGRATION_KIND_ATHENA\x10\x01\x12\x18\n" +
@@ -2511,17 +2523,20 @@ const file_chalk_server_v1_integrations_proto_rawDesc = "" +
 	"\x16INTEGRATION_KIND_TRINO\x10\x12\x12\x1a\n" +
 	"\x16INTEGRATION_KIND_MSSQL\x10\x13\x12 \n" +
 	"\x1cINTEGRATION_KIND_HUGGINGFACE\x10\x14\x12 \n" +
-	"\x1cINTEGRATION_KIND_TURBOPUFFER\x10\x15*\xc0\x01\n" +
+	"\x1cINTEGRATION_KIND_TURBOPUFFER\x10\x15\x12\x1b\n" +
+	"\x17INTEGRATION_KIND_LINEAR\x10\x16\x12\x1f\n" +
+	"\x1bINTEGRATION_KIND_SALESFORCE\x10\x17\x12\x1c\n" +
+	"\x18INTEGRATION_KIND_ICEBERG\x10\x18*\xc0\x01\n" +
 	"\x16IntegrationWarningCode\x12(\n" +
 	"$INTEGRATION_WARNING_CODE_UNSPECIFIED\x10\x00\x12<\n" +
 	"8INTEGRATION_WARNING_CODE_SNOWFLAKE_UNLOAD_NOT_CONFIGURED\x10\x01\x12>\n" +
-	":INTEGRATION_WARNING_CODE_SNOWFLAKE_PASSWORD_AUTHENTICATION\x10\x022\xc8\x0f\n" +
+	":INTEGRATION_WARNING_CODE_SNOWFLAKE_PASSWORD_AUTHENTICATION\x10\x022\x9f\x10\n" +
 	"\x13IntegrationsService\x12l\n" +
 	"\x10ListIntegrations\x12(.chalk.server.v1.ListIntegrationsRequest\x1a).chalk.server.v1.ListIntegrationsResponse\"\x03\x80}\x14\x12\x90\x01\n" +
 	"\x1cListDatasourcePermissionTags\x124.chalk.server.v1.ListDatasourcePermissionTagsRequest\x1a5.chalk.server.v1.ListDatasourcePermissionTagsResponse\"\x03\x80}\x14\x12\x8a\x01\n" +
-	"\x1aGetDatasourcePermissionTag\x122.chalk.server.v1.GetDatasourcePermissionTagRequest\x1a3.chalk.server.v1.GetDatasourcePermissionTagResponse\"\x03\x80}\x14\x12\x8a\x01\n" +
-	"\x1aListIntegrationsAndSecrets\x122.chalk.server.v1.ListIntegrationsAndSecretsRequest\x1a3.chalk.server.v1.ListIntegrationsAndSecretsResponse\"\x03\x80}\x13\x12u\n" +
-	"\x13GetIntegrationValue\x12+.chalk.server.v1.GetIntegrationValueRequest\x1a,.chalk.server.v1.GetIntegrationValueResponse\"\x03\x80}\x13\x12f\n" +
+	"\x1aGetDatasourcePermissionTag\x122.chalk.server.v1.GetDatasourcePermissionTagRequest\x1a3.chalk.server.v1.GetDatasourcePermissionTagResponse\"\x03\x80}\x14\x12\xb1\x01\n" +
+	"\x1aListIntegrationsAndSecrets\x122.chalk.server.v1.ListIntegrationsAndSecretsRequest\x1a3.chalk.server.v1.ListIntegrationsAndSecretsResponse\"*\x80}\x13\x8a\xd3\x0e#\b\x02\x12\x1fListed integrations and secrets\x12\xa4\x01\n" +
+	"\x13GetIntegrationValue\x12+.chalk.server.v1.GetIntegrationValueRequest\x1a,.chalk.server.v1.GetIntegrationValueResponse\"2\x80}\x13\x8a\xd3\x0e+\b\x02\x12%Requested an integration secret value\x18\x01\x12f\n" +
 	"\x0eGetIntegration\x12&.chalk.server.v1.GetIntegrationRequest\x1a'.chalk.server.v1.GetIntegrationResponse\"\x03\x80}\x13\x12x\n" +
 	"\x14GetIntegrationByName\x12,.chalk.server.v1.GetIntegrationByNameRequest\x1a-.chalk.server.v1.GetIntegrationByNameResponse\"\x03\x80}\x14\x12\x96\x01\n" +
 	"\x11InsertIntegration\x12).chalk.server.v1.InsertIntegrationRequest\x1a*.chalk.server.v1.InsertIntegrationResponse\"*\x80}\x12\x8a\xd3\x0e#\b\x02\x12\x1fCreated an external integration\x12\x96\x01\n" +

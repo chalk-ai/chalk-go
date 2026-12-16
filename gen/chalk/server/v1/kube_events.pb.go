@@ -10,6 +10,7 @@ import (
 	_ "github.com/chalk-ai/chalk-go/gen/chalk/auth/v1"
 	v11 "github.com/chalk-ai/chalk-go/gen/chalk/chart/v1"
 	v1 "github.com/chalk-ai/chalk-go/gen/chalk/searchaggregates/v1"
+	_ "github.com/chalk-ai/chalk-go/gen/chalk/utils/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -286,7 +287,8 @@ type ListKubeEventsRequest struct {
 	MessageFilter *string `protobuf:"bytes,5,opt,name=message_filter,json=messageFilter,proto3,oneof" json:"message_filter,omitempty"`
 	Limit         int32   `protobuf:"varint,6,opt,name=limit,proto3" json:"limit,omitempty"`
 	// Deprecated: Marked as deprecated in chalk/server/v1/kube_events.proto.
-	Offset        int64                    `protobuf:"varint,7,opt,name=offset,proto3" json:"offset,omitempty"`
+	Offset int64 `protobuf:"varint,7,opt,name=offset,proto3" json:"offset,omitempty"`
+	// Faceted search, e.g. kind:Pod AND reason:FailedScheduling. Use * for a wildcard.
 	Query         *string                  `protobuf:"bytes,8,opt,name=query,proto3,oneof" json:"query,omitempty"`
 	PageToken     *ListKubeEventsPageToken `protobuf:"bytes,9,opt,name=page_token,json=pageToken,proto3,oneof" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1199,7 +1201,7 @@ var File_chalk_server_v1_kube_events_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_kube_events_proto_rawDesc = "" +
 	"\n" +
-	"!chalk/server/v1/kube_events.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a)chalk/chart/v1/densetimeserieschart.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a\x1bchalk/server/v1/chart.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf4\x03\n" +
+	"!chalk/server/v1/kube_events.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a)chalk/chart/v1/densetimeserieschart.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a\x1bchalk/server/v1/chart.proto\x1a\x1bchalk/utils/v1/filter.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf4\x03\n" +
 	"\tKubeEvent\x128\n" +
 	"\ttimestamp\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12\x1d\n" +
 	"\n" +
@@ -1218,7 +1220,7 @@ const file_chalk_server_v1_kube_events_proto_rawDesc = "" +
 	"\x05count\x18\r \x01(\x05R\x05count\x12\x0e\n" +
 	"\x02id\x18\x0e \x01(\tR\x02id\"A\n" +
 	"\x17ListKubeEventsPageToken\x12&\n" +
-	"\x0fnext_page_token\x18\x01 \x01(\tR\rnextPageToken\"\xeb\x03\n" +
+	"\x0fnext_page_token\x18\x01 \x01(\tR\rnextPageToken\"\xec\a\n" +
 	"\x15ListKubeEventsRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
@@ -1229,8 +1231,29 @@ const file_chalk_server_v1_kube_events_proto_rawDesc = "" +
 	"\tpod_names\x18\x04 \x03(\tB\x02\x18\x01R\bpodNames\x12.\n" +
 	"\x0emessage_filter\x18\x05 \x01(\tB\x02\x18\x01H\x02R\rmessageFilter\x88\x01\x01\x12\x14\n" +
 	"\x05limit\x18\x06 \x01(\x05R\x05limit\x12\x1a\n" +
-	"\x06offset\x18\a \x01(\x03B\x02\x18\x01R\x06offset\x12\x19\n" +
-	"\x05query\x18\b \x01(\tH\x03R\x05query\x88\x01\x01\x12L\n" +
+	"\x06offset\x18\a \x01(\x03B\x02\x18\x01R\x06offset\x12\x99\x04\n" +
+	"\x05query\x18\b \x01(\tB\xfd\x03\xf2\xa1'\xf8\x03\n" +
+	"P\n" +
+	"\amessage\x12CSubstring of the event message. Bare terms also search the message.\x18\x01\n" +
+	"\x1d\n" +
+	"\bseverity\x12\x0fEvent severity.\x18\x01\n" +
+	"(\n" +
+	"\x04name\x12\x1eName of the Kubernetes object.\x18\x01\n" +
+	".\n" +
+	"\x04kind\x12$Kubernetes object kind, such as Pod.\x18\x01\n" +
+	"'\n" +
+	"\bpod_name\x12\x19Name of a Kubernetes Pod.\x18\x01\n" +
+	"3\n" +
+	"\x06reason\x12'Event reason, such as FailedScheduling.\x18\x01\n" +
+	"$\n" +
+	"\tnamespace\x12\x15Kubernetes namespace.\x18\x01\n" +
+	"*\n" +
+	"\fcluster_name\x12\x18Kubernetes cluster name.\x18\x01\n" +
+	"8\n" +
+	"\x10source_component\x12\"Component that reported the event.\x18\x01\n" +
+	"A\n" +
+	"\n" +
+	"event_type\x121Kubernetes event type, such as Normal or Warning.\x18\x01H\x03R\x05query\x88\x01\x01\x12L\n" +
 	"\n" +
 	"page_token\x18\t \x01(\v2(.chalk.server.v1.ListKubeEventsPageTokenH\x04R\tpageToken\x88\x01\x01B\r\n" +
 	"\v_start_timeB\v\n" +
@@ -1251,14 +1274,14 @@ const file_chalk_server_v1_kube_events_proto_rawDesc = "" +
 	"\x16supported_aggregations\x18\x05 \x03(\x0e2..chalk.searchaggregates.v1.AggregationFunctionR\x15supportedAggregations\"\x1b\n" +
 	"\x19GetKubeEventFacetsRequest\"U\n" +
 	"\x1aGetKubeEventFacetsResponse\x127\n" +
-	"\x06facets\x18\x01 \x03(\v2\x1f.chalk.server.v1.KubeEventFacetR\x06facets\"\x84\x03\n" +
+	"\x06facets\x18\x01 \x03(\v2\x1f.chalk.server.v1.KubeEventFacetR\x06facets\"\xb7\x03\n" +
 	"\x1eGetKubeEventFacetValuesRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12>\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
 	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12\x19\n" +
-	"\x05limit\x18\x04 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x05 \x01(\tH\x03R\x05query\x88\x01\x01\x129\n" +
+	"\x05limit\x18\x04 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12L\n" +
+	"\x05query\x18\x05 \x01(\tB1\xf2\xa1'-\x12+chalk.server.v1.ListKubeEventsRequest.queryH\x03R\x05query\x88\x01\x01\x129\n" +
 	"\x16include_synthetic_rows\x18\x06 \x01(\bH\x04R\x14includeSyntheticRows\x88\x01\x01\x12\x16\n" +
 	"\x06facets\x18\a \x03(\tR\x06facetsB\r\n" +
 	"\v_start_timeB\v\n" +
@@ -1271,20 +1294,20 @@ const file_chalk_server_v1_kube_events_proto_rawDesc = "" +
 	"\x05count\x18\x02 \x01(\x03R\x05count\x12\x16\n" +
 	"\x06values\x18\x03 \x03(\tR\x06values\"_\n" +
 	"\x1fGetKubeEventFacetValuesResponse\x12<\n" +
-	"\x06values\x18\x01 \x03(\v2$.chalk.server.v1.KubeEventFacetValueR\x06values\"\xa3\x02\n" +
+	"\x06values\x18\x01 \x03(\v2$.chalk.server.v1.KubeEventFacetValueR\x06values\"\xd6\x02\n" +
 	"\x1dGetKubeEventAggregatesRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
-	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x03 \x01(\tH\x02R\x05query\x88\x01\x01\x12E\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12L\n" +
+	"\x05query\x18\x03 \x01(\tB1\xf2\xa1'-\x12+chalk.server.v1.ListKubeEventsRequest.queryH\x02R\x05query\x88\x01\x01\x12E\n" +
 	"\aoptions\x18\x04 \x01(\v2+.chalk.searchaggregates.v1.AggregateOptionsR\aoptionsB\r\n" +
 	"\v_start_timeB\v\n" +
 	"\t_end_timeB\b\n" +
 	"\x06_query\"a\n" +
 	"\x1eGetKubeEventAggregatesResponse\x12?\n" +
-	"\x05table\x18\x01 \x01(\v2).chalk.searchaggregates.v1.AggregateTableR\x05table\"\x84\x03\n" +
-	"\x1fListKubeEventsAggregatedRequest\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tH\x00R\x05query\x88\x01\x01\x129\n" +
+	"\x05table\x18\x01 \x01(\v2).chalk.searchaggregates.v1.AggregateTableR\x05table\"\xb7\x03\n" +
+	"\x1fListKubeEventsAggregatedRequest\x12L\n" +
+	"\x05query\x18\x01 \x01(\tB1\xf2\xa1'-\x12+chalk.server.v1.ListKubeEventsRequest.queryH\x00R\x05query\x88\x01\x01\x129\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
 	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12>\n" +
@@ -1295,9 +1318,9 @@ const file_chalk_server_v1_kube_events_proto_rawDesc = "" +
 	"\x06_queryB\b\n" +
 	"\x06_limit\"^\n" +
 	" ListKubeEventsAggregatedResponse\x12:\n" +
-	"\x05chart\x18\x01 \x01(\v2$.chalk.chart.v1.DenseTimeSeriesChartR\x05chart\"\xed\x03\n" +
-	"\x17GetKubeEventStatRequest\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tH\x00R\x05query\x88\x01\x01\x129\n" +
+	"\x05chart\x18\x01 \x01(\v2$.chalk.chart.v1.DenseTimeSeriesChartR\x05chart\"\xa0\x04\n" +
+	"\x17GetKubeEventStatRequest\x12L\n" +
+	"\x05query\x18\x01 \x01(\tB1\xf2\xa1'-\x12+chalk.server.v1.ListKubeEventsRequest.queryH\x00R\x05query\x88\x01\x01\x129\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
 	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12\\\n" +

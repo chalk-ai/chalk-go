@@ -32,6 +32,7 @@ type UsagePool struct {
 	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// Set once the pool is deleted; an archived pool is retained read-only.
 	ArchivedAt    *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=archived_at,json=archivedAt,proto3" json:"archived_at,omitempty"`
+	ArchivedBy    *string                `protobuf:"bytes,5,opt,name=archived_by,json=archivedBy,proto3,oneof" json:"archived_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -92,6 +93,13 @@ func (x *UsagePool) GetArchivedAt() *timestamppb.Timestamp {
 		return x.ArchivedAt
 	}
 	return nil
+}
+
+func (x *UsagePool) GetArchivedBy() string {
+	if x != nil && x.ArchivedBy != nil {
+		return *x.ArchivedBy
+	}
+	return ""
 }
 
 type CreateUsagePoolRequest struct {
@@ -697,14 +705,17 @@ var File_chalk_router_v1_usage_pool_proto protoreflect.FileDescriptor
 
 const file_chalk_router_v1_usage_pool_proto_rawDesc = "" +
 	"\n" +
-	" chalk/router/v1/usage_pool.proto\x12\x0fchalk.router.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1achalk/flags/v1/flags.proto\x1a chalk/router/v1/rate_limit.proto\x1a\"chalk/router/v1/usage_budget.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa7\x01\n" +
+	" chalk/router/v1/usage_pool.proto\x12\x0fchalk.router.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1achalk/flags/v1/flags.proto\x1a chalk/router/v1/rate_limit.proto\x1a\"chalk/router/v1/usage_budget.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdd\x01\n" +
 	"\tUsagePool\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x129\n" +
 	"\n" +
 	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12;\n" +
 	"\varchived_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"archivedAt\"\xb6\x01\n" +
+	"archivedAt\x12$\n" +
+	"\varchived_by\x18\x05 \x01(\tH\x00R\n" +
+	"archivedBy\x88\x01\x01B\x0e\n" +
+	"\f_archived_by\"\xb6\x01\n" +
 	"\x16CreateUsagePoolRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12A\n" +
 	"\vrate_limits\x18\x02 \x03(\v2 .chalk.router.v1.ApiKeyRateLimitR\n" +
@@ -746,16 +757,14 @@ const file_chalk_router_v1_usage_pool_proto_rawDesc = "" +
 	"\x16DeleteUsagePoolRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\")\n" +
 	"\x17DeleteUsagePoolResponse\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id2\xf4\x04\n" +
-	"\x10UsagePoolService\x12\xa9\x01\n" +
-	"\x0fCreateUsagePool\x12'.chalk.router.v1.CreateUsagePoolRequest\x1a(.chalk.router.v1.CreateUsagePoolResponse\"C\x80}L\x92}\x01\x02\x92\xd3\x0e8\n" +
-	"\x0erouter_enabled\x12&Enables LLM Gateway access management.\x12m\n" +
-	"\x0fUpdateUsagePool\x12'.chalk.router.v1.UpdateUsagePoolRequest\x1a(.chalk.router.v1.UpdateUsagePoolResponse\"\a\x80}L\x92}\x01\x02\x12m\n" +
-	"\x0eListUsagePools\x12&.chalk.router.v1.ListUsagePoolsRequest\x1a'.chalk.router.v1.ListUsagePoolsResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12g\n" +
-	"\fGetUsagePool\x12$.chalk.router.v1.GetUsagePoolRequest\x1a%.chalk.router.v1.GetUsagePoolResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12m\n" +
-	"\x0fDeleteUsagePool\x12'.chalk.router.v1.DeleteUsagePoolRequest\x1a(.chalk.router.v1.DeleteUsagePoolResponse\"\a\x80}L\x92}\x01\x02B\xbe\x01\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id2\xe0\x04\n" +
+	"\x10UsagePoolService\x12\xa5\x01\n" +
+	"\x0fCreateUsagePool\x12'.chalk.router.v1.CreateUsagePoolRequest\x1a(.chalk.router.v1.CreateUsagePoolResponse\"?\x80}L\x92\xd3\x0e8\n" +
+	"\x0erouter_enabled\x12&Enables LLM Gateway access management.\x12i\n" +
+	"\x0fUpdateUsagePool\x12'.chalk.router.v1.UpdateUsagePoolRequest\x1a(.chalk.router.v1.UpdateUsagePoolResponse\"\x03\x80}L\x12i\n" +
+	"\x0eListUsagePools\x12&.chalk.router.v1.ListUsagePoolsRequest\x1a'.chalk.router.v1.ListUsagePoolsResponse\"\x06\x80}K\x90\x02\x01\x12c\n" +
+	"\fGetUsagePool\x12$.chalk.router.v1.GetUsagePoolRequest\x1a%.chalk.router.v1.GetUsagePoolResponse\"\x06\x80}K\x90\x02\x01\x12i\n" +
+	"\x0fDeleteUsagePool\x12'.chalk.router.v1.DeleteUsagePoolRequest\x1a(.chalk.router.v1.DeleteUsagePoolResponse\"\x03\x80}LB\xbe\x01\n" +
 	"\x13com.chalk.router.v1B\x0eUsagePoolProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/router/v1;routerv1\xa2\x02\x03CRX\xaa\x02\x0fChalk.Router.V1\xca\x02\x0fChalk\\Router\\V1\xe2\x02\x1bChalk\\Router\\V1\\GPBMetadata\xea\x02\x11Chalk::Router::V1b\x06proto3"
 
 var (
@@ -826,6 +835,7 @@ func file_chalk_router_v1_usage_pool_proto_init() {
 	}
 	file_chalk_router_v1_rate_limit_proto_init()
 	file_chalk_router_v1_usage_budget_proto_init()
+	file_chalk_router_v1_usage_pool_proto_msgTypes[0].OneofWrappers = []any{}
 	file_chalk_router_v1_usage_pool_proto_msgTypes[3].OneofWrappers = []any{}
 	file_chalk_router_v1_usage_pool_proto_msgTypes[6].OneofWrappers = []any{}
 	file_chalk_router_v1_usage_pool_proto_msgTypes[7].OneofWrappers = []any{}

@@ -2600,8 +2600,10 @@ type GetTokenResponse struct {
 	ServicePrefixes map[int32]string `protobuf:"bytes,11,rep,name=service_prefixes,json=servicePrefixes,proto3" json:"service_prefixes,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Maps cluster IDs to cluster services gateway hostnames, without a scheme.
 	ClusterIdToAuthority map[string]string `protobuf:"bytes,12,rep,name=cluster_id_to_authority,json=clusterIdToAuthority,proto3" json:"cluster_id_to_authority,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Present only when the issued token impersonates this team.
+	ImpersonatedTeamId *string `protobuf:"bytes,13,opt,name=impersonated_team_id,json=impersonatedTeamId,proto3,oneof" json:"impersonated_team_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GetTokenResponse) Reset() {
@@ -2716,6 +2718,13 @@ func (x *GetTokenResponse) GetClusterIdToAuthority() map[string]string {
 		return x.ClusterIdToAuthority
 	}
 	return nil
+}
+
+func (x *GetTokenResponse) GetImpersonatedTeamId() string {
+	if x != nil && x.ImpersonatedTeamId != nil {
+		return *x.ImpersonatedTeamId
+	}
+	return ""
 }
 
 type UpdateLinkSessionRequest struct {
@@ -3031,6 +3040,392 @@ func (x *GetInternalWorkingTokenRequest) GetRequestedLifetime() *durationpb.Dura
 	return nil
 }
 
+// A user's identity lent to a delegate, such as a chalk-agent session acting as the user who
+// started it. Every token derived from it names it, and stops working once it is revoked or
+// expires.
+type AgentDelegation struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Id     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// The service acting as the user, such as "agent-sessions".
+	Delegate  string                 `protobuf:"bytes,3,opt,name=delegate,proto3" json:"delegate,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	RevokedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=revoked_at,json=revokedAt,proto3,oneof" json:"revoked_at,omitempty"`
+	// Principal that revoked it.
+	RevokedBy     *string `protobuf:"bytes,7,opt,name=revoked_by,json=revokedBy,proto3,oneof" json:"revoked_by,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentDelegation) Reset() {
+	*x = AgentDelegation{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentDelegation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentDelegation) ProtoMessage() {}
+
+func (x *AgentDelegation) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentDelegation.ProtoReflect.Descriptor instead.
+func (*AgentDelegation) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *AgentDelegation) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AgentDelegation) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AgentDelegation) GetDelegate() string {
+	if x != nil {
+		return x.Delegate
+	}
+	return ""
+}
+
+func (x *AgentDelegation) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *AgentDelegation) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *AgentDelegation) GetRevokedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.RevokedAt
+	}
+	return nil
+}
+
+func (x *AgentDelegation) GetRevokedBy() string {
+	if x != nil && x.RevokedBy != nil {
+		return *x.RevokedBy
+	}
+	return ""
+}
+
+type ListAgentDelegationsFilters struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Only these users' delegations. Empty lists everyone's for a caller holding
+	// PERMISSION_TOKENS_LIST, and the caller's own otherwise.
+	UserIds []string `protobuf:"bytes,1,rep,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"`
+	// Also list revoked and expired delegations.
+	IncludeInactive bool `protobuf:"varint,2,opt,name=include_inactive,json=includeInactive,proto3" json:"include_inactive,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ListAgentDelegationsFilters) Reset() {
+	*x = ListAgentDelegationsFilters{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAgentDelegationsFilters) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAgentDelegationsFilters) ProtoMessage() {}
+
+func (x *ListAgentDelegationsFilters) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAgentDelegationsFilters.ProtoReflect.Descriptor instead.
+func (*ListAgentDelegationsFilters) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *ListAgentDelegationsFilters) GetUserIds() []string {
+	if x != nil {
+		return x.UserIds
+	}
+	return nil
+}
+
+func (x *ListAgentDelegationsFilters) GetIncludeInactive() bool {
+	if x != nil {
+		return x.IncludeInactive
+	}
+	return false
+}
+
+type ListAgentDelegationsRequest struct {
+	state         protoimpl.MessageState       `protogen:"open.v1"`
+	Filters       *ListAgentDelegationsFilters `protobuf:"bytes,1,opt,name=filters,proto3" json:"filters,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAgentDelegationsRequest) Reset() {
+	*x = ListAgentDelegationsRequest{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAgentDelegationsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAgentDelegationsRequest) ProtoMessage() {}
+
+func (x *ListAgentDelegationsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAgentDelegationsRequest.ProtoReflect.Descriptor instead.
+func (*ListAgentDelegationsRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *ListAgentDelegationsRequest) GetFilters() *ListAgentDelegationsFilters {
+	if x != nil {
+		return x.Filters
+	}
+	return nil
+}
+
+type ListAgentDelegationsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Newest first, at most 500.
+	Delegations   []*AgentDelegation `protobuf:"bytes,1,rep,name=delegations,proto3" json:"delegations,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAgentDelegationsResponse) Reset() {
+	*x = ListAgentDelegationsResponse{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAgentDelegationsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAgentDelegationsResponse) ProtoMessage() {}
+
+func (x *ListAgentDelegationsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAgentDelegationsResponse.ProtoReflect.Descriptor instead.
+func (*ListAgentDelegationsResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *ListAgentDelegationsResponse) GetDelegations() []*AgentDelegation {
+	if x != nil {
+		return x.Delegations
+	}
+	return nil
+}
+
+type RevokeAgentDelegationsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Target:
+	//
+	//	*RevokeAgentDelegationsRequest_Id
+	//	*RevokeAgentDelegationsRequest_UserId
+	//	*RevokeAgentDelegationsRequest_All
+	Target        isRevokeAgentDelegationsRequest_Target `protobuf_oneof:"target"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeAgentDelegationsRequest) Reset() {
+	*x = RevokeAgentDelegationsRequest{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeAgentDelegationsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeAgentDelegationsRequest) ProtoMessage() {}
+
+func (x *RevokeAgentDelegationsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeAgentDelegationsRequest.ProtoReflect.Descriptor instead.
+func (*RevokeAgentDelegationsRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *RevokeAgentDelegationsRequest) GetTarget() isRevokeAgentDelegationsRequest_Target {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *RevokeAgentDelegationsRequest) GetId() string {
+	if x != nil {
+		if x, ok := x.Target.(*RevokeAgentDelegationsRequest_Id); ok {
+			return x.Id
+		}
+	}
+	return ""
+}
+
+func (x *RevokeAgentDelegationsRequest) GetUserId() string {
+	if x != nil {
+		if x, ok := x.Target.(*RevokeAgentDelegationsRequest_UserId); ok {
+			return x.UserId
+		}
+	}
+	return ""
+}
+
+func (x *RevokeAgentDelegationsRequest) GetAll() bool {
+	if x != nil {
+		if x, ok := x.Target.(*RevokeAgentDelegationsRequest_All); ok {
+			return x.All
+		}
+	}
+	return false
+}
+
+type isRevokeAgentDelegationsRequest_Target interface {
+	isRevokeAgentDelegationsRequest_Target()
+}
+
+type RevokeAgentDelegationsRequest_Id struct {
+	// One delegation.
+	Id string `protobuf:"bytes,1,opt,name=id,proto3,oneof"`
+}
+
+type RevokeAgentDelegationsRequest_UserId struct {
+	// Every active delegation of this user.
+	UserId string `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3,oneof"`
+}
+
+type RevokeAgentDelegationsRequest_All struct {
+	// Every active delegation in the environment.
+	All bool `protobuf:"varint,3,opt,name=all,proto3,oneof"`
+}
+
+func (*RevokeAgentDelegationsRequest_Id) isRevokeAgentDelegationsRequest_Target() {}
+
+func (*RevokeAgentDelegationsRequest_UserId) isRevokeAgentDelegationsRequest_Target() {}
+
+func (*RevokeAgentDelegationsRequest_All) isRevokeAgentDelegationsRequest_Target() {}
+
+type RevokeAgentDelegationsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RevokedIds    []string               `protobuf:"bytes,1,rep,name=revoked_ids,json=revokedIds,proto3" json:"revoked_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeAgentDelegationsResponse) Reset() {
+	*x = RevokeAgentDelegationsResponse{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeAgentDelegationsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeAgentDelegationsResponse) ProtoMessage() {}
+
+func (x *RevokeAgentDelegationsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeAgentDelegationsResponse.ProtoReflect.Descriptor instead.
+func (*RevokeAgentDelegationsResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *RevokeAgentDelegationsResponse) GetRevokedIds() []string {
+	if x != nil {
+		return x.RevokedIds
+	}
+	return nil
+}
+
 type GetInternalWorkingTokenResponse struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	AccessToken         string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
@@ -3041,13 +3436,15 @@ type GetInternalWorkingTokenResponse struct {
 	// Generic service routing metadata, matching GetTokenResponse.
 	EnvironmentIdToAuthority map[string]string `protobuf:"bytes,6,rep,name=environment_id_to_authority,json=environmentIdToAuthority,proto3" json:"environment_id_to_authority,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	ServicePrefixes          map[int32]string  `protobuf:"bytes,7,rep,name=service_prefixes,json=servicePrefixes,proto3" json:"service_prefixes,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	// Present only when the issued token impersonates this team.
+	ImpersonatedTeamId *string `protobuf:"bytes,8,opt,name=impersonated_team_id,json=impersonatedTeamId,proto3,oneof" json:"impersonated_team_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GetInternalWorkingTokenResponse) Reset() {
 	*x = GetInternalWorkingTokenResponse{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[53]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3059,7 +3456,7 @@ func (x *GetInternalWorkingTokenResponse) String() string {
 func (*GetInternalWorkingTokenResponse) ProtoMessage() {}
 
 func (x *GetInternalWorkingTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[53]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3072,7 +3469,7 @@ func (x *GetInternalWorkingTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInternalWorkingTokenResponse.ProtoReflect.Descriptor instead.
 func (*GetInternalWorkingTokenResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{53}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GetInternalWorkingTokenResponse) GetAccessToken() string {
@@ -3124,6 +3521,13 @@ func (x *GetInternalWorkingTokenResponse) GetServicePrefixes() map[int32]string 
 	return nil
 }
 
+func (x *GetInternalWorkingTokenResponse) GetImpersonatedTeamId() string {
+	if x != nil && x.ImpersonatedTeamId != nil {
+		return *x.ImpersonatedTeamId
+	}
+	return ""
+}
+
 type RenewInternalExchangeTokenRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ExchangeToken string                 `protobuf:"bytes,1,opt,name=exchange_token,json=exchangeToken,proto3" json:"exchange_token,omitempty"`
@@ -3133,7 +3537,7 @@ type RenewInternalExchangeTokenRequest struct {
 
 func (x *RenewInternalExchangeTokenRequest) Reset() {
 	*x = RenewInternalExchangeTokenRequest{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[54]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3145,7 +3549,7 @@ func (x *RenewInternalExchangeTokenRequest) String() string {
 func (*RenewInternalExchangeTokenRequest) ProtoMessage() {}
 
 func (x *RenewInternalExchangeTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[54]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3158,7 +3562,7 @@ func (x *RenewInternalExchangeTokenRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use RenewInternalExchangeTokenRequest.ProtoReflect.Descriptor instead.
 func (*RenewInternalExchangeTokenRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{54}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *RenewInternalExchangeTokenRequest) GetExchangeToken() string {
@@ -3178,7 +3582,7 @@ type RenewInternalExchangeTokenResponse struct {
 
 func (x *RenewInternalExchangeTokenResponse) Reset() {
 	*x = RenewInternalExchangeTokenResponse{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[55]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3190,7 +3594,7 @@ func (x *RenewInternalExchangeTokenResponse) String() string {
 func (*RenewInternalExchangeTokenResponse) ProtoMessage() {}
 
 func (x *RenewInternalExchangeTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[55]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3203,7 +3607,7 @@ func (x *RenewInternalExchangeTokenResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use RenewInternalExchangeTokenResponse.ProtoReflect.Descriptor instead.
 func (*RenewInternalExchangeTokenResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{55}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *RenewInternalExchangeTokenResponse) GetExchangeToken() string {
@@ -3230,7 +3634,7 @@ type GetWorkloadIdentityTokenRequest struct {
 
 func (x *GetWorkloadIdentityTokenRequest) Reset() {
 	*x = GetWorkloadIdentityTokenRequest{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[56]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3242,7 +3646,7 @@ func (x *GetWorkloadIdentityTokenRequest) String() string {
 func (*GetWorkloadIdentityTokenRequest) ProtoMessage() {}
 
 func (x *GetWorkloadIdentityTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[56]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3255,7 +3659,7 @@ func (x *GetWorkloadIdentityTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkloadIdentityTokenRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkloadIdentityTokenRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{56}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *GetWorkloadIdentityTokenRequest) GetAudience() string {
@@ -3281,7 +3685,7 @@ type GetWorkloadIdentityTokenResponse struct {
 
 func (x *GetWorkloadIdentityTokenResponse) Reset() {
 	*x = GetWorkloadIdentityTokenResponse{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[57]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3293,7 +3697,7 @@ func (x *GetWorkloadIdentityTokenResponse) String() string {
 func (*GetWorkloadIdentityTokenResponse) ProtoMessage() {}
 
 func (x *GetWorkloadIdentityTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[57]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3306,7 +3710,7 @@ func (x *GetWorkloadIdentityTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkloadIdentityTokenResponse.ProtoReflect.Descriptor instead.
 func (*GetWorkloadIdentityTokenResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{57}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *GetWorkloadIdentityTokenResponse) GetToken() string {
@@ -3357,7 +3761,7 @@ type SelfHostedLicenseKey struct {
 
 func (x *SelfHostedLicenseKey) Reset() {
 	*x = SelfHostedLicenseKey{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[58]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3369,7 +3773,7 @@ func (x *SelfHostedLicenseKey) String() string {
 func (*SelfHostedLicenseKey) ProtoMessage() {}
 
 func (x *SelfHostedLicenseKey) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[58]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3382,7 +3786,7 @@ func (x *SelfHostedLicenseKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SelfHostedLicenseKey.ProtoReflect.Descriptor instead.
 func (*SelfHostedLicenseKey) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{58}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *SelfHostedLicenseKey) GetId() string {
@@ -3445,7 +3849,7 @@ type CreateSelfHostedLicenseKeyRequest struct {
 
 func (x *CreateSelfHostedLicenseKeyRequest) Reset() {
 	*x = CreateSelfHostedLicenseKeyRequest{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[59]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3457,7 +3861,7 @@ func (x *CreateSelfHostedLicenseKeyRequest) String() string {
 func (*CreateSelfHostedLicenseKeyRequest) ProtoMessage() {}
 
 func (x *CreateSelfHostedLicenseKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[59]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3470,7 +3874,7 @@ func (x *CreateSelfHostedLicenseKeyRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CreateSelfHostedLicenseKeyRequest.ProtoReflect.Descriptor instead.
 func (*CreateSelfHostedLicenseKeyRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{59}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *CreateSelfHostedLicenseKeyRequest) GetTeamId() string {
@@ -3506,7 +3910,7 @@ type CreateSelfHostedLicenseKeyResponse struct {
 
 func (x *CreateSelfHostedLicenseKeyResponse) Reset() {
 	*x = CreateSelfHostedLicenseKeyResponse{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[60]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3518,7 +3922,7 @@ func (x *CreateSelfHostedLicenseKeyResponse) String() string {
 func (*CreateSelfHostedLicenseKeyResponse) ProtoMessage() {}
 
 func (x *CreateSelfHostedLicenseKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[60]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3531,7 +3935,7 @@ func (x *CreateSelfHostedLicenseKeyResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CreateSelfHostedLicenseKeyResponse.ProtoReflect.Descriptor instead.
 func (*CreateSelfHostedLicenseKeyResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{60}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *CreateSelfHostedLicenseKeyResponse) GetKey() *SelfHostedLicenseKey {
@@ -3557,7 +3961,7 @@ type RevokeSelfHostedLicenseKeyRequest struct {
 
 func (x *RevokeSelfHostedLicenseKeyRequest) Reset() {
 	*x = RevokeSelfHostedLicenseKeyRequest{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[61]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3569,7 +3973,7 @@ func (x *RevokeSelfHostedLicenseKeyRequest) String() string {
 func (*RevokeSelfHostedLicenseKeyRequest) ProtoMessage() {}
 
 func (x *RevokeSelfHostedLicenseKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[61]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3582,7 +3986,7 @@ func (x *RevokeSelfHostedLicenseKeyRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use RevokeSelfHostedLicenseKeyRequest.ProtoReflect.Descriptor instead.
 func (*RevokeSelfHostedLicenseKeyRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{61}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *RevokeSelfHostedLicenseKeyRequest) GetId() string {
@@ -3601,7 +4005,7 @@ type RevokeSelfHostedLicenseKeyResponse struct {
 
 func (x *RevokeSelfHostedLicenseKeyResponse) Reset() {
 	*x = RevokeSelfHostedLicenseKeyResponse{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[62]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3613,7 +4017,7 @@ func (x *RevokeSelfHostedLicenseKeyResponse) String() string {
 func (*RevokeSelfHostedLicenseKeyResponse) ProtoMessage() {}
 
 func (x *RevokeSelfHostedLicenseKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[62]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3626,7 +4030,7 @@ func (x *RevokeSelfHostedLicenseKeyResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use RevokeSelfHostedLicenseKeyResponse.ProtoReflect.Descriptor instead.
 func (*RevokeSelfHostedLicenseKeyResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{62}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *RevokeSelfHostedLicenseKeyResponse) GetKey() *SelfHostedLicenseKey {
@@ -3645,7 +4049,7 @@ type ListSelfHostedLicenseKeysRequest struct {
 
 func (x *ListSelfHostedLicenseKeysRequest) Reset() {
 	*x = ListSelfHostedLicenseKeysRequest{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[63]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3657,7 +4061,7 @@ func (x *ListSelfHostedLicenseKeysRequest) String() string {
 func (*ListSelfHostedLicenseKeysRequest) ProtoMessage() {}
 
 func (x *ListSelfHostedLicenseKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[63]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3670,7 +4074,7 @@ func (x *ListSelfHostedLicenseKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSelfHostedLicenseKeysRequest.ProtoReflect.Descriptor instead.
 func (*ListSelfHostedLicenseKeysRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{63}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *ListSelfHostedLicenseKeysRequest) GetTeamId() string {
@@ -3689,7 +4093,7 @@ type ListSelfHostedLicenseKeysResponse struct {
 
 func (x *ListSelfHostedLicenseKeysResponse) Reset() {
 	*x = ListSelfHostedLicenseKeysResponse{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[64]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3701,7 +4105,7 @@ func (x *ListSelfHostedLicenseKeysResponse) String() string {
 func (*ListSelfHostedLicenseKeysResponse) ProtoMessage() {}
 
 func (x *ListSelfHostedLicenseKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[64]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3714,7 +4118,7 @@ func (x *ListSelfHostedLicenseKeysResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListSelfHostedLicenseKeysResponse.ProtoReflect.Descriptor instead.
 func (*ListSelfHostedLicenseKeysResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{64}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *ListSelfHostedLicenseKeysResponse) GetKeys() []*SelfHostedLicenseKey {
@@ -3736,7 +4140,7 @@ type UpdateUserProfileRequest struct {
 
 func (x *UpdateUserProfileRequest) Reset() {
 	*x = UpdateUserProfileRequest{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[65]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3748,7 +4152,7 @@ func (x *UpdateUserProfileRequest) String() string {
 func (*UpdateUserProfileRequest) ProtoMessage() {}
 
 func (x *UpdateUserProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[65]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3761,7 +4165,7 @@ func (x *UpdateUserProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserProfileRequest.ProtoReflect.Descriptor instead.
 func (*UpdateUserProfileRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{65}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *UpdateUserProfileRequest) GetName() string {
@@ -3787,7 +4191,7 @@ type UpdateUserProfileResponse struct {
 
 func (x *UpdateUserProfileResponse) Reset() {
 	*x = UpdateUserProfileResponse{}
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[66]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3799,7 +4203,7 @@ func (x *UpdateUserProfileResponse) String() string {
 func (*UpdateUserProfileResponse) ProtoMessage() {}
 
 func (x *UpdateUserProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_auth_proto_msgTypes[66]
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3812,12 +4216,411 @@ func (x *UpdateUserProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserProfileResponse.ProtoReflect.Descriptor instead.
 func (*UpdateUserProfileResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{66}
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *UpdateUserProfileResponse) GetUser() *AdapterUser {
 	if x != nil {
 		return x.User
+	}
+	return nil
+}
+
+// Metadata only. The public client ID identifies a login across token exchanges.
+type ApiClientInfo struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	ClientId   string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	Name       string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	UserId     string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	UserEmail  string                 `protobuf:"bytes,4,opt,name=user_email,json=userEmail,proto3" json:"user_email,omitempty"`
+	CreatedAt  *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	ValidUntil *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=valid_until,json=validUntil,proto3" json:"valid_until,omitempty"`
+	// Approximate time of the last successful exchange. Absent when unknown.
+	LastExchangedAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=last_exchanged_at,json=lastExchangedAt,proto3" json:"last_exchanged_at,omitempty"`
+	RevokedAt       *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=revoked_at,json=revokedAt,proto3" json:"revoked_at,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ApiClientInfo) Reset() {
+	*x = ApiClientInfo{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[73]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApiClientInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApiClientInfo) ProtoMessage() {}
+
+func (x *ApiClientInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[73]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApiClientInfo.ProtoReflect.Descriptor instead.
+func (*ApiClientInfo) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{73}
+}
+
+func (x *ApiClientInfo) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+func (x *ApiClientInfo) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ApiClientInfo) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *ApiClientInfo) GetUserEmail() string {
+	if x != nil {
+		return x.UserEmail
+	}
+	return ""
+}
+
+func (x *ApiClientInfo) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *ApiClientInfo) GetValidUntil() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ValidUntil
+	}
+	return nil
+}
+
+func (x *ApiClientInfo) GetLastExchangedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastExchangedAt
+	}
+	return nil
+}
+
+func (x *ApiClientInfo) GetRevokedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.RevokedAt
+	}
+	return nil
+}
+
+type ListApiClientsFilters struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Omit the scope to list your own clients, even as a team admin.
+	//
+	// Types that are valid to be assigned to Scope:
+	//
+	//	*ListApiClientsFilters_UserId
+	//	*ListApiClientsFilters_TeamWide
+	Scope isListApiClientsFilters_Scope `protobuf_oneof:"scope"`
+	// Also return expired and revoked clients.
+	IncludeInactive bool `protobuf:"varint,3,opt,name=include_inactive,json=includeInactive,proto3" json:"include_inactive,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ListApiClientsFilters) Reset() {
+	*x = ListApiClientsFilters{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[74]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListApiClientsFilters) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListApiClientsFilters) ProtoMessage() {}
+
+func (x *ListApiClientsFilters) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[74]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListApiClientsFilters.ProtoReflect.Descriptor instead.
+func (*ListApiClientsFilters) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{74}
+}
+
+func (x *ListApiClientsFilters) GetScope() isListApiClientsFilters_Scope {
+	if x != nil {
+		return x.Scope
+	}
+	return nil
+}
+
+func (x *ListApiClientsFilters) GetUserId() string {
+	if x != nil {
+		if x, ok := x.Scope.(*ListApiClientsFilters_UserId); ok {
+			return x.UserId
+		}
+	}
+	return ""
+}
+
+func (x *ListApiClientsFilters) GetTeamWide() bool {
+	if x != nil {
+		if x, ok := x.Scope.(*ListApiClientsFilters_TeamWide); ok {
+			return x.TeamWide
+		}
+	}
+	return false
+}
+
+func (x *ListApiClientsFilters) GetIncludeInactive() bool {
+	if x != nil {
+		return x.IncludeInactive
+	}
+	return false
+}
+
+type isListApiClientsFilters_Scope interface {
+	isListApiClientsFilters_Scope()
+}
+
+type ListApiClientsFilters_UserId struct {
+	// Listing another member's clients requires team admin permission.
+	UserId string `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3,oneof"`
+}
+
+type ListApiClientsFilters_TeamWide struct {
+	// List the entire team. Requires team admin permission.
+	TeamWide bool `protobuf:"varint,2,opt,name=team_wide,json=teamWide,proto3,oneof"`
+}
+
+func (*ListApiClientsFilters_UserId) isListApiClientsFilters_Scope() {}
+
+func (*ListApiClientsFilters_TeamWide) isListApiClientsFilters_Scope() {}
+
+type ListApiClientsRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Filters *ListApiClientsFilters `protobuf:"bytes,1,opt,name=filters,proto3" json:"filters,omitempty"`
+	// Defaults to 100 when omitted or set to zero.
+	Limit         *int32  `protobuf:"varint,2,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	Cursor        *string `protobuf:"bytes,3,opt,name=cursor,proto3,oneof" json:"cursor,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListApiClientsRequest) Reset() {
+	*x = ListApiClientsRequest{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[75]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListApiClientsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListApiClientsRequest) ProtoMessage() {}
+
+func (x *ListApiClientsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[75]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListApiClientsRequest.ProtoReflect.Descriptor instead.
+func (*ListApiClientsRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{75}
+}
+
+func (x *ListApiClientsRequest) GetFilters() *ListApiClientsFilters {
+	if x != nil {
+		return x.Filters
+	}
+	return nil
+}
+
+func (x *ListApiClientsRequest) GetLimit() int32 {
+	if x != nil && x.Limit != nil {
+		return *x.Limit
+	}
+	return 0
+}
+
+func (x *ListApiClientsRequest) GetCursor() string {
+	if x != nil && x.Cursor != nil {
+		return *x.Cursor
+	}
+	return ""
+}
+
+type ListApiClientsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Clients       []*ApiClientInfo       `protobuf:"bytes,1,rep,name=clients,proto3" json:"clients,omitempty"`
+	NextCursor    *string                `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor,proto3,oneof" json:"next_cursor,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListApiClientsResponse) Reset() {
+	*x = ListApiClientsResponse{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[76]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListApiClientsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListApiClientsResponse) ProtoMessage() {}
+
+func (x *ListApiClientsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[76]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListApiClientsResponse.ProtoReflect.Descriptor instead.
+func (*ListApiClientsResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{76}
+}
+
+func (x *ListApiClientsResponse) GetClients() []*ApiClientInfo {
+	if x != nil {
+		return x.Clients
+	}
+	return nil
+}
+
+func (x *ListApiClientsResponse) GetNextCursor() string {
+	if x != nil && x.NextCursor != nil {
+		return *x.NextCursor
+	}
+	return ""
+}
+
+type RevokeApiClientRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Full public ID returned by ListApiClients.
+	ClientId      string `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeApiClientRequest) Reset() {
+	*x = RevokeApiClientRequest{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[77]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeApiClientRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeApiClientRequest) ProtoMessage() {}
+
+func (x *RevokeApiClientRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[77]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeApiClientRequest.ProtoReflect.Descriptor instead.
+func (*RevokeApiClientRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{77}
+}
+
+func (x *RevokeApiClientRequest) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+type RevokeApiClientResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Client        *ApiClientInfo         `protobuf:"bytes,1,opt,name=client,proto3" json:"client,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeApiClientResponse) Reset() {
+	*x = RevokeApiClientResponse{}
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[78]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeApiClientResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeApiClientResponse) ProtoMessage() {}
+
+func (x *RevokeApiClientResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_auth_proto_msgTypes[78]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeApiClientResponse.ProtoReflect.Descriptor instead.
+func (*RevokeApiClientResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_auth_proto_rawDescGZIP(), []int{78}
+}
+
+func (x *RevokeApiClientResponse) GetClient() *ApiClientInfo {
+	if x != nil {
+		return x.Client
 	}
 	return nil
 }
@@ -4034,7 +4837,7 @@ const file_chalk_server_v1_auth_proto_rawDesc = "" +
 	"\n" +
 	"expires_at\x18\x05 \x01(\v2\x19.google.protobuf.DurationH\x01R\texpiresAt\x88\x01\x01B\b\n" +
 	"\x06_scopeB\r\n" +
-	"\v_expires_at\"\xa8\n" +
+	"\v_expires_at\"\xf8\n" +
 	"\n" +
 	"\x10GetTokenResponse\x12'\n" +
 	"\faccess_token\x18\x01 \x01(\tB\x04ء'\x01R\vaccessToken\x12\x1d\n" +
@@ -4053,7 +4856,8 @@ const file_chalk_server_v1_auth_proto_rawDesc = "" +
 	"\x1benvironment_id_to_authority\x18\n" +
 	" \x03(\v2?.chalk.server.v1.GetTokenResponse.EnvironmentIdToAuthorityEntryR\x18environmentIdToAuthority\x12a\n" +
 	"\x10service_prefixes\x18\v \x03(\v26.chalk.server.v1.GetTokenResponse.ServicePrefixesEntryR\x0fservicePrefixes\x12r\n" +
-	"\x17cluster_id_to_authority\x18\f \x03(\v2;.chalk.server.v1.GetTokenResponse.ClusterIdToAuthorityEntryR\x14clusterIdToAuthority\x1a:\n" +
+	"\x17cluster_id_to_authority\x18\f \x03(\v2;.chalk.server.v1.GetTokenResponse.ClusterIdToAuthorityEntryR\x14clusterIdToAuthority\x125\n" +
+	"\x14impersonated_team_id\x18\r \x01(\tH\x01R\x12impersonatedTeamId\x88\x01\x01\x1a:\n" +
 	"\fEnginesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
@@ -4072,7 +4876,8 @@ const file_chalk_server_v1_auth_proto_rawDesc = "" +
 	"\x19ClusterIdToAuthorityEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x16\n" +
-	"\x14_primary_environment\"j\n" +
+	"\x14_primary_environmentB\x17\n" +
+	"\x15_impersonated_team_id\"j\n" +
 	"\x18UpdateLinkSessionRequest\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1d\n" +
@@ -4092,7 +4897,36 @@ const file_chalk_server_v1_auth_proto_rawDesc = "" +
 	"\x1eGetInternalWorkingTokenRequest\x12N\n" +
 	"\x15requested_permissions\x18\x01 \x03(\x0e2\x19.chalk.auth.v1.PermissionR\x14requestedPermissions\x12M\n" +
 	"\x12requested_lifetime\x18\x02 \x01(\v2\x19.google.protobuf.DurationH\x00R\x11requestedLifetime\x88\x01\x01B\x15\n" +
-	"\x13_requested_lifetime\"\x9b\b\n" +
+	"\x13_requested_lifetime\"\xce\x02\n" +
+	"\x0fAgentDelegation\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1a\n" +
+	"\bdelegate\x18\x03 \x01(\tR\bdelegate\x129\n" +
+	"\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12>\n" +
+	"\n" +
+	"revoked_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\trevokedAt\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"revoked_by\x18\a \x01(\tH\x01R\trevokedBy\x88\x01\x01B\r\n" +
+	"\v_revoked_atB\r\n" +
+	"\v_revoked_by\"c\n" +
+	"\x1bListAgentDelegationsFilters\x12\x19\n" +
+	"\buser_ids\x18\x01 \x03(\tR\auserIds\x12)\n" +
+	"\x10include_inactive\x18\x02 \x01(\bR\x0fincludeInactive\"e\n" +
+	"\x1bListAgentDelegationsRequest\x12F\n" +
+	"\afilters\x18\x01 \x01(\v2,.chalk.server.v1.ListAgentDelegationsFiltersR\afilters\"b\n" +
+	"\x1cListAgentDelegationsResponse\x12B\n" +
+	"\vdelegations\x18\x01 \x03(\v2 .chalk.server.v1.AgentDelegationR\vdelegations\"\x8c\x01\n" +
+	"\x1dRevokeAgentDelegationsRequest\x12\x19\n" +
+	"\x02id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01H\x00R\x02id\x12\"\n" +
+	"\auser_id\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01H\x00R\x06userId\x12\x1b\n" +
+	"\x03all\x18\x03 \x01(\bB\a\xbaH\x04j\x02\b\x01H\x00R\x03allB\x0f\n" +
+	"\x06target\x12\x05\xbaH\x02\b\x01\"A\n" +
+	"\x1eRevokeAgentDelegationsResponse\x12\x1f\n" +
+	"\vrevoked_ids\x18\x01 \x03(\tR\n" +
+	"revokedIds\"\xeb\b\n" +
 	"\x1fGetInternalWorkingTokenResponse\x12'\n" +
 	"\faccess_token\x18\x01 \x01(\tB\x04ء'\x01R\vaccessToken\x129\n" +
 	"\n" +
@@ -4101,7 +4935,8 @@ const file_chalk_server_v1_auth_proto_rawDesc = "" +
 	"\fgrpc_engines\x18\x04 \x03(\v2A.chalk.server.v1.GetInternalWorkingTokenResponse.GrpcEnginesEntryR\vgrpcEngines\x12~\n" +
 	"\x16environment_id_to_name\x18\x05 \x03(\v2I.chalk.server.v1.GetInternalWorkingTokenResponse.EnvironmentIdToNameEntryR\x13environmentIdToName\x12\x8d\x01\n" +
 	"\x1benvironment_id_to_authority\x18\x06 \x03(\v2N.chalk.server.v1.GetInternalWorkingTokenResponse.EnvironmentIdToAuthorityEntryR\x18environmentIdToAuthority\x12p\n" +
-	"\x10service_prefixes\x18\a \x03(\v2E.chalk.server.v1.GetInternalWorkingTokenResponse.ServicePrefixesEntryR\x0fservicePrefixes\x1a:\n" +
+	"\x10service_prefixes\x18\a \x03(\v2E.chalk.server.v1.GetInternalWorkingTokenResponse.ServicePrefixesEntryR\x0fservicePrefixes\x125\n" +
+	"\x14impersonated_team_id\x18\b \x01(\tH\x00R\x12impersonatedTeamId\x88\x01\x01\x1a:\n" +
 	"\fEnginesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
@@ -4116,7 +4951,8 @@ const file_chalk_server_v1_auth_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aB\n" +
 	"\x14ServicePrefixesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x05R\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"P\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x17\n" +
+	"\x15_impersonated_team_id\"P\n" +
 	"!RenewInternalExchangeTokenRequest\x12+\n" +
 	"\x0eexchange_token\x18\x01 \x01(\tB\x04ء'\x01R\rexchangeToken\"\x8c\x01\n" +
 	"\"RenewInternalExchangeTokenResponse\x12+\n" +
@@ -4169,7 +5005,41 @@ const file_chalk_server_v1_auth_proto_rawDesc = "" +
 	"\x05_nameB\b\n" +
 	"\x06_image\"M\n" +
 	"\x19UpdateUserProfileResponse\x120\n" +
-	"\x04user\x18\x01 \x01(\v2\x1c.chalk.server.v1.AdapterUserR\x04user*\xa4\x01\n" +
+	"\x04user\x18\x01 \x01(\v2\x1c.chalk.server.v1.AdapterUserR\x04user\"\xf3\x02\n" +
+	"\rApiClientInfo\x12\x1b\n" +
+	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x17\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\x12\x1d\n" +
+	"\n" +
+	"user_email\x18\x04 \x01(\tR\tuserEmail\x129\n" +
+	"\n" +
+	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12;\n" +
+	"\vvalid_until\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"validUntil\x12F\n" +
+	"\x11last_exchanged_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x0flastExchangedAt\x129\n" +
+	"\n" +
+	"revoked_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\trevokedAt\"\x97\x01\n" +
+	"\x15ListApiClientsFilters\x12\"\n" +
+	"\auser_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01H\x00R\x06userId\x12&\n" +
+	"\tteam_wide\x18\x02 \x01(\bB\a\xbaH\x04j\x02\b\x01H\x00R\bteamWide\x12)\n" +
+	"\x10include_inactive\x18\x03 \x01(\bR\x0fincludeInactiveB\a\n" +
+	"\x05scope\"\xb2\x01\n" +
+	"\x15ListApiClientsRequest\x12@\n" +
+	"\afilters\x18\x01 \x01(\v2&.chalk.server.v1.ListApiClientsFiltersR\afilters\x12%\n" +
+	"\x05limit\x18\x02 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xf4\x03(\x00H\x00R\x05limit\x88\x01\x01\x12\x1b\n" +
+	"\x06cursor\x18\x03 \x01(\tH\x01R\x06cursor\x88\x01\x01B\b\n" +
+	"\x06_limitB\t\n" +
+	"\a_cursor\"\x88\x01\n" +
+	"\x16ListApiClientsResponse\x128\n" +
+	"\aclients\x18\x01 \x03(\v2\x1e.chalk.server.v1.ApiClientInfoR\aclients\x12$\n" +
+	"\vnext_cursor\x18\x02 \x01(\tH\x00R\n" +
+	"nextCursor\x88\x01\x01B\x0e\n" +
+	"\f_next_cursor\">\n" +
+	"\x16RevokeApiClientRequest\x12$\n" +
+	"\tclient_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\bclientId\"Q\n" +
+	"\x17RevokeApiClientResponse\x126\n" +
+	"\x06client\x18\x01 \x01(\v2\x1e.chalk.server.v1.ApiClientInfoR\x06client*\xa4\x01\n" +
 	"\vServiceKind\x12\x1c\n" +
 	"\x18SERVICE_KIND_UNSPECIFIED\x10\x00\x12%\n" +
 	"!SERVICE_KIND_DATAPLANE_API_SERVER\x10\x01\x12%\n" +
@@ -4177,9 +5047,9 @@ const file_chalk_server_v1_auth_proto_rawDesc = "" +
 	"%SERVICE_KIND_DATAPLANE_REVERSE_TUNNEL\x10\x03*i\n" +
 	"\x15TeamOnboardingBlocker\x12'\n" +
 	"#TEAM_ONBOARDING_BLOCKER_UNSPECIFIED\x10\x00\x12'\n" +
-	"#TEAM_ONBOARDING_BLOCKER_CREDIT_CARD\x10\x012\xa8!\n" +
-	"\vAuthService\x12\x82\x01\n" +
-	"\bGetToken\x12 .chalk.server.v1.GetTokenRequest\x1a!.chalk.server.v1.GetTokenResponse\"1\x80}\x01\x8a\xd3\x0e*\b\x01\x12&Exchanged client credentials for token\x12\xb7\x01\n" +
+	"#TEAM_ONBOARDING_BLOCKER_CREDIT_CARD\x10\x012\xcd&\n" +
+	"\vAuthService\x12\xb0\x01\n" +
+	"\bGetToken\x12 .chalk.server.v1.GetTokenRequest\x1a!.chalk.server.v1.GetTokenResponse\"_\x80}\x01\x8a\xd3\x0eX\b\x02\x12&Exchanged client credentials for token\",failed || has(response.impersonated_team_id)\x12\xb7\x01\n" +
 	"\x11CreateLinkSession\x12).chalk.server.v1.CreateLinkSessionRequest\x1a*.chalk.server.v1.CreateLinkSessionResponse\"K\x80}\x01\x8a\xd3\x0eD\b\x01\x12@Initiated a request to link a terminal to the user's credentials\x12f\n" +
 	"\x0eGetLinkSession\x12&.chalk.server.v1.GetLinkSessionRequest\x1a'.chalk.server.v1.GetLinkSessionResponse\"\x03\x80}\x01\x12\xc2\x01\n" +
 	"\x11UpdateLinkSession\x12).chalk.server.v1.UpdateLinkSessionRequest\x1a*.chalk.server.v1.UpdateLinkSessionResponse\"V\x80}\x1d\x8a\xd3\x0eO\b\x01\x12KPassed credentials from a user's terminal to the web to establish a session\x12\xa3\x01\n" +
@@ -4204,9 +5074,13 @@ const file_chalk_server_v1_auth_proto_rawDesc = "" +
 	"\x15SelfServiceCreateTeam\x12-.chalk.server.v1.SelfServiceCreateTeamRequest\x1a..chalk.server.v1.SelfServiceCreateTeamResponse\"\t\x80}\x1d\x8a\xd3\x0e\x02\b\x02\x12{\n" +
 	"\x14GetSelfServiceStatus\x12,.chalk.server.v1.GetSelfServiceStatusRequest\x1a-.chalk.server.v1.GetSelfServiceStatusResponse\"\x06\x80}\x1d\x90\x02\x01\x12\x84\x01\n" +
 	"\x17GetTeamOnboardingStatus\x12/.chalk.server.v1.GetTeamOnboardingStatusRequest\x1a0.chalk.server.v1.GetTeamOnboardingStatusResponse\"\x06\x80}\x1d\x90\x02\x01\x12f\n" +
-	"\x0eGetProjectInfo\x12&.chalk.server.v1.GetProjectInfoRequest\x1a'.chalk.server.v1.GetProjectInfoResponse\"\x03\x80}\x1d\x12\x81\x01\n" +
-	"\x17GetInternalWorkingToken\x12/.chalk.server.v1.GetInternalWorkingTokenRequest\x1a0.chalk.server.v1.GetInternalWorkingTokenResponse\"\x03\x80}\"\x12\x8a\x01\n" +
-	"\x1aRenewInternalExchangeToken\x122.chalk.server.v1.RenewInternalExchangeTokenRequest\x1a3.chalk.server.v1.RenewInternalExchangeTokenResponse\"\x03\x80}&\x12\xb7\x01\n" +
+	"\x0eGetProjectInfo\x12&.chalk.server.v1.GetProjectInfoRequest\x1a'.chalk.server.v1.GetProjectInfoResponse\"\x03\x80}\x1d\x12\xeb\x01\n" +
+	"\x17GetInternalWorkingToken\x12/.chalk.server.v1.GetInternalWorkingTokenRequest\x1a0.chalk.server.v1.GetInternalWorkingTokenResponse\"m\x80}\"\x8a\xd3\x0ef\b\x02\x123Exchanged a token for an impersonated working token\"-!failed && has(response.impersonated_team_id)\x12\x8a\x01\n" +
+	"\x1aRenewInternalExchangeToken\x122.chalk.server.v1.RenewInternalExchangeTokenRequest\x1a3.chalk.server.v1.RenewInternalExchangeTokenResponse\"\x03\x80}&\x12f\n" +
+	"\x0eListApiClients\x12&.chalk.server.v1.ListApiClientsRequest\x1a'.chalk.server.v1.ListApiClientsResponse\"\x03\x80}\x02\x12\x86\x01\n" +
+	"\x0fRevokeApiClient\x12'.chalk.server.v1.RevokeApiClientRequest\x1a(.chalk.server.v1.RevokeApiClientResponse\" \x80}\x02\x8a\xd3\x0e\x19\b\x02\x12\x15Revoked an API client\x12x\n" +
+	"\x14ListAgentDelegations\x12,.chalk.server.v1.ListAgentDelegationsRequest\x1a-.chalk.server.v1.ListAgentDelegationsResponse\"\x03\x80}\x02\x12\x9f\x01\n" +
+	"\x16RevokeAgentDelegations\x12..chalk.server.v1.RevokeAgentDelegationsRequest\x1a/.chalk.server.v1.RevokeAgentDelegationsResponse\"$\x80}\x02\x8a\xd3\x0e\x1d\b\x02\x12\x19Revoked agent delegations\x12\xb7\x01\n" +
 	"\x18GetWorkloadIdentityToken\x120.chalk.server.v1.GetWorkloadIdentityTokenRequest\x1a1.chalk.server.v1.GetWorkloadIdentityTokenResponse\"6\x80}\x02\x8a\xd3\x0e/\b\x01\x12+Issued a workload identity federation token\x12\xb7\x01\n" +
 	"\x1aCreateSelfHostedLicenseKey\x122.chalk.server.v1.CreateSelfHostedLicenseKeyRequest\x1a3.chalk.server.v1.CreateSelfHostedLicenseKeyResponse\"0\x80}\x1b\x8a\xd3\x0e)\b\x02\x12%Provisioned a self-hosted license key\x12\xb3\x01\n" +
 	"\x1aRevokeSelfHostedLicenseKey\x122.chalk.server.v1.RevokeSelfHostedLicenseKeyRequest\x1a3.chalk.server.v1.RevokeSelfHostedLicenseKeyResponse\",\x80}\x1b\x8a\xd3\x0e%\b\x02\x12!Revoked a self-hosted license key\x12\x8a\x01\n" +
@@ -4226,7 +5100,7 @@ func file_chalk_server_v1_auth_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_server_v1_auth_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_chalk_server_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 78)
+var file_chalk_server_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 90)
 var file_chalk_server_v1_auth_proto_goTypes = []any{
 	(ServiceKind)(0),                             // 0: chalk.server.v1.ServiceKind
 	(TeamOnboardingBlocker)(0),                   // 1: chalk.server.v1.TeamOnboardingBlocker
@@ -4283,162 +5157,194 @@ var file_chalk_server_v1_auth_proto_goTypes = []any{
 	(*ProjectInfo)(nil),                          // 52: chalk.server.v1.ProjectInfo
 	(*GetProjectInfoResponse)(nil),               // 53: chalk.server.v1.GetProjectInfoResponse
 	(*GetInternalWorkingTokenRequest)(nil),       // 54: chalk.server.v1.GetInternalWorkingTokenRequest
-	(*GetInternalWorkingTokenResponse)(nil),      // 55: chalk.server.v1.GetInternalWorkingTokenResponse
-	(*RenewInternalExchangeTokenRequest)(nil),    // 56: chalk.server.v1.RenewInternalExchangeTokenRequest
-	(*RenewInternalExchangeTokenResponse)(nil),   // 57: chalk.server.v1.RenewInternalExchangeTokenResponse
-	(*GetWorkloadIdentityTokenRequest)(nil),      // 58: chalk.server.v1.GetWorkloadIdentityTokenRequest
-	(*GetWorkloadIdentityTokenResponse)(nil),     // 59: chalk.server.v1.GetWorkloadIdentityTokenResponse
-	(*SelfHostedLicenseKey)(nil),                 // 60: chalk.server.v1.SelfHostedLicenseKey
-	(*CreateSelfHostedLicenseKeyRequest)(nil),    // 61: chalk.server.v1.CreateSelfHostedLicenseKeyRequest
-	(*CreateSelfHostedLicenseKeyResponse)(nil),   // 62: chalk.server.v1.CreateSelfHostedLicenseKeyResponse
-	(*RevokeSelfHostedLicenseKeyRequest)(nil),    // 63: chalk.server.v1.RevokeSelfHostedLicenseKeyRequest
-	(*RevokeSelfHostedLicenseKeyResponse)(nil),   // 64: chalk.server.v1.RevokeSelfHostedLicenseKeyResponse
-	(*ListSelfHostedLicenseKeysRequest)(nil),     // 65: chalk.server.v1.ListSelfHostedLicenseKeysRequest
-	(*ListSelfHostedLicenseKeysResponse)(nil),    // 66: chalk.server.v1.ListSelfHostedLicenseKeysResponse
-	(*UpdateUserProfileRequest)(nil),             // 67: chalk.server.v1.UpdateUserProfileRequest
-	(*UpdateUserProfileResponse)(nil),            // 68: chalk.server.v1.UpdateUserProfileResponse
-	nil,                                          // 69: chalk.server.v1.GetTokenResponse.EnginesEntry
-	nil,                                          // 70: chalk.server.v1.GetTokenResponse.GrpcEnginesEntry
-	nil,                                          // 71: chalk.server.v1.GetTokenResponse.EnvironmentIdToNameEntry
-	nil,                                          // 72: chalk.server.v1.GetTokenResponse.EnvironmentIdToAuthorityEntry
-	nil,                                          // 73: chalk.server.v1.GetTokenResponse.ServicePrefixesEntry
-	nil,                                          // 74: chalk.server.v1.GetTokenResponse.ClusterIdToAuthorityEntry
-	nil,                                          // 75: chalk.server.v1.GetInternalWorkingTokenResponse.EnginesEntry
-	nil,                                          // 76: chalk.server.v1.GetInternalWorkingTokenResponse.GrpcEnginesEntry
-	nil,                                          // 77: chalk.server.v1.GetInternalWorkingTokenResponse.EnvironmentIdToNameEntry
-	nil,                                          // 78: chalk.server.v1.GetInternalWorkingTokenResponse.EnvironmentIdToAuthorityEntry
-	nil,                                          // 79: chalk.server.v1.GetInternalWorkingTokenResponse.ServicePrefixesEntry
-	(*timestamppb.Timestamp)(nil),                // 80: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),                  // 81: google.protobuf.Duration
-	(v1.Permission)(0),                           // 82: chalk.auth.v1.Permission
-	(*CreateLinkSessionRequest)(nil),             // 83: chalk.server.v1.CreateLinkSessionRequest
-	(*GetLinkSessionRequest)(nil),                // 84: chalk.server.v1.GetLinkSessionRequest
-	(*CreateLinkSessionResponse)(nil),            // 85: chalk.server.v1.CreateLinkSessionResponse
-	(*GetLinkSessionResponse)(nil),               // 86: chalk.server.v1.GetLinkSessionResponse
+	(*AgentDelegation)(nil),                      // 55: chalk.server.v1.AgentDelegation
+	(*ListAgentDelegationsFilters)(nil),          // 56: chalk.server.v1.ListAgentDelegationsFilters
+	(*ListAgentDelegationsRequest)(nil),          // 57: chalk.server.v1.ListAgentDelegationsRequest
+	(*ListAgentDelegationsResponse)(nil),         // 58: chalk.server.v1.ListAgentDelegationsResponse
+	(*RevokeAgentDelegationsRequest)(nil),        // 59: chalk.server.v1.RevokeAgentDelegationsRequest
+	(*RevokeAgentDelegationsResponse)(nil),       // 60: chalk.server.v1.RevokeAgentDelegationsResponse
+	(*GetInternalWorkingTokenResponse)(nil),      // 61: chalk.server.v1.GetInternalWorkingTokenResponse
+	(*RenewInternalExchangeTokenRequest)(nil),    // 62: chalk.server.v1.RenewInternalExchangeTokenRequest
+	(*RenewInternalExchangeTokenResponse)(nil),   // 63: chalk.server.v1.RenewInternalExchangeTokenResponse
+	(*GetWorkloadIdentityTokenRequest)(nil),      // 64: chalk.server.v1.GetWorkloadIdentityTokenRequest
+	(*GetWorkloadIdentityTokenResponse)(nil),     // 65: chalk.server.v1.GetWorkloadIdentityTokenResponse
+	(*SelfHostedLicenseKey)(nil),                 // 66: chalk.server.v1.SelfHostedLicenseKey
+	(*CreateSelfHostedLicenseKeyRequest)(nil),    // 67: chalk.server.v1.CreateSelfHostedLicenseKeyRequest
+	(*CreateSelfHostedLicenseKeyResponse)(nil),   // 68: chalk.server.v1.CreateSelfHostedLicenseKeyResponse
+	(*RevokeSelfHostedLicenseKeyRequest)(nil),    // 69: chalk.server.v1.RevokeSelfHostedLicenseKeyRequest
+	(*RevokeSelfHostedLicenseKeyResponse)(nil),   // 70: chalk.server.v1.RevokeSelfHostedLicenseKeyResponse
+	(*ListSelfHostedLicenseKeysRequest)(nil),     // 71: chalk.server.v1.ListSelfHostedLicenseKeysRequest
+	(*ListSelfHostedLicenseKeysResponse)(nil),    // 72: chalk.server.v1.ListSelfHostedLicenseKeysResponse
+	(*UpdateUserProfileRequest)(nil),             // 73: chalk.server.v1.UpdateUserProfileRequest
+	(*UpdateUserProfileResponse)(nil),            // 74: chalk.server.v1.UpdateUserProfileResponse
+	(*ApiClientInfo)(nil),                        // 75: chalk.server.v1.ApiClientInfo
+	(*ListApiClientsFilters)(nil),                // 76: chalk.server.v1.ListApiClientsFilters
+	(*ListApiClientsRequest)(nil),                // 77: chalk.server.v1.ListApiClientsRequest
+	(*ListApiClientsResponse)(nil),               // 78: chalk.server.v1.ListApiClientsResponse
+	(*RevokeApiClientRequest)(nil),               // 79: chalk.server.v1.RevokeApiClientRequest
+	(*RevokeApiClientResponse)(nil),              // 80: chalk.server.v1.RevokeApiClientResponse
+	nil,                                          // 81: chalk.server.v1.GetTokenResponse.EnginesEntry
+	nil,                                          // 82: chalk.server.v1.GetTokenResponse.GrpcEnginesEntry
+	nil,                                          // 83: chalk.server.v1.GetTokenResponse.EnvironmentIdToNameEntry
+	nil,                                          // 84: chalk.server.v1.GetTokenResponse.EnvironmentIdToAuthorityEntry
+	nil,                                          // 85: chalk.server.v1.GetTokenResponse.ServicePrefixesEntry
+	nil,                                          // 86: chalk.server.v1.GetTokenResponse.ClusterIdToAuthorityEntry
+	nil,                                          // 87: chalk.server.v1.GetInternalWorkingTokenResponse.EnginesEntry
+	nil,                                          // 88: chalk.server.v1.GetInternalWorkingTokenResponse.GrpcEnginesEntry
+	nil,                                          // 89: chalk.server.v1.GetInternalWorkingTokenResponse.EnvironmentIdToNameEntry
+	nil,                                          // 90: chalk.server.v1.GetInternalWorkingTokenResponse.EnvironmentIdToAuthorityEntry
+	nil,                                          // 91: chalk.server.v1.GetInternalWorkingTokenResponse.ServicePrefixesEntry
+	(*timestamppb.Timestamp)(nil),                // 92: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),                  // 93: google.protobuf.Duration
+	(v1.Permission)(0),                           // 94: chalk.auth.v1.Permission
+	(*CreateLinkSessionRequest)(nil),             // 95: chalk.server.v1.CreateLinkSessionRequest
+	(*GetLinkSessionRequest)(nil),                // 96: chalk.server.v1.GetLinkSessionRequest
+	(*CreateLinkSessionResponse)(nil),            // 97: chalk.server.v1.CreateLinkSessionResponse
+	(*GetLinkSessionResponse)(nil),               // 98: chalk.server.v1.GetLinkSessionResponse
 }
 var file_chalk_server_v1_auth_proto_depIdxs = []int32{
-	80, // 0: chalk.server.v1.AdapterUser.email_verified:type_name -> google.protobuf.Timestamp
-	80, // 1: chalk.server.v1.AdapterUserNoId.email_verified:type_name -> google.protobuf.Timestamp
-	80, // 2: chalk.server.v1.AdapterSession.expires:type_name -> google.protobuf.Timestamp
-	80, // 3: chalk.server.v1.AdapterCreateSession.expires:type_name -> google.protobuf.Timestamp
-	80, // 4: chalk.server.v1.UpdateAdapterSession.expires:type_name -> google.protobuf.Timestamp
-	80, // 5: chalk.server.v1.VerificationToken.expires:type_name -> google.protobuf.Timestamp
-	3,  // 6: chalk.server.v1.CreateUserRequest.user:type_name -> chalk.server.v1.AdapterUserNoId
-	80, // 7: chalk.server.v1.UpdateUserFields.email_verified:type_name -> google.protobuf.Timestamp
-	15, // 8: chalk.server.v1.UpdateUserRequest.fields:type_name -> chalk.server.v1.UpdateUserFields
-	7,  // 9: chalk.server.v1.LinkAccountRequest.account:type_name -> chalk.server.v1.NextAccount
-	5,  // 10: chalk.server.v1.CreateSessionRequest.session:type_name -> chalk.server.v1.AdapterCreateSession
-	4,  // 11: chalk.server.v1.GetSessionAndUserResponse.session:type_name -> chalk.server.v1.AdapterSession
-	2,  // 12: chalk.server.v1.GetSessionAndUserResponse.user:type_name -> chalk.server.v1.AdapterUser
-	6,  // 13: chalk.server.v1.UpdateSessionRequest.session:type_name -> chalk.server.v1.UpdateAdapterSession
-	8,  // 14: chalk.server.v1.CreateVerificationTokenRequest.verification_token:type_name -> chalk.server.v1.VerificationToken
-	80, // 15: chalk.server.v1.UpsertUserByEmailFields.email_verified:type_name -> google.protobuf.Timestamp
-	26, // 16: chalk.server.v1.UpsertUserByEmailRequest.fields:type_name -> chalk.server.v1.UpsertUserByEmailFields
-	2,  // 17: chalk.server.v1.CreateUserResponse.user:type_name -> chalk.server.v1.AdapterUser
-	2,  // 18: chalk.server.v1.GetUserByIdResponse.user:type_name -> chalk.server.v1.AdapterUser
-	2,  // 19: chalk.server.v1.GetUserByEmailResponse.user:type_name -> chalk.server.v1.AdapterUser
-	2,  // 20: chalk.server.v1.GetUserByAccountResponse.user:type_name -> chalk.server.v1.AdapterUser
-	2,  // 21: chalk.server.v1.UpdateUserResponse.user:type_name -> chalk.server.v1.AdapterUser
-	7,  // 22: chalk.server.v1.LinkAccountResponse.account:type_name -> chalk.server.v1.NextAccount
-	4,  // 23: chalk.server.v1.CreateSessionResponse.session:type_name -> chalk.server.v1.AdapterSession
-	4,  // 24: chalk.server.v1.UpdateSessionResponse.session:type_name -> chalk.server.v1.AdapterSession
-	4,  // 25: chalk.server.v1.DeleteSessionResponse.session:type_name -> chalk.server.v1.AdapterSession
-	8,  // 26: chalk.server.v1.CreateVerificationTokenResponse.verification_token:type_name -> chalk.server.v1.VerificationToken
-	8,  // 27: chalk.server.v1.UseVerificationTokenResponse.verification_token:type_name -> chalk.server.v1.VerificationToken
-	2,  // 28: chalk.server.v1.UpsertUserByEmailResponse.user:type_name -> chalk.server.v1.AdapterUser
-	1,  // 29: chalk.server.v1.GetTeamOnboardingStatusResponse.blockers:type_name -> chalk.server.v1.TeamOnboardingBlocker
-	81, // 30: chalk.server.v1.GetTokenRequest.expires_at:type_name -> google.protobuf.Duration
-	80, // 31: chalk.server.v1.GetTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
-	69, // 32: chalk.server.v1.GetTokenResponse.engines:type_name -> chalk.server.v1.GetTokenResponse.EnginesEntry
-	70, // 33: chalk.server.v1.GetTokenResponse.grpc_engines:type_name -> chalk.server.v1.GetTokenResponse.GrpcEnginesEntry
-	71, // 34: chalk.server.v1.GetTokenResponse.environment_id_to_name:type_name -> chalk.server.v1.GetTokenResponse.EnvironmentIdToNameEntry
-	72, // 35: chalk.server.v1.GetTokenResponse.environment_id_to_authority:type_name -> chalk.server.v1.GetTokenResponse.EnvironmentIdToAuthorityEntry
-	73, // 36: chalk.server.v1.GetTokenResponse.service_prefixes:type_name -> chalk.server.v1.GetTokenResponse.ServicePrefixesEntry
-	74, // 37: chalk.server.v1.GetTokenResponse.cluster_id_to_authority:type_name -> chalk.server.v1.GetTokenResponse.ClusterIdToAuthorityEntry
-	52, // 38: chalk.server.v1.GetProjectInfoResponse.project:type_name -> chalk.server.v1.ProjectInfo
-	82, // 39: chalk.server.v1.GetInternalWorkingTokenRequest.requested_permissions:type_name -> chalk.auth.v1.Permission
-	81, // 40: chalk.server.v1.GetInternalWorkingTokenRequest.requested_lifetime:type_name -> google.protobuf.Duration
-	80, // 41: chalk.server.v1.GetInternalWorkingTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
-	75, // 42: chalk.server.v1.GetInternalWorkingTokenResponse.engines:type_name -> chalk.server.v1.GetInternalWorkingTokenResponse.EnginesEntry
-	76, // 43: chalk.server.v1.GetInternalWorkingTokenResponse.grpc_engines:type_name -> chalk.server.v1.GetInternalWorkingTokenResponse.GrpcEnginesEntry
-	77, // 44: chalk.server.v1.GetInternalWorkingTokenResponse.environment_id_to_name:type_name -> chalk.server.v1.GetInternalWorkingTokenResponse.EnvironmentIdToNameEntry
-	78, // 45: chalk.server.v1.GetInternalWorkingTokenResponse.environment_id_to_authority:type_name -> chalk.server.v1.GetInternalWorkingTokenResponse.EnvironmentIdToAuthorityEntry
-	79, // 46: chalk.server.v1.GetInternalWorkingTokenResponse.service_prefixes:type_name -> chalk.server.v1.GetInternalWorkingTokenResponse.ServicePrefixesEntry
-	80, // 47: chalk.server.v1.RenewInternalExchangeTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
-	80, // 48: chalk.server.v1.GetWorkloadIdentityTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
-	80, // 49: chalk.server.v1.SelfHostedLicenseKey.created_at:type_name -> google.protobuf.Timestamp
-	80, // 50: chalk.server.v1.SelfHostedLicenseKey.expires_at:type_name -> google.protobuf.Timestamp
-	80, // 51: chalk.server.v1.SelfHostedLicenseKey.revoked_at:type_name -> google.protobuf.Timestamp
-	80, // 52: chalk.server.v1.CreateSelfHostedLicenseKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
-	60, // 53: chalk.server.v1.CreateSelfHostedLicenseKeyResponse.key:type_name -> chalk.server.v1.SelfHostedLicenseKey
-	60, // 54: chalk.server.v1.RevokeSelfHostedLicenseKeyResponse.key:type_name -> chalk.server.v1.SelfHostedLicenseKey
-	60, // 55: chalk.server.v1.ListSelfHostedLicenseKeysResponse.keys:type_name -> chalk.server.v1.SelfHostedLicenseKey
-	2,  // 56: chalk.server.v1.UpdateUserProfileResponse.user:type_name -> chalk.server.v1.AdapterUser
-	47, // 57: chalk.server.v1.AuthService.GetToken:input_type -> chalk.server.v1.GetTokenRequest
-	83, // 58: chalk.server.v1.AuthService.CreateLinkSession:input_type -> chalk.server.v1.CreateLinkSessionRequest
-	84, // 59: chalk.server.v1.AuthService.GetLinkSession:input_type -> chalk.server.v1.GetLinkSessionRequest
-	49, // 60: chalk.server.v1.AuthService.UpdateLinkSession:input_type -> chalk.server.v1.UpdateLinkSessionRequest
-	9,  // 61: chalk.server.v1.AuthService.CheckTeamInvites:input_type -> chalk.server.v1.CheckTeamInvitesRequest
-	11, // 62: chalk.server.v1.AuthService.CreateUser:input_type -> chalk.server.v1.CreateUserRequest
-	12, // 63: chalk.server.v1.AuthService.GetUserById:input_type -> chalk.server.v1.GetUserByIdRequest
-	13, // 64: chalk.server.v1.AuthService.GetUserByEmail:input_type -> chalk.server.v1.GetUserByEmailRequest
-	14, // 65: chalk.server.v1.AuthService.GetUserByAccount:input_type -> chalk.server.v1.GetUserByAccountRequest
-	16, // 66: chalk.server.v1.AuthService.UpdateUser:input_type -> chalk.server.v1.UpdateUserRequest
-	67, // 67: chalk.server.v1.AuthService.UpdateUserProfile:input_type -> chalk.server.v1.UpdateUserProfileRequest
-	17, // 68: chalk.server.v1.AuthService.LinkAccount:input_type -> chalk.server.v1.LinkAccountRequest
-	18, // 69: chalk.server.v1.AuthService.CreateSession:input_type -> chalk.server.v1.CreateSessionRequest
-	19, // 70: chalk.server.v1.AuthService.GetSessionAndUser:input_type -> chalk.server.v1.GetSessionAndUserRequest
-	21, // 71: chalk.server.v1.AuthService.UpdateSession:input_type -> chalk.server.v1.UpdateSessionRequest
-	22, // 72: chalk.server.v1.AuthService.DeleteSession:input_type -> chalk.server.v1.DeleteSessionRequest
-	23, // 73: chalk.server.v1.AuthService.CreateVerificationToken:input_type -> chalk.server.v1.CreateVerificationTokenRequest
-	24, // 74: chalk.server.v1.AuthService.UseVerificationToken:input_type -> chalk.server.v1.UseVerificationTokenRequest
-	25, // 75: chalk.server.v1.AuthService.ReportEmailCodeSignInRefusal:input_type -> chalk.server.v1.ReportEmailCodeSignInRefusalRequest
-	27, // 76: chalk.server.v1.AuthService.UpsertUserByEmail:input_type -> chalk.server.v1.UpsertUserByEmailRequest
-	41, // 77: chalk.server.v1.AuthService.SelfServiceCreateTeam:input_type -> chalk.server.v1.SelfServiceCreateTeamRequest
-	43, // 78: chalk.server.v1.AuthService.GetSelfServiceStatus:input_type -> chalk.server.v1.GetSelfServiceStatusRequest
-	45, // 79: chalk.server.v1.AuthService.GetTeamOnboardingStatus:input_type -> chalk.server.v1.GetTeamOnboardingStatusRequest
-	51, // 80: chalk.server.v1.AuthService.GetProjectInfo:input_type -> chalk.server.v1.GetProjectInfoRequest
-	54, // 81: chalk.server.v1.AuthService.GetInternalWorkingToken:input_type -> chalk.server.v1.GetInternalWorkingTokenRequest
-	56, // 82: chalk.server.v1.AuthService.RenewInternalExchangeToken:input_type -> chalk.server.v1.RenewInternalExchangeTokenRequest
-	58, // 83: chalk.server.v1.AuthService.GetWorkloadIdentityToken:input_type -> chalk.server.v1.GetWorkloadIdentityTokenRequest
-	61, // 84: chalk.server.v1.AuthService.CreateSelfHostedLicenseKey:input_type -> chalk.server.v1.CreateSelfHostedLicenseKeyRequest
-	63, // 85: chalk.server.v1.AuthService.RevokeSelfHostedLicenseKey:input_type -> chalk.server.v1.RevokeSelfHostedLicenseKeyRequest
-	65, // 86: chalk.server.v1.AuthService.ListSelfHostedLicenseKeys:input_type -> chalk.server.v1.ListSelfHostedLicenseKeysRequest
-	48, // 87: chalk.server.v1.AuthService.GetToken:output_type -> chalk.server.v1.GetTokenResponse
-	85, // 88: chalk.server.v1.AuthService.CreateLinkSession:output_type -> chalk.server.v1.CreateLinkSessionResponse
-	86, // 89: chalk.server.v1.AuthService.GetLinkSession:output_type -> chalk.server.v1.GetLinkSessionResponse
-	50, // 90: chalk.server.v1.AuthService.UpdateLinkSession:output_type -> chalk.server.v1.UpdateLinkSessionResponse
-	10, // 91: chalk.server.v1.AuthService.CheckTeamInvites:output_type -> chalk.server.v1.CheckTeamInvitesResponse
-	28, // 92: chalk.server.v1.AuthService.CreateUser:output_type -> chalk.server.v1.CreateUserResponse
-	29, // 93: chalk.server.v1.AuthService.GetUserById:output_type -> chalk.server.v1.GetUserByIdResponse
-	30, // 94: chalk.server.v1.AuthService.GetUserByEmail:output_type -> chalk.server.v1.GetUserByEmailResponse
-	31, // 95: chalk.server.v1.AuthService.GetUserByAccount:output_type -> chalk.server.v1.GetUserByAccountResponse
-	32, // 96: chalk.server.v1.AuthService.UpdateUser:output_type -> chalk.server.v1.UpdateUserResponse
-	68, // 97: chalk.server.v1.AuthService.UpdateUserProfile:output_type -> chalk.server.v1.UpdateUserProfileResponse
-	33, // 98: chalk.server.v1.AuthService.LinkAccount:output_type -> chalk.server.v1.LinkAccountResponse
-	34, // 99: chalk.server.v1.AuthService.CreateSession:output_type -> chalk.server.v1.CreateSessionResponse
-	20, // 100: chalk.server.v1.AuthService.GetSessionAndUser:output_type -> chalk.server.v1.GetSessionAndUserResponse
-	35, // 101: chalk.server.v1.AuthService.UpdateSession:output_type -> chalk.server.v1.UpdateSessionResponse
-	36, // 102: chalk.server.v1.AuthService.DeleteSession:output_type -> chalk.server.v1.DeleteSessionResponse
-	37, // 103: chalk.server.v1.AuthService.CreateVerificationToken:output_type -> chalk.server.v1.CreateVerificationTokenResponse
-	38, // 104: chalk.server.v1.AuthService.UseVerificationToken:output_type -> chalk.server.v1.UseVerificationTokenResponse
-	39, // 105: chalk.server.v1.AuthService.ReportEmailCodeSignInRefusal:output_type -> chalk.server.v1.ReportEmailCodeSignInRefusalResponse
-	40, // 106: chalk.server.v1.AuthService.UpsertUserByEmail:output_type -> chalk.server.v1.UpsertUserByEmailResponse
-	42, // 107: chalk.server.v1.AuthService.SelfServiceCreateTeam:output_type -> chalk.server.v1.SelfServiceCreateTeamResponse
-	44, // 108: chalk.server.v1.AuthService.GetSelfServiceStatus:output_type -> chalk.server.v1.GetSelfServiceStatusResponse
-	46, // 109: chalk.server.v1.AuthService.GetTeamOnboardingStatus:output_type -> chalk.server.v1.GetTeamOnboardingStatusResponse
-	53, // 110: chalk.server.v1.AuthService.GetProjectInfo:output_type -> chalk.server.v1.GetProjectInfoResponse
-	55, // 111: chalk.server.v1.AuthService.GetInternalWorkingToken:output_type -> chalk.server.v1.GetInternalWorkingTokenResponse
-	57, // 112: chalk.server.v1.AuthService.RenewInternalExchangeToken:output_type -> chalk.server.v1.RenewInternalExchangeTokenResponse
-	59, // 113: chalk.server.v1.AuthService.GetWorkloadIdentityToken:output_type -> chalk.server.v1.GetWorkloadIdentityTokenResponse
-	62, // 114: chalk.server.v1.AuthService.CreateSelfHostedLicenseKey:output_type -> chalk.server.v1.CreateSelfHostedLicenseKeyResponse
-	64, // 115: chalk.server.v1.AuthService.RevokeSelfHostedLicenseKey:output_type -> chalk.server.v1.RevokeSelfHostedLicenseKeyResponse
-	66, // 116: chalk.server.v1.AuthService.ListSelfHostedLicenseKeys:output_type -> chalk.server.v1.ListSelfHostedLicenseKeysResponse
-	87, // [87:117] is the sub-list for method output_type
-	57, // [57:87] is the sub-list for method input_type
-	57, // [57:57] is the sub-list for extension type_name
-	57, // [57:57] is the sub-list for extension extendee
-	0,  // [0:57] is the sub-list for field type_name
+	92,  // 0: chalk.server.v1.AdapterUser.email_verified:type_name -> google.protobuf.Timestamp
+	92,  // 1: chalk.server.v1.AdapterUserNoId.email_verified:type_name -> google.protobuf.Timestamp
+	92,  // 2: chalk.server.v1.AdapterSession.expires:type_name -> google.protobuf.Timestamp
+	92,  // 3: chalk.server.v1.AdapterCreateSession.expires:type_name -> google.protobuf.Timestamp
+	92,  // 4: chalk.server.v1.UpdateAdapterSession.expires:type_name -> google.protobuf.Timestamp
+	92,  // 5: chalk.server.v1.VerificationToken.expires:type_name -> google.protobuf.Timestamp
+	3,   // 6: chalk.server.v1.CreateUserRequest.user:type_name -> chalk.server.v1.AdapterUserNoId
+	92,  // 7: chalk.server.v1.UpdateUserFields.email_verified:type_name -> google.protobuf.Timestamp
+	15,  // 8: chalk.server.v1.UpdateUserRequest.fields:type_name -> chalk.server.v1.UpdateUserFields
+	7,   // 9: chalk.server.v1.LinkAccountRequest.account:type_name -> chalk.server.v1.NextAccount
+	5,   // 10: chalk.server.v1.CreateSessionRequest.session:type_name -> chalk.server.v1.AdapterCreateSession
+	4,   // 11: chalk.server.v1.GetSessionAndUserResponse.session:type_name -> chalk.server.v1.AdapterSession
+	2,   // 12: chalk.server.v1.GetSessionAndUserResponse.user:type_name -> chalk.server.v1.AdapterUser
+	6,   // 13: chalk.server.v1.UpdateSessionRequest.session:type_name -> chalk.server.v1.UpdateAdapterSession
+	8,   // 14: chalk.server.v1.CreateVerificationTokenRequest.verification_token:type_name -> chalk.server.v1.VerificationToken
+	92,  // 15: chalk.server.v1.UpsertUserByEmailFields.email_verified:type_name -> google.protobuf.Timestamp
+	26,  // 16: chalk.server.v1.UpsertUserByEmailRequest.fields:type_name -> chalk.server.v1.UpsertUserByEmailFields
+	2,   // 17: chalk.server.v1.CreateUserResponse.user:type_name -> chalk.server.v1.AdapterUser
+	2,   // 18: chalk.server.v1.GetUserByIdResponse.user:type_name -> chalk.server.v1.AdapterUser
+	2,   // 19: chalk.server.v1.GetUserByEmailResponse.user:type_name -> chalk.server.v1.AdapterUser
+	2,   // 20: chalk.server.v1.GetUserByAccountResponse.user:type_name -> chalk.server.v1.AdapterUser
+	2,   // 21: chalk.server.v1.UpdateUserResponse.user:type_name -> chalk.server.v1.AdapterUser
+	7,   // 22: chalk.server.v1.LinkAccountResponse.account:type_name -> chalk.server.v1.NextAccount
+	4,   // 23: chalk.server.v1.CreateSessionResponse.session:type_name -> chalk.server.v1.AdapterSession
+	4,   // 24: chalk.server.v1.UpdateSessionResponse.session:type_name -> chalk.server.v1.AdapterSession
+	4,   // 25: chalk.server.v1.DeleteSessionResponse.session:type_name -> chalk.server.v1.AdapterSession
+	8,   // 26: chalk.server.v1.CreateVerificationTokenResponse.verification_token:type_name -> chalk.server.v1.VerificationToken
+	8,   // 27: chalk.server.v1.UseVerificationTokenResponse.verification_token:type_name -> chalk.server.v1.VerificationToken
+	2,   // 28: chalk.server.v1.UpsertUserByEmailResponse.user:type_name -> chalk.server.v1.AdapterUser
+	1,   // 29: chalk.server.v1.GetTeamOnboardingStatusResponse.blockers:type_name -> chalk.server.v1.TeamOnboardingBlocker
+	93,  // 30: chalk.server.v1.GetTokenRequest.expires_at:type_name -> google.protobuf.Duration
+	92,  // 31: chalk.server.v1.GetTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	81,  // 32: chalk.server.v1.GetTokenResponse.engines:type_name -> chalk.server.v1.GetTokenResponse.EnginesEntry
+	82,  // 33: chalk.server.v1.GetTokenResponse.grpc_engines:type_name -> chalk.server.v1.GetTokenResponse.GrpcEnginesEntry
+	83,  // 34: chalk.server.v1.GetTokenResponse.environment_id_to_name:type_name -> chalk.server.v1.GetTokenResponse.EnvironmentIdToNameEntry
+	84,  // 35: chalk.server.v1.GetTokenResponse.environment_id_to_authority:type_name -> chalk.server.v1.GetTokenResponse.EnvironmentIdToAuthorityEntry
+	85,  // 36: chalk.server.v1.GetTokenResponse.service_prefixes:type_name -> chalk.server.v1.GetTokenResponse.ServicePrefixesEntry
+	86,  // 37: chalk.server.v1.GetTokenResponse.cluster_id_to_authority:type_name -> chalk.server.v1.GetTokenResponse.ClusterIdToAuthorityEntry
+	52,  // 38: chalk.server.v1.GetProjectInfoResponse.project:type_name -> chalk.server.v1.ProjectInfo
+	94,  // 39: chalk.server.v1.GetInternalWorkingTokenRequest.requested_permissions:type_name -> chalk.auth.v1.Permission
+	93,  // 40: chalk.server.v1.GetInternalWorkingTokenRequest.requested_lifetime:type_name -> google.protobuf.Duration
+	92,  // 41: chalk.server.v1.AgentDelegation.created_at:type_name -> google.protobuf.Timestamp
+	92,  // 42: chalk.server.v1.AgentDelegation.expires_at:type_name -> google.protobuf.Timestamp
+	92,  // 43: chalk.server.v1.AgentDelegation.revoked_at:type_name -> google.protobuf.Timestamp
+	56,  // 44: chalk.server.v1.ListAgentDelegationsRequest.filters:type_name -> chalk.server.v1.ListAgentDelegationsFilters
+	55,  // 45: chalk.server.v1.ListAgentDelegationsResponse.delegations:type_name -> chalk.server.v1.AgentDelegation
+	92,  // 46: chalk.server.v1.GetInternalWorkingTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	87,  // 47: chalk.server.v1.GetInternalWorkingTokenResponse.engines:type_name -> chalk.server.v1.GetInternalWorkingTokenResponse.EnginesEntry
+	88,  // 48: chalk.server.v1.GetInternalWorkingTokenResponse.grpc_engines:type_name -> chalk.server.v1.GetInternalWorkingTokenResponse.GrpcEnginesEntry
+	89,  // 49: chalk.server.v1.GetInternalWorkingTokenResponse.environment_id_to_name:type_name -> chalk.server.v1.GetInternalWorkingTokenResponse.EnvironmentIdToNameEntry
+	90,  // 50: chalk.server.v1.GetInternalWorkingTokenResponse.environment_id_to_authority:type_name -> chalk.server.v1.GetInternalWorkingTokenResponse.EnvironmentIdToAuthorityEntry
+	91,  // 51: chalk.server.v1.GetInternalWorkingTokenResponse.service_prefixes:type_name -> chalk.server.v1.GetInternalWorkingTokenResponse.ServicePrefixesEntry
+	92,  // 52: chalk.server.v1.RenewInternalExchangeTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	92,  // 53: chalk.server.v1.GetWorkloadIdentityTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	92,  // 54: chalk.server.v1.SelfHostedLicenseKey.created_at:type_name -> google.protobuf.Timestamp
+	92,  // 55: chalk.server.v1.SelfHostedLicenseKey.expires_at:type_name -> google.protobuf.Timestamp
+	92,  // 56: chalk.server.v1.SelfHostedLicenseKey.revoked_at:type_name -> google.protobuf.Timestamp
+	92,  // 57: chalk.server.v1.CreateSelfHostedLicenseKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
+	66,  // 58: chalk.server.v1.CreateSelfHostedLicenseKeyResponse.key:type_name -> chalk.server.v1.SelfHostedLicenseKey
+	66,  // 59: chalk.server.v1.RevokeSelfHostedLicenseKeyResponse.key:type_name -> chalk.server.v1.SelfHostedLicenseKey
+	66,  // 60: chalk.server.v1.ListSelfHostedLicenseKeysResponse.keys:type_name -> chalk.server.v1.SelfHostedLicenseKey
+	2,   // 61: chalk.server.v1.UpdateUserProfileResponse.user:type_name -> chalk.server.v1.AdapterUser
+	92,  // 62: chalk.server.v1.ApiClientInfo.created_at:type_name -> google.protobuf.Timestamp
+	92,  // 63: chalk.server.v1.ApiClientInfo.valid_until:type_name -> google.protobuf.Timestamp
+	92,  // 64: chalk.server.v1.ApiClientInfo.last_exchanged_at:type_name -> google.protobuf.Timestamp
+	92,  // 65: chalk.server.v1.ApiClientInfo.revoked_at:type_name -> google.protobuf.Timestamp
+	76,  // 66: chalk.server.v1.ListApiClientsRequest.filters:type_name -> chalk.server.v1.ListApiClientsFilters
+	75,  // 67: chalk.server.v1.ListApiClientsResponse.clients:type_name -> chalk.server.v1.ApiClientInfo
+	75,  // 68: chalk.server.v1.RevokeApiClientResponse.client:type_name -> chalk.server.v1.ApiClientInfo
+	47,  // 69: chalk.server.v1.AuthService.GetToken:input_type -> chalk.server.v1.GetTokenRequest
+	95,  // 70: chalk.server.v1.AuthService.CreateLinkSession:input_type -> chalk.server.v1.CreateLinkSessionRequest
+	96,  // 71: chalk.server.v1.AuthService.GetLinkSession:input_type -> chalk.server.v1.GetLinkSessionRequest
+	49,  // 72: chalk.server.v1.AuthService.UpdateLinkSession:input_type -> chalk.server.v1.UpdateLinkSessionRequest
+	9,   // 73: chalk.server.v1.AuthService.CheckTeamInvites:input_type -> chalk.server.v1.CheckTeamInvitesRequest
+	11,  // 74: chalk.server.v1.AuthService.CreateUser:input_type -> chalk.server.v1.CreateUserRequest
+	12,  // 75: chalk.server.v1.AuthService.GetUserById:input_type -> chalk.server.v1.GetUserByIdRequest
+	13,  // 76: chalk.server.v1.AuthService.GetUserByEmail:input_type -> chalk.server.v1.GetUserByEmailRequest
+	14,  // 77: chalk.server.v1.AuthService.GetUserByAccount:input_type -> chalk.server.v1.GetUserByAccountRequest
+	16,  // 78: chalk.server.v1.AuthService.UpdateUser:input_type -> chalk.server.v1.UpdateUserRequest
+	73,  // 79: chalk.server.v1.AuthService.UpdateUserProfile:input_type -> chalk.server.v1.UpdateUserProfileRequest
+	17,  // 80: chalk.server.v1.AuthService.LinkAccount:input_type -> chalk.server.v1.LinkAccountRequest
+	18,  // 81: chalk.server.v1.AuthService.CreateSession:input_type -> chalk.server.v1.CreateSessionRequest
+	19,  // 82: chalk.server.v1.AuthService.GetSessionAndUser:input_type -> chalk.server.v1.GetSessionAndUserRequest
+	21,  // 83: chalk.server.v1.AuthService.UpdateSession:input_type -> chalk.server.v1.UpdateSessionRequest
+	22,  // 84: chalk.server.v1.AuthService.DeleteSession:input_type -> chalk.server.v1.DeleteSessionRequest
+	23,  // 85: chalk.server.v1.AuthService.CreateVerificationToken:input_type -> chalk.server.v1.CreateVerificationTokenRequest
+	24,  // 86: chalk.server.v1.AuthService.UseVerificationToken:input_type -> chalk.server.v1.UseVerificationTokenRequest
+	25,  // 87: chalk.server.v1.AuthService.ReportEmailCodeSignInRefusal:input_type -> chalk.server.v1.ReportEmailCodeSignInRefusalRequest
+	27,  // 88: chalk.server.v1.AuthService.UpsertUserByEmail:input_type -> chalk.server.v1.UpsertUserByEmailRequest
+	41,  // 89: chalk.server.v1.AuthService.SelfServiceCreateTeam:input_type -> chalk.server.v1.SelfServiceCreateTeamRequest
+	43,  // 90: chalk.server.v1.AuthService.GetSelfServiceStatus:input_type -> chalk.server.v1.GetSelfServiceStatusRequest
+	45,  // 91: chalk.server.v1.AuthService.GetTeamOnboardingStatus:input_type -> chalk.server.v1.GetTeamOnboardingStatusRequest
+	51,  // 92: chalk.server.v1.AuthService.GetProjectInfo:input_type -> chalk.server.v1.GetProjectInfoRequest
+	54,  // 93: chalk.server.v1.AuthService.GetInternalWorkingToken:input_type -> chalk.server.v1.GetInternalWorkingTokenRequest
+	62,  // 94: chalk.server.v1.AuthService.RenewInternalExchangeToken:input_type -> chalk.server.v1.RenewInternalExchangeTokenRequest
+	77,  // 95: chalk.server.v1.AuthService.ListApiClients:input_type -> chalk.server.v1.ListApiClientsRequest
+	79,  // 96: chalk.server.v1.AuthService.RevokeApiClient:input_type -> chalk.server.v1.RevokeApiClientRequest
+	57,  // 97: chalk.server.v1.AuthService.ListAgentDelegations:input_type -> chalk.server.v1.ListAgentDelegationsRequest
+	59,  // 98: chalk.server.v1.AuthService.RevokeAgentDelegations:input_type -> chalk.server.v1.RevokeAgentDelegationsRequest
+	64,  // 99: chalk.server.v1.AuthService.GetWorkloadIdentityToken:input_type -> chalk.server.v1.GetWorkloadIdentityTokenRequest
+	67,  // 100: chalk.server.v1.AuthService.CreateSelfHostedLicenseKey:input_type -> chalk.server.v1.CreateSelfHostedLicenseKeyRequest
+	69,  // 101: chalk.server.v1.AuthService.RevokeSelfHostedLicenseKey:input_type -> chalk.server.v1.RevokeSelfHostedLicenseKeyRequest
+	71,  // 102: chalk.server.v1.AuthService.ListSelfHostedLicenseKeys:input_type -> chalk.server.v1.ListSelfHostedLicenseKeysRequest
+	48,  // 103: chalk.server.v1.AuthService.GetToken:output_type -> chalk.server.v1.GetTokenResponse
+	97,  // 104: chalk.server.v1.AuthService.CreateLinkSession:output_type -> chalk.server.v1.CreateLinkSessionResponse
+	98,  // 105: chalk.server.v1.AuthService.GetLinkSession:output_type -> chalk.server.v1.GetLinkSessionResponse
+	50,  // 106: chalk.server.v1.AuthService.UpdateLinkSession:output_type -> chalk.server.v1.UpdateLinkSessionResponse
+	10,  // 107: chalk.server.v1.AuthService.CheckTeamInvites:output_type -> chalk.server.v1.CheckTeamInvitesResponse
+	28,  // 108: chalk.server.v1.AuthService.CreateUser:output_type -> chalk.server.v1.CreateUserResponse
+	29,  // 109: chalk.server.v1.AuthService.GetUserById:output_type -> chalk.server.v1.GetUserByIdResponse
+	30,  // 110: chalk.server.v1.AuthService.GetUserByEmail:output_type -> chalk.server.v1.GetUserByEmailResponse
+	31,  // 111: chalk.server.v1.AuthService.GetUserByAccount:output_type -> chalk.server.v1.GetUserByAccountResponse
+	32,  // 112: chalk.server.v1.AuthService.UpdateUser:output_type -> chalk.server.v1.UpdateUserResponse
+	74,  // 113: chalk.server.v1.AuthService.UpdateUserProfile:output_type -> chalk.server.v1.UpdateUserProfileResponse
+	33,  // 114: chalk.server.v1.AuthService.LinkAccount:output_type -> chalk.server.v1.LinkAccountResponse
+	34,  // 115: chalk.server.v1.AuthService.CreateSession:output_type -> chalk.server.v1.CreateSessionResponse
+	20,  // 116: chalk.server.v1.AuthService.GetSessionAndUser:output_type -> chalk.server.v1.GetSessionAndUserResponse
+	35,  // 117: chalk.server.v1.AuthService.UpdateSession:output_type -> chalk.server.v1.UpdateSessionResponse
+	36,  // 118: chalk.server.v1.AuthService.DeleteSession:output_type -> chalk.server.v1.DeleteSessionResponse
+	37,  // 119: chalk.server.v1.AuthService.CreateVerificationToken:output_type -> chalk.server.v1.CreateVerificationTokenResponse
+	38,  // 120: chalk.server.v1.AuthService.UseVerificationToken:output_type -> chalk.server.v1.UseVerificationTokenResponse
+	39,  // 121: chalk.server.v1.AuthService.ReportEmailCodeSignInRefusal:output_type -> chalk.server.v1.ReportEmailCodeSignInRefusalResponse
+	40,  // 122: chalk.server.v1.AuthService.UpsertUserByEmail:output_type -> chalk.server.v1.UpsertUserByEmailResponse
+	42,  // 123: chalk.server.v1.AuthService.SelfServiceCreateTeam:output_type -> chalk.server.v1.SelfServiceCreateTeamResponse
+	44,  // 124: chalk.server.v1.AuthService.GetSelfServiceStatus:output_type -> chalk.server.v1.GetSelfServiceStatusResponse
+	46,  // 125: chalk.server.v1.AuthService.GetTeamOnboardingStatus:output_type -> chalk.server.v1.GetTeamOnboardingStatusResponse
+	53,  // 126: chalk.server.v1.AuthService.GetProjectInfo:output_type -> chalk.server.v1.GetProjectInfoResponse
+	61,  // 127: chalk.server.v1.AuthService.GetInternalWorkingToken:output_type -> chalk.server.v1.GetInternalWorkingTokenResponse
+	63,  // 128: chalk.server.v1.AuthService.RenewInternalExchangeToken:output_type -> chalk.server.v1.RenewInternalExchangeTokenResponse
+	78,  // 129: chalk.server.v1.AuthService.ListApiClients:output_type -> chalk.server.v1.ListApiClientsResponse
+	80,  // 130: chalk.server.v1.AuthService.RevokeApiClient:output_type -> chalk.server.v1.RevokeApiClientResponse
+	58,  // 131: chalk.server.v1.AuthService.ListAgentDelegations:output_type -> chalk.server.v1.ListAgentDelegationsResponse
+	60,  // 132: chalk.server.v1.AuthService.RevokeAgentDelegations:output_type -> chalk.server.v1.RevokeAgentDelegationsResponse
+	65,  // 133: chalk.server.v1.AuthService.GetWorkloadIdentityToken:output_type -> chalk.server.v1.GetWorkloadIdentityTokenResponse
+	68,  // 134: chalk.server.v1.AuthService.CreateSelfHostedLicenseKey:output_type -> chalk.server.v1.CreateSelfHostedLicenseKeyResponse
+	70,  // 135: chalk.server.v1.AuthService.RevokeSelfHostedLicenseKey:output_type -> chalk.server.v1.RevokeSelfHostedLicenseKeyResponse
+	72,  // 136: chalk.server.v1.AuthService.ListSelfHostedLicenseKeys:output_type -> chalk.server.v1.ListSelfHostedLicenseKeysResponse
+	103, // [103:137] is the sub-list for method output_type
+	69,  // [69:103] is the sub-list for method input_type
+	69,  // [69:69] is the sub-list for extension type_name
+	69,  // [69:69] is the sub-list for extension extendee
+	0,   // [0:69] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_auth_proto_init() }
@@ -4466,16 +5372,29 @@ func file_chalk_server_v1_auth_proto_init() {
 	file_chalk_server_v1_auth_proto_msgTypes[45].OneofWrappers = []any{}
 	file_chalk_server_v1_auth_proto_msgTypes[46].OneofWrappers = []any{}
 	file_chalk_server_v1_auth_proto_msgTypes[52].OneofWrappers = []any{}
-	file_chalk_server_v1_auth_proto_msgTypes[58].OneofWrappers = []any{}
+	file_chalk_server_v1_auth_proto_msgTypes[53].OneofWrappers = []any{}
+	file_chalk_server_v1_auth_proto_msgTypes[57].OneofWrappers = []any{
+		(*RevokeAgentDelegationsRequest_Id)(nil),
+		(*RevokeAgentDelegationsRequest_UserId)(nil),
+		(*RevokeAgentDelegationsRequest_All)(nil),
+	}
 	file_chalk_server_v1_auth_proto_msgTypes[59].OneofWrappers = []any{}
+	file_chalk_server_v1_auth_proto_msgTypes[64].OneofWrappers = []any{}
 	file_chalk_server_v1_auth_proto_msgTypes[65].OneofWrappers = []any{}
+	file_chalk_server_v1_auth_proto_msgTypes[71].OneofWrappers = []any{}
+	file_chalk_server_v1_auth_proto_msgTypes[74].OneofWrappers = []any{
+		(*ListApiClientsFilters_UserId)(nil),
+		(*ListApiClientsFilters_TeamWide)(nil),
+	}
+	file_chalk_server_v1_auth_proto_msgTypes[75].OneofWrappers = []any{}
+	file_chalk_server_v1_auth_proto_msgTypes[76].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_auth_proto_rawDesc), len(file_chalk_server_v1_auth_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   78,
+			NumMessages:   90,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

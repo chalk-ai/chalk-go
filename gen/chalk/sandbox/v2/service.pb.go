@@ -244,6 +244,54 @@ func (CredentialRefreshState) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_sandbox_v2_service_proto_rawDescGZIP(), []int{3}
 }
 
+type VolumeCommitPolicy int32
+
+const (
+	// Publish pending volume writes after sandbox processes exit.
+	VolumeCommitPolicy_VOLUME_COMMIT_POLICY_UNSPECIFIED VolumeCommitPolicy = 0
+	// Allow interruption of pending publication. Buffered writes may be lost.
+	VolumeCommitPolicy_VOLUME_COMMIT_POLICY_ABANDON VolumeCommitPolicy = 1
+)
+
+// Enum value maps for VolumeCommitPolicy.
+var (
+	VolumeCommitPolicy_name = map[int32]string{
+		0: "VOLUME_COMMIT_POLICY_UNSPECIFIED",
+		1: "VOLUME_COMMIT_POLICY_ABANDON",
+	}
+	VolumeCommitPolicy_value = map[string]int32{
+		"VOLUME_COMMIT_POLICY_UNSPECIFIED": 0,
+		"VOLUME_COMMIT_POLICY_ABANDON":     1,
+	}
+)
+
+func (x VolumeCommitPolicy) Enum() *VolumeCommitPolicy {
+	p := new(VolumeCommitPolicy)
+	*p = x
+	return p
+}
+
+func (x VolumeCommitPolicy) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (VolumeCommitPolicy) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_sandbox_v2_service_proto_enumTypes[4].Descriptor()
+}
+
+func (VolumeCommitPolicy) Type() protoreflect.EnumType {
+	return &file_chalk_sandbox_v2_service_proto_enumTypes[4]
+}
+
+func (x VolumeCommitPolicy) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use VolumeCommitPolicy.Descriptor instead.
+func (VolumeCommitPolicy) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_sandbox_v2_service_proto_rawDescGZIP(), []int{4}
+}
+
 type SandboxResourceKind int32
 
 const (
@@ -292,11 +340,11 @@ func (x SandboxResourceKind) String() string {
 }
 
 func (SandboxResourceKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_sandbox_v2_service_proto_enumTypes[4].Descriptor()
+	return file_chalk_sandbox_v2_service_proto_enumTypes[5].Descriptor()
 }
 
 func (SandboxResourceKind) Type() protoreflect.EnumType {
-	return &file_chalk_sandbox_v2_service_proto_enumTypes[4]
+	return &file_chalk_sandbox_v2_service_proto_enumTypes[5]
 }
 
 func (x SandboxResourceKind) Number() protoreflect.EnumNumber {
@@ -305,7 +353,7 @@ func (x SandboxResourceKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SandboxResourceKind.Descriptor instead.
 func (SandboxResourceKind) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v2_service_proto_rawDescGZIP(), []int{4}
+	return file_chalk_sandbox_v2_service_proto_rawDescGZIP(), []int{5}
 }
 
 type SandboxInfo struct {
@@ -1265,11 +1313,13 @@ func (x *GetSandboxCredentialRefreshStatusResponse) GetErrorMessage() string {
 type TerminateSandboxRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Deprecated: Marked as deprecated in chalk/sandbox/v2/service.proto.
-	Id            string               `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	GracePeriod   *durationpb.Duration `protobuf:"bytes,2,opt,name=grace_period,json=gracePeriod,proto3,oneof" json:"grace_period,omitempty"`
-	Ids           []string             `protobuf:"bytes,3,rep,name=ids,proto3" json:"ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Id          string               `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	GracePeriod *durationpb.Duration `protobuf:"bytes,2,opt,name=grace_period,json=gracePeriod,proto3,oneof" json:"grace_period,omitempty"`
+	Ids         []string             `protobuf:"bytes,3,rep,name=ids,proto3" json:"ids,omitempty"`
+	// Controls managed-host volume publication independently of process grace.
+	VolumeCommitPolicy VolumeCommitPolicy `protobuf:"varint,4,opt,name=volume_commit_policy,json=volumeCommitPolicy,proto3,enum=chalk.sandbox.v2.VolumeCommitPolicy" json:"volume_commit_policy,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *TerminateSandboxRequest) Reset() {
@@ -1322,6 +1372,13 @@ func (x *TerminateSandboxRequest) GetIds() []string {
 		return x.Ids
 	}
 	return nil
+}
+
+func (x *TerminateSandboxRequest) GetVolumeCommitPolicy() VolumeCommitPolicy {
+	if x != nil {
+		return x.VolumeCommitPolicy
+	}
+	return VolumeCommitPolicy_VOLUME_COMMIT_POLICY_UNSPECIFIED
 }
 
 type TerminateSandboxResponse struct {
@@ -1844,11 +1901,12 @@ const file_chalk_sandbox_v2_service_proto_rawDesc = "" +
 	")GetSandboxCredentialRefreshStatusResponse\x12>\n" +
 	"\x05state\x18\x01 \x01(\x0e2(.chalk.sandbox.v2.CredentialRefreshStateR\x05state\x12(\n" +
 	"\rerror_message\x18\x02 \x01(\tH\x00R\ferrorMessage\x88\x01\x01B\x10\n" +
-	"\x0e_error_message\"\x93\x01\n" +
+	"\x0e_error_message\"\xeb\x01\n" +
 	"\x17TerminateSandboxRequest\x12\x12\n" +
 	"\x02id\x18\x01 \x01(\tB\x02\x18\x01R\x02id\x12A\n" +
 	"\fgrace_period\x18\x02 \x01(\v2\x19.google.protobuf.DurationH\x00R\vgracePeriod\x88\x01\x01\x12\x10\n" +
-	"\x03ids\x18\x03 \x03(\tR\x03idsB\x0f\n" +
+	"\x03ids\x18\x03 \x03(\tR\x03ids\x12V\n" +
+	"\x14volume_commit_policy\x18\x04 \x01(\x0e2$.chalk.sandbox.v2.VolumeCommitPolicyR\x12volumeCommitPolicyB\x0f\n" +
 	"\r_grace_period\"\x1a\n" +
 	"\x18TerminateSandboxResponse\"\xb3\x02\n" +
 	"\x0fSandboxResource\x12\x0e\n" +
@@ -1910,7 +1968,10 @@ const file_chalk_sandbox_v2_service_proto_rawDesc = "" +
 	" CREDENTIAL_REFRESH_STATE_PENDING\x10\x01\x12#\n" +
 	"\x1fCREDENTIAL_REFRESH_STATE_ACTIVE\x10\x02\x12'\n" +
 	"#CREDENTIAL_REFRESH_STATE_SUPERSEDED\x10\x03\x12#\n" +
-	"\x1fCREDENTIAL_REFRESH_STATE_FAILED\x10\x04*\xd7\x02\n" +
+	"\x1fCREDENTIAL_REFRESH_STATE_FAILED\x10\x04*\\\n" +
+	"\x12VolumeCommitPolicy\x12$\n" +
+	" VOLUME_COMMIT_POLICY_UNSPECIFIED\x10\x00\x12 \n" +
+	"\x1cVOLUME_COMMIT_POLICY_ABANDON\x10\x01*\xd7\x02\n" +
 	"\x13SandboxResourceKind\x12%\n" +
 	"!SANDBOX_RESOURCE_KIND_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1eSANDBOX_RESOURCE_KIND_NOTEBOOK\x10\x01\x12/\n" +
@@ -1919,21 +1980,21 @@ const file_chalk_sandbox_v2_service_proto_rawDesc = "" +
 	"#SANDBOX_RESOURCE_KIND_OFFLINE_QUERY\x10\x04\x12#\n" +
 	"\x1fSANDBOX_RESOURCE_KIND_SQL_QUERY\x10\x05\x12)\n" +
 	"%SANDBOX_RESOURCE_KIND_STORED_ARTIFACT\x10\x06\x12#\n" +
-	"\x1fSANDBOX_RESOURCE_KIND_GITHUB_PR\x10\a2\xa5\b\n" +
-	"\x0eSandboxService\x12\xc0\x01\n" +
-	"\rCreateSandbox\x12&.chalk.sandbox.v2.CreateSandboxRequest\x1a'.chalk.sandbox.v2.CreateSandboxResponse\"^\x80}<\x92}\x01\f\x92\xd3\x0eS\n" +
-	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12`\n" +
+	"\x1fSANDBOX_RESOURCE_KIND_GITHUB_PR\x10\a2\x88\b\n" +
+	"\x0eSandboxService\x12\xbc\x01\n" +
+	"\rCreateSandbox\x12&.chalk.sandbox.v2.CreateSandboxRequest\x1a'.chalk.sandbox.v2.CreateSandboxResponse\"Z\x80}<\x92\xd3\x0eS\n" +
+	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12\\\n" +
 	"\n" +
-	"GetSandbox\x12#.chalk.sandbox.v2.GetSandboxRequest\x1a$.chalk.sandbox.v2.GetSandboxResponse\"\a\x80};\x92}\x01\v\x12i\n" +
-	"\rListSandboxes\x12&.chalk.sandbox.v2.ListSandboxesRequest\x1a'.chalk.sandbox.v2.ListSandboxesResponse\"\a\x80};\x92}\x01\v\x12l\n" +
-	"\x0eSuspendSandbox\x12'.chalk.sandbox.v2.SuspendSandboxRequest\x1a(.chalk.sandbox.v2.SuspendSandboxResponse\"\a\x80}<\x92}\x01\f\x12i\n" +
-	"\rResumeSandbox\x12&.chalk.sandbox.v2.ResumeSandboxRequest\x1a'.chalk.sandbox.v2.ResumeSandboxResponse\"\a\x80}<\x92}\x01\f\x12\x8d\x01\n" +
-	"\x19RefreshSandboxCredentials\x122.chalk.sandbox.v2.RefreshSandboxCredentialsRequest\x1a3.chalk.sandbox.v2.RefreshSandboxCredentialsResponse\"\a\x80}<\x92}\x01\f\x12\xa5\x01\n" +
-	"!GetSandboxCredentialRefreshStatus\x12:.chalk.sandbox.v2.GetSandboxCredentialRefreshStatusRequest\x1a;.chalk.sandbox.v2.GetSandboxCredentialRefreshStatusResponse\"\a\x80}<\x92}\x01\f\x12r\n" +
-	"\x10TerminateSandbox\x12).chalk.sandbox.v2.TerminateSandboxRequest\x1a*.chalk.sandbox.v2.TerminateSandboxResponse\"\a\x80}<\x92}\x01\f2\x9c\x02\n" +
-	"\x16SandboxResourceService\x12~\n" +
-	"\x14ListSandboxResources\x12-.chalk.sandbox.v2.ListSandboxResourcesRequest\x1a..chalk.sandbox.v2.ListSandboxResourcesResponse\"\a\x80};\x92}\x01\v\x12\x81\x01\n" +
-	"\x15RecordSandboxResource\x12..chalk.sandbox.v2.RecordSandboxResourceRequest\x1a/.chalk.sandbox.v2.RecordSandboxResourceResponse\"\a\x80}<\x92}\x01\fB\xc3\x01\n" +
+	"GetSandbox\x12#.chalk.sandbox.v2.GetSandboxRequest\x1a$.chalk.sandbox.v2.GetSandboxResponse\"\x03\x80};\x12e\n" +
+	"\rListSandboxes\x12&.chalk.sandbox.v2.ListSandboxesRequest\x1a'.chalk.sandbox.v2.ListSandboxesResponse\"\x03\x80};\x12k\n" +
+	"\x0eSuspendSandbox\x12'.chalk.sandbox.v2.SuspendSandboxRequest\x1a(.chalk.sandbox.v2.SuspendSandboxResponse\"\x06\x80}<\x88\x02\x01\x12e\n" +
+	"\rResumeSandbox\x12&.chalk.sandbox.v2.ResumeSandboxRequest\x1a'.chalk.sandbox.v2.ResumeSandboxResponse\"\x03\x80}<\x12\x89\x01\n" +
+	"\x19RefreshSandboxCredentials\x122.chalk.sandbox.v2.RefreshSandboxCredentialsRequest\x1a3.chalk.sandbox.v2.RefreshSandboxCredentialsResponse\"\x03\x80}<\x12\xa1\x01\n" +
+	"!GetSandboxCredentialRefreshStatus\x12:.chalk.sandbox.v2.GetSandboxCredentialRefreshStatusRequest\x1a;.chalk.sandbox.v2.GetSandboxCredentialRefreshStatusResponse\"\x03\x80}<\x12n\n" +
+	"\x10TerminateSandbox\x12).chalk.sandbox.v2.TerminateSandboxRequest\x1a*.chalk.sandbox.v2.TerminateSandboxResponse\"\x03\x80}<2\x93\x02\n" +
+	"\x16SandboxResourceService\x12z\n" +
+	"\x14ListSandboxResources\x12-.chalk.sandbox.v2.ListSandboxResourcesRequest\x1a..chalk.sandbox.v2.ListSandboxResourcesResponse\"\x03\x80};\x12}\n" +
+	"\x15RecordSandboxResource\x12..chalk.sandbox.v2.RecordSandboxResourceRequest\x1a/.chalk.sandbox.v2.RecordSandboxResourceResponse\"\x03\x80}<B\xc3\x01\n" +
 	"\x14com.chalk.sandbox.v2B\fServiceProtoP\x01Z;github.com/chalk-ai/chalk-go/gen/chalk/sandbox/v2;sandboxv2\xa2\x02\x03CSX\xaa\x02\x10Chalk.Sandbox.V2\xca\x02\x10Chalk\\Sandbox\\V2\xe2\x02\x1cChalk\\Sandbox\\V2\\GPBMetadata\xea\x02\x12Chalk::Sandbox::V2b\x06proto3"
 
 var (
@@ -1948,95 +2009,97 @@ func file_chalk_sandbox_v2_service_proto_rawDescGZIP() []byte {
 	return file_chalk_sandbox_v2_service_proto_rawDescData
 }
 
-var file_chalk_sandbox_v2_service_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_chalk_sandbox_v2_service_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
 var file_chalk_sandbox_v2_service_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_chalk_sandbox_v2_service_proto_goTypes = []any{
 	(SandboxStatus)(0),                                // 0: chalk.sandbox.v2.SandboxStatus
 	(SandboxSortColumn)(0),                            // 1: chalk.sandbox.v2.SandboxSortColumn
 	(SandboxSortOrder)(0),                             // 2: chalk.sandbox.v2.SandboxSortOrder
 	(CredentialRefreshState)(0),                       // 3: chalk.sandbox.v2.CredentialRefreshState
-	(SandboxResourceKind)(0),                          // 4: chalk.sandbox.v2.SandboxResourceKind
-	(*SandboxInfo)(nil),                               // 5: chalk.sandbox.v2.SandboxInfo
-	(*CreateSandboxRequest)(nil),                      // 6: chalk.sandbox.v2.CreateSandboxRequest
-	(*CreateSandboxResponse)(nil),                     // 7: chalk.sandbox.v2.CreateSandboxResponse
-	(*GetSandboxRequest)(nil),                         // 8: chalk.sandbox.v2.GetSandboxRequest
-	(*GetSandboxResponse)(nil),                        // 9: chalk.sandbox.v2.GetSandboxResponse
-	(*ListSandboxesFilters)(nil),                      // 10: chalk.sandbox.v2.ListSandboxesFilters
-	(*ListSandboxesRequest)(nil),                      // 11: chalk.sandbox.v2.ListSandboxesRequest
-	(*ListSandboxesResponse)(nil),                     // 12: chalk.sandbox.v2.ListSandboxesResponse
-	(*SuspendSandboxRequest)(nil),                     // 13: chalk.sandbox.v2.SuspendSandboxRequest
-	(*SuspendSandboxResponse)(nil),                    // 14: chalk.sandbox.v2.SuspendSandboxResponse
-	(*ResumeSandboxRequest)(nil),                      // 15: chalk.sandbox.v2.ResumeSandboxRequest
-	(*ResumeSandboxResponse)(nil),                     // 16: chalk.sandbox.v2.ResumeSandboxResponse
-	(*RefreshSandboxCredentialsRequest)(nil),          // 17: chalk.sandbox.v2.RefreshSandboxCredentialsRequest
-	(*RefreshSandboxCredentialsResponse)(nil),         // 18: chalk.sandbox.v2.RefreshSandboxCredentialsResponse
-	(*GetSandboxCredentialRefreshStatusRequest)(nil),  // 19: chalk.sandbox.v2.GetSandboxCredentialRefreshStatusRequest
-	(*GetSandboxCredentialRefreshStatusResponse)(nil), // 20: chalk.sandbox.v2.GetSandboxCredentialRefreshStatusResponse
-	(*TerminateSandboxRequest)(nil),                   // 21: chalk.sandbox.v2.TerminateSandboxRequest
-	(*TerminateSandboxResponse)(nil),                  // 22: chalk.sandbox.v2.TerminateSandboxResponse
-	(*SandboxResource)(nil),                           // 23: chalk.sandbox.v2.SandboxResource
-	(*ListSandboxResourcesFilters)(nil),               // 24: chalk.sandbox.v2.ListSandboxResourcesFilters
-	(*ListSandboxResourcesRequest)(nil),               // 25: chalk.sandbox.v2.ListSandboxResourcesRequest
-	(*ListSandboxResourcesResponse)(nil),              // 26: chalk.sandbox.v2.ListSandboxResourcesResponse
-	(*RecordSandboxResourceRequest)(nil),              // 27: chalk.sandbox.v2.RecordSandboxResourceRequest
-	(*RecordSandboxResourceResponse)(nil),             // 28: chalk.sandbox.v2.RecordSandboxResourceResponse
-	nil,                                               // 29: chalk.sandbox.v2.ListSandboxesFilters.TagsEntry
-	(*v1.ChalkContainerSpec)(nil),                     // 30: chalk.container.v1.ChalkContainerSpec
-	(*timestamppb.Timestamp)(nil),                     // 31: google.protobuf.Timestamp
-	(*v11.TagFilter)(nil),                             // 32: chalk.common.v1.TagFilter
-	(*durationpb.Duration)(nil),                       // 33: google.protobuf.Duration
+	(VolumeCommitPolicy)(0),                           // 4: chalk.sandbox.v2.VolumeCommitPolicy
+	(SandboxResourceKind)(0),                          // 5: chalk.sandbox.v2.SandboxResourceKind
+	(*SandboxInfo)(nil),                               // 6: chalk.sandbox.v2.SandboxInfo
+	(*CreateSandboxRequest)(nil),                      // 7: chalk.sandbox.v2.CreateSandboxRequest
+	(*CreateSandboxResponse)(nil),                     // 8: chalk.sandbox.v2.CreateSandboxResponse
+	(*GetSandboxRequest)(nil),                         // 9: chalk.sandbox.v2.GetSandboxRequest
+	(*GetSandboxResponse)(nil),                        // 10: chalk.sandbox.v2.GetSandboxResponse
+	(*ListSandboxesFilters)(nil),                      // 11: chalk.sandbox.v2.ListSandboxesFilters
+	(*ListSandboxesRequest)(nil),                      // 12: chalk.sandbox.v2.ListSandboxesRequest
+	(*ListSandboxesResponse)(nil),                     // 13: chalk.sandbox.v2.ListSandboxesResponse
+	(*SuspendSandboxRequest)(nil),                     // 14: chalk.sandbox.v2.SuspendSandboxRequest
+	(*SuspendSandboxResponse)(nil),                    // 15: chalk.sandbox.v2.SuspendSandboxResponse
+	(*ResumeSandboxRequest)(nil),                      // 16: chalk.sandbox.v2.ResumeSandboxRequest
+	(*ResumeSandboxResponse)(nil),                     // 17: chalk.sandbox.v2.ResumeSandboxResponse
+	(*RefreshSandboxCredentialsRequest)(nil),          // 18: chalk.sandbox.v2.RefreshSandboxCredentialsRequest
+	(*RefreshSandboxCredentialsResponse)(nil),         // 19: chalk.sandbox.v2.RefreshSandboxCredentialsResponse
+	(*GetSandboxCredentialRefreshStatusRequest)(nil),  // 20: chalk.sandbox.v2.GetSandboxCredentialRefreshStatusRequest
+	(*GetSandboxCredentialRefreshStatusResponse)(nil), // 21: chalk.sandbox.v2.GetSandboxCredentialRefreshStatusResponse
+	(*TerminateSandboxRequest)(nil),                   // 22: chalk.sandbox.v2.TerminateSandboxRequest
+	(*TerminateSandboxResponse)(nil),                  // 23: chalk.sandbox.v2.TerminateSandboxResponse
+	(*SandboxResource)(nil),                           // 24: chalk.sandbox.v2.SandboxResource
+	(*ListSandboxResourcesFilters)(nil),               // 25: chalk.sandbox.v2.ListSandboxResourcesFilters
+	(*ListSandboxResourcesRequest)(nil),               // 26: chalk.sandbox.v2.ListSandboxResourcesRequest
+	(*ListSandboxResourcesResponse)(nil),              // 27: chalk.sandbox.v2.ListSandboxResourcesResponse
+	(*RecordSandboxResourceRequest)(nil),              // 28: chalk.sandbox.v2.RecordSandboxResourceRequest
+	(*RecordSandboxResourceResponse)(nil),             // 29: chalk.sandbox.v2.RecordSandboxResourceResponse
+	nil,                                               // 30: chalk.sandbox.v2.ListSandboxesFilters.TagsEntry
+	(*v1.ChalkContainerSpec)(nil),                     // 31: chalk.container.v1.ChalkContainerSpec
+	(*timestamppb.Timestamp)(nil),                     // 32: google.protobuf.Timestamp
+	(*v11.TagFilter)(nil),                             // 33: chalk.common.v1.TagFilter
+	(*durationpb.Duration)(nil),                       // 34: google.protobuf.Duration
 }
 var file_chalk_sandbox_v2_service_proto_depIdxs = []int32{
 	0,  // 0: chalk.sandbox.v2.SandboxInfo.status:type_name -> chalk.sandbox.v2.SandboxStatus
-	30, // 1: chalk.sandbox.v2.SandboxInfo.spec:type_name -> chalk.container.v1.ChalkContainerSpec
-	31, // 2: chalk.sandbox.v2.SandboxInfo.created_at:type_name -> google.protobuf.Timestamp
-	31, // 3: chalk.sandbox.v2.SandboxInfo.finished_at:type_name -> google.protobuf.Timestamp
-	31, // 4: chalk.sandbox.v2.SandboxInfo.started_at:type_name -> google.protobuf.Timestamp
-	30, // 5: chalk.sandbox.v2.CreateSandboxRequest.spec:type_name -> chalk.container.v1.ChalkContainerSpec
-	5,  // 6: chalk.sandbox.v2.CreateSandboxResponse.sandbox:type_name -> chalk.sandbox.v2.SandboxInfo
-	5,  // 7: chalk.sandbox.v2.GetSandboxResponse.sandbox:type_name -> chalk.sandbox.v2.SandboxInfo
+	31, // 1: chalk.sandbox.v2.SandboxInfo.spec:type_name -> chalk.container.v1.ChalkContainerSpec
+	32, // 2: chalk.sandbox.v2.SandboxInfo.created_at:type_name -> google.protobuf.Timestamp
+	32, // 3: chalk.sandbox.v2.SandboxInfo.finished_at:type_name -> google.protobuf.Timestamp
+	32, // 4: chalk.sandbox.v2.SandboxInfo.started_at:type_name -> google.protobuf.Timestamp
+	31, // 5: chalk.sandbox.v2.CreateSandboxRequest.spec:type_name -> chalk.container.v1.ChalkContainerSpec
+	6,  // 6: chalk.sandbox.v2.CreateSandboxResponse.sandbox:type_name -> chalk.sandbox.v2.SandboxInfo
+	6,  // 7: chalk.sandbox.v2.GetSandboxResponse.sandbox:type_name -> chalk.sandbox.v2.SandboxInfo
 	0,  // 8: chalk.sandbox.v2.ListSandboxesFilters.statuses:type_name -> chalk.sandbox.v2.SandboxStatus
-	29, // 9: chalk.sandbox.v2.ListSandboxesFilters.tags:type_name -> chalk.sandbox.v2.ListSandboxesFilters.TagsEntry
-	32, // 10: chalk.sandbox.v2.ListSandboxesFilters.tag_filter:type_name -> chalk.common.v1.TagFilter
-	10, // 11: chalk.sandbox.v2.ListSandboxesRequest.filters:type_name -> chalk.sandbox.v2.ListSandboxesFilters
+	30, // 9: chalk.sandbox.v2.ListSandboxesFilters.tags:type_name -> chalk.sandbox.v2.ListSandboxesFilters.TagsEntry
+	33, // 10: chalk.sandbox.v2.ListSandboxesFilters.tag_filter:type_name -> chalk.common.v1.TagFilter
+	11, // 11: chalk.sandbox.v2.ListSandboxesRequest.filters:type_name -> chalk.sandbox.v2.ListSandboxesFilters
 	1,  // 12: chalk.sandbox.v2.ListSandboxesRequest.sort_column:type_name -> chalk.sandbox.v2.SandboxSortColumn
 	2,  // 13: chalk.sandbox.v2.ListSandboxesRequest.sort_order:type_name -> chalk.sandbox.v2.SandboxSortOrder
-	5,  // 14: chalk.sandbox.v2.ListSandboxesResponse.sandboxes:type_name -> chalk.sandbox.v2.SandboxInfo
+	6,  // 14: chalk.sandbox.v2.ListSandboxesResponse.sandboxes:type_name -> chalk.sandbox.v2.SandboxInfo
 	3,  // 15: chalk.sandbox.v2.GetSandboxCredentialRefreshStatusResponse.state:type_name -> chalk.sandbox.v2.CredentialRefreshState
-	33, // 16: chalk.sandbox.v2.TerminateSandboxRequest.grace_period:type_name -> google.protobuf.Duration
-	4,  // 17: chalk.sandbox.v2.SandboxResource.kind:type_name -> chalk.sandbox.v2.SandboxResourceKind
-	31, // 18: chalk.sandbox.v2.SandboxResource.created_at:type_name -> google.protobuf.Timestamp
-	4,  // 19: chalk.sandbox.v2.ListSandboxResourcesFilters.kinds:type_name -> chalk.sandbox.v2.SandboxResourceKind
-	31, // 20: chalk.sandbox.v2.ListSandboxResourcesFilters.created_after:type_name -> google.protobuf.Timestamp
-	31, // 21: chalk.sandbox.v2.ListSandboxResourcesFilters.created_before:type_name -> google.protobuf.Timestamp
-	24, // 22: chalk.sandbox.v2.ListSandboxResourcesRequest.filters:type_name -> chalk.sandbox.v2.ListSandboxResourcesFilters
-	23, // 23: chalk.sandbox.v2.ListSandboxResourcesResponse.resources:type_name -> chalk.sandbox.v2.SandboxResource
-	4,  // 24: chalk.sandbox.v2.RecordSandboxResourceRequest.kind:type_name -> chalk.sandbox.v2.SandboxResourceKind
-	6,  // 25: chalk.sandbox.v2.SandboxService.CreateSandbox:input_type -> chalk.sandbox.v2.CreateSandboxRequest
-	8,  // 26: chalk.sandbox.v2.SandboxService.GetSandbox:input_type -> chalk.sandbox.v2.GetSandboxRequest
-	11, // 27: chalk.sandbox.v2.SandboxService.ListSandboxes:input_type -> chalk.sandbox.v2.ListSandboxesRequest
-	13, // 28: chalk.sandbox.v2.SandboxService.SuspendSandbox:input_type -> chalk.sandbox.v2.SuspendSandboxRequest
-	15, // 29: chalk.sandbox.v2.SandboxService.ResumeSandbox:input_type -> chalk.sandbox.v2.ResumeSandboxRequest
-	17, // 30: chalk.sandbox.v2.SandboxService.RefreshSandboxCredentials:input_type -> chalk.sandbox.v2.RefreshSandboxCredentialsRequest
-	19, // 31: chalk.sandbox.v2.SandboxService.GetSandboxCredentialRefreshStatus:input_type -> chalk.sandbox.v2.GetSandboxCredentialRefreshStatusRequest
-	21, // 32: chalk.sandbox.v2.SandboxService.TerminateSandbox:input_type -> chalk.sandbox.v2.TerminateSandboxRequest
-	25, // 33: chalk.sandbox.v2.SandboxResourceService.ListSandboxResources:input_type -> chalk.sandbox.v2.ListSandboxResourcesRequest
-	27, // 34: chalk.sandbox.v2.SandboxResourceService.RecordSandboxResource:input_type -> chalk.sandbox.v2.RecordSandboxResourceRequest
-	7,  // 35: chalk.sandbox.v2.SandboxService.CreateSandbox:output_type -> chalk.sandbox.v2.CreateSandboxResponse
-	9,  // 36: chalk.sandbox.v2.SandboxService.GetSandbox:output_type -> chalk.sandbox.v2.GetSandboxResponse
-	12, // 37: chalk.sandbox.v2.SandboxService.ListSandboxes:output_type -> chalk.sandbox.v2.ListSandboxesResponse
-	14, // 38: chalk.sandbox.v2.SandboxService.SuspendSandbox:output_type -> chalk.sandbox.v2.SuspendSandboxResponse
-	16, // 39: chalk.sandbox.v2.SandboxService.ResumeSandbox:output_type -> chalk.sandbox.v2.ResumeSandboxResponse
-	18, // 40: chalk.sandbox.v2.SandboxService.RefreshSandboxCredentials:output_type -> chalk.sandbox.v2.RefreshSandboxCredentialsResponse
-	20, // 41: chalk.sandbox.v2.SandboxService.GetSandboxCredentialRefreshStatus:output_type -> chalk.sandbox.v2.GetSandboxCredentialRefreshStatusResponse
-	22, // 42: chalk.sandbox.v2.SandboxService.TerminateSandbox:output_type -> chalk.sandbox.v2.TerminateSandboxResponse
-	26, // 43: chalk.sandbox.v2.SandboxResourceService.ListSandboxResources:output_type -> chalk.sandbox.v2.ListSandboxResourcesResponse
-	28, // 44: chalk.sandbox.v2.SandboxResourceService.RecordSandboxResource:output_type -> chalk.sandbox.v2.RecordSandboxResourceResponse
-	35, // [35:45] is the sub-list for method output_type
-	25, // [25:35] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	34, // 16: chalk.sandbox.v2.TerminateSandboxRequest.grace_period:type_name -> google.protobuf.Duration
+	4,  // 17: chalk.sandbox.v2.TerminateSandboxRequest.volume_commit_policy:type_name -> chalk.sandbox.v2.VolumeCommitPolicy
+	5,  // 18: chalk.sandbox.v2.SandboxResource.kind:type_name -> chalk.sandbox.v2.SandboxResourceKind
+	32, // 19: chalk.sandbox.v2.SandboxResource.created_at:type_name -> google.protobuf.Timestamp
+	5,  // 20: chalk.sandbox.v2.ListSandboxResourcesFilters.kinds:type_name -> chalk.sandbox.v2.SandboxResourceKind
+	32, // 21: chalk.sandbox.v2.ListSandboxResourcesFilters.created_after:type_name -> google.protobuf.Timestamp
+	32, // 22: chalk.sandbox.v2.ListSandboxResourcesFilters.created_before:type_name -> google.protobuf.Timestamp
+	25, // 23: chalk.sandbox.v2.ListSandboxResourcesRequest.filters:type_name -> chalk.sandbox.v2.ListSandboxResourcesFilters
+	24, // 24: chalk.sandbox.v2.ListSandboxResourcesResponse.resources:type_name -> chalk.sandbox.v2.SandboxResource
+	5,  // 25: chalk.sandbox.v2.RecordSandboxResourceRequest.kind:type_name -> chalk.sandbox.v2.SandboxResourceKind
+	7,  // 26: chalk.sandbox.v2.SandboxService.CreateSandbox:input_type -> chalk.sandbox.v2.CreateSandboxRequest
+	9,  // 27: chalk.sandbox.v2.SandboxService.GetSandbox:input_type -> chalk.sandbox.v2.GetSandboxRequest
+	12, // 28: chalk.sandbox.v2.SandboxService.ListSandboxes:input_type -> chalk.sandbox.v2.ListSandboxesRequest
+	14, // 29: chalk.sandbox.v2.SandboxService.SuspendSandbox:input_type -> chalk.sandbox.v2.SuspendSandboxRequest
+	16, // 30: chalk.sandbox.v2.SandboxService.ResumeSandbox:input_type -> chalk.sandbox.v2.ResumeSandboxRequest
+	18, // 31: chalk.sandbox.v2.SandboxService.RefreshSandboxCredentials:input_type -> chalk.sandbox.v2.RefreshSandboxCredentialsRequest
+	20, // 32: chalk.sandbox.v2.SandboxService.GetSandboxCredentialRefreshStatus:input_type -> chalk.sandbox.v2.GetSandboxCredentialRefreshStatusRequest
+	22, // 33: chalk.sandbox.v2.SandboxService.TerminateSandbox:input_type -> chalk.sandbox.v2.TerminateSandboxRequest
+	26, // 34: chalk.sandbox.v2.SandboxResourceService.ListSandboxResources:input_type -> chalk.sandbox.v2.ListSandboxResourcesRequest
+	28, // 35: chalk.sandbox.v2.SandboxResourceService.RecordSandboxResource:input_type -> chalk.sandbox.v2.RecordSandboxResourceRequest
+	8,  // 36: chalk.sandbox.v2.SandboxService.CreateSandbox:output_type -> chalk.sandbox.v2.CreateSandboxResponse
+	10, // 37: chalk.sandbox.v2.SandboxService.GetSandbox:output_type -> chalk.sandbox.v2.GetSandboxResponse
+	13, // 38: chalk.sandbox.v2.SandboxService.ListSandboxes:output_type -> chalk.sandbox.v2.ListSandboxesResponse
+	15, // 39: chalk.sandbox.v2.SandboxService.SuspendSandbox:output_type -> chalk.sandbox.v2.SuspendSandboxResponse
+	17, // 40: chalk.sandbox.v2.SandboxService.ResumeSandbox:output_type -> chalk.sandbox.v2.ResumeSandboxResponse
+	19, // 41: chalk.sandbox.v2.SandboxService.RefreshSandboxCredentials:output_type -> chalk.sandbox.v2.RefreshSandboxCredentialsResponse
+	21, // 42: chalk.sandbox.v2.SandboxService.GetSandboxCredentialRefreshStatus:output_type -> chalk.sandbox.v2.GetSandboxCredentialRefreshStatusResponse
+	23, // 43: chalk.sandbox.v2.SandboxService.TerminateSandbox:output_type -> chalk.sandbox.v2.TerminateSandboxResponse
+	27, // 44: chalk.sandbox.v2.SandboxResourceService.ListSandboxResources:output_type -> chalk.sandbox.v2.ListSandboxResourcesResponse
+	29, // 45: chalk.sandbox.v2.SandboxResourceService.RecordSandboxResource:output_type -> chalk.sandbox.v2.RecordSandboxResourceResponse
+	36, // [36:46] is the sub-list for method output_type
+	26, // [26:36] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_chalk_sandbox_v2_service_proto_init() }
@@ -2060,7 +2123,7 @@ func file_chalk_sandbox_v2_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_sandbox_v2_service_proto_rawDesc), len(file_chalk_sandbox_v2_service_proto_rawDesc)),
-			NumEnums:      5,
+			NumEnums:      6,
 			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   2,

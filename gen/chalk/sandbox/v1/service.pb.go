@@ -127,6 +127,55 @@ func (OutputData_Stream) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{9, 0}
 }
 
+type BuildFailure_Category int32
+
+const (
+	BuildFailure_CATEGORY_UNSPECIFIED   BuildFailure_Category = 0
+	BuildFailure_CATEGORY_CUSTOMER_STEP BuildFailure_Category = 1
+	BuildFailure_CATEGORY_INTERNAL      BuildFailure_Category = 2
+)
+
+// Enum value maps for BuildFailure_Category.
+var (
+	BuildFailure_Category_name = map[int32]string{
+		0: "CATEGORY_UNSPECIFIED",
+		1: "CATEGORY_CUSTOMER_STEP",
+		2: "CATEGORY_INTERNAL",
+	}
+	BuildFailure_Category_value = map[string]int32{
+		"CATEGORY_UNSPECIFIED":   0,
+		"CATEGORY_CUSTOMER_STEP": 1,
+		"CATEGORY_INTERNAL":      2,
+	}
+)
+
+func (x BuildFailure_Category) Enum() *BuildFailure_Category {
+	p := new(BuildFailure_Category)
+	*p = x
+	return p
+}
+
+func (x BuildFailure_Category) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BuildFailure_Category) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_sandbox_v1_service_proto_enumTypes[2].Descriptor()
+}
+
+func (BuildFailure_Category) Type() protoreflect.EnumType {
+	return &file_chalk_sandbox_v1_service_proto_enumTypes[2]
+}
+
+func (x BuildFailure_Category) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use BuildFailure_Category.Descriptor instead.
+func (BuildFailure_Category) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{34, 0}
+}
+
 // ExecRequest is the bidirectional streaming request for executing commands in a sandbox.
 // The first message must be an init message with sandbox_id and command details.
 // Subsequent messages contain stdin data, stdin EOF, signals, or terminal resizes.
@@ -2474,6 +2523,93 @@ func (x *GetCustomImageRequest) GetBuildId() string {
 	return ""
 }
 
+// Customer-facing diagnosis for a terminal custom image build failure.
+type BuildFailure struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Category BuildFailure_Category  `protobuf:"varint,1,opt,name=category,proto3,enum=chalk.sandbox.v1.BuildFailure_Category" json:"category,omitempty"`
+	Message  string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	BuildId  string                 `protobuf:"bytes,3,opt,name=build_id,json=buildId,proto3" json:"build_id,omitempty"`
+	// Zero-based index in ImageSpec.steps, when the failure can be attributed.
+	StepIndex *int32 `protobuf:"varint,4,opt,name=step_index,json=stepIndex,proto3,oneof" json:"step_index,omitempty"`
+	// The name of the BuildStep field, when the failure can be attributed.
+	StepKind      *string `protobuf:"bytes,5,opt,name=step_kind,json=stepKind,proto3,oneof" json:"step_kind,omitempty"`
+	ExitCode      *int32  `protobuf:"varint,6,opt,name=exit_code,json=exitCode,proto3,oneof" json:"exit_code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BuildFailure) Reset() {
+	*x = BuildFailure{}
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BuildFailure) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BuildFailure) ProtoMessage() {}
+
+func (x *BuildFailure) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BuildFailure.ProtoReflect.Descriptor instead.
+func (*BuildFailure) Descriptor() ([]byte, []int) {
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *BuildFailure) GetCategory() BuildFailure_Category {
+	if x != nil {
+		return x.Category
+	}
+	return BuildFailure_CATEGORY_UNSPECIFIED
+}
+
+func (x *BuildFailure) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *BuildFailure) GetBuildId() string {
+	if x != nil {
+		return x.BuildId
+	}
+	return ""
+}
+
+func (x *BuildFailure) GetStepIndex() int32 {
+	if x != nil && x.StepIndex != nil {
+		return *x.StepIndex
+	}
+	return 0
+}
+
+func (x *BuildFailure) GetStepKind() string {
+	if x != nil && x.StepKind != nil {
+		return *x.StepKind
+	}
+	return ""
+}
+
+func (x *BuildFailure) GetExitCode() int32 {
+	if x != nil && x.ExitCode != nil {
+		return *x.ExitCode
+	}
+	return 0
+}
+
 // Response containing the status of a custom image build.
 type GetCustomImageResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2484,14 +2620,15 @@ type GetCustomImageResponse struct {
 	// The full image reference (populated when status = "succeeded")
 	Image string `protobuf:"bytes,3,opt,name=image,proto3" json:"image,omitempty"`
 	// Error message (populated when status = "failed")
-	Error         *string `protobuf:"bytes,4,opt,name=error,proto3,oneof" json:"error,omitempty"`
+	Error         *string       `protobuf:"bytes,4,opt,name=error,proto3,oneof" json:"error,omitempty"`
+	Failure       *BuildFailure `protobuf:"bytes,5,opt,name=failure,proto3,oneof" json:"failure,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetCustomImageResponse) Reset() {
 	*x = GetCustomImageResponse{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[34]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2503,7 +2640,7 @@ func (x *GetCustomImageResponse) String() string {
 func (*GetCustomImageResponse) ProtoMessage() {}
 
 func (x *GetCustomImageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[34]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2516,7 +2653,7 @@ func (x *GetCustomImageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCustomImageResponse.ProtoReflect.Descriptor instead.
 func (*GetCustomImageResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{34}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GetCustomImageResponse) GetBuildId() string {
@@ -2547,6 +2684,13 @@ func (x *GetCustomImageResponse) GetError() string {
 	return ""
 }
 
+func (x *GetCustomImageResponse) GetFailure() *BuildFailure {
+	if x != nil {
+		return x.Failure
+	}
+	return nil
+}
+
 // Request to get or build a custom image. If the image already exists (by content-addressed tag),
 // returns the existing image immediately without triggering a new build.
 type GetOrBuildCustomImageRequest struct {
@@ -2564,7 +2708,7 @@ type GetOrBuildCustomImageRequest struct {
 
 func (x *GetOrBuildCustomImageRequest) Reset() {
 	*x = GetOrBuildCustomImageRequest{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[35]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2576,7 +2720,7 @@ func (x *GetOrBuildCustomImageRequest) String() string {
 func (*GetOrBuildCustomImageRequest) ProtoMessage() {}
 
 func (x *GetOrBuildCustomImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[35]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2589,7 +2733,7 @@ func (x *GetOrBuildCustomImageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOrBuildCustomImageRequest.ProtoReflect.Descriptor instead.
 func (*GetOrBuildCustomImageRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{35}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *GetOrBuildCustomImageRequest) GetImageSpec() *ImageSpec {
@@ -2634,7 +2778,7 @@ type GetOrBuildCustomImageResponse struct {
 
 func (x *GetOrBuildCustomImageResponse) Reset() {
 	*x = GetOrBuildCustomImageResponse{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[36]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2646,7 +2790,7 @@ func (x *GetOrBuildCustomImageResponse) String() string {
 func (*GetOrBuildCustomImageResponse) ProtoMessage() {}
 
 func (x *GetOrBuildCustomImageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[36]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2659,7 +2803,7 @@ func (x *GetOrBuildCustomImageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOrBuildCustomImageResponse.ProtoReflect.Descriptor instead.
 func (*GetOrBuildCustomImageResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{36}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *GetOrBuildCustomImageResponse) GetImage() string {
@@ -2708,7 +2852,7 @@ type StreamCustomImageBuildUpdatesRequest struct {
 
 func (x *StreamCustomImageBuildUpdatesRequest) Reset() {
 	*x = StreamCustomImageBuildUpdatesRequest{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[37]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2720,7 +2864,7 @@ func (x *StreamCustomImageBuildUpdatesRequest) String() string {
 func (*StreamCustomImageBuildUpdatesRequest) ProtoMessage() {}
 
 func (x *StreamCustomImageBuildUpdatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[37]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2733,7 +2877,7 @@ func (x *StreamCustomImageBuildUpdatesRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use StreamCustomImageBuildUpdatesRequest.ProtoReflect.Descriptor instead.
 func (*StreamCustomImageBuildUpdatesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{37}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *StreamCustomImageBuildUpdatesRequest) GetBuildId() string {
@@ -2753,14 +2897,15 @@ type StreamCustomImageBuildUpdatesResponse struct {
 	// Error message (populated when status = "failed")
 	Error *string `protobuf:"bytes,3,opt,name=error,proto3,oneof" json:"error,omitempty"`
 	// Human-readable message about the current build phase.
-	Message       string `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
+	Message       string        `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
+	Failure       *BuildFailure `protobuf:"bytes,5,opt,name=failure,proto3,oneof" json:"failure,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StreamCustomImageBuildUpdatesResponse) Reset() {
 	*x = StreamCustomImageBuildUpdatesResponse{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[38]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2772,7 +2917,7 @@ func (x *StreamCustomImageBuildUpdatesResponse) String() string {
 func (*StreamCustomImageBuildUpdatesResponse) ProtoMessage() {}
 
 func (x *StreamCustomImageBuildUpdatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[38]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2785,7 +2930,7 @@ func (x *StreamCustomImageBuildUpdatesResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use StreamCustomImageBuildUpdatesResponse.ProtoReflect.Descriptor instead.
 func (*StreamCustomImageBuildUpdatesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{38}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *StreamCustomImageBuildUpdatesResponse) GetStatus() string {
@@ -2816,6 +2961,13 @@ func (x *StreamCustomImageBuildUpdatesResponse) GetMessage() string {
 	return ""
 }
 
+func (x *StreamCustomImageBuildUpdatesResponse) GetFailure() *BuildFailure {
+	if x != nil {
+		return x.Failure
+	}
+	return nil
+}
+
 // CustomImageBuildSummary describes one custom image an environment references,
 // taken from the per-environment custom_image_refs index and optionally enriched
 // with live build status resolved from the backend.
@@ -2835,14 +2987,17 @@ type CustomImageBuildSummary struct {
 	Status *string `protobuf:"bytes,5,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	// Base image the build derives from, taken from the recorded ImageSpec.
 	// Empty when the spec was not retained for this ref.
-	BaseImage     *string `protobuf:"bytes,6,opt,name=base_image,json=baseImage,proto3,oneof" json:"base_image,omitempty"`
+	BaseImage *string `protobuf:"bytes,6,opt,name=base_image,json=baseImage,proto3,oneof" json:"base_image,omitempty"`
+	// Published name:tag references in this environment. Each reference identifies
+	// exactly one built image; unnamed images have an empty list.
+	Names         []string `protobuf:"bytes,7,rep,name=names,proto3" json:"names,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CustomImageBuildSummary) Reset() {
 	*x = CustomImageBuildSummary{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[39]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2854,7 +3009,7 @@ func (x *CustomImageBuildSummary) String() string {
 func (*CustomImageBuildSummary) ProtoMessage() {}
 
 func (x *CustomImageBuildSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[39]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2867,7 +3022,7 @@ func (x *CustomImageBuildSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomImageBuildSummary.ProtoReflect.Descriptor instead.
 func (*CustomImageBuildSummary) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{39}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *CustomImageBuildSummary) GetContentHash() string {
@@ -2912,6 +3067,376 @@ func (x *CustomImageBuildSummary) GetBaseImage() string {
 	return ""
 }
 
+func (x *CustomImageBuildSummary) GetNames() []string {
+	if x != nil {
+		return x.Names
+	}
+	return nil
+}
+
+// Atomically publish references to one successfully built image.
+type PublishImageTagsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Image:
+	//
+	//	*PublishImageTagsRequest_ContentHash
+	//	*PublishImageTagsRequest_ImageRef
+	Image isPublishImageTagsRequest_Image `protobuf_oneof:"image"`
+	// Name[:tag] references. Bare names select latest; other tags are unchanged.
+	Names         []string `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublishImageTagsRequest) Reset() {
+	*x = PublishImageTagsRequest{}
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublishImageTagsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublishImageTagsRequest) ProtoMessage() {}
+
+func (x *PublishImageTagsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublishImageTagsRequest.ProtoReflect.Descriptor instead.
+func (*PublishImageTagsRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *PublishImageTagsRequest) GetImage() isPublishImageTagsRequest_Image {
+	if x != nil {
+		return x.Image
+	}
+	return nil
+}
+
+func (x *PublishImageTagsRequest) GetContentHash() string {
+	if x != nil {
+		if x, ok := x.Image.(*PublishImageTagsRequest_ContentHash); ok {
+			return x.ContentHash
+		}
+	}
+	return ""
+}
+
+func (x *PublishImageTagsRequest) GetImageRef() string {
+	if x != nil {
+		if x, ok := x.Image.(*PublishImageTagsRequest_ImageRef); ok {
+			return x.ImageRef
+		}
+	}
+	return ""
+}
+
+func (x *PublishImageTagsRequest) GetNames() []string {
+	if x != nil {
+		return x.Names
+	}
+	return nil
+}
+
+type isPublishImageTagsRequest_Image interface {
+	isPublishImageTagsRequest_Image()
+}
+
+type PublishImageTagsRequest_ContentHash struct {
+	ContentHash string `protobuf:"bytes,1,opt,name=content_hash,json=contentHash,proto3,oneof"`
+}
+
+type PublishImageTagsRequest_ImageRef struct {
+	ImageRef string `protobuf:"bytes,4,opt,name=image_ref,json=imageRef,proto3,oneof"`
+}
+
+func (*PublishImageTagsRequest_ContentHash) isPublishImageTagsRequest_Image() {}
+
+func (*PublishImageTagsRequest_ImageRef) isPublishImageTagsRequest_Image() {}
+
+type PublishImageTagsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Canonical name:tag references that were published.
+	Names         []string `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
+	ContentHash   string   `protobuf:"bytes,2,opt,name=content_hash,json=contentHash,proto3" json:"content_hash,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublishImageTagsResponse) Reset() {
+	*x = PublishImageTagsResponse{}
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublishImageTagsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublishImageTagsResponse) ProtoMessage() {}
+
+func (x *PublishImageTagsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublishImageTagsResponse.ProtoReflect.Descriptor instead.
+func (*PublishImageTagsResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *PublishImageTagsResponse) GetNames() []string {
+	if x != nil {
+		return x.Names
+	}
+	return nil
+}
+
+func (x *PublishImageTagsResponse) GetContentHash() string {
+	if x != nil {
+		return x.ContentHash
+	}
+	return ""
+}
+
+type ImageTagToRemove struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Explicit name:tag. Bare names are rejected.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Fail the entire batch if this reference changed or disappeared.
+	ExpectedContentHash string `protobuf:"bytes,2,opt,name=expected_content_hash,json=expectedContentHash,proto3" json:"expected_content_hash,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *ImageTagToRemove) Reset() {
+	*x = ImageTagToRemove{}
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImageTagToRemove) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImageTagToRemove) ProtoMessage() {}
+
+func (x *ImageTagToRemove) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImageTagToRemove.ProtoReflect.Descriptor instead.
+func (*ImageTagToRemove) Descriptor() ([]byte, []int) {
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *ImageTagToRemove) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ImageTagToRemove) GetExpectedContentHash() string {
+	if x != nil {
+		return x.ExpectedContentHash
+	}
+	return ""
+}
+
+type ImageTagsToRemove struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Tags          []*ImageTagToRemove    `protobuf:"bytes,1,rep,name=tags,proto3" json:"tags,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImageTagsToRemove) Reset() {
+	*x = ImageTagsToRemove{}
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImageTagsToRemove) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImageTagsToRemove) ProtoMessage() {}
+
+func (x *ImageTagsToRemove) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImageTagsToRemove.ProtoReflect.Descriptor instead.
+func (*ImageTagsToRemove) Descriptor() ([]byte, []int) {
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *ImageTagsToRemove) GetTags() []*ImageTagToRemove {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+// Atomically remove associations without deleting the underlying images.
+type RemoveImageTagsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Selector:
+	//
+	//	*RemoveImageTagsRequest_Tags
+	//	*RemoveImageTagsRequest_Name
+	Selector      isRemoveImageTagsRequest_Selector `protobuf_oneof:"selector"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveImageTagsRequest) Reset() {
+	*x = RemoveImageTagsRequest{}
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveImageTagsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveImageTagsRequest) ProtoMessage() {}
+
+func (x *RemoveImageTagsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveImageTagsRequest.ProtoReflect.Descriptor instead.
+func (*RemoveImageTagsRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *RemoveImageTagsRequest) GetSelector() isRemoveImageTagsRequest_Selector {
+	if x != nil {
+		return x.Selector
+	}
+	return nil
+}
+
+func (x *RemoveImageTagsRequest) GetTags() *ImageTagsToRemove {
+	if x != nil {
+		if x, ok := x.Selector.(*RemoveImageTagsRequest_Tags); ok {
+			return x.Tags
+		}
+	}
+	return nil
+}
+
+func (x *RemoveImageTagsRequest) GetName() string {
+	if x != nil {
+		if x, ok := x.Selector.(*RemoveImageTagsRequest_Name); ok {
+			return x.Name
+		}
+	}
+	return ""
+}
+
+type isRemoveImageTagsRequest_Selector interface {
+	isRemoveImageTagsRequest_Selector()
+}
+
+type RemoveImageTagsRequest_Tags struct {
+	Tags *ImageTagsToRemove `protobuf:"bytes,1,opt,name=tags,proto3,oneof"`
+}
+
+type RemoveImageTagsRequest_Name struct {
+	// Remove every tag under this exact bare name in the environment.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3,oneof"`
+}
+
+func (*RemoveImageTagsRequest_Tags) isRemoveImageTagsRequest_Selector() {}
+
+func (*RemoveImageTagsRequest_Name) isRemoveImageTagsRequest_Selector() {}
+
+type RemoveImageTagsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveImageTagsResponse) Reset() {
+	*x = RemoveImageTagsResponse{}
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveImageTagsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveImageTagsResponse) ProtoMessage() {}
+
+func (x *RemoveImageTagsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveImageTagsResponse.ProtoReflect.Descriptor instead.
+func (*RemoveImageTagsResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{46}
+}
+
 type ListCustomImageBuildsRequest struct {
 	state         protoimpl.MessageState        `protogen:"open.v1"`
 	Limit         *int32                        `protobuf:"varint,1,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
@@ -2923,7 +3448,7 @@ type ListCustomImageBuildsRequest struct {
 
 func (x *ListCustomImageBuildsRequest) Reset() {
 	*x = ListCustomImageBuildsRequest{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[40]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2935,7 +3460,7 @@ func (x *ListCustomImageBuildsRequest) String() string {
 func (*ListCustomImageBuildsRequest) ProtoMessage() {}
 
 func (x *ListCustomImageBuildsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[40]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2948,7 +3473,7 @@ func (x *ListCustomImageBuildsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCustomImageBuildsRequest.ProtoReflect.Descriptor instead.
 func (*ListCustomImageBuildsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{40}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *ListCustomImageBuildsRequest) GetLimit() int32 {
@@ -2981,14 +3506,21 @@ type ListCustomImageBuildsFilters struct {
 	// Case-sensitive literal prefix match on the content-addressed image ID.
 	ContentHashPrefix *string `protobuf:"bytes,3,opt,name=content_hash_prefix,json=contentHashPrefix,proto3,oneof" json:"content_hash_prefix,omitempty"`
 	// Match any selected base image exactly. Empty means all base images.
-	BaseImages    []string `protobuf:"bytes,4,rep,name=base_images,json=baseImages,proto3" json:"base_images,omitempty"`
+	BaseImages []string `protobuf:"bytes,4,rep,name=base_images,json=baseImages,proto3" json:"base_images,omitempty"`
+	// Match any published name (all tags) or exact name:tag selector, once per build.
+	// An empty list disables the filter and includes unnamed builds.
+	Names []string `protobuf:"bytes,5,rep,name=names,proto3" json:"names,omitempty"`
+	// Case-sensitive literal substring match on the full registry image reference.
+	ImageRefContains *string `protobuf:"bytes,6,opt,name=image_ref_contains,json=imageRefContains,proto3,oneof" json:"image_ref_contains,omitempty"`
+	// True selects named images; false selects unnamed images. Unset selects both.
+	HasNames      *bool `protobuf:"varint,7,opt,name=has_names,json=hasNames,proto3,oneof" json:"has_names,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListCustomImageBuildsFilters) Reset() {
 	*x = ListCustomImageBuildsFilters{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[41]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3000,7 +3532,7 @@ func (x *ListCustomImageBuildsFilters) String() string {
 func (*ListCustomImageBuildsFilters) ProtoMessage() {}
 
 func (x *ListCustomImageBuildsFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[41]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3013,7 +3545,7 @@ func (x *ListCustomImageBuildsFilters) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCustomImageBuildsFilters.ProtoReflect.Descriptor instead.
 func (*ListCustomImageBuildsFilters) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{41}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *ListCustomImageBuildsFilters) GetContentHash() string {
@@ -3044,6 +3576,27 @@ func (x *ListCustomImageBuildsFilters) GetBaseImages() []string {
 	return nil
 }
 
+func (x *ListCustomImageBuildsFilters) GetNames() []string {
+	if x != nil {
+		return x.Names
+	}
+	return nil
+}
+
+func (x *ListCustomImageBuildsFilters) GetImageRefContains() string {
+	if x != nil && x.ImageRefContains != nil {
+		return *x.ImageRefContains
+	}
+	return ""
+}
+
+func (x *ListCustomImageBuildsFilters) GetHasNames() bool {
+	if x != nil && x.HasNames != nil {
+		return *x.HasNames
+	}
+	return false
+}
+
 type ListCustomImageBuildsResponse struct {
 	state         protoimpl.MessageState     `protogen:"open.v1"`
 	Builds        []*CustomImageBuildSummary `protobuf:"bytes,1,rep,name=builds,proto3" json:"builds,omitempty"`
@@ -3054,7 +3607,7 @@ type ListCustomImageBuildsResponse struct {
 
 func (x *ListCustomImageBuildsResponse) Reset() {
 	*x = ListCustomImageBuildsResponse{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[42]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3066,7 +3619,7 @@ func (x *ListCustomImageBuildsResponse) String() string {
 func (*ListCustomImageBuildsResponse) ProtoMessage() {}
 
 func (x *ListCustomImageBuildsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[42]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3079,7 +3632,7 @@ func (x *ListCustomImageBuildsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCustomImageBuildsResponse.ProtoReflect.Descriptor instead.
 func (*ListCustomImageBuildsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{42}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *ListCustomImageBuildsResponse) GetBuilds() []*CustomImageBuildSummary {
@@ -3104,7 +3657,7 @@ type ListImageFacetsRequest struct {
 
 func (x *ListImageFacetsRequest) Reset() {
 	*x = ListImageFacetsRequest{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[43]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3116,7 +3669,7 @@ func (x *ListImageFacetsRequest) String() string {
 func (*ListImageFacetsRequest) ProtoMessage() {}
 
 func (x *ListImageFacetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[43]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3129,7 +3682,7 @@ func (x *ListImageFacetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListImageFacetsRequest.ProtoReflect.Descriptor instead.
 func (*ListImageFacetsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{43}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{50}
 }
 
 type ListImageFacetsResponse struct {
@@ -3143,7 +3696,7 @@ type ListImageFacetsResponse struct {
 
 func (x *ListImageFacetsResponse) Reset() {
 	*x = ListImageFacetsResponse{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[44]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3155,7 +3708,7 @@ func (x *ListImageFacetsResponse) String() string {
 func (*ListImageFacetsResponse) ProtoMessage() {}
 
 func (x *ListImageFacetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[44]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3168,7 +3721,7 @@ func (x *ListImageFacetsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListImageFacetsResponse.ProtoReflect.Descriptor instead.
 func (*ListImageFacetsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{44}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *ListImageFacetsResponse) GetBaseImages() []string {
@@ -3180,14 +3733,15 @@ func (x *ListImageFacetsResponse) GetBaseImages() []string {
 
 type GetCustomImageBuildRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The build is addressed by exactly one identifier. Both resolve through the
-	// calling environment's custom_image_refs row, so neither can reach a build
+	// The build is addressed by exactly one identifier. All resolve through the
+	// calling environment's custom_image_refs row, so none can reach a build
 	// the environment does not reference.
 	//
 	// Types that are valid to be assigned to Identifier:
 	//
 	//	*GetCustomImageBuildRequest_ContentHash
 	//	*GetCustomImageBuildRequest_BuildId
+	//	*GetCustomImageBuildRequest_PublishedName
 	Identifier    isGetCustomImageBuildRequest_Identifier `protobuf_oneof:"identifier"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3195,7 +3749,7 @@ type GetCustomImageBuildRequest struct {
 
 func (x *GetCustomImageBuildRequest) Reset() {
 	*x = GetCustomImageBuildRequest{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[45]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3207,7 +3761,7 @@ func (x *GetCustomImageBuildRequest) String() string {
 func (*GetCustomImageBuildRequest) ProtoMessage() {}
 
 func (x *GetCustomImageBuildRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[45]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3220,7 +3774,7 @@ func (x *GetCustomImageBuildRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCustomImageBuildRequest.ProtoReflect.Descriptor instead.
 func (*GetCustomImageBuildRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{45}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *GetCustomImageBuildRequest) GetIdentifier() isGetCustomImageBuildRequest_Identifier {
@@ -3248,6 +3802,15 @@ func (x *GetCustomImageBuildRequest) GetBuildId() string {
 	return ""
 }
 
+func (x *GetCustomImageBuildRequest) GetPublishedName() string {
+	if x != nil {
+		if x, ok := x.Identifier.(*GetCustomImageBuildRequest_PublishedName); ok {
+			return x.PublishedName
+		}
+	}
+	return ""
+}
+
 type isGetCustomImageBuildRequest_Identifier interface {
 	isGetCustomImageBuildRequest_Identifier()
 }
@@ -3260,23 +3823,32 @@ type GetCustomImageBuildRequest_BuildId struct {
 	BuildId string `protobuf:"bytes,2,opt,name=build_id,json=buildId,proto3,oneof"`
 }
 
+type GetCustomImageBuildRequest_PublishedName struct {
+	// Published name, optionally with :tag (defaults to :latest).
+	PublishedName string `protobuf:"bytes,3,opt,name=published_name,json=publishedName,proto3,oneof"`
+}
+
 func (*GetCustomImageBuildRequest_ContentHash) isGetCustomImageBuildRequest_Identifier() {}
 
 func (*GetCustomImageBuildRequest_BuildId) isGetCustomImageBuildRequest_Identifier() {}
+
+func (*GetCustomImageBuildRequest_PublishedName) isGetCustomImageBuildRequest_Identifier() {}
 
 type GetCustomImageBuildResponse struct {
 	state protoimpl.MessageState   `protogen:"open.v1"`
 	Build *CustomImageBuildSummary `protobuf:"bytes,1,opt,name=build,proto3" json:"build,omitempty"`
 	// The declarative spec that produced this build, when it was retained at
 	// build time. Absent for older builds recorded before specs were persisted.
-	ImageSpec     *ImageSpec `protobuf:"bytes,2,opt,name=image_spec,json=imageSpec,proto3,oneof" json:"image_spec,omitempty"`
+	ImageSpec *ImageSpec `protobuf:"bytes,2,opt,name=image_spec,json=imageSpec,proto3,oneof" json:"image_spec,omitempty"`
+	// Customer-facing diagnosis for a failed build, when available.
+	Failure       *BuildFailure `protobuf:"bytes,3,opt,name=failure,proto3,oneof" json:"failure,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetCustomImageBuildResponse) Reset() {
 	*x = GetCustomImageBuildResponse{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[46]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3288,7 +3860,7 @@ func (x *GetCustomImageBuildResponse) String() string {
 func (*GetCustomImageBuildResponse) ProtoMessage() {}
 
 func (x *GetCustomImageBuildResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[46]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3301,7 +3873,7 @@ func (x *GetCustomImageBuildResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCustomImageBuildResponse.ProtoReflect.Descriptor instead.
 func (*GetCustomImageBuildResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{46}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *GetCustomImageBuildResponse) GetBuild() *CustomImageBuildSummary {
@@ -3314,6 +3886,13 @@ func (x *GetCustomImageBuildResponse) GetBuild() *CustomImageBuildSummary {
 func (x *GetCustomImageBuildResponse) GetImageSpec() *ImageSpec {
 	if x != nil {
 		return x.ImageSpec
+	}
+	return nil
+}
+
+func (x *GetCustomImageBuildResponse) GetFailure() *BuildFailure {
+	if x != nil {
+		return x.Failure
 	}
 	return nil
 }
@@ -3335,7 +3914,7 @@ type GetCustomImageBuildLogsRequest struct {
 
 func (x *GetCustomImageBuildLogsRequest) Reset() {
 	*x = GetCustomImageBuildLogsRequest{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[47]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3347,7 +3926,7 @@ func (x *GetCustomImageBuildLogsRequest) String() string {
 func (*GetCustomImageBuildLogsRequest) ProtoMessage() {}
 
 func (x *GetCustomImageBuildLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[47]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3360,7 +3939,7 @@ func (x *GetCustomImageBuildLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCustomImageBuildLogsRequest.ProtoReflect.Descriptor instead.
 func (*GetCustomImageBuildLogsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{47}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *GetCustomImageBuildLogsRequest) GetIdentifier() isGetCustomImageBuildLogsRequest_Identifier {
@@ -3442,7 +4021,7 @@ type GetCustomImageBuildLogsResponse struct {
 
 func (x *GetCustomImageBuildLogsResponse) Reset() {
 	*x = GetCustomImageBuildLogsResponse{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[48]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3454,7 +4033,7 @@ func (x *GetCustomImageBuildLogsResponse) String() string {
 func (*GetCustomImageBuildLogsResponse) ProtoMessage() {}
 
 func (x *GetCustomImageBuildLogsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[48]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3467,7 +4046,7 @@ func (x *GetCustomImageBuildLogsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCustomImageBuildLogsResponse.ProtoReflect.Descriptor instead.
 func (*GetCustomImageBuildLogsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{48}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *GetCustomImageBuildLogsResponse) GetLogs() []*v11.LogEntry {
@@ -3497,7 +4076,7 @@ type GetCustomImageBuildWorkflowRequest struct {
 
 func (x *GetCustomImageBuildWorkflowRequest) Reset() {
 	*x = GetCustomImageBuildWorkflowRequest{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[49]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3509,7 +4088,7 @@ func (x *GetCustomImageBuildWorkflowRequest) String() string {
 func (*GetCustomImageBuildWorkflowRequest) ProtoMessage() {}
 
 func (x *GetCustomImageBuildWorkflowRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[49]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3522,7 +4101,7 @@ func (x *GetCustomImageBuildWorkflowRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use GetCustomImageBuildWorkflowRequest.ProtoReflect.Descriptor instead.
 func (*GetCustomImageBuildWorkflowRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{49}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *GetCustomImageBuildWorkflowRequest) GetIdentifier() isGetCustomImageBuildWorkflowRequest_Identifier {
@@ -3579,7 +4158,7 @@ type GetCustomImageBuildWorkflowResponse struct {
 
 func (x *GetCustomImageBuildWorkflowResponse) Reset() {
 	*x = GetCustomImageBuildWorkflowResponse{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[50]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3591,7 +4170,7 @@ func (x *GetCustomImageBuildWorkflowResponse) String() string {
 func (*GetCustomImageBuildWorkflowResponse) ProtoMessage() {}
 
 func (x *GetCustomImageBuildWorkflowResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[50]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3604,7 +4183,7 @@ func (x *GetCustomImageBuildWorkflowResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use GetCustomImageBuildWorkflowResponse.ProtoReflect.Descriptor instead.
 func (*GetCustomImageBuildWorkflowResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{50}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *GetCustomImageBuildWorkflowResponse) GetWorkflow() *v12.ArgoWorkflow {
@@ -3617,7 +4196,7 @@ func (x *GetCustomImageBuildWorkflowResponse) GetWorkflow() *v12.ArgoWorkflow {
 // Request to list the compute resources that reference a custom image build.
 type GetCustomImageBuildUsageRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The build is addressed by exactly one identifier. Both resolve through the
+	// The build is addressed by exactly one identifier. All resolve through the
 	// calling environment's custom_image_refs row, so neither can reach a build
 	// the environment does not reference.
 	//
@@ -3632,7 +4211,7 @@ type GetCustomImageBuildUsageRequest struct {
 
 func (x *GetCustomImageBuildUsageRequest) Reset() {
 	*x = GetCustomImageBuildUsageRequest{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[51]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3644,7 +4223,7 @@ func (x *GetCustomImageBuildUsageRequest) String() string {
 func (*GetCustomImageBuildUsageRequest) ProtoMessage() {}
 
 func (x *GetCustomImageBuildUsageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[51]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3657,7 +4236,7 @@ func (x *GetCustomImageBuildUsageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCustomImageBuildUsageRequest.ProtoReflect.Descriptor instead.
 func (*GetCustomImageBuildUsageRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{51}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *GetCustomImageBuildUsageRequest) GetIdentifier() isGetCustomImageBuildUsageRequest_Identifier {
@@ -3719,7 +4298,7 @@ type CustomImageContainerUsage struct {
 
 func (x *CustomImageContainerUsage) Reset() {
 	*x = CustomImageContainerUsage{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[52]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3731,7 +4310,7 @@ func (x *CustomImageContainerUsage) String() string {
 func (*CustomImageContainerUsage) ProtoMessage() {}
 
 func (x *CustomImageContainerUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[52]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3744,7 +4323,7 @@ func (x *CustomImageContainerUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomImageContainerUsage.ProtoReflect.Descriptor instead.
 func (*CustomImageContainerUsage) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{52}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *CustomImageContainerUsage) GetId() string {
@@ -3784,7 +4363,7 @@ type CustomImageScalingGroupUsage struct {
 
 func (x *CustomImageScalingGroupUsage) Reset() {
 	*x = CustomImageScalingGroupUsage{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[53]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3796,7 +4375,7 @@ func (x *CustomImageScalingGroupUsage) String() string {
 func (*CustomImageScalingGroupUsage) ProtoMessage() {}
 
 func (x *CustomImageScalingGroupUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[53]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3809,7 +4388,7 @@ func (x *CustomImageScalingGroupUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomImageScalingGroupUsage.ProtoReflect.Descriptor instead.
 func (*CustomImageScalingGroupUsage) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{53}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *CustomImageScalingGroupUsage) GetId() string {
@@ -3850,7 +4429,7 @@ type CustomImageSandboxUsage struct {
 
 func (x *CustomImageSandboxUsage) Reset() {
 	*x = CustomImageSandboxUsage{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[54]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3862,7 +4441,7 @@ func (x *CustomImageSandboxUsage) String() string {
 func (*CustomImageSandboxUsage) ProtoMessage() {}
 
 func (x *CustomImageSandboxUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[54]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3875,7 +4454,7 @@ func (x *CustomImageSandboxUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomImageSandboxUsage.ProtoReflect.Descriptor instead.
 func (*CustomImageSandboxUsage) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{54}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *CustomImageSandboxUsage) GetId() string {
@@ -3917,7 +4496,7 @@ type GetCustomImageBuildUsageResponse struct {
 
 func (x *GetCustomImageBuildUsageResponse) Reset() {
 	*x = GetCustomImageBuildUsageResponse{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[55]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3929,7 +4508,7 @@ func (x *GetCustomImageBuildUsageResponse) String() string {
 func (*GetCustomImageBuildUsageResponse) ProtoMessage() {}
 
 func (x *GetCustomImageBuildUsageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[55]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3942,7 +4521,7 @@ func (x *GetCustomImageBuildUsageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCustomImageBuildUsageResponse.ProtoReflect.Descriptor instead.
 func (*GetCustomImageBuildUsageResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{55}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{62}
 }
 
 // Deprecated: Marked as deprecated in chalk/sandbox/v1/service.proto.
@@ -3970,14 +4549,16 @@ func (x *GetCustomImageBuildUsageResponse) GetSandboxes() []*CustomImageSandboxU
 type GetImagePullCredentialsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Fully qualified image reference to pull.
-	Image         string `protobuf:"bytes,1,opt,name=image,proto3" json:"image,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Image string `protobuf:"bytes,1,opt,name=image,proto3" json:"image,omitempty"`
+	// Whether the caller can pull a returned pull_image instead of image.
+	AcceptsPullImage bool `protobuf:"varint,2,opt,name=accepts_pull_image,json=acceptsPullImage,proto3" json:"accepts_pull_image,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GetImagePullCredentialsRequest) Reset() {
 	*x = GetImagePullCredentialsRequest{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[56]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3989,7 +4570,7 @@ func (x *GetImagePullCredentialsRequest) String() string {
 func (*GetImagePullCredentialsRequest) ProtoMessage() {}
 
 func (x *GetImagePullCredentialsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[56]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4002,7 +4583,7 @@ func (x *GetImagePullCredentialsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetImagePullCredentialsRequest.ProtoReflect.Descriptor instead.
 func (*GetImagePullCredentialsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{56}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *GetImagePullCredentialsRequest) GetImage() string {
@@ -4012,19 +4593,28 @@ func (x *GetImagePullCredentialsRequest) GetImage() string {
 	return ""
 }
 
+func (x *GetImagePullCredentialsRequest) GetAcceptsPullImage() bool {
+	if x != nil {
+		return x.AcceptsPullImage
+	}
+	return false
+}
+
 type GetImagePullCredentialsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ServerAddress string                 `protobuf:"bytes,1,opt,name=server_address,json=serverAddress,proto3" json:"server_address,omitempty"`
 	Username      string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
 	Password      string                 `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
 	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// Image path on the API host's pull endpoint. When set, username and password are for that host.
+	PullImage     string `protobuf:"bytes,5,opt,name=pull_image,json=pullImage,proto3" json:"pull_image,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetImagePullCredentialsResponse) Reset() {
 	*x = GetImagePullCredentialsResponse{}
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[57]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4036,7 +4626,7 @@ func (x *GetImagePullCredentialsResponse) String() string {
 func (*GetImagePullCredentialsResponse) ProtoMessage() {}
 
 func (x *GetImagePullCredentialsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[57]
+	mi := &file_chalk_sandbox_v1_service_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4049,7 +4639,7 @@ func (x *GetImagePullCredentialsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetImagePullCredentialsResponse.ProtoReflect.Descriptor instead.
 func (*GetImagePullCredentialsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{57}
+	return file_chalk_sandbox_v1_service_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *GetImagePullCredentialsResponse) GetServerAddress() string {
@@ -4080,11 +4670,18 @@ func (x *GetImagePullCredentialsResponse) GetExpiresAt() *timestamppb.Timestamp 
 	return nil
 }
 
+func (x *GetImagePullCredentialsResponse) GetPullImage() string {
+	if x != nil {
+		return x.PullImage
+	}
+	return ""
+}
+
 var File_chalk_sandbox_v1_service_proto protoreflect.FileDescriptor
 
 const file_chalk_sandbox_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1echalk/sandbox/v1/service.proto\x12\x10chalk.sandbox.v1\x1a\x1cchalk/argo/v1/workflow.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x19chalk/common/v1/log.proto\x1a chalk/container/v1/service.proto\x1a\x1achalk/flags/v1/flags.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb3\x02\n" +
+	"\x1echalk/sandbox/v1/service.proto\x12\x10chalk.sandbox.v1\x1a\x1cchalk/argo/v1/workflow.proto\x1a\x19chalk/auth/v1/audit.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x19chalk/common/v1/log.proto\x1a chalk/container/v1/service.proto\x1a\x1achalk/flags/v1/flags.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb3\x02\n" +
 	"\vExecRequest\x120\n" +
 	"\x04init\x18\x01 \x01(\v2\x1a.chalk.sandbox.v1.ExecInitH\x00R\x04init\x12<\n" +
 	"\n" +
@@ -4296,13 +4893,33 @@ const file_chalk_sandbox_v1_service_proto_rawDesc = "" +
 	"\x11_knowledge_cutoffB\x11\n" +
 	"\x0f_status_message\"2\n" +
 	"\x15GetCustomImageRequest\x12\x19\n" +
-	"\bbuild_id\x18\x01 \x01(\tR\abuildId\"\x86\x01\n" +
+	"\bbuild_id\x18\x01 \x01(\tR\abuildId\"\xf4\x02\n" +
+	"\fBuildFailure\x12C\n" +
+	"\bcategory\x18\x01 \x01(\x0e2'.chalk.sandbox.v1.BuildFailure.CategoryR\bcategory\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x19\n" +
+	"\bbuild_id\x18\x03 \x01(\tR\abuildId\x12\"\n" +
+	"\n" +
+	"step_index\x18\x04 \x01(\x05H\x00R\tstepIndex\x88\x01\x01\x12 \n" +
+	"\tstep_kind\x18\x05 \x01(\tH\x01R\bstepKind\x88\x01\x01\x12 \n" +
+	"\texit_code\x18\x06 \x01(\x05H\x02R\bexitCode\x88\x01\x01\"W\n" +
+	"\bCategory\x12\x18\n" +
+	"\x14CATEGORY_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16CATEGORY_CUSTOMER_STEP\x10\x01\x12\x15\n" +
+	"\x11CATEGORY_INTERNAL\x10\x02B\r\n" +
+	"\v_step_indexB\f\n" +
+	"\n" +
+	"_step_kindB\f\n" +
+	"\n" +
+	"_exit_code\"\xd1\x01\n" +
 	"\x16GetCustomImageResponse\x12\x19\n" +
 	"\bbuild_id\x18\x01 \x01(\tR\abuildId\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x14\n" +
 	"\x05image\x18\x03 \x01(\tR\x05image\x12\x19\n" +
-	"\x05error\x18\x04 \x01(\tH\x00R\x05error\x88\x01\x01B\b\n" +
-	"\x06_error\"\x91\x02\n" +
+	"\x05error\x18\x04 \x01(\tH\x00R\x05error\x88\x01\x01\x12=\n" +
+	"\afailure\x18\x05 \x01(\v2\x1e.chalk.sandbox.v1.BuildFailureH\x01R\afailure\x88\x01\x01B\b\n" +
+	"\x06_errorB\n" +
+	"\n" +
+	"\b_failure\"\x91\x02\n" +
 	"\x1cGetOrBuildCustomImageRequest\x12:\n" +
 	"\n" +
 	"image_spec\x18\x01 \x01(\v2\x1b.chalk.sandbox.v1.ImageSpecR\timageSpec\x12,\n" +
@@ -4318,13 +4935,16 @@ const file_chalk_sandbox_v1_service_proto_rawDesc = "" +
 	"\fcontent_hash\x18\x05 \x01(\tR\vcontentHashB\b\n" +
 	"\x06_error\"A\n" +
 	"$StreamCustomImageBuildUpdatesRequest\x12\x19\n" +
-	"\bbuild_id\x18\x01 \x01(\tR\abuildId\"\x94\x01\n" +
+	"\bbuild_id\x18\x01 \x01(\tR\abuildId\"\xdf\x01\n" +
 	"%StreamCustomImageBuildUpdatesResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x14\n" +
 	"\x05image\x18\x02 \x01(\tR\x05image\x12\x19\n" +
 	"\x05error\x18\x03 \x01(\tH\x00R\x05error\x88\x01\x01\x12\x18\n" +
-	"\amessage\x18\x04 \x01(\tR\amessageB\b\n" +
-	"\x06_error\"\x9c\x02\n" +
+	"\amessage\x18\x04 \x01(\tR\amessage\x12=\n" +
+	"\afailure\x18\x05 \x01(\v2\x1e.chalk.sandbox.v1.BuildFailureH\x01R\afailure\x88\x01\x01B\b\n" +
+	"\x06_errorB\n" +
+	"\n" +
+	"\b_failure\"\xb2\x02\n" +
 	"\x17CustomImageBuildSummary\x12!\n" +
 	"\fcontent_hash\x18\x01 \x01(\tR\vcontentHash\x12\x1b\n" +
 	"\timage_ref\x18\x02 \x01(\tR\bimageRef\x129\n" +
@@ -4333,25 +4953,51 @@ const file_chalk_sandbox_v1_service_proto_rawDesc = "" +
 	"\bbuild_id\x18\x04 \x01(\tH\x00R\abuildId\x88\x01\x01\x12\x1b\n" +
 	"\x06status\x18\x05 \x01(\tH\x01R\x06status\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"base_image\x18\x06 \x01(\tH\x02R\tbaseImage\x88\x01\x01B\v\n" +
+	"base_image\x18\x06 \x01(\tH\x02R\tbaseImage\x88\x01\x01\x12\x14\n" +
+	"\x05names\x18\a \x03(\tR\x05namesB\v\n" +
 	"\t_build_idB\t\n" +
 	"\a_statusB\r\n" +
-	"\v_base_image\"\xb5\x01\n" +
+	"\v_base_image\"|\n" +
+	"\x17PublishImageTagsRequest\x12#\n" +
+	"\fcontent_hash\x18\x01 \x01(\tH\x00R\vcontentHash\x12\x1d\n" +
+	"\timage_ref\x18\x04 \x01(\tH\x00R\bimageRef\x12\x14\n" +
+	"\x05names\x18\x02 \x03(\tR\x05namesB\a\n" +
+	"\x05image\"S\n" +
+	"\x18PublishImageTagsResponse\x12\x14\n" +
+	"\x05names\x18\x01 \x03(\tR\x05names\x12!\n" +
+	"\fcontent_hash\x18\x02 \x01(\tR\vcontentHash\"Z\n" +
+	"\x10ImageTagToRemove\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x122\n" +
+	"\x15expected_content_hash\x18\x02 \x01(\tR\x13expectedContentHash\"K\n" +
+	"\x11ImageTagsToRemove\x126\n" +
+	"\x04tags\x18\x01 \x03(\v2\".chalk.sandbox.v1.ImageTagToRemoveR\x04tags\"u\n" +
+	"\x16RemoveImageTagsRequest\x129\n" +
+	"\x04tags\x18\x01 \x01(\v2#.chalk.sandbox.v1.ImageTagsToRemoveH\x00R\x04tags\x12\x14\n" +
+	"\x04name\x18\x02 \x01(\tH\x00R\x04nameB\n" +
+	"\n" +
+	"\bselector\"\x19\n" +
+	"\x17RemoveImageTagsResponse\"\xb5\x01\n" +
 	"\x1cListCustomImageBuildsRequest\x12\x19\n" +
 	"\x05limit\x18\x01 \x01(\x05H\x00R\x05limit\x88\x01\x01\x12\x1b\n" +
 	"\x06cursor\x18\x02 \x01(\tH\x01R\x06cursor\x88\x01\x01\x12H\n" +
 	"\afilters\x18\x03 \x01(\v2..chalk.sandbox.v1.ListCustomImageBuildsFiltersR\afiltersB\b\n" +
 	"\x06_limitB\t\n" +
-	"\a_cursor\"\x98\x02\n" +
+	"\a_cursor\"\xa8\x03\n" +
 	"\x1cListCustomImageBuildsFilters\x12&\n" +
 	"\fcontent_hash\x18\x01 \x01(\tH\x00R\vcontentHash\x88\x01\x01\x127\n" +
 	"\x15content_hash_contains\x18\x02 \x01(\tH\x01R\x13contentHashContains\x88\x01\x01\x123\n" +
 	"\x13content_hash_prefix\x18\x03 \x01(\tH\x02R\x11contentHashPrefix\x88\x01\x01\x12\x1f\n" +
 	"\vbase_images\x18\x04 \x03(\tR\n" +
-	"baseImagesB\x0f\n" +
+	"baseImages\x12\x14\n" +
+	"\x05names\x18\x05 \x03(\tR\x05names\x121\n" +
+	"\x12image_ref_contains\x18\x06 \x01(\tH\x03R\x10imageRefContains\x88\x01\x01\x12 \n" +
+	"\thas_names\x18\a \x01(\bH\x04R\bhasNames\x88\x01\x01B\x0f\n" +
 	"\r_content_hashB\x18\n" +
 	"\x16_content_hash_containsB\x16\n" +
-	"\x14_content_hash_prefix\"\x98\x01\n" +
+	"\x14_content_hash_prefixB\x15\n" +
+	"\x13_image_ref_containsB\f\n" +
+	"\n" +
+	"_has_names\"\x98\x01\n" +
 	"\x1dListCustomImageBuildsResponse\x12A\n" +
 	"\x06builds\x18\x01 \x03(\v2).chalk.sandbox.v1.CustomImageBuildSummaryR\x06builds\x12$\n" +
 	"\vnext_cursor\x18\x02 \x01(\tH\x00R\n" +
@@ -4360,17 +5006,21 @@ const file_chalk_sandbox_v1_service_proto_rawDesc = "" +
 	"\x16ListImageFacetsRequest\":\n" +
 	"\x17ListImageFacetsResponse\x12\x1f\n" +
 	"\vbase_images\x18\x01 \x03(\tR\n" +
-	"baseImages\"l\n" +
+	"baseImages\"\x95\x01\n" +
 	"\x1aGetCustomImageBuildRequest\x12#\n" +
 	"\fcontent_hash\x18\x01 \x01(\tH\x00R\vcontentHash\x12\x1b\n" +
-	"\bbuild_id\x18\x02 \x01(\tH\x00R\abuildIdB\f\n" +
+	"\bbuild_id\x18\x02 \x01(\tH\x00R\abuildId\x12'\n" +
+	"\x0epublished_name\x18\x03 \x01(\tH\x00R\rpublishedNameB\f\n" +
 	"\n" +
-	"identifier\"\xae\x01\n" +
+	"identifier\"\xf9\x01\n" +
 	"\x1bGetCustomImageBuildResponse\x12?\n" +
 	"\x05build\x18\x01 \x01(\v2).chalk.sandbox.v1.CustomImageBuildSummaryR\x05build\x12?\n" +
 	"\n" +
-	"image_spec\x18\x02 \x01(\v2\x1b.chalk.sandbox.v1.ImageSpecH\x00R\timageSpec\x88\x01\x01B\r\n" +
-	"\v_image_spec\"\xd1\x02\n" +
+	"image_spec\x18\x02 \x01(\v2\x1b.chalk.sandbox.v1.ImageSpecH\x00R\timageSpec\x88\x01\x01\x12=\n" +
+	"\afailure\x18\x03 \x01(\v2\x1e.chalk.sandbox.v1.BuildFailureH\x01R\afailure\x88\x01\x01B\r\n" +
+	"\v_image_specB\n" +
+	"\n" +
+	"\b_failure\"\xd1\x02\n" +
 	"\x1eGetCustomImageBuildLogsRequest\x12#\n" +
 	"\fcontent_hash\x18\x01 \x01(\tH\x00R\vcontentHash\x12\x1b\n" +
 	"\bbuild_id\x18\x02 \x01(\tH\x00R\abuildId\x12>\n" +
@@ -4419,39 +5069,44 @@ const file_chalk_sandbox_v1_service_proto_rawDesc = "" +
 	"containers\x18\x01 \x03(\v2+.chalk.sandbox.v1.CustomImageContainerUsageB\x02\x18\x01R\n" +
 	"containers\x12U\n" +
 	"\x0escaling_groups\x18\x02 \x03(\v2..chalk.sandbox.v1.CustomImageScalingGroupUsageR\rscalingGroups\x12G\n" +
-	"\tsandboxes\x18\x03 \x03(\v2).chalk.sandbox.v1.CustomImageSandboxUsageR\tsandboxes\"6\n" +
+	"\tsandboxes\x18\x03 \x03(\v2).chalk.sandbox.v1.CustomImageSandboxUsageR\tsandboxes\"d\n" +
 	"\x1eGetImagePullCredentialsRequest\x12\x14\n" +
-	"\x05image\x18\x01 \x01(\tR\x05image\"\xc1\x01\n" +
+	"\x05image\x18\x01 \x01(\tR\x05image\x12,\n" +
+	"\x12accepts_pull_image\x18\x02 \x01(\bR\x10acceptsPullImage\"\xe0\x01\n" +
 	"\x1fGetImagePullCredentialsResponse\x12%\n" +
 	"\x0eserver_address\x18\x01 \x01(\tR\rserverAddress\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12 \n" +
 	"\bpassword\x18\x03 \x01(\tB\x04ء'\x01R\bpassword\x129\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt*\x81\x01\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\x1d\n" +
+	"\n" +
+	"pull_image\x18\x05 \x01(\tR\tpullImage*\x81\x01\n" +
 	"\x1aCustomImageBaseImageSource\x12.\n" +
 	"*CUSTOM_IMAGE_BASE_IMAGE_SOURCE_UNSPECIFIED\x10\x00\x123\n" +
-	"/CUSTOM_IMAGE_BASE_IMAGE_SOURCE_NOTEBOOK_RUNTIME\x10\x012\x90\x04\n" +
-	"\x0eSandboxService\x12R\n" +
-	"\x04Exec\x12\x1d.chalk.sandbox.v1.ExecRequest\x1a\x1e.chalk.sandbox.v1.ExecResponse\"\a\x80}=\x92}\x01\f(\x010\x01\x12i\n" +
-	"\rCreateSandbox\x12&.chalk.sandbox.v1.CreateSandboxRequest\x1a'.chalk.sandbox.v1.CreateSandboxResponse\"\a\x80}<\x92}\x01\f\x12r\n" +
-	"\x10TerminateSandbox\x12).chalk.sandbox.v1.TerminateSandboxRequest\x1a*.chalk.sandbox.v1.TerminateSandboxResponse\"\a\x80}<\x92}\x01\f\x12`\n" +
+	"/CUSTOM_IMAGE_BASE_IMAGE_SOURCE_NOTEBOOK_RUNTIME\x10\x012\xfc\x03\n" +
+	"\x0eSandboxService\x12N\n" +
+	"\x04Exec\x12\x1d.chalk.sandbox.v1.ExecRequest\x1a\x1e.chalk.sandbox.v1.ExecResponse\"\x03\x80}=(\x010\x01\x12e\n" +
+	"\rCreateSandbox\x12&.chalk.sandbox.v1.CreateSandboxRequest\x1a'.chalk.sandbox.v1.CreateSandboxResponse\"\x03\x80}<\x12n\n" +
+	"\x10TerminateSandbox\x12).chalk.sandbox.v1.TerminateSandboxRequest\x1a*.chalk.sandbox.v1.TerminateSandboxResponse\"\x03\x80}<\x12\\\n" +
 	"\n" +
-	"GetSandbox\x12#.chalk.sandbox.v1.GetSandboxRequest\x1a$.chalk.sandbox.v1.GetSandboxResponse\"\a\x80};\x92}\x01\v\x12i\n" +
-	"\rListSandboxes\x12&.chalk.sandbox.v1.ListSandboxesRequest\x1a'.chalk.sandbox.v1.ListSandboxesResponse\"\a\x80};\x92}\x01\v2\xec\f\n" +
-	"\x12CustomImageService\x12\x87\x01\n" +
-	"\x17GetImagePullCredentials\x120.chalk.sandbox.v1.GetImagePullCredentialsRequest\x1a1.chalk.sandbox.v1.GetImagePullCredentialsResponse\"\a\x80}N\x92}\x01\f\x12\xc9\x01\n" +
-	"\x10BuildCustomImage\x12).chalk.sandbox.v1.BuildCustomImageRequest\x1a*.chalk.sandbox.v1.BuildCustomImageResponse\"^\x80}1\x92}\x01\f\x92\xd3\x0eS\n" +
-	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12l\n" +
-	"\x0eGetCustomImage\x12'.chalk.sandbox.v1.GetCustomImageRequest\x1a(.chalk.sandbox.v1.GetCustomImageResponse\"\a\x80}0\x92}\x01\v\x12\xd8\x01\n" +
-	"\x15GetOrBuildCustomImage\x12..chalk.sandbox.v1.GetOrBuildCustomImageRequest\x1a/.chalk.sandbox.v1.GetOrBuildCustomImageResponse\"^\x80}1\x92}\x01\f\x92\xd3\x0eS\n" +
-	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12\x9b\x01\n" +
-	"\x1dStreamCustomImageBuildUpdates\x126.chalk.sandbox.v1.StreamCustomImageBuildUpdatesRequest\x1a7.chalk.sandbox.v1.StreamCustomImageBuildUpdatesResponse\"\a\x80}0\x92}\x01\v0\x01\x12\x81\x01\n" +
-	"\x15ListCustomImageBuilds\x12..chalk.sandbox.v1.ListCustomImageBuildsRequest\x1a/.chalk.sandbox.v1.ListCustomImageBuildsResponse\"\a\x80}0\x92}\x01\v\x12k\n" +
-	"\x0fListImageFacets\x12(.chalk.sandbox.v1.ListImageFacetsRequest\x1a).chalk.sandbox.v1.ListImageFacetsResponse\"\x03\x80}\v\x12{\n" +
-	"\x13GetCustomImageBuild\x12,.chalk.sandbox.v1.GetCustomImageBuildRequest\x1a-.chalk.sandbox.v1.GetCustomImageBuildResponse\"\a\x80}0\x92}\x01\v\x12\x87\x01\n" +
-	"\x17GetCustomImageBuildLogs\x120.chalk.sandbox.v1.GetCustomImageBuildLogsRequest\x1a1.chalk.sandbox.v1.GetCustomImageBuildLogsResponse\"\a\x80}0\x92}\x01\v\x12\x93\x01\n" +
-	"\x1bGetCustomImageBuildWorkflow\x124.chalk.sandbox.v1.GetCustomImageBuildWorkflowRequest\x1a5.chalk.sandbox.v1.GetCustomImageBuildWorkflowResponse\"\a\x80}0\x92}\x01\v\x12\x8a\x01\n" +
-	"\x18GetCustomImageBuildUsage\x121.chalk.sandbox.v1.GetCustomImageBuildUsageRequest\x1a2.chalk.sandbox.v1.GetCustomImageBuildUsageResponse\"\a\x80}0\x92}\x01\vB\xc3\x01\n" +
+	"GetSandbox\x12#.chalk.sandbox.v1.GetSandboxRequest\x1a$.chalk.sandbox.v1.GetSandboxResponse\"\x03\x80};\x12e\n" +
+	"\rListSandboxes\x12&.chalk.sandbox.v1.ListSandboxesRequest\x1a'.chalk.sandbox.v1.ListSandboxesResponse\"\x03\x80};2\xce\x0e\n" +
+	"\x12CustomImageService\x12\xb1\x01\n" +
+	"\x17GetImagePullCredentials\x120.chalk.sandbox.v1.GetImagePullCredentialsRequest\x1a1.chalk.sandbox.v1.GetImagePullCredentialsResponse\"1\x80}N\x92}\x010\x8a\xd3\x0e&\b\x02\x12 Requested image pull credentials\x18\x01\x12\xc5\x01\n" +
+	"\x10BuildCustomImage\x12).chalk.sandbox.v1.BuildCustomImageRequest\x1a*.chalk.sandbox.v1.BuildCustomImageResponse\"Z\x80}1\x92\xd3\x0eS\n" +
+	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12h\n" +
+	"\x0eGetCustomImage\x12'.chalk.sandbox.v1.GetCustomImageRequest\x1a(.chalk.sandbox.v1.GetCustomImageResponse\"\x03\x80}0\x12\xd4\x01\n" +
+	"\x15GetOrBuildCustomImage\x12..chalk.sandbox.v1.GetOrBuildCustomImageRequest\x1a/.chalk.sandbox.v1.GetOrBuildCustomImageResponse\"Z\x80}1\x92\xd3\x0eS\n" +
+	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12\x97\x01\n" +
+	"\x1dStreamCustomImageBuildUpdates\x126.chalk.sandbox.v1.StreamCustomImageBuildUpdatesRequest\x1a7.chalk.sandbox.v1.StreamCustomImageBuildUpdatesResponse\"\x03\x80}00\x01\x12n\n" +
+	"\x10PublishImageTags\x12).chalk.sandbox.v1.PublishImageTagsRequest\x1a*.chalk.sandbox.v1.PublishImageTagsResponse\"\x03\x80}1\x12k\n" +
+	"\x0fRemoveImageTags\x12(.chalk.sandbox.v1.RemoveImageTagsRequest\x1a).chalk.sandbox.v1.RemoveImageTagsResponse\"\x03\x80}1\x12}\n" +
+	"\x15ListCustomImageBuilds\x12..chalk.sandbox.v1.ListCustomImageBuildsRequest\x1a/.chalk.sandbox.v1.ListCustomImageBuildsResponse\"\x03\x80}0\x12k\n" +
+	"\x0fListImageFacets\x12(.chalk.sandbox.v1.ListImageFacetsRequest\x1a).chalk.sandbox.v1.ListImageFacetsResponse\"\x03\x80}0\x12w\n" +
+	"\x13GetCustomImageBuild\x12,.chalk.sandbox.v1.GetCustomImageBuildRequest\x1a-.chalk.sandbox.v1.GetCustomImageBuildResponse\"\x03\x80}0\x12\x83\x01\n" +
+	"\x17GetCustomImageBuildLogs\x120.chalk.sandbox.v1.GetCustomImageBuildLogsRequest\x1a1.chalk.sandbox.v1.GetCustomImageBuildLogsResponse\"\x03\x80}0\x12\x8f\x01\n" +
+	"\x1bGetCustomImageBuildWorkflow\x124.chalk.sandbox.v1.GetCustomImageBuildWorkflowRequest\x1a5.chalk.sandbox.v1.GetCustomImageBuildWorkflowResponse\"\x03\x80}0\x12\x86\x01\n" +
+	"\x18GetCustomImageBuildUsage\x121.chalk.sandbox.v1.GetCustomImageBuildUsageRequest\x1a2.chalk.sandbox.v1.GetCustomImageBuildUsageResponse\"\x03\x80}0B\xc3\x01\n" +
 	"\x14com.chalk.sandbox.v1B\fServiceProtoP\x01Z;github.com/chalk-ai/chalk-go/gen/chalk/sandbox/v1;sandboxv1\xa2\x02\x03CSX\xaa\x02\x10Chalk.Sandbox.V1\xca\x02\x10Chalk\\Sandbox\\V1\xe2\x02\x1cChalk\\Sandbox\\V1\\GPBMetadata\xea\x02\x12Chalk::Sandbox::V1b\x06proto3"
 
 var (
@@ -4466,163 +5121,181 @@ func file_chalk_sandbox_v1_service_proto_rawDescGZIP() []byte {
 	return file_chalk_sandbox_v1_service_proto_rawDescData
 }
 
-var file_chalk_sandbox_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_chalk_sandbox_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 61)
+var file_chalk_sandbox_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_chalk_sandbox_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 68)
 var file_chalk_sandbox_v1_service_proto_goTypes = []any{
 	(CustomImageBaseImageSource)(0),               // 0: chalk.sandbox.v1.CustomImageBaseImageSource
 	(OutputData_Stream)(0),                        // 1: chalk.sandbox.v1.OutputData.Stream
-	(*ExecRequest)(nil),                           // 2: chalk.sandbox.v1.ExecRequest
-	(*ExecInit)(nil),                              // 3: chalk.sandbox.v1.ExecInit
-	(*PtyInfo)(nil),                               // 4: chalk.sandbox.v1.PtyInfo
-	(*StdinData)(nil),                             // 5: chalk.sandbox.v1.StdinData
-	(*StdinEof)(nil),                              // 6: chalk.sandbox.v1.StdinEof
-	(*ExecSignal)(nil),                            // 7: chalk.sandbox.v1.ExecSignal
-	(*ExecResize)(nil),                            // 8: chalk.sandbox.v1.ExecResize
-	(*ExecResponse)(nil),                          // 9: chalk.sandbox.v1.ExecResponse
-	(*ProcessStarted)(nil),                        // 10: chalk.sandbox.v1.ProcessStarted
-	(*OutputData)(nil),                            // 11: chalk.sandbox.v1.OutputData
-	(*ProcessExited)(nil),                         // 12: chalk.sandbox.v1.ProcessExited
-	(*ExecError)(nil),                             // 13: chalk.sandbox.v1.ExecError
-	(*ImageSpec)(nil),                             // 14: chalk.sandbox.v1.ImageSpec
-	(*BuildStep)(nil),                             // 15: chalk.sandbox.v1.BuildStep
-	(*RunCommandsStep)(nil),                       // 16: chalk.sandbox.v1.RunCommandsStep
-	(*PipInstallStep)(nil),                        // 17: chalk.sandbox.v1.PipInstallStep
-	(*UvPipInstallStep)(nil),                      // 18: chalk.sandbox.v1.UvPipInstallStep
-	(*UvSyncStep)(nil),                            // 19: chalk.sandbox.v1.UvSyncStep
-	(*AddFileStep)(nil),                           // 20: chalk.sandbox.v1.AddFileStep
-	(*DockerfileCommandsStep)(nil),                // 21: chalk.sandbox.v1.DockerfileCommandsStep
-	(*BuildCustomImageRequest)(nil),               // 22: chalk.sandbox.v1.BuildCustomImageRequest
-	(*BuildCustomImageResponse)(nil),              // 23: chalk.sandbox.v1.BuildCustomImageResponse
-	(*VolumeMount)(nil),                           // 24: chalk.sandbox.v1.VolumeMount
-	(*CreateSandboxRequest)(nil),                  // 25: chalk.sandbox.v1.CreateSandboxRequest
-	(*ResourceLimits)(nil),                        // 26: chalk.sandbox.v1.ResourceLimits
-	(*CreateSandboxResponse)(nil),                 // 27: chalk.sandbox.v1.CreateSandboxResponse
-	(*TerminateSandboxRequest)(nil),               // 28: chalk.sandbox.v1.TerminateSandboxRequest
-	(*TerminateSandboxResponse)(nil),              // 29: chalk.sandbox.v1.TerminateSandboxResponse
-	(*GetSandboxRequest)(nil),                     // 30: chalk.sandbox.v1.GetSandboxRequest
-	(*GetSandboxResponse)(nil),                    // 31: chalk.sandbox.v1.GetSandboxResponse
-	(*ListSandboxesRequest)(nil),                  // 32: chalk.sandbox.v1.ListSandboxesRequest
-	(*ListSandboxesResponse)(nil),                 // 33: chalk.sandbox.v1.ListSandboxesResponse
-	(*SandboxInfo)(nil),                           // 34: chalk.sandbox.v1.SandboxInfo
-	(*GetCustomImageRequest)(nil),                 // 35: chalk.sandbox.v1.GetCustomImageRequest
-	(*GetCustomImageResponse)(nil),                // 36: chalk.sandbox.v1.GetCustomImageResponse
-	(*GetOrBuildCustomImageRequest)(nil),          // 37: chalk.sandbox.v1.GetOrBuildCustomImageRequest
-	(*GetOrBuildCustomImageResponse)(nil),         // 38: chalk.sandbox.v1.GetOrBuildCustomImageResponse
-	(*StreamCustomImageBuildUpdatesRequest)(nil),  // 39: chalk.sandbox.v1.StreamCustomImageBuildUpdatesRequest
-	(*StreamCustomImageBuildUpdatesResponse)(nil), // 40: chalk.sandbox.v1.StreamCustomImageBuildUpdatesResponse
-	(*CustomImageBuildSummary)(nil),               // 41: chalk.sandbox.v1.CustomImageBuildSummary
-	(*ListCustomImageBuildsRequest)(nil),          // 42: chalk.sandbox.v1.ListCustomImageBuildsRequest
-	(*ListCustomImageBuildsFilters)(nil),          // 43: chalk.sandbox.v1.ListCustomImageBuildsFilters
-	(*ListCustomImageBuildsResponse)(nil),         // 44: chalk.sandbox.v1.ListCustomImageBuildsResponse
-	(*ListImageFacetsRequest)(nil),                // 45: chalk.sandbox.v1.ListImageFacetsRequest
-	(*ListImageFacetsResponse)(nil),               // 46: chalk.sandbox.v1.ListImageFacetsResponse
-	(*GetCustomImageBuildRequest)(nil),            // 47: chalk.sandbox.v1.GetCustomImageBuildRequest
-	(*GetCustomImageBuildResponse)(nil),           // 48: chalk.sandbox.v1.GetCustomImageBuildResponse
-	(*GetCustomImageBuildLogsRequest)(nil),        // 49: chalk.sandbox.v1.GetCustomImageBuildLogsRequest
-	(*GetCustomImageBuildLogsResponse)(nil),       // 50: chalk.sandbox.v1.GetCustomImageBuildLogsResponse
-	(*GetCustomImageBuildWorkflowRequest)(nil),    // 51: chalk.sandbox.v1.GetCustomImageBuildWorkflowRequest
-	(*GetCustomImageBuildWorkflowResponse)(nil),   // 52: chalk.sandbox.v1.GetCustomImageBuildWorkflowResponse
-	(*GetCustomImageBuildUsageRequest)(nil),       // 53: chalk.sandbox.v1.GetCustomImageBuildUsageRequest
-	(*CustomImageContainerUsage)(nil),             // 54: chalk.sandbox.v1.CustomImageContainerUsage
-	(*CustomImageScalingGroupUsage)(nil),          // 55: chalk.sandbox.v1.CustomImageScalingGroupUsage
-	(*CustomImageSandboxUsage)(nil),               // 56: chalk.sandbox.v1.CustomImageSandboxUsage
-	(*GetCustomImageBuildUsageResponse)(nil),      // 57: chalk.sandbox.v1.GetCustomImageBuildUsageResponse
-	(*GetImagePullCredentialsRequest)(nil),        // 58: chalk.sandbox.v1.GetImagePullCredentialsRequest
-	(*GetImagePullCredentialsResponse)(nil),       // 59: chalk.sandbox.v1.GetImagePullCredentialsResponse
-	nil,                                           // 60: chalk.sandbox.v1.ExecInit.EnvEntry
-	nil,                                           // 61: chalk.sandbox.v1.ImageSpec.EnvEntry
-	nil,                                           // 62: chalk.sandbox.v1.CreateSandboxRequest.EnvEntry
-	(*timestamppb.Timestamp)(nil),                 // 63: google.protobuf.Timestamp
-	(*v1.NetworkPolicy)(nil),                      // 64: chalk.container.v1.NetworkPolicy
-	(v1.RestartPolicy)(0),                         // 65: chalk.container.v1.RestartPolicy
-	(*v11.LogEntry)(nil),                          // 66: chalk.common.v1.LogEntry
-	(*v12.ArgoWorkflow)(nil),                      // 67: chalk.argo.v1.ArgoWorkflow
+	(BuildFailure_Category)(0),                    // 2: chalk.sandbox.v1.BuildFailure.Category
+	(*ExecRequest)(nil),                           // 3: chalk.sandbox.v1.ExecRequest
+	(*ExecInit)(nil),                              // 4: chalk.sandbox.v1.ExecInit
+	(*PtyInfo)(nil),                               // 5: chalk.sandbox.v1.PtyInfo
+	(*StdinData)(nil),                             // 6: chalk.sandbox.v1.StdinData
+	(*StdinEof)(nil),                              // 7: chalk.sandbox.v1.StdinEof
+	(*ExecSignal)(nil),                            // 8: chalk.sandbox.v1.ExecSignal
+	(*ExecResize)(nil),                            // 9: chalk.sandbox.v1.ExecResize
+	(*ExecResponse)(nil),                          // 10: chalk.sandbox.v1.ExecResponse
+	(*ProcessStarted)(nil),                        // 11: chalk.sandbox.v1.ProcessStarted
+	(*OutputData)(nil),                            // 12: chalk.sandbox.v1.OutputData
+	(*ProcessExited)(nil),                         // 13: chalk.sandbox.v1.ProcessExited
+	(*ExecError)(nil),                             // 14: chalk.sandbox.v1.ExecError
+	(*ImageSpec)(nil),                             // 15: chalk.sandbox.v1.ImageSpec
+	(*BuildStep)(nil),                             // 16: chalk.sandbox.v1.BuildStep
+	(*RunCommandsStep)(nil),                       // 17: chalk.sandbox.v1.RunCommandsStep
+	(*PipInstallStep)(nil),                        // 18: chalk.sandbox.v1.PipInstallStep
+	(*UvPipInstallStep)(nil),                      // 19: chalk.sandbox.v1.UvPipInstallStep
+	(*UvSyncStep)(nil),                            // 20: chalk.sandbox.v1.UvSyncStep
+	(*AddFileStep)(nil),                           // 21: chalk.sandbox.v1.AddFileStep
+	(*DockerfileCommandsStep)(nil),                // 22: chalk.sandbox.v1.DockerfileCommandsStep
+	(*BuildCustomImageRequest)(nil),               // 23: chalk.sandbox.v1.BuildCustomImageRequest
+	(*BuildCustomImageResponse)(nil),              // 24: chalk.sandbox.v1.BuildCustomImageResponse
+	(*VolumeMount)(nil),                           // 25: chalk.sandbox.v1.VolumeMount
+	(*CreateSandboxRequest)(nil),                  // 26: chalk.sandbox.v1.CreateSandboxRequest
+	(*ResourceLimits)(nil),                        // 27: chalk.sandbox.v1.ResourceLimits
+	(*CreateSandboxResponse)(nil),                 // 28: chalk.sandbox.v1.CreateSandboxResponse
+	(*TerminateSandboxRequest)(nil),               // 29: chalk.sandbox.v1.TerminateSandboxRequest
+	(*TerminateSandboxResponse)(nil),              // 30: chalk.sandbox.v1.TerminateSandboxResponse
+	(*GetSandboxRequest)(nil),                     // 31: chalk.sandbox.v1.GetSandboxRequest
+	(*GetSandboxResponse)(nil),                    // 32: chalk.sandbox.v1.GetSandboxResponse
+	(*ListSandboxesRequest)(nil),                  // 33: chalk.sandbox.v1.ListSandboxesRequest
+	(*ListSandboxesResponse)(nil),                 // 34: chalk.sandbox.v1.ListSandboxesResponse
+	(*SandboxInfo)(nil),                           // 35: chalk.sandbox.v1.SandboxInfo
+	(*GetCustomImageRequest)(nil),                 // 36: chalk.sandbox.v1.GetCustomImageRequest
+	(*BuildFailure)(nil),                          // 37: chalk.sandbox.v1.BuildFailure
+	(*GetCustomImageResponse)(nil),                // 38: chalk.sandbox.v1.GetCustomImageResponse
+	(*GetOrBuildCustomImageRequest)(nil),          // 39: chalk.sandbox.v1.GetOrBuildCustomImageRequest
+	(*GetOrBuildCustomImageResponse)(nil),         // 40: chalk.sandbox.v1.GetOrBuildCustomImageResponse
+	(*StreamCustomImageBuildUpdatesRequest)(nil),  // 41: chalk.sandbox.v1.StreamCustomImageBuildUpdatesRequest
+	(*StreamCustomImageBuildUpdatesResponse)(nil), // 42: chalk.sandbox.v1.StreamCustomImageBuildUpdatesResponse
+	(*CustomImageBuildSummary)(nil),               // 43: chalk.sandbox.v1.CustomImageBuildSummary
+	(*PublishImageTagsRequest)(nil),               // 44: chalk.sandbox.v1.PublishImageTagsRequest
+	(*PublishImageTagsResponse)(nil),              // 45: chalk.sandbox.v1.PublishImageTagsResponse
+	(*ImageTagToRemove)(nil),                      // 46: chalk.sandbox.v1.ImageTagToRemove
+	(*ImageTagsToRemove)(nil),                     // 47: chalk.sandbox.v1.ImageTagsToRemove
+	(*RemoveImageTagsRequest)(nil),                // 48: chalk.sandbox.v1.RemoveImageTagsRequest
+	(*RemoveImageTagsResponse)(nil),               // 49: chalk.sandbox.v1.RemoveImageTagsResponse
+	(*ListCustomImageBuildsRequest)(nil),          // 50: chalk.sandbox.v1.ListCustomImageBuildsRequest
+	(*ListCustomImageBuildsFilters)(nil),          // 51: chalk.sandbox.v1.ListCustomImageBuildsFilters
+	(*ListCustomImageBuildsResponse)(nil),         // 52: chalk.sandbox.v1.ListCustomImageBuildsResponse
+	(*ListImageFacetsRequest)(nil),                // 53: chalk.sandbox.v1.ListImageFacetsRequest
+	(*ListImageFacetsResponse)(nil),               // 54: chalk.sandbox.v1.ListImageFacetsResponse
+	(*GetCustomImageBuildRequest)(nil),            // 55: chalk.sandbox.v1.GetCustomImageBuildRequest
+	(*GetCustomImageBuildResponse)(nil),           // 56: chalk.sandbox.v1.GetCustomImageBuildResponse
+	(*GetCustomImageBuildLogsRequest)(nil),        // 57: chalk.sandbox.v1.GetCustomImageBuildLogsRequest
+	(*GetCustomImageBuildLogsResponse)(nil),       // 58: chalk.sandbox.v1.GetCustomImageBuildLogsResponse
+	(*GetCustomImageBuildWorkflowRequest)(nil),    // 59: chalk.sandbox.v1.GetCustomImageBuildWorkflowRequest
+	(*GetCustomImageBuildWorkflowResponse)(nil),   // 60: chalk.sandbox.v1.GetCustomImageBuildWorkflowResponse
+	(*GetCustomImageBuildUsageRequest)(nil),       // 61: chalk.sandbox.v1.GetCustomImageBuildUsageRequest
+	(*CustomImageContainerUsage)(nil),             // 62: chalk.sandbox.v1.CustomImageContainerUsage
+	(*CustomImageScalingGroupUsage)(nil),          // 63: chalk.sandbox.v1.CustomImageScalingGroupUsage
+	(*CustomImageSandboxUsage)(nil),               // 64: chalk.sandbox.v1.CustomImageSandboxUsage
+	(*GetCustomImageBuildUsageResponse)(nil),      // 65: chalk.sandbox.v1.GetCustomImageBuildUsageResponse
+	(*GetImagePullCredentialsRequest)(nil),        // 66: chalk.sandbox.v1.GetImagePullCredentialsRequest
+	(*GetImagePullCredentialsResponse)(nil),       // 67: chalk.sandbox.v1.GetImagePullCredentialsResponse
+	nil,                                           // 68: chalk.sandbox.v1.ExecInit.EnvEntry
+	nil,                                           // 69: chalk.sandbox.v1.ImageSpec.EnvEntry
+	nil,                                           // 70: chalk.sandbox.v1.CreateSandboxRequest.EnvEntry
+	(*timestamppb.Timestamp)(nil),                 // 71: google.protobuf.Timestamp
+	(*v1.NetworkPolicy)(nil),                      // 72: chalk.container.v1.NetworkPolicy
+	(v1.RestartPolicy)(0),                         // 73: chalk.container.v1.RestartPolicy
+	(*v11.LogEntry)(nil),                          // 74: chalk.common.v1.LogEntry
+	(*v12.ArgoWorkflow)(nil),                      // 75: chalk.argo.v1.ArgoWorkflow
 }
 var file_chalk_sandbox_v1_service_proto_depIdxs = []int32{
-	3,  // 0: chalk.sandbox.v1.ExecRequest.init:type_name -> chalk.sandbox.v1.ExecInit
-	5,  // 1: chalk.sandbox.v1.ExecRequest.stdin_data:type_name -> chalk.sandbox.v1.StdinData
-	6,  // 2: chalk.sandbox.v1.ExecRequest.stdin_eof:type_name -> chalk.sandbox.v1.StdinEof
-	7,  // 3: chalk.sandbox.v1.ExecRequest.signal:type_name -> chalk.sandbox.v1.ExecSignal
-	8,  // 4: chalk.sandbox.v1.ExecRequest.resize:type_name -> chalk.sandbox.v1.ExecResize
-	60, // 5: chalk.sandbox.v1.ExecInit.env:type_name -> chalk.sandbox.v1.ExecInit.EnvEntry
-	4,  // 6: chalk.sandbox.v1.ExecInit.pty_info:type_name -> chalk.sandbox.v1.PtyInfo
-	10, // 7: chalk.sandbox.v1.ExecResponse.process_started:type_name -> chalk.sandbox.v1.ProcessStarted
-	11, // 8: chalk.sandbox.v1.ExecResponse.output_data:type_name -> chalk.sandbox.v1.OutputData
-	12, // 9: chalk.sandbox.v1.ExecResponse.process_exited:type_name -> chalk.sandbox.v1.ProcessExited
-	13, // 10: chalk.sandbox.v1.ExecResponse.error:type_name -> chalk.sandbox.v1.ExecError
+	4,  // 0: chalk.sandbox.v1.ExecRequest.init:type_name -> chalk.sandbox.v1.ExecInit
+	6,  // 1: chalk.sandbox.v1.ExecRequest.stdin_data:type_name -> chalk.sandbox.v1.StdinData
+	7,  // 2: chalk.sandbox.v1.ExecRequest.stdin_eof:type_name -> chalk.sandbox.v1.StdinEof
+	8,  // 3: chalk.sandbox.v1.ExecRequest.signal:type_name -> chalk.sandbox.v1.ExecSignal
+	9,  // 4: chalk.sandbox.v1.ExecRequest.resize:type_name -> chalk.sandbox.v1.ExecResize
+	68, // 5: chalk.sandbox.v1.ExecInit.env:type_name -> chalk.sandbox.v1.ExecInit.EnvEntry
+	5,  // 6: chalk.sandbox.v1.ExecInit.pty_info:type_name -> chalk.sandbox.v1.PtyInfo
+	11, // 7: chalk.sandbox.v1.ExecResponse.process_started:type_name -> chalk.sandbox.v1.ProcessStarted
+	12, // 8: chalk.sandbox.v1.ExecResponse.output_data:type_name -> chalk.sandbox.v1.OutputData
+	13, // 9: chalk.sandbox.v1.ExecResponse.process_exited:type_name -> chalk.sandbox.v1.ProcessExited
+	14, // 10: chalk.sandbox.v1.ExecResponse.error:type_name -> chalk.sandbox.v1.ExecError
 	1,  // 11: chalk.sandbox.v1.OutputData.stream:type_name -> chalk.sandbox.v1.OutputData.Stream
-	15, // 12: chalk.sandbox.v1.ImageSpec.steps:type_name -> chalk.sandbox.v1.BuildStep
-	61, // 13: chalk.sandbox.v1.ImageSpec.env:type_name -> chalk.sandbox.v1.ImageSpec.EnvEntry
-	16, // 14: chalk.sandbox.v1.BuildStep.run_commands:type_name -> chalk.sandbox.v1.RunCommandsStep
-	17, // 15: chalk.sandbox.v1.BuildStep.pip_install:type_name -> chalk.sandbox.v1.PipInstallStep
-	20, // 16: chalk.sandbox.v1.BuildStep.add_file:type_name -> chalk.sandbox.v1.AddFileStep
-	21, // 17: chalk.sandbox.v1.BuildStep.dockerfile_commands:type_name -> chalk.sandbox.v1.DockerfileCommandsStep
-	18, // 18: chalk.sandbox.v1.BuildStep.uv_pip_install:type_name -> chalk.sandbox.v1.UvPipInstallStep
-	19, // 19: chalk.sandbox.v1.BuildStep.uv_sync:type_name -> chalk.sandbox.v1.UvSyncStep
-	14, // 20: chalk.sandbox.v1.BuildCustomImageRequest.image_spec:type_name -> chalk.sandbox.v1.ImageSpec
-	14, // 21: chalk.sandbox.v1.CreateSandboxRequest.image_spec:type_name -> chalk.sandbox.v1.ImageSpec
-	26, // 22: chalk.sandbox.v1.CreateSandboxRequest.resource_limits:type_name -> chalk.sandbox.v1.ResourceLimits
-	62, // 23: chalk.sandbox.v1.CreateSandboxRequest.env:type_name -> chalk.sandbox.v1.CreateSandboxRequest.EnvEntry
-	24, // 24: chalk.sandbox.v1.CreateSandboxRequest.volumes:type_name -> chalk.sandbox.v1.VolumeMount
-	63, // 25: chalk.sandbox.v1.CreateSandboxRequest.knowledge_cutoff:type_name -> google.protobuf.Timestamp
-	64, // 26: chalk.sandbox.v1.CreateSandboxRequest.network_policy:type_name -> chalk.container.v1.NetworkPolicy
-	65, // 27: chalk.sandbox.v1.CreateSandboxRequest.restart_policy:type_name -> chalk.container.v1.RestartPolicy
-	34, // 28: chalk.sandbox.v1.CreateSandboxResponse.sandbox:type_name -> chalk.sandbox.v1.SandboxInfo
-	34, // 29: chalk.sandbox.v1.GetSandboxResponse.sandbox:type_name -> chalk.sandbox.v1.SandboxInfo
-	34, // 30: chalk.sandbox.v1.ListSandboxesResponse.sandboxes:type_name -> chalk.sandbox.v1.SandboxInfo
-	63, // 31: chalk.sandbox.v1.SandboxInfo.knowledge_cutoff:type_name -> google.protobuf.Timestamp
-	14, // 32: chalk.sandbox.v1.GetOrBuildCustomImageRequest.image_spec:type_name -> chalk.sandbox.v1.ImageSpec
-	0,  // 33: chalk.sandbox.v1.GetOrBuildCustomImageRequest.base_image_source:type_name -> chalk.sandbox.v1.CustomImageBaseImageSource
-	63, // 34: chalk.sandbox.v1.CustomImageBuildSummary.created_at:type_name -> google.protobuf.Timestamp
-	43, // 35: chalk.sandbox.v1.ListCustomImageBuildsRequest.filters:type_name -> chalk.sandbox.v1.ListCustomImageBuildsFilters
-	41, // 36: chalk.sandbox.v1.ListCustomImageBuildsResponse.builds:type_name -> chalk.sandbox.v1.CustomImageBuildSummary
-	41, // 37: chalk.sandbox.v1.GetCustomImageBuildResponse.build:type_name -> chalk.sandbox.v1.CustomImageBuildSummary
-	14, // 38: chalk.sandbox.v1.GetCustomImageBuildResponse.image_spec:type_name -> chalk.sandbox.v1.ImageSpec
-	63, // 39: chalk.sandbox.v1.GetCustomImageBuildLogsRequest.start_time:type_name -> google.protobuf.Timestamp
-	63, // 40: chalk.sandbox.v1.GetCustomImageBuildLogsRequest.end_time:type_name -> google.protobuf.Timestamp
-	66, // 41: chalk.sandbox.v1.GetCustomImageBuildLogsResponse.logs:type_name -> chalk.common.v1.LogEntry
-	67, // 42: chalk.sandbox.v1.GetCustomImageBuildWorkflowResponse.workflow:type_name -> chalk.argo.v1.ArgoWorkflow
-	54, // 43: chalk.sandbox.v1.GetCustomImageBuildUsageResponse.containers:type_name -> chalk.sandbox.v1.CustomImageContainerUsage
-	55, // 44: chalk.sandbox.v1.GetCustomImageBuildUsageResponse.scaling_groups:type_name -> chalk.sandbox.v1.CustomImageScalingGroupUsage
-	56, // 45: chalk.sandbox.v1.GetCustomImageBuildUsageResponse.sandboxes:type_name -> chalk.sandbox.v1.CustomImageSandboxUsage
-	63, // 46: chalk.sandbox.v1.GetImagePullCredentialsResponse.expires_at:type_name -> google.protobuf.Timestamp
-	2,  // 47: chalk.sandbox.v1.SandboxService.Exec:input_type -> chalk.sandbox.v1.ExecRequest
-	25, // 48: chalk.sandbox.v1.SandboxService.CreateSandbox:input_type -> chalk.sandbox.v1.CreateSandboxRequest
-	28, // 49: chalk.sandbox.v1.SandboxService.TerminateSandbox:input_type -> chalk.sandbox.v1.TerminateSandboxRequest
-	30, // 50: chalk.sandbox.v1.SandboxService.GetSandbox:input_type -> chalk.sandbox.v1.GetSandboxRequest
-	32, // 51: chalk.sandbox.v1.SandboxService.ListSandboxes:input_type -> chalk.sandbox.v1.ListSandboxesRequest
-	58, // 52: chalk.sandbox.v1.CustomImageService.GetImagePullCredentials:input_type -> chalk.sandbox.v1.GetImagePullCredentialsRequest
-	22, // 53: chalk.sandbox.v1.CustomImageService.BuildCustomImage:input_type -> chalk.sandbox.v1.BuildCustomImageRequest
-	35, // 54: chalk.sandbox.v1.CustomImageService.GetCustomImage:input_type -> chalk.sandbox.v1.GetCustomImageRequest
-	37, // 55: chalk.sandbox.v1.CustomImageService.GetOrBuildCustomImage:input_type -> chalk.sandbox.v1.GetOrBuildCustomImageRequest
-	39, // 56: chalk.sandbox.v1.CustomImageService.StreamCustomImageBuildUpdates:input_type -> chalk.sandbox.v1.StreamCustomImageBuildUpdatesRequest
-	42, // 57: chalk.sandbox.v1.CustomImageService.ListCustomImageBuilds:input_type -> chalk.sandbox.v1.ListCustomImageBuildsRequest
-	45, // 58: chalk.sandbox.v1.CustomImageService.ListImageFacets:input_type -> chalk.sandbox.v1.ListImageFacetsRequest
-	47, // 59: chalk.sandbox.v1.CustomImageService.GetCustomImageBuild:input_type -> chalk.sandbox.v1.GetCustomImageBuildRequest
-	49, // 60: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildLogs:input_type -> chalk.sandbox.v1.GetCustomImageBuildLogsRequest
-	51, // 61: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildWorkflow:input_type -> chalk.sandbox.v1.GetCustomImageBuildWorkflowRequest
-	53, // 62: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildUsage:input_type -> chalk.sandbox.v1.GetCustomImageBuildUsageRequest
-	9,  // 63: chalk.sandbox.v1.SandboxService.Exec:output_type -> chalk.sandbox.v1.ExecResponse
-	27, // 64: chalk.sandbox.v1.SandboxService.CreateSandbox:output_type -> chalk.sandbox.v1.CreateSandboxResponse
-	29, // 65: chalk.sandbox.v1.SandboxService.TerminateSandbox:output_type -> chalk.sandbox.v1.TerminateSandboxResponse
-	31, // 66: chalk.sandbox.v1.SandboxService.GetSandbox:output_type -> chalk.sandbox.v1.GetSandboxResponse
-	33, // 67: chalk.sandbox.v1.SandboxService.ListSandboxes:output_type -> chalk.sandbox.v1.ListSandboxesResponse
-	59, // 68: chalk.sandbox.v1.CustomImageService.GetImagePullCredentials:output_type -> chalk.sandbox.v1.GetImagePullCredentialsResponse
-	23, // 69: chalk.sandbox.v1.CustomImageService.BuildCustomImage:output_type -> chalk.sandbox.v1.BuildCustomImageResponse
-	36, // 70: chalk.sandbox.v1.CustomImageService.GetCustomImage:output_type -> chalk.sandbox.v1.GetCustomImageResponse
-	38, // 71: chalk.sandbox.v1.CustomImageService.GetOrBuildCustomImage:output_type -> chalk.sandbox.v1.GetOrBuildCustomImageResponse
-	40, // 72: chalk.sandbox.v1.CustomImageService.StreamCustomImageBuildUpdates:output_type -> chalk.sandbox.v1.StreamCustomImageBuildUpdatesResponse
-	44, // 73: chalk.sandbox.v1.CustomImageService.ListCustomImageBuilds:output_type -> chalk.sandbox.v1.ListCustomImageBuildsResponse
-	46, // 74: chalk.sandbox.v1.CustomImageService.ListImageFacets:output_type -> chalk.sandbox.v1.ListImageFacetsResponse
-	48, // 75: chalk.sandbox.v1.CustomImageService.GetCustomImageBuild:output_type -> chalk.sandbox.v1.GetCustomImageBuildResponse
-	50, // 76: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildLogs:output_type -> chalk.sandbox.v1.GetCustomImageBuildLogsResponse
-	52, // 77: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildWorkflow:output_type -> chalk.sandbox.v1.GetCustomImageBuildWorkflowResponse
-	57, // 78: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildUsage:output_type -> chalk.sandbox.v1.GetCustomImageBuildUsageResponse
-	63, // [63:79] is the sub-list for method output_type
-	47, // [47:63] is the sub-list for method input_type
-	47, // [47:47] is the sub-list for extension type_name
-	47, // [47:47] is the sub-list for extension extendee
-	0,  // [0:47] is the sub-list for field type_name
+	16, // 12: chalk.sandbox.v1.ImageSpec.steps:type_name -> chalk.sandbox.v1.BuildStep
+	69, // 13: chalk.sandbox.v1.ImageSpec.env:type_name -> chalk.sandbox.v1.ImageSpec.EnvEntry
+	17, // 14: chalk.sandbox.v1.BuildStep.run_commands:type_name -> chalk.sandbox.v1.RunCommandsStep
+	18, // 15: chalk.sandbox.v1.BuildStep.pip_install:type_name -> chalk.sandbox.v1.PipInstallStep
+	21, // 16: chalk.sandbox.v1.BuildStep.add_file:type_name -> chalk.sandbox.v1.AddFileStep
+	22, // 17: chalk.sandbox.v1.BuildStep.dockerfile_commands:type_name -> chalk.sandbox.v1.DockerfileCommandsStep
+	19, // 18: chalk.sandbox.v1.BuildStep.uv_pip_install:type_name -> chalk.sandbox.v1.UvPipInstallStep
+	20, // 19: chalk.sandbox.v1.BuildStep.uv_sync:type_name -> chalk.sandbox.v1.UvSyncStep
+	15, // 20: chalk.sandbox.v1.BuildCustomImageRequest.image_spec:type_name -> chalk.sandbox.v1.ImageSpec
+	15, // 21: chalk.sandbox.v1.CreateSandboxRequest.image_spec:type_name -> chalk.sandbox.v1.ImageSpec
+	27, // 22: chalk.sandbox.v1.CreateSandboxRequest.resource_limits:type_name -> chalk.sandbox.v1.ResourceLimits
+	70, // 23: chalk.sandbox.v1.CreateSandboxRequest.env:type_name -> chalk.sandbox.v1.CreateSandboxRequest.EnvEntry
+	25, // 24: chalk.sandbox.v1.CreateSandboxRequest.volumes:type_name -> chalk.sandbox.v1.VolumeMount
+	71, // 25: chalk.sandbox.v1.CreateSandboxRequest.knowledge_cutoff:type_name -> google.protobuf.Timestamp
+	72, // 26: chalk.sandbox.v1.CreateSandboxRequest.network_policy:type_name -> chalk.container.v1.NetworkPolicy
+	73, // 27: chalk.sandbox.v1.CreateSandboxRequest.restart_policy:type_name -> chalk.container.v1.RestartPolicy
+	35, // 28: chalk.sandbox.v1.CreateSandboxResponse.sandbox:type_name -> chalk.sandbox.v1.SandboxInfo
+	35, // 29: chalk.sandbox.v1.GetSandboxResponse.sandbox:type_name -> chalk.sandbox.v1.SandboxInfo
+	35, // 30: chalk.sandbox.v1.ListSandboxesResponse.sandboxes:type_name -> chalk.sandbox.v1.SandboxInfo
+	71, // 31: chalk.sandbox.v1.SandboxInfo.knowledge_cutoff:type_name -> google.protobuf.Timestamp
+	2,  // 32: chalk.sandbox.v1.BuildFailure.category:type_name -> chalk.sandbox.v1.BuildFailure.Category
+	37, // 33: chalk.sandbox.v1.GetCustomImageResponse.failure:type_name -> chalk.sandbox.v1.BuildFailure
+	15, // 34: chalk.sandbox.v1.GetOrBuildCustomImageRequest.image_spec:type_name -> chalk.sandbox.v1.ImageSpec
+	0,  // 35: chalk.sandbox.v1.GetOrBuildCustomImageRequest.base_image_source:type_name -> chalk.sandbox.v1.CustomImageBaseImageSource
+	37, // 36: chalk.sandbox.v1.StreamCustomImageBuildUpdatesResponse.failure:type_name -> chalk.sandbox.v1.BuildFailure
+	71, // 37: chalk.sandbox.v1.CustomImageBuildSummary.created_at:type_name -> google.protobuf.Timestamp
+	46, // 38: chalk.sandbox.v1.ImageTagsToRemove.tags:type_name -> chalk.sandbox.v1.ImageTagToRemove
+	47, // 39: chalk.sandbox.v1.RemoveImageTagsRequest.tags:type_name -> chalk.sandbox.v1.ImageTagsToRemove
+	51, // 40: chalk.sandbox.v1.ListCustomImageBuildsRequest.filters:type_name -> chalk.sandbox.v1.ListCustomImageBuildsFilters
+	43, // 41: chalk.sandbox.v1.ListCustomImageBuildsResponse.builds:type_name -> chalk.sandbox.v1.CustomImageBuildSummary
+	43, // 42: chalk.sandbox.v1.GetCustomImageBuildResponse.build:type_name -> chalk.sandbox.v1.CustomImageBuildSummary
+	15, // 43: chalk.sandbox.v1.GetCustomImageBuildResponse.image_spec:type_name -> chalk.sandbox.v1.ImageSpec
+	37, // 44: chalk.sandbox.v1.GetCustomImageBuildResponse.failure:type_name -> chalk.sandbox.v1.BuildFailure
+	71, // 45: chalk.sandbox.v1.GetCustomImageBuildLogsRequest.start_time:type_name -> google.protobuf.Timestamp
+	71, // 46: chalk.sandbox.v1.GetCustomImageBuildLogsRequest.end_time:type_name -> google.protobuf.Timestamp
+	74, // 47: chalk.sandbox.v1.GetCustomImageBuildLogsResponse.logs:type_name -> chalk.common.v1.LogEntry
+	75, // 48: chalk.sandbox.v1.GetCustomImageBuildWorkflowResponse.workflow:type_name -> chalk.argo.v1.ArgoWorkflow
+	62, // 49: chalk.sandbox.v1.GetCustomImageBuildUsageResponse.containers:type_name -> chalk.sandbox.v1.CustomImageContainerUsage
+	63, // 50: chalk.sandbox.v1.GetCustomImageBuildUsageResponse.scaling_groups:type_name -> chalk.sandbox.v1.CustomImageScalingGroupUsage
+	64, // 51: chalk.sandbox.v1.GetCustomImageBuildUsageResponse.sandboxes:type_name -> chalk.sandbox.v1.CustomImageSandboxUsage
+	71, // 52: chalk.sandbox.v1.GetImagePullCredentialsResponse.expires_at:type_name -> google.protobuf.Timestamp
+	3,  // 53: chalk.sandbox.v1.SandboxService.Exec:input_type -> chalk.sandbox.v1.ExecRequest
+	26, // 54: chalk.sandbox.v1.SandboxService.CreateSandbox:input_type -> chalk.sandbox.v1.CreateSandboxRequest
+	29, // 55: chalk.sandbox.v1.SandboxService.TerminateSandbox:input_type -> chalk.sandbox.v1.TerminateSandboxRequest
+	31, // 56: chalk.sandbox.v1.SandboxService.GetSandbox:input_type -> chalk.sandbox.v1.GetSandboxRequest
+	33, // 57: chalk.sandbox.v1.SandboxService.ListSandboxes:input_type -> chalk.sandbox.v1.ListSandboxesRequest
+	66, // 58: chalk.sandbox.v1.CustomImageService.GetImagePullCredentials:input_type -> chalk.sandbox.v1.GetImagePullCredentialsRequest
+	23, // 59: chalk.sandbox.v1.CustomImageService.BuildCustomImage:input_type -> chalk.sandbox.v1.BuildCustomImageRequest
+	36, // 60: chalk.sandbox.v1.CustomImageService.GetCustomImage:input_type -> chalk.sandbox.v1.GetCustomImageRequest
+	39, // 61: chalk.sandbox.v1.CustomImageService.GetOrBuildCustomImage:input_type -> chalk.sandbox.v1.GetOrBuildCustomImageRequest
+	41, // 62: chalk.sandbox.v1.CustomImageService.StreamCustomImageBuildUpdates:input_type -> chalk.sandbox.v1.StreamCustomImageBuildUpdatesRequest
+	44, // 63: chalk.sandbox.v1.CustomImageService.PublishImageTags:input_type -> chalk.sandbox.v1.PublishImageTagsRequest
+	48, // 64: chalk.sandbox.v1.CustomImageService.RemoveImageTags:input_type -> chalk.sandbox.v1.RemoveImageTagsRequest
+	50, // 65: chalk.sandbox.v1.CustomImageService.ListCustomImageBuilds:input_type -> chalk.sandbox.v1.ListCustomImageBuildsRequest
+	53, // 66: chalk.sandbox.v1.CustomImageService.ListImageFacets:input_type -> chalk.sandbox.v1.ListImageFacetsRequest
+	55, // 67: chalk.sandbox.v1.CustomImageService.GetCustomImageBuild:input_type -> chalk.sandbox.v1.GetCustomImageBuildRequest
+	57, // 68: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildLogs:input_type -> chalk.sandbox.v1.GetCustomImageBuildLogsRequest
+	59, // 69: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildWorkflow:input_type -> chalk.sandbox.v1.GetCustomImageBuildWorkflowRequest
+	61, // 70: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildUsage:input_type -> chalk.sandbox.v1.GetCustomImageBuildUsageRequest
+	10, // 71: chalk.sandbox.v1.SandboxService.Exec:output_type -> chalk.sandbox.v1.ExecResponse
+	28, // 72: chalk.sandbox.v1.SandboxService.CreateSandbox:output_type -> chalk.sandbox.v1.CreateSandboxResponse
+	30, // 73: chalk.sandbox.v1.SandboxService.TerminateSandbox:output_type -> chalk.sandbox.v1.TerminateSandboxResponse
+	32, // 74: chalk.sandbox.v1.SandboxService.GetSandbox:output_type -> chalk.sandbox.v1.GetSandboxResponse
+	34, // 75: chalk.sandbox.v1.SandboxService.ListSandboxes:output_type -> chalk.sandbox.v1.ListSandboxesResponse
+	67, // 76: chalk.sandbox.v1.CustomImageService.GetImagePullCredentials:output_type -> chalk.sandbox.v1.GetImagePullCredentialsResponse
+	24, // 77: chalk.sandbox.v1.CustomImageService.BuildCustomImage:output_type -> chalk.sandbox.v1.BuildCustomImageResponse
+	38, // 78: chalk.sandbox.v1.CustomImageService.GetCustomImage:output_type -> chalk.sandbox.v1.GetCustomImageResponse
+	40, // 79: chalk.sandbox.v1.CustomImageService.GetOrBuildCustomImage:output_type -> chalk.sandbox.v1.GetOrBuildCustomImageResponse
+	42, // 80: chalk.sandbox.v1.CustomImageService.StreamCustomImageBuildUpdates:output_type -> chalk.sandbox.v1.StreamCustomImageBuildUpdatesResponse
+	45, // 81: chalk.sandbox.v1.CustomImageService.PublishImageTags:output_type -> chalk.sandbox.v1.PublishImageTagsResponse
+	49, // 82: chalk.sandbox.v1.CustomImageService.RemoveImageTags:output_type -> chalk.sandbox.v1.RemoveImageTagsResponse
+	52, // 83: chalk.sandbox.v1.CustomImageService.ListCustomImageBuilds:output_type -> chalk.sandbox.v1.ListCustomImageBuildsResponse
+	54, // 84: chalk.sandbox.v1.CustomImageService.ListImageFacets:output_type -> chalk.sandbox.v1.ListImageFacetsResponse
+	56, // 85: chalk.sandbox.v1.CustomImageService.GetCustomImageBuild:output_type -> chalk.sandbox.v1.GetCustomImageBuildResponse
+	58, // 86: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildLogs:output_type -> chalk.sandbox.v1.GetCustomImageBuildLogsResponse
+	60, // 87: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildWorkflow:output_type -> chalk.sandbox.v1.GetCustomImageBuildWorkflowResponse
+	65, // 88: chalk.sandbox.v1.CustomImageService.GetCustomImageBuildUsage:output_type -> chalk.sandbox.v1.GetCustomImageBuildUsageResponse
+	71, // [71:89] is the sub-list for method output_type
+	53, // [53:71] is the sub-list for method input_type
+	53, // [53:53] is the sub-list for extension type_name
+	53, // [53:53] is the sub-list for extension extendee
+	0,  // [0:53] is the sub-list for field type_name
 }
 
 func init() { file_chalk_sandbox_v1_service_proto_init() }
@@ -4674,27 +5347,37 @@ func file_chalk_sandbox_v1_service_proto_init() {
 	file_chalk_sandbox_v1_service_proto_msgTypes[34].OneofWrappers = []any{}
 	file_chalk_sandbox_v1_service_proto_msgTypes[35].OneofWrappers = []any{}
 	file_chalk_sandbox_v1_service_proto_msgTypes[36].OneofWrappers = []any{}
-	file_chalk_sandbox_v1_service_proto_msgTypes[38].OneofWrappers = []any{}
+	file_chalk_sandbox_v1_service_proto_msgTypes[37].OneofWrappers = []any{}
 	file_chalk_sandbox_v1_service_proto_msgTypes[39].OneofWrappers = []any{}
 	file_chalk_sandbox_v1_service_proto_msgTypes[40].OneofWrappers = []any{}
-	file_chalk_sandbox_v1_service_proto_msgTypes[41].OneofWrappers = []any{}
-	file_chalk_sandbox_v1_service_proto_msgTypes[42].OneofWrappers = []any{}
+	file_chalk_sandbox_v1_service_proto_msgTypes[41].OneofWrappers = []any{
+		(*PublishImageTagsRequest_ContentHash)(nil),
+		(*PublishImageTagsRequest_ImageRef)(nil),
+	}
 	file_chalk_sandbox_v1_service_proto_msgTypes[45].OneofWrappers = []any{
+		(*RemoveImageTagsRequest_Tags)(nil),
+		(*RemoveImageTagsRequest_Name)(nil),
+	}
+	file_chalk_sandbox_v1_service_proto_msgTypes[47].OneofWrappers = []any{}
+	file_chalk_sandbox_v1_service_proto_msgTypes[48].OneofWrappers = []any{}
+	file_chalk_sandbox_v1_service_proto_msgTypes[49].OneofWrappers = []any{}
+	file_chalk_sandbox_v1_service_proto_msgTypes[52].OneofWrappers = []any{
 		(*GetCustomImageBuildRequest_ContentHash)(nil),
 		(*GetCustomImageBuildRequest_BuildId)(nil),
+		(*GetCustomImageBuildRequest_PublishedName)(nil),
 	}
-	file_chalk_sandbox_v1_service_proto_msgTypes[46].OneofWrappers = []any{}
-	file_chalk_sandbox_v1_service_proto_msgTypes[47].OneofWrappers = []any{
+	file_chalk_sandbox_v1_service_proto_msgTypes[53].OneofWrappers = []any{}
+	file_chalk_sandbox_v1_service_proto_msgTypes[54].OneofWrappers = []any{
 		(*GetCustomImageBuildLogsRequest_ContentHash)(nil),
 		(*GetCustomImageBuildLogsRequest_BuildId)(nil),
 	}
-	file_chalk_sandbox_v1_service_proto_msgTypes[48].OneofWrappers = []any{}
-	file_chalk_sandbox_v1_service_proto_msgTypes[49].OneofWrappers = []any{
+	file_chalk_sandbox_v1_service_proto_msgTypes[55].OneofWrappers = []any{}
+	file_chalk_sandbox_v1_service_proto_msgTypes[56].OneofWrappers = []any{
 		(*GetCustomImageBuildWorkflowRequest_ContentHash)(nil),
 		(*GetCustomImageBuildWorkflowRequest_BuildId)(nil),
 	}
-	file_chalk_sandbox_v1_service_proto_msgTypes[50].OneofWrappers = []any{}
-	file_chalk_sandbox_v1_service_proto_msgTypes[51].OneofWrappers = []any{
+	file_chalk_sandbox_v1_service_proto_msgTypes[57].OneofWrappers = []any{}
+	file_chalk_sandbox_v1_service_proto_msgTypes[58].OneofWrappers = []any{
 		(*GetCustomImageBuildUsageRequest_ContentHash)(nil),
 		(*GetCustomImageBuildUsageRequest_BuildId)(nil),
 	}
@@ -4703,8 +5386,8 @@ func file_chalk_sandbox_v1_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_sandbox_v1_service_proto_rawDesc), len(file_chalk_sandbox_v1_service_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   61,
+			NumEnums:      3,
+			NumMessages:   68,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

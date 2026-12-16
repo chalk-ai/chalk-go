@@ -2857,7 +2857,11 @@ func (x *GetChartResponse) GetActiveIncidents() []*MetricIncident {
 }
 
 type GetChartOptionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Start of the range filter values are discovered over; unset means the last 24 hours.
+	StartTime *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=start_time,json=startTime,proto3,oneof" json:"start_time,omitempty"`
+	// Defaults to the earlier of now and start_time + 31 days.
+	EndTime       *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=end_time,json=endTime,proto3,oneof" json:"end_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2892,17 +2896,85 @@ func (*GetChartOptionsRequest) Descriptor() ([]byte, []int) {
 	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{39}
 }
 
-type FilterOptionNamespace struct {
+func (x *GetChartOptionsRequest) GetStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartTime
+	}
+	return nil
+}
+
+func (x *GetChartOptionsRequest) GetEndTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndTime
+	}
+	return nil
+}
+
+type FilterOptionValue struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Namespace     string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	Values        []string               `protobuf:"bytes,2,rep,name=values,proto3" json:"values,omitempty"`
+	Value         string                 `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
+func (x *FilterOptionValue) Reset() {
+	*x = FilterOptionValue{}
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FilterOptionValue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FilterOptionValue) ProtoMessage() {}
+
+func (x *FilterOptionValue) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FilterOptionValue.ProtoReflect.Descriptor instead.
+func (*FilterOptionValue) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *FilterOptionValue) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+func (x *FilterOptionValue) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+type FilterOptionNamespace struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Namespace string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	// Deprecated: Marked as deprecated in chalk/server/v1/chart.proto.
+	Values         []string             `protobuf:"bytes,2,rep,name=values,proto3" json:"values,omitempty"`
+	ValuesDetailed []*FilterOptionValue `protobuf:"bytes,3,rep,name=values_detailed,json=valuesDetailed,proto3" json:"values_detailed,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
 func (x *FilterOptionNamespace) Reset() {
 	*x = FilterOptionNamespace{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[40]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2914,7 +2986,7 @@ func (x *FilterOptionNamespace) String() string {
 func (*FilterOptionNamespace) ProtoMessage() {}
 
 func (x *FilterOptionNamespace) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[40]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2927,7 +2999,7 @@ func (x *FilterOptionNamespace) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FilterOptionNamespace.ProtoReflect.Descriptor instead.
 func (*FilterOptionNamespace) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{40}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *FilterOptionNamespace) GetNamespace() string {
@@ -2937,9 +3009,17 @@ func (x *FilterOptionNamespace) GetNamespace() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in chalk/server/v1/chart.proto.
 func (x *FilterOptionNamespace) GetValues() []string {
 	if x != nil {
 		return x.Values
+	}
+	return nil
+}
+
+func (x *FilterOptionNamespace) GetValuesDetailed() []*FilterOptionValue {
+	if x != nil {
+		return x.ValuesDetailed
 	}
 	return nil
 }
@@ -2949,13 +3029,15 @@ type FilterOption struct {
 	DisplayName      string                   `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	Kind             v1.FilterKind            `protobuf:"varint,2,opt,name=kind,proto3,enum=chalk.artifacts.v1.FilterKind" json:"kind,omitempty"`
 	NamespacedValues []*FilterOptionNamespace `protobuf:"bytes,3,rep,name=namespaced_values,json=namespacedValues,proto3" json:"namespaced_values,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Comparators this filter accepts on this metric; empty from servers that predate the field.
+	Comparators   []v1.ComparatorKind `protobuf:"varint,4,rep,packed,name=comparators,proto3,enum=chalk.artifacts.v1.ComparatorKind" json:"comparators,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *FilterOption) Reset() {
 	*x = FilterOption{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[41]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2967,7 +3049,7 @@ func (x *FilterOption) String() string {
 func (*FilterOption) ProtoMessage() {}
 
 func (x *FilterOption) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[41]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2980,7 +3062,7 @@ func (x *FilterOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FilterOption.ProtoReflect.Descriptor instead.
 func (*FilterOption) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{41}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *FilterOption) GetDisplayName() string {
@@ -3004,6 +3086,13 @@ func (x *FilterOption) GetNamespacedValues() []*FilterOptionNamespace {
 	return nil
 }
 
+func (x *FilterOption) GetComparators() []v1.ComparatorKind {
+	if x != nil {
+		return x.Comparators
+	}
+	return nil
+}
+
 type GroupOption struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	DisplayName   string                 `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
@@ -3014,7 +3103,7 @@ type GroupOption struct {
 
 func (x *GroupOption) Reset() {
 	*x = GroupOption{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[42]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3026,7 +3115,7 @@ func (x *GroupOption) String() string {
 func (*GroupOption) ProtoMessage() {}
 
 func (x *GroupOption) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[42]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3039,7 +3128,7 @@ func (x *GroupOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GroupOption.ProtoReflect.Descriptor instead.
 func (*GroupOption) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{42}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *GroupOption) GetDisplayName() string {
@@ -3066,7 +3155,7 @@ type WindowFunctionOption struct {
 
 func (x *WindowFunctionOption) Reset() {
 	*x = WindowFunctionOption{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[43]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3078,7 +3167,7 @@ func (x *WindowFunctionOption) String() string {
 func (*WindowFunctionOption) ProtoMessage() {}
 
 func (x *WindowFunctionOption) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[43]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3091,7 +3180,7 @@ func (x *WindowFunctionOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WindowFunctionOption.ProtoReflect.Descriptor instead.
 func (*WindowFunctionOption) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{43}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *WindowFunctionOption) GetDisplayName() string {
@@ -3127,7 +3216,7 @@ type MetricOptions struct {
 
 func (x *MetricOptions) Reset() {
 	*x = MetricOptions{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[44]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3139,7 +3228,7 @@ func (x *MetricOptions) String() string {
 func (*MetricOptions) ProtoMessage() {}
 
 func (x *MetricOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[44]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3152,7 +3241,7 @@ func (x *MetricOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricOptions.ProtoReflect.Descriptor instead.
 func (*MetricOptions) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{44}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *MetricOptions) GetKind() v1.MetricKind {
@@ -3207,7 +3296,7 @@ type MetricFormulaFeatureOperandInput struct {
 
 func (x *MetricFormulaFeatureOperandInput) Reset() {
 	*x = MetricFormulaFeatureOperandInput{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[45]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3219,7 +3308,7 @@ func (x *MetricFormulaFeatureOperandInput) String() string {
 func (*MetricFormulaFeatureOperandInput) ProtoMessage() {}
 
 func (x *MetricFormulaFeatureOperandInput) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[45]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3232,7 +3321,7 @@ func (x *MetricFormulaFeatureOperandInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricFormulaFeatureOperandInput.ProtoReflect.Descriptor instead.
 func (*MetricFormulaFeatureOperandInput) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{45}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *MetricFormulaFeatureOperandInput) GetNamespace() string {
@@ -3262,7 +3351,7 @@ type MetricFormulaFeatureOperandList struct {
 
 func (x *MetricFormulaFeatureOperandList) Reset() {
 	*x = MetricFormulaFeatureOperandList{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[46]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3274,7 +3363,7 @@ func (x *MetricFormulaFeatureOperandList) String() string {
 func (*MetricFormulaFeatureOperandList) ProtoMessage() {}
 
 func (x *MetricFormulaFeatureOperandList) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[46]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3287,7 +3376,7 @@ func (x *MetricFormulaFeatureOperandList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricFormulaFeatureOperandList.ProtoReflect.Descriptor instead.
 func (*MetricFormulaFeatureOperandList) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{46}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{47}
 }
 
 // Deprecated: Marked as deprecated in chalk/server/v1/chart.proto.
@@ -3324,7 +3413,7 @@ type MetricFormulaDatasetOperandInput struct {
 
 func (x *MetricFormulaDatasetOperandInput) Reset() {
 	*x = MetricFormulaDatasetOperandInput{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[47]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3336,7 +3425,7 @@ func (x *MetricFormulaDatasetOperandInput) String() string {
 func (*MetricFormulaDatasetOperandInput) ProtoMessage() {}
 
 func (x *MetricFormulaDatasetOperandInput) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[47]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3349,7 +3438,7 @@ func (x *MetricFormulaDatasetOperandInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricFormulaDatasetOperandInput.ProtoReflect.Descriptor instead.
 func (*MetricFormulaDatasetOperandInput) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{47}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *MetricFormulaDatasetOperandInput) GetId() string {
@@ -3384,7 +3473,7 @@ type MetricFormulaDatasetOperandList struct {
 
 func (x *MetricFormulaDatasetOperandList) Reset() {
 	*x = MetricFormulaDatasetOperandList{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[48]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3396,7 +3485,7 @@ func (x *MetricFormulaDatasetOperandList) String() string {
 func (*MetricFormulaDatasetOperandList) ProtoMessage() {}
 
 func (x *MetricFormulaDatasetOperandList) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[48]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3409,7 +3498,7 @@ func (x *MetricFormulaDatasetOperandList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricFormulaDatasetOperandList.ProtoReflect.Descriptor instead.
 func (*MetricFormulaDatasetOperandList) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{48}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{49}
 }
 
 // Deprecated: Marked as deprecated in chalk/server/v1/chart.proto.
@@ -3441,7 +3530,7 @@ type MetricFormulaOperand struct {
 
 func (x *MetricFormulaOperand) Reset() {
 	*x = MetricFormulaOperand{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[49]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3453,7 +3542,7 @@ func (x *MetricFormulaOperand) String() string {
 func (*MetricFormulaOperand) ProtoMessage() {}
 
 func (x *MetricFormulaOperand) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[49]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3466,7 +3555,7 @@ func (x *MetricFormulaOperand) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricFormulaOperand.ProtoReflect.Descriptor instead.
 func (*MetricFormulaOperand) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{49}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *MetricFormulaOperand) GetKind() MetricFormulaOperandKind {
@@ -3528,7 +3617,7 @@ type MetricFormulaOption struct {
 
 func (x *MetricFormulaOption) Reset() {
 	*x = MetricFormulaOption{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[50]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3540,7 +3629,7 @@ func (x *MetricFormulaOption) String() string {
 func (*MetricFormulaOption) ProtoMessage() {}
 
 func (x *MetricFormulaOption) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[50]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3553,7 +3642,7 @@ func (x *MetricFormulaOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricFormulaOption.ProtoReflect.Descriptor instead.
 func (*MetricFormulaOption) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{50}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *MetricFormulaOption) GetDisplayName() string {
@@ -3587,7 +3676,7 @@ type GetChartOptionsResponse struct {
 
 func (x *GetChartOptionsResponse) Reset() {
 	*x = GetChartOptionsResponse{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[51]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3599,7 +3688,7 @@ func (x *GetChartOptionsResponse) String() string {
 func (*GetChartOptionsResponse) ProtoMessage() {}
 
 func (x *GetChartOptionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[51]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3612,7 +3701,7 @@ func (x *GetChartOptionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChartOptionsResponse.ProtoReflect.Descriptor instead.
 func (*GetChartOptionsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{51}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *GetChartOptionsResponse) GetMetrics() []*MetricOptions {
@@ -3639,7 +3728,7 @@ type MetricHealthCheck struct {
 
 func (x *MetricHealthCheck) Reset() {
 	*x = MetricHealthCheck{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[52]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3651,7 +3740,7 @@ func (x *MetricHealthCheck) String() string {
 func (*MetricHealthCheck) ProtoMessage() {}
 
 func (x *MetricHealthCheck) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[52]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3664,7 +3753,7 @@ func (x *MetricHealthCheck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricHealthCheck.ProtoReflect.Descriptor instead.
 func (*MetricHealthCheck) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{52}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *MetricHealthCheck) GetStatus() MetricHealthStatus {
@@ -3691,7 +3780,7 @@ type SparkPoint struct {
 
 func (x *SparkPoint) Reset() {
 	*x = SparkPoint{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[53]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3703,7 +3792,7 @@ func (x *SparkPoint) String() string {
 func (*SparkPoint) ProtoMessage() {}
 
 func (x *SparkPoint) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[53]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3716,7 +3805,7 @@ func (x *SparkPoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SparkPoint.ProtoReflect.Descriptor instead.
 func (*SparkPoint) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{53}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *SparkPoint) GetX() float64 {
@@ -3743,7 +3832,7 @@ type SparkSeries struct {
 
 func (x *SparkSeries) Reset() {
 	*x = SparkSeries{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[54]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3755,7 +3844,7 @@ func (x *SparkSeries) String() string {
 func (*SparkSeries) ProtoMessage() {}
 
 func (x *SparkSeries) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[54]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3768,7 +3857,7 @@ func (x *SparkSeries) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SparkSeries.ProtoReflect.Descriptor instead.
 func (*SparkSeries) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{54}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *SparkSeries) GetName() string {
@@ -3797,7 +3886,7 @@ type EntityMetrics struct {
 
 func (x *EntityMetrics) Reset() {
 	*x = EntityMetrics{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[55]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3809,7 +3898,7 @@ func (x *EntityMetrics) String() string {
 func (*EntityMetrics) ProtoMessage() {}
 
 func (x *EntityMetrics) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[55]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3822,7 +3911,7 @@ func (x *EntityMetrics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EntityMetrics.ProtoReflect.Descriptor instead.
 func (*EntityMetrics) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{55}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *EntityMetrics) GetFqn() string {
@@ -3862,7 +3951,7 @@ type GetFeatureMetricsRequest struct {
 
 func (x *GetFeatureMetricsRequest) Reset() {
 	*x = GetFeatureMetricsRequest{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[56]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3874,7 +3963,7 @@ func (x *GetFeatureMetricsRequest) String() string {
 func (*GetFeatureMetricsRequest) ProtoMessage() {}
 
 func (x *GetFeatureMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[56]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3887,7 +3976,7 @@ func (x *GetFeatureMetricsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFeatureMetricsRequest.ProtoReflect.Descriptor instead.
 func (*GetFeatureMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{56}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *GetFeatureMetricsRequest) GetFqns() []string {
@@ -3906,7 +3995,7 @@ type GetFeatureMetricsResponse struct {
 
 func (x *GetFeatureMetricsResponse) Reset() {
 	*x = GetFeatureMetricsResponse{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[57]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3918,7 +4007,7 @@ func (x *GetFeatureMetricsResponse) String() string {
 func (*GetFeatureMetricsResponse) ProtoMessage() {}
 
 func (x *GetFeatureMetricsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[57]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3931,7 +4020,7 @@ func (x *GetFeatureMetricsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFeatureMetricsResponse.ProtoReflect.Descriptor instead.
 func (*GetFeatureMetricsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{57}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *GetFeatureMetricsResponse) GetMetrics() []*EntityMetrics {
@@ -3950,7 +4039,7 @@ type GetResolverMetricsRequest struct {
 
 func (x *GetResolverMetricsRequest) Reset() {
 	*x = GetResolverMetricsRequest{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[58]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3962,7 +4051,7 @@ func (x *GetResolverMetricsRequest) String() string {
 func (*GetResolverMetricsRequest) ProtoMessage() {}
 
 func (x *GetResolverMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[58]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3975,7 +4064,7 @@ func (x *GetResolverMetricsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetResolverMetricsRequest.ProtoReflect.Descriptor instead.
 func (*GetResolverMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{58}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GetResolverMetricsRequest) GetFqns() []string {
@@ -3994,7 +4083,7 @@ type GetResolverMetricsResponse struct {
 
 func (x *GetResolverMetricsResponse) Reset() {
 	*x = GetResolverMetricsResponse{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[59]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4006,7 +4095,7 @@ func (x *GetResolverMetricsResponse) String() string {
 func (*GetResolverMetricsResponse) ProtoMessage() {}
 
 func (x *GetResolverMetricsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[59]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4019,7 +4108,7 @@ func (x *GetResolverMetricsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetResolverMetricsResponse.ProtoReflect.Descriptor instead.
 func (*GetResolverMetricsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{59}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GetResolverMetricsResponse) GetMetrics() []*EntityMetrics {
@@ -4038,7 +4127,7 @@ type GetQueryMetricsRequest struct {
 
 func (x *GetQueryMetricsRequest) Reset() {
 	*x = GetQueryMetricsRequest{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[60]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4050,7 +4139,7 @@ func (x *GetQueryMetricsRequest) String() string {
 func (*GetQueryMetricsRequest) ProtoMessage() {}
 
 func (x *GetQueryMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[60]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4063,7 +4152,7 @@ func (x *GetQueryMetricsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetQueryMetricsRequest.ProtoReflect.Descriptor instead.
 func (*GetQueryMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{60}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *GetQueryMetricsRequest) GetFqns() []string {
@@ -4082,7 +4171,7 @@ type GetQueryMetricsResponse struct {
 
 func (x *GetQueryMetricsResponse) Reset() {
 	*x = GetQueryMetricsResponse{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[61]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4094,7 +4183,7 @@ func (x *GetQueryMetricsResponse) String() string {
 func (*GetQueryMetricsResponse) ProtoMessage() {}
 
 func (x *GetQueryMetricsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[61]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4107,7 +4196,7 @@ func (x *GetQueryMetricsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetQueryMetricsResponse.ProtoReflect.Descriptor instead.
 func (*GetQueryMetricsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{61}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *GetQueryMetricsResponse) GetMetrics() []*EntityMetrics {
@@ -4118,15 +4207,19 @@ func (x *GetQueryMetricsResponse) GetMetrics() []*EntityMetrics {
 }
 
 type GetMetricOptionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	MetricKind    v1.MetricKind          `protobuf:"varint,1,opt,name=metric_kind,json=metricKind,proto3,enum=chalk.artifacts.v1.MetricKind" json:"metric_kind,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	MetricKind v1.MetricKind          `protobuf:"varint,1,opt,name=metric_kind,json=metricKind,proto3,enum=chalk.artifacts.v1.MetricKind" json:"metric_kind,omitempty"`
+	// Start of the range filter values are discovered over; unset means the last 24 hours.
+	StartTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=start_time,json=startTime,proto3,oneof" json:"start_time,omitempty"`
+	// Defaults to the earlier of now and start_time + 31 days.
+	EndTime       *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=end_time,json=endTime,proto3,oneof" json:"end_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetMetricOptionsRequest) Reset() {
 	*x = GetMetricOptionsRequest{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[62]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4138,7 +4231,7 @@ func (x *GetMetricOptionsRequest) String() string {
 func (*GetMetricOptionsRequest) ProtoMessage() {}
 
 func (x *GetMetricOptionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[62]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4151,7 +4244,7 @@ func (x *GetMetricOptionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMetricOptionsRequest.ProtoReflect.Descriptor instead.
 func (*GetMetricOptionsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{62}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *GetMetricOptionsRequest) GetMetricKind() v1.MetricKind {
@@ -4159,6 +4252,20 @@ func (x *GetMetricOptionsRequest) GetMetricKind() v1.MetricKind {
 		return x.MetricKind
 	}
 	return v1.MetricKind(0)
+}
+
+func (x *GetMetricOptionsRequest) GetStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartTime
+	}
+	return nil
+}
+
+func (x *GetMetricOptionsRequest) GetEndTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndTime
+	}
+	return nil
 }
 
 type GetMetricOptionsResponse struct {
@@ -4170,7 +4277,7 @@ type GetMetricOptionsResponse struct {
 
 func (x *GetMetricOptionsResponse) Reset() {
 	*x = GetMetricOptionsResponse{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[63]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4182,7 +4289,7 @@ func (x *GetMetricOptionsResponse) String() string {
 func (*GetMetricOptionsResponse) ProtoMessage() {}
 
 func (x *GetMetricOptionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[63]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4195,7 +4302,7 @@ func (x *GetMetricOptionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMetricOptionsResponse.ProtoReflect.Descriptor instead.
 func (*GetMetricOptionsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{63}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *GetMetricOptionsResponse) GetMetricOptions() *MetricOptions {
@@ -4214,7 +4321,7 @@ type GetFormulaOptionsRequest struct {
 
 func (x *GetFormulaOptionsRequest) Reset() {
 	*x = GetFormulaOptionsRequest{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[64]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4226,7 +4333,7 @@ func (x *GetFormulaOptionsRequest) String() string {
 func (*GetFormulaOptionsRequest) ProtoMessage() {}
 
 func (x *GetFormulaOptionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[64]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4239,7 +4346,7 @@ func (x *GetFormulaOptionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFormulaOptionsRequest.ProtoReflect.Descriptor instead.
 func (*GetFormulaOptionsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{64}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *GetFormulaOptionsRequest) GetFormulaKind() v1.MetricFormulaKind {
@@ -4258,7 +4365,7 @@ type GetFormulaOptionsResponse struct {
 
 func (x *GetFormulaOptionsResponse) Reset() {
 	*x = GetFormulaOptionsResponse{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[65]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4270,7 +4377,7 @@ func (x *GetFormulaOptionsResponse) String() string {
 func (*GetFormulaOptionsResponse) ProtoMessage() {}
 
 func (x *GetFormulaOptionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[65]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4283,7 +4390,7 @@ func (x *GetFormulaOptionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFormulaOptionsResponse.ProtoReflect.Descriptor instead.
 func (*GetFormulaOptionsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{65}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *GetFormulaOptionsResponse) GetFormulaOptions() *MetricFormulaOption {
@@ -4319,7 +4426,7 @@ type RawMetricDescriptor struct {
 
 func (x *RawMetricDescriptor) Reset() {
 	*x = RawMetricDescriptor{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[66]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4331,7 +4438,7 @@ func (x *RawMetricDescriptor) String() string {
 func (*RawMetricDescriptor) ProtoMessage() {}
 
 func (x *RawMetricDescriptor) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[66]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4344,7 +4451,7 @@ func (x *RawMetricDescriptor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RawMetricDescriptor.ProtoReflect.Descriptor instead.
 func (*RawMetricDescriptor) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{66}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *RawMetricDescriptor) GetName() string {
@@ -4404,7 +4511,7 @@ type ListRawMetricsRequest struct {
 
 func (x *ListRawMetricsRequest) Reset() {
 	*x = ListRawMetricsRequest{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[67]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4416,7 +4523,7 @@ func (x *ListRawMetricsRequest) String() string {
 func (*ListRawMetricsRequest) ProtoMessage() {}
 
 func (x *ListRawMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[67]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4429,7 +4536,7 @@ func (x *ListRawMetricsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRawMetricsRequest.ProtoReflect.Descriptor instead.
 func (*ListRawMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{67}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *ListRawMetricsRequest) GetNameFilter() string {
@@ -4465,7 +4572,7 @@ type ListRawMetricsResponse struct {
 
 func (x *ListRawMetricsResponse) Reset() {
 	*x = ListRawMetricsResponse{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[68]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4477,7 +4584,7 @@ func (x *ListRawMetricsResponse) String() string {
 func (*ListRawMetricsResponse) ProtoMessage() {}
 
 func (x *ListRawMetricsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[68]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4490,7 +4597,7 @@ func (x *ListRawMetricsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRawMetricsResponse.ProtoReflect.Descriptor instead.
 func (*ListRawMetricsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{68}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *ListRawMetricsResponse) GetMetrics() []*RawMetricDescriptor {
@@ -4511,14 +4618,19 @@ type GetRawMetricLabelNamesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Exact VictoriaMetrics series name. Unlike ListRawMetricsRequest.name_filter this
 	// is not a substring match, so the labels returned always belong to this series.
-	MetricName    string `protobuf:"bytes,1,opt,name=metric_name,json=metricName,proto3" json:"metric_name,omitempty"`
+	MetricName string `protobuf:"bytes,1,opt,name=metric_name,json=metricName,proto3" json:"metric_name,omitempty"`
+	// Required start of the discovery range.
+	StartTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	// Defaults to the earlier of now and start_time + 31 days. An explicit end
+	// must follow start_time and must not exceed start_time + 31 days.
+	EndTime       *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=end_time,json=endTime,proto3,oneof" json:"end_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetRawMetricLabelNamesRequest) Reset() {
 	*x = GetRawMetricLabelNamesRequest{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[69]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4530,7 +4642,7 @@ func (x *GetRawMetricLabelNamesRequest) String() string {
 func (*GetRawMetricLabelNamesRequest) ProtoMessage() {}
 
 func (x *GetRawMetricLabelNamesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[69]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4543,7 +4655,7 @@ func (x *GetRawMetricLabelNamesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRawMetricLabelNamesRequest.ProtoReflect.Descriptor instead.
 func (*GetRawMetricLabelNamesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{69}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *GetRawMetricLabelNamesRequest) GetMetricName() string {
@@ -4553,17 +4665,33 @@ func (x *GetRawMetricLabelNamesRequest) GetMetricName() string {
 	return ""
 }
 
+func (x *GetRawMetricLabelNamesRequest) GetStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartTime
+	}
+	return nil
+}
+
+func (x *GetRawMetricLabelNamesRequest) GetEndTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndTime
+	}
+	return nil
+}
+
 type GetRawMetricLabelNamesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Label names observed on the series, excluding the reserved `__name__`.
-	LabelNames    []string `protobuf:"bytes,1,rep,name=label_names,json=labelNames,proto3" json:"label_names,omitempty"`
+	LabelNames []string `protobuf:"bytes,1,rep,name=label_names,json=labelNames,proto3" json:"label_names,omitempty"`
+	// Resolved end of the discovery range. Always populated on success.
+	EndTime       *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetRawMetricLabelNamesResponse) Reset() {
 	*x = GetRawMetricLabelNamesResponse{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[70]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4575,7 +4703,7 @@ func (x *GetRawMetricLabelNamesResponse) String() string {
 func (*GetRawMetricLabelNamesResponse) ProtoMessage() {}
 
 func (x *GetRawMetricLabelNamesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[70]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4588,7 +4716,7 @@ func (x *GetRawMetricLabelNamesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRawMetricLabelNamesResponse.ProtoReflect.Descriptor instead.
 func (*GetRawMetricLabelNamesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{70}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *GetRawMetricLabelNamesResponse) GetLabelNames() []string {
@@ -4598,20 +4726,32 @@ func (x *GetRawMetricLabelNamesResponse) GetLabelNames() []string {
 	return nil
 }
 
+func (x *GetRawMetricLabelNamesResponse) GetEndTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndTime
+	}
+	return nil
+}
+
 type GetRawMetricLabelValuesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Restrict values to those present on this series name. Unset returns the
 	// label's values across every series in the environment's instance.
-	MetricName    *string `protobuf:"bytes,1,opt,name=metric_name,json=metricName,proto3,oneof" json:"metric_name,omitempty"`
-	LabelName     string  `protobuf:"bytes,2,opt,name=label_name,json=labelName,proto3" json:"label_name,omitempty"`
-	Limit         *int32  `protobuf:"varint,3,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	MetricName *string `protobuf:"bytes,1,opt,name=metric_name,json=metricName,proto3,oneof" json:"metric_name,omitempty"`
+	LabelName  string  `protobuf:"bytes,2,opt,name=label_name,json=labelName,proto3" json:"label_name,omitempty"`
+	Limit      *int32  `protobuf:"varint,3,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	// Required start of the discovery range.
+	StartTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	// Defaults to the earlier of now and start_time + 31 days. An explicit end
+	// must follow start_time and must not exceed start_time + 31 days.
+	EndTime       *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=end_time,json=endTime,proto3,oneof" json:"end_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetRawMetricLabelValuesRequest) Reset() {
 	*x = GetRawMetricLabelValuesRequest{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[71]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4623,7 +4763,7 @@ func (x *GetRawMetricLabelValuesRequest) String() string {
 func (*GetRawMetricLabelValuesRequest) ProtoMessage() {}
 
 func (x *GetRawMetricLabelValuesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[71]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4636,7 +4776,7 @@ func (x *GetRawMetricLabelValuesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRawMetricLabelValuesRequest.ProtoReflect.Descriptor instead.
 func (*GetRawMetricLabelValuesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{71}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *GetRawMetricLabelValuesRequest) GetMetricName() string {
@@ -4660,6 +4800,20 @@ func (x *GetRawMetricLabelValuesRequest) GetLimit() int32 {
 	return 0
 }
 
+func (x *GetRawMetricLabelValuesRequest) GetStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartTime
+	}
+	return nil
+}
+
+func (x *GetRawMetricLabelValuesRequest) GetEndTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndTime
+	}
+	return nil
+}
+
 type GetRawMetricLabelValuesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Values        []string               `protobuf:"bytes,1,rep,name=values,proto3" json:"values,omitempty"`
@@ -4669,7 +4823,7 @@ type GetRawMetricLabelValuesResponse struct {
 
 func (x *GetRawMetricLabelValuesResponse) Reset() {
 	*x = GetRawMetricLabelValuesResponse{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[72]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4681,7 +4835,7 @@ func (x *GetRawMetricLabelValuesResponse) String() string {
 func (*GetRawMetricLabelValuesResponse) ProtoMessage() {}
 
 func (x *GetRawMetricLabelValuesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[72]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4694,7 +4848,7 @@ func (x *GetRawMetricLabelValuesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRawMetricLabelValuesResponse.ProtoReflect.Descriptor instead.
 func (*GetRawMetricLabelValuesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{72}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *GetRawMetricLabelValuesResponse) GetValues() []string {
@@ -4714,7 +4868,7 @@ type RawMetricsQueryPoint struct {
 
 func (x *RawMetricsQueryPoint) Reset() {
 	*x = RawMetricsQueryPoint{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[73]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4726,7 +4880,7 @@ func (x *RawMetricsQueryPoint) String() string {
 func (*RawMetricsQueryPoint) ProtoMessage() {}
 
 func (x *RawMetricsQueryPoint) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[73]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4739,7 +4893,7 @@ func (x *RawMetricsQueryPoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RawMetricsQueryPoint.ProtoReflect.Descriptor instead.
 func (*RawMetricsQueryPoint) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{73}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *RawMetricsQueryPoint) GetTimestamp() *timestamppb.Timestamp {
@@ -4766,7 +4920,7 @@ type RawMetricsQuerySeries struct {
 
 func (x *RawMetricsQuerySeries) Reset() {
 	*x = RawMetricsQuerySeries{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[74]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4778,7 +4932,7 @@ func (x *RawMetricsQuerySeries) String() string {
 func (*RawMetricsQuerySeries) ProtoMessage() {}
 
 func (x *RawMetricsQuerySeries) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[74]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4791,7 +4945,7 @@ func (x *RawMetricsQuerySeries) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RawMetricsQuerySeries.ProtoReflect.Descriptor instead.
 func (*RawMetricsQuerySeries) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{74}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *RawMetricsQuerySeries) GetLabels() map[string]string {
@@ -4823,7 +4977,7 @@ type QueryRawMetricsRequest struct {
 
 func (x *QueryRawMetricsRequest) Reset() {
 	*x = QueryRawMetricsRequest{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[75]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4835,7 +4989,7 @@ func (x *QueryRawMetricsRequest) String() string {
 func (*QueryRawMetricsRequest) ProtoMessage() {}
 
 func (x *QueryRawMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[75]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4848,7 +5002,7 @@ func (x *QueryRawMetricsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryRawMetricsRequest.ProtoReflect.Descriptor instead.
 func (*QueryRawMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{75}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *QueryRawMetricsRequest) GetQuery() string {
@@ -4890,7 +5044,7 @@ type QueryRawMetricsResponse struct {
 
 func (x *QueryRawMetricsResponse) Reset() {
 	*x = QueryRawMetricsResponse{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[76]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4902,7 +5056,7 @@ func (x *QueryRawMetricsResponse) String() string {
 func (*QueryRawMetricsResponse) ProtoMessage() {}
 
 func (x *QueryRawMetricsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[76]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4915,7 +5069,7 @@ func (x *QueryRawMetricsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryRawMetricsResponse.ProtoReflect.Descriptor instead.
 func (*QueryRawMetricsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{76}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *QueryRawMetricsResponse) GetSeries() []*RawMetricsQuerySeries {
@@ -4933,7 +5087,7 @@ type GetOfflineStorageHistoryRequest struct {
 
 func (x *GetOfflineStorageHistoryRequest) Reset() {
 	*x = GetOfflineStorageHistoryRequest{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[77]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4945,7 +5099,7 @@ func (x *GetOfflineStorageHistoryRequest) String() string {
 func (*GetOfflineStorageHistoryRequest) ProtoMessage() {}
 
 func (x *GetOfflineStorageHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[77]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4958,7 +5112,7 @@ func (x *GetOfflineStorageHistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOfflineStorageHistoryRequest.ProtoReflect.Descriptor instead.
 func (*GetOfflineStorageHistoryRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{77}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{78}
 }
 
 type GetOfflineStorageHistoryResponse struct {
@@ -4972,7 +5126,7 @@ type GetOfflineStorageHistoryResponse struct {
 
 func (x *GetOfflineStorageHistoryResponse) Reset() {
 	*x = GetOfflineStorageHistoryResponse{}
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[78]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4984,7 +5138,7 @@ func (x *GetOfflineStorageHistoryResponse) String() string {
 func (*GetOfflineStorageHistoryResponse) ProtoMessage() {}
 
 func (x *GetOfflineStorageHistoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_chart_proto_msgTypes[78]
+	mi := &file_chalk_server_v1_chart_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4997,7 +5151,7 @@ func (x *GetOfflineStorageHistoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOfflineStorageHistoryResponse.ProtoReflect.Descriptor instead.
 func (*GetOfflineStorageHistoryResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{78}
+	return file_chalk_server_v1_chart_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *GetOfflineStorageHistoryResponse) GetChart() *v11.DenseTimeSeriesChart {
@@ -5253,15 +5407,25 @@ const file_chalk_server_v1_chart_proto_rawDesc = "" +
 	"\bchart_id\x18\x01 \x01(\tR\achartId\"\x8f\x01\n" +
 	"\x10GetChartResponse\x12/\n" +
 	"\x05chart\x18\x01 \x01(\v2\x19.chalk.artifacts.v1.ChartR\x05chart\x12J\n" +
-	"\x10active_incidents\x18\x02 \x03(\v2\x1f.chalk.server.v1.MetricIncidentR\x0factiveIncidents\"\x18\n" +
-	"\x16GetChartOptionsRequest\"M\n" +
+	"\x10active_incidents\x18\x02 \x03(\v2\x1f.chalk.server.v1.MetricIncidentR\x0factiveIncidents\"\xb0\x01\n" +
+	"\x16GetChartOptionsRequest\x12>\n" +
+	"\n" +
+	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01B\r\n" +
+	"\v_start_timeB\v\n" +
+	"\t_end_time\"L\n" +
+	"\x11FilterOptionValue\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\tR\x05value\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\"\x9e\x01\n" +
 	"\x15FilterOptionNamespace\x12\x1c\n" +
-	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x16\n" +
-	"\x06values\x18\x02 \x03(\tR\x06values\"\xba\x01\n" +
+	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x1a\n" +
+	"\x06values\x18\x02 \x03(\tB\x02\x18\x01R\x06values\x12K\n" +
+	"\x0fvalues_detailed\x18\x03 \x03(\v2\".chalk.server.v1.FilterOptionValueR\x0evaluesDetailed\"\x80\x02\n" +
 	"\fFilterOption\x12!\n" +
 	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\x122\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1e.chalk.artifacts.v1.FilterKindR\x04kind\x12S\n" +
-	"\x11namespaced_values\x18\x03 \x03(\v2&.chalk.server.v1.FilterOptionNamespaceR\x10namespacedValues\"e\n" +
+	"\x11namespaced_values\x18\x03 \x03(\v2&.chalk.server.v1.FilterOptionNamespaceR\x10namespacedValues\x12D\n" +
+	"\vcomparators\x18\x04 \x03(\x0e2\".chalk.artifacts.v1.ComparatorKindR\vcomparators\"e\n" +
 	"\vGroupOption\x12!\n" +
 	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\x123\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1f.chalk.artifacts.v1.GroupByKindR\x04kind\"\x8a\x01\n" +
@@ -5332,10 +5496,15 @@ const file_chalk_server_v1_chart_proto_rawDesc = "" +
 	"\x16GetQueryMetricsRequest\x12\x12\n" +
 	"\x04fqns\x18\x01 \x03(\tR\x04fqns\"S\n" +
 	"\x17GetQueryMetricsResponse\x128\n" +
-	"\ametrics\x18\x01 \x03(\v2\x1e.chalk.server.v1.EntityMetricsR\ametrics\"Z\n" +
+	"\ametrics\x18\x01 \x03(\v2\x1e.chalk.server.v1.EntityMetricsR\ametrics\"\xf2\x01\n" +
 	"\x17GetMetricOptionsRequest\x12?\n" +
 	"\vmetric_kind\x18\x01 \x01(\x0e2\x1e.chalk.artifacts.v1.MetricKindR\n" +
-	"metricKind\"a\n" +
+	"metricKind\x12>\n" +
+	"\n" +
+	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01B\r\n" +
+	"\v_start_timeB\v\n" +
+	"\t_end_time\"a\n" +
 	"\x18GetMetricOptionsResponse\x12E\n" +
 	"\x0emetric_options\x18\x01 \x01(\v2\x1e.chalk.server.v1.MetricOptionsR\rmetricOptions\"d\n" +
 	"\x18GetFormulaOptionsRequest\x12H\n" +
@@ -5363,21 +5532,30 @@ const file_chalk_server_v1_chart_proto_rawDesc = "" +
 	"\x06_limit\"\x8a\x01\n" +
 	"\x16ListRawMetricsResponse\x12>\n" +
 	"\ametrics\x18\x01 \x03(\v2$.chalk.server.v1.RawMetricDescriptorR\ametrics\x120\n" +
-	"\x14total_matching_count\x18\x02 \x01(\x05R\x12totalMatchingCount\"@\n" +
+	"\x14total_matching_count\x18\x02 \x01(\x05R\x12totalMatchingCount\"\xc4\x01\n" +
 	"\x1dGetRawMetricLabelNamesRequest\x12\x1f\n" +
 	"\vmetric_name\x18\x01 \x01(\tR\n" +
-	"metricName\"A\n" +
+	"metricName\x129\n" +
+	"\n" +
+	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x12:\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\aendTime\x88\x01\x01B\v\n" +
+	"\t_end_time\"x\n" +
 	"\x1eGetRawMetricLabelNamesResponse\x12\x1f\n" +
 	"\vlabel_names\x18\x01 \x03(\tR\n" +
-	"labelNames\"\x9a\x01\n" +
+	"labelNames\x125\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\x9e\x02\n" +
 	"\x1eGetRawMetricLabelValuesRequest\x12$\n" +
 	"\vmetric_name\x18\x01 \x01(\tH\x00R\n" +
 	"metricName\x88\x01\x01\x12\x1d\n" +
 	"\n" +
 	"label_name\x18\x02 \x01(\tR\tlabelName\x12\x19\n" +
-	"\x05limit\x18\x03 \x01(\x05H\x01R\x05limit\x88\x01\x01B\x0e\n" +
+	"\x05limit\x18\x03 \x01(\x05H\x01R\x05limit\x88\x01\x01\x129\n" +
+	"\n" +
+	"start_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x12:\n" +
+	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampH\x02R\aendTime\x88\x01\x01B\x0e\n" +
 	"\f_metric_nameB\b\n" +
-	"\x06_limit\"9\n" +
+	"\x06_limitB\v\n" +
+	"\t_end_time\"9\n" +
 	"\x1fGetRawMetricLabelValuesResponse\x12\x16\n" +
 	"\x06values\x18\x01 \x03(\tR\x06values\"f\n" +
 	"\x14RawMetricsQueryPoint\x128\n" +
@@ -5473,7 +5651,7 @@ func file_chalk_server_v1_chart_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_server_v1_chart_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_chalk_server_v1_chart_proto_msgTypes = make([]protoimpl.MessageInfo, 80)
+var file_chalk_server_v1_chart_proto_msgTypes = make([]protoimpl.MessageInfo, 81)
 var file_chalk_server_v1_chart_proto_goTypes = []any{
 	(SelectedOutput)(0),                       // 0: chalk.server.v1.SelectedOutput
 	(ChartMetricsBackend)(0),                  // 1: chalk.server.v1.ChartMetricsBackend
@@ -5520,225 +5698,238 @@ var file_chalk_server_v1_chart_proto_goTypes = []any{
 	(*GetChartRequest)(nil),                   // 42: chalk.server.v1.GetChartRequest
 	(*GetChartResponse)(nil),                  // 43: chalk.server.v1.GetChartResponse
 	(*GetChartOptionsRequest)(nil),            // 44: chalk.server.v1.GetChartOptionsRequest
-	(*FilterOptionNamespace)(nil),             // 45: chalk.server.v1.FilterOptionNamespace
-	(*FilterOption)(nil),                      // 46: chalk.server.v1.FilterOption
-	(*GroupOption)(nil),                       // 47: chalk.server.v1.GroupOption
-	(*WindowFunctionOption)(nil),              // 48: chalk.server.v1.WindowFunctionOption
-	(*MetricOptions)(nil),                     // 49: chalk.server.v1.MetricOptions
-	(*MetricFormulaFeatureOperandInput)(nil),  // 50: chalk.server.v1.MetricFormulaFeatureOperandInput
-	(*MetricFormulaFeatureOperandList)(nil),   // 51: chalk.server.v1.MetricFormulaFeatureOperandList
-	(*MetricFormulaDatasetOperandInput)(nil),  // 52: chalk.server.v1.MetricFormulaDatasetOperandInput
-	(*MetricFormulaDatasetOperandList)(nil),   // 53: chalk.server.v1.MetricFormulaDatasetOperandList
-	(*MetricFormulaOperand)(nil),              // 54: chalk.server.v1.MetricFormulaOperand
-	(*MetricFormulaOption)(nil),               // 55: chalk.server.v1.MetricFormulaOption
-	(*GetChartOptionsResponse)(nil),           // 56: chalk.server.v1.GetChartOptionsResponse
-	(*MetricHealthCheck)(nil),                 // 57: chalk.server.v1.MetricHealthCheck
-	(*SparkPoint)(nil),                        // 58: chalk.server.v1.SparkPoint
-	(*SparkSeries)(nil),                       // 59: chalk.server.v1.SparkSeries
-	(*EntityMetrics)(nil),                     // 60: chalk.server.v1.EntityMetrics
-	(*GetFeatureMetricsRequest)(nil),          // 61: chalk.server.v1.GetFeatureMetricsRequest
-	(*GetFeatureMetricsResponse)(nil),         // 62: chalk.server.v1.GetFeatureMetricsResponse
-	(*GetResolverMetricsRequest)(nil),         // 63: chalk.server.v1.GetResolverMetricsRequest
-	(*GetResolverMetricsResponse)(nil),        // 64: chalk.server.v1.GetResolverMetricsResponse
-	(*GetQueryMetricsRequest)(nil),            // 65: chalk.server.v1.GetQueryMetricsRequest
-	(*GetQueryMetricsResponse)(nil),           // 66: chalk.server.v1.GetQueryMetricsResponse
-	(*GetMetricOptionsRequest)(nil),           // 67: chalk.server.v1.GetMetricOptionsRequest
-	(*GetMetricOptionsResponse)(nil),          // 68: chalk.server.v1.GetMetricOptionsResponse
-	(*GetFormulaOptionsRequest)(nil),          // 69: chalk.server.v1.GetFormulaOptionsRequest
-	(*GetFormulaOptionsResponse)(nil),         // 70: chalk.server.v1.GetFormulaOptionsResponse
-	(*RawMetricDescriptor)(nil),               // 71: chalk.server.v1.RawMetricDescriptor
-	(*ListRawMetricsRequest)(nil),             // 72: chalk.server.v1.ListRawMetricsRequest
-	(*ListRawMetricsResponse)(nil),            // 73: chalk.server.v1.ListRawMetricsResponse
-	(*GetRawMetricLabelNamesRequest)(nil),     // 74: chalk.server.v1.GetRawMetricLabelNamesRequest
-	(*GetRawMetricLabelNamesResponse)(nil),    // 75: chalk.server.v1.GetRawMetricLabelNamesResponse
-	(*GetRawMetricLabelValuesRequest)(nil),    // 76: chalk.server.v1.GetRawMetricLabelValuesRequest
-	(*GetRawMetricLabelValuesResponse)(nil),   // 77: chalk.server.v1.GetRawMetricLabelValuesResponse
-	(*RawMetricsQueryPoint)(nil),              // 78: chalk.server.v1.RawMetricsQueryPoint
-	(*RawMetricsQuerySeries)(nil),             // 79: chalk.server.v1.RawMetricsQuerySeries
-	(*QueryRawMetricsRequest)(nil),            // 80: chalk.server.v1.QueryRawMetricsRequest
-	(*QueryRawMetricsResponse)(nil),           // 81: chalk.server.v1.QueryRawMetricsResponse
-	(*GetOfflineStorageHistoryRequest)(nil),   // 82: chalk.server.v1.GetOfflineStorageHistoryRequest
-	(*GetOfflineStorageHistoryResponse)(nil),  // 83: chalk.server.v1.GetOfflineStorageHistoryResponse
-	nil,                                       // 84: chalk.server.v1.RawMetricsQuerySeries.LabelsEntry
-	(*timestamppb.Timestamp)(nil),             // 85: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),               // 86: google.protobuf.Duration
-	(v1.ChartLinkKind)(0),                     // 87: chalk.artifacts.v1.ChartLinkKind
-	(*v1.MetricConfig)(nil),                   // 88: chalk.artifacts.v1.MetricConfig
-	(*v1.Chart)(nil),                          // 89: chalk.artifacts.v1.Chart
-	(*v1.MetricConfigSeries)(nil),             // 90: chalk.artifacts.v1.MetricConfigSeries
-	(*v1.MetricFormula)(nil),                  // 91: chalk.artifacts.v1.MetricFormula
-	(*v1.AlertTrigger)(nil),                   // 92: chalk.artifacts.v1.AlertTrigger
-	(*v1.TimeSeriesVisualizationOptions)(nil), // 93: chalk.artifacts.v1.TimeSeriesVisualizationOptions
-	(*v1.StatisticVisualizationOptions)(nil),  // 94: chalk.artifacts.v1.StatisticVisualizationOptions
-	(*fieldmaskpb.FieldMask)(nil),             // 95: google.protobuf.FieldMask
-	(*v11.DenseTimeSeriesChart)(nil),          // 96: chalk.chart.v1.DenseTimeSeriesChart
-	(v1.MetricKind)(0),                        // 97: chalk.artifacts.v1.MetricKind
-	(*MetricIncident)(nil),                    // 98: chalk.server.v1.MetricIncident
-	(v1.FilterKind)(0),                        // 99: chalk.artifacts.v1.FilterKind
-	(v1.GroupByKind)(0),                       // 100: chalk.artifacts.v1.GroupByKind
-	(v1.WindowFunctionKind)(0),                // 101: chalk.artifacts.v1.WindowFunctionKind
-	(v1.MetricFormulaKind)(0),                 // 102: chalk.artifacts.v1.MetricFormulaKind
-	(v1.RawMetricValueKind)(0),                // 103: chalk.artifacts.v1.RawMetricValueKind
+	(*FilterOptionValue)(nil),                 // 45: chalk.server.v1.FilterOptionValue
+	(*FilterOptionNamespace)(nil),             // 46: chalk.server.v1.FilterOptionNamespace
+	(*FilterOption)(nil),                      // 47: chalk.server.v1.FilterOption
+	(*GroupOption)(nil),                       // 48: chalk.server.v1.GroupOption
+	(*WindowFunctionOption)(nil),              // 49: chalk.server.v1.WindowFunctionOption
+	(*MetricOptions)(nil),                     // 50: chalk.server.v1.MetricOptions
+	(*MetricFormulaFeatureOperandInput)(nil),  // 51: chalk.server.v1.MetricFormulaFeatureOperandInput
+	(*MetricFormulaFeatureOperandList)(nil),   // 52: chalk.server.v1.MetricFormulaFeatureOperandList
+	(*MetricFormulaDatasetOperandInput)(nil),  // 53: chalk.server.v1.MetricFormulaDatasetOperandInput
+	(*MetricFormulaDatasetOperandList)(nil),   // 54: chalk.server.v1.MetricFormulaDatasetOperandList
+	(*MetricFormulaOperand)(nil),              // 55: chalk.server.v1.MetricFormulaOperand
+	(*MetricFormulaOption)(nil),               // 56: chalk.server.v1.MetricFormulaOption
+	(*GetChartOptionsResponse)(nil),           // 57: chalk.server.v1.GetChartOptionsResponse
+	(*MetricHealthCheck)(nil),                 // 58: chalk.server.v1.MetricHealthCheck
+	(*SparkPoint)(nil),                        // 59: chalk.server.v1.SparkPoint
+	(*SparkSeries)(nil),                       // 60: chalk.server.v1.SparkSeries
+	(*EntityMetrics)(nil),                     // 61: chalk.server.v1.EntityMetrics
+	(*GetFeatureMetricsRequest)(nil),          // 62: chalk.server.v1.GetFeatureMetricsRequest
+	(*GetFeatureMetricsResponse)(nil),         // 63: chalk.server.v1.GetFeatureMetricsResponse
+	(*GetResolverMetricsRequest)(nil),         // 64: chalk.server.v1.GetResolverMetricsRequest
+	(*GetResolverMetricsResponse)(nil),        // 65: chalk.server.v1.GetResolverMetricsResponse
+	(*GetQueryMetricsRequest)(nil),            // 66: chalk.server.v1.GetQueryMetricsRequest
+	(*GetQueryMetricsResponse)(nil),           // 67: chalk.server.v1.GetQueryMetricsResponse
+	(*GetMetricOptionsRequest)(nil),           // 68: chalk.server.v1.GetMetricOptionsRequest
+	(*GetMetricOptionsResponse)(nil),          // 69: chalk.server.v1.GetMetricOptionsResponse
+	(*GetFormulaOptionsRequest)(nil),          // 70: chalk.server.v1.GetFormulaOptionsRequest
+	(*GetFormulaOptionsResponse)(nil),         // 71: chalk.server.v1.GetFormulaOptionsResponse
+	(*RawMetricDescriptor)(nil),               // 72: chalk.server.v1.RawMetricDescriptor
+	(*ListRawMetricsRequest)(nil),             // 73: chalk.server.v1.ListRawMetricsRequest
+	(*ListRawMetricsResponse)(nil),            // 74: chalk.server.v1.ListRawMetricsResponse
+	(*GetRawMetricLabelNamesRequest)(nil),     // 75: chalk.server.v1.GetRawMetricLabelNamesRequest
+	(*GetRawMetricLabelNamesResponse)(nil),    // 76: chalk.server.v1.GetRawMetricLabelNamesResponse
+	(*GetRawMetricLabelValuesRequest)(nil),    // 77: chalk.server.v1.GetRawMetricLabelValuesRequest
+	(*GetRawMetricLabelValuesResponse)(nil),   // 78: chalk.server.v1.GetRawMetricLabelValuesResponse
+	(*RawMetricsQueryPoint)(nil),              // 79: chalk.server.v1.RawMetricsQueryPoint
+	(*RawMetricsQuerySeries)(nil),             // 80: chalk.server.v1.RawMetricsQuerySeries
+	(*QueryRawMetricsRequest)(nil),            // 81: chalk.server.v1.QueryRawMetricsRequest
+	(*QueryRawMetricsResponse)(nil),           // 82: chalk.server.v1.QueryRawMetricsResponse
+	(*GetOfflineStorageHistoryRequest)(nil),   // 83: chalk.server.v1.GetOfflineStorageHistoryRequest
+	(*GetOfflineStorageHistoryResponse)(nil),  // 84: chalk.server.v1.GetOfflineStorageHistoryResponse
+	nil,                                       // 85: chalk.server.v1.RawMetricsQuerySeries.LabelsEntry
+	(*timestamppb.Timestamp)(nil),             // 86: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),               // 87: google.protobuf.Duration
+	(v1.ChartLinkKind)(0),                     // 88: chalk.artifacts.v1.ChartLinkKind
+	(*v1.MetricConfig)(nil),                   // 89: chalk.artifacts.v1.MetricConfig
+	(*v1.Chart)(nil),                          // 90: chalk.artifacts.v1.Chart
+	(*v1.MetricConfigSeries)(nil),             // 91: chalk.artifacts.v1.MetricConfigSeries
+	(*v1.MetricFormula)(nil),                  // 92: chalk.artifacts.v1.MetricFormula
+	(*v1.AlertTrigger)(nil),                   // 93: chalk.artifacts.v1.AlertTrigger
+	(*v1.TimeSeriesVisualizationOptions)(nil), // 94: chalk.artifacts.v1.TimeSeriesVisualizationOptions
+	(*v1.StatisticVisualizationOptions)(nil),  // 95: chalk.artifacts.v1.StatisticVisualizationOptions
+	(*fieldmaskpb.FieldMask)(nil),             // 96: google.protobuf.FieldMask
+	(*v11.DenseTimeSeriesChart)(nil),          // 97: chalk.chart.v1.DenseTimeSeriesChart
+	(v1.MetricKind)(0),                        // 98: chalk.artifacts.v1.MetricKind
+	(*MetricIncident)(nil),                    // 99: chalk.server.v1.MetricIncident
+	(v1.FilterKind)(0),                        // 100: chalk.artifacts.v1.FilterKind
+	(v1.ComparatorKind)(0),                    // 101: chalk.artifacts.v1.ComparatorKind
+	(v1.GroupByKind)(0),                       // 102: chalk.artifacts.v1.GroupByKind
+	(v1.WindowFunctionKind)(0),                // 103: chalk.artifacts.v1.WindowFunctionKind
+	(v1.MetricFormulaKind)(0),                 // 104: chalk.artifacts.v1.MetricFormulaKind
+	(v1.RawMetricValueKind)(0),                // 105: chalk.artifacts.v1.RawMetricValueKind
 }
 var file_chalk_server_v1_chart_proto_depIdxs = []int32{
 	5,   // 0: chalk.server.v1.Series.group_values:type_name -> chalk.server.v1.SeriesGroupValue
 	6,   // 1: chalk.server.v1.Chart.series:type_name -> chalk.server.v1.Series
 	8,   // 2: chalk.server.v1.TimeSeries.points:type_name -> chalk.server.v1.Point
 	9,   // 3: chalk.server.v1.TimeSeriesChart.series:type_name -> chalk.server.v1.TimeSeries
-	85,  // 4: chalk.server.v1.TimeSeriesChart.x_series:type_name -> google.protobuf.Timestamp
-	86,  // 5: chalk.server.v1.TimeSeriesChart.window_period:type_name -> google.protobuf.Duration
-	85,  // 6: chalk.server.v1.ChartAnnotation.started_at:type_name -> google.protobuf.Timestamp
-	85,  // 7: chalk.server.v1.ChartAnnotation.ended_at:type_name -> google.protobuf.Timestamp
-	87,  // 8: chalk.server.v1.ListChartsFilters.link_entity_kind:type_name -> chalk.artifacts.v1.ChartLinkKind
-	85,  // 9: chalk.server.v1.ListChartPageToken.created_at_hwm:type_name -> google.protobuf.Timestamp
+	86,  // 4: chalk.server.v1.TimeSeriesChart.x_series:type_name -> google.protobuf.Timestamp
+	87,  // 5: chalk.server.v1.TimeSeriesChart.window_period:type_name -> google.protobuf.Duration
+	86,  // 6: chalk.server.v1.ChartAnnotation.started_at:type_name -> google.protobuf.Timestamp
+	86,  // 7: chalk.server.v1.ChartAnnotation.ended_at:type_name -> google.protobuf.Timestamp
+	88,  // 8: chalk.server.v1.ListChartsFilters.link_entity_kind:type_name -> chalk.artifacts.v1.ChartLinkKind
+	86,  // 9: chalk.server.v1.ListChartPageToken.created_at_hwm:type_name -> google.protobuf.Timestamp
 	12,  // 10: chalk.server.v1.ListChartsRequest.filters:type_name -> chalk.server.v1.ListChartsFilters
-	88,  // 11: chalk.server.v1.ListChartsResponse.charts:type_name -> chalk.artifacts.v1.MetricConfig
-	89,  // 12: chalk.server.v1.ListChartsResponse.charts_with_links:type_name -> chalk.artifacts.v1.Chart
+	89,  // 11: chalk.server.v1.ListChartsResponse.charts:type_name -> chalk.artifacts.v1.MetricConfig
+	90,  // 12: chalk.server.v1.ListChartsResponse.charts_with_links:type_name -> chalk.artifacts.v1.Chart
 	11,  // 13: chalk.server.v1.CreateChartAnnotationRequest.annotation:type_name -> chalk.server.v1.ChartAnnotation
 	11,  // 14: chalk.server.v1.CreateChartAnnotationResponse.annotation:type_name -> chalk.server.v1.ChartAnnotation
 	11,  // 15: chalk.server.v1.ListChartAnnotationsResponse.annotations:type_name -> chalk.server.v1.ChartAnnotation
 	11,  // 16: chalk.server.v1.DeleteChartAnnotationResponse.annotation:type_name -> chalk.server.v1.ChartAnnotation
-	89,  // 17: chalk.server.v1.ListChartsWithCronAlertsResponse.charts:type_name -> chalk.artifacts.v1.Chart
-	90,  // 18: chalk.server.v1.UpdateMetricConfigOperation.series:type_name -> chalk.artifacts.v1.MetricConfigSeries
-	91,  // 19: chalk.server.v1.UpdateMetricConfigOperation.formulas:type_name -> chalk.artifacts.v1.MetricFormula
-	92,  // 20: chalk.server.v1.UpdateMetricConfigOperation.trigger:type_name -> chalk.artifacts.v1.AlertTrigger
-	90,  // 21: chalk.server.v1.CreateChartRequest.series:type_name -> chalk.artifacts.v1.MetricConfigSeries
-	91,  // 22: chalk.server.v1.CreateChartRequest.formulas:type_name -> chalk.artifacts.v1.MetricFormula
-	92,  // 23: chalk.server.v1.CreateChartRequest.trigger:type_name -> chalk.artifacts.v1.AlertTrigger
-	87,  // 24: chalk.server.v1.CreateChartRequest.link_entity_kind:type_name -> chalk.artifacts.v1.ChartLinkKind
-	93,  // 25: chalk.server.v1.CreateChartRequest.time_series_options:type_name -> chalk.artifacts.v1.TimeSeriesVisualizationOptions
-	94,  // 26: chalk.server.v1.CreateChartRequest.stat_options:type_name -> chalk.artifacts.v1.StatisticVisualizationOptions
-	89,  // 27: chalk.server.v1.CreateChartResponse.chart:type_name -> chalk.artifacts.v1.Chart
+	90,  // 17: chalk.server.v1.ListChartsWithCronAlertsResponse.charts:type_name -> chalk.artifacts.v1.Chart
+	91,  // 18: chalk.server.v1.UpdateMetricConfigOperation.series:type_name -> chalk.artifacts.v1.MetricConfigSeries
+	92,  // 19: chalk.server.v1.UpdateMetricConfigOperation.formulas:type_name -> chalk.artifacts.v1.MetricFormula
+	93,  // 20: chalk.server.v1.UpdateMetricConfigOperation.trigger:type_name -> chalk.artifacts.v1.AlertTrigger
+	91,  // 21: chalk.server.v1.CreateChartRequest.series:type_name -> chalk.artifacts.v1.MetricConfigSeries
+	92,  // 22: chalk.server.v1.CreateChartRequest.formulas:type_name -> chalk.artifacts.v1.MetricFormula
+	93,  // 23: chalk.server.v1.CreateChartRequest.trigger:type_name -> chalk.artifacts.v1.AlertTrigger
+	88,  // 24: chalk.server.v1.CreateChartRequest.link_entity_kind:type_name -> chalk.artifacts.v1.ChartLinkKind
+	94,  // 25: chalk.server.v1.CreateChartRequest.time_series_options:type_name -> chalk.artifacts.v1.TimeSeriesVisualizationOptions
+	95,  // 26: chalk.server.v1.CreateChartRequest.stat_options:type_name -> chalk.artifacts.v1.StatisticVisualizationOptions
+	90,  // 27: chalk.server.v1.CreateChartResponse.chart:type_name -> chalk.artifacts.v1.Chart
 	24,  // 28: chalk.server.v1.UpdateMetricConfigRequest.update:type_name -> chalk.server.v1.UpdateMetricConfigOperation
-	95,  // 29: chalk.server.v1.UpdateMetricConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
-	88,  // 30: chalk.server.v1.UpdateMetricConfigResponse.metric_config:type_name -> chalk.artifacts.v1.MetricConfig
-	88,  // 31: chalk.server.v1.DecompileMetricConfigRequest.metric_config:type_name -> chalk.artifacts.v1.MetricConfig
+	96,  // 29: chalk.server.v1.UpdateMetricConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
+	89,  // 30: chalk.server.v1.UpdateMetricConfigResponse.metric_config:type_name -> chalk.artifacts.v1.MetricConfig
+	89,  // 31: chalk.server.v1.DecompileMetricConfigRequest.metric_config:type_name -> chalk.artifacts.v1.MetricConfig
 	0,   // 32: chalk.server.v1.DecompileMetricConfigRequest.selected_output:type_name -> chalk.server.v1.SelectedOutput
-	88,  // 33: chalk.server.v1.GetChartSnapshotRequest.metric_config:type_name -> chalk.artifacts.v1.MetricConfig
-	85,  // 34: chalk.server.v1.GetChartSnapshotRequest.start_time:type_name -> google.protobuf.Timestamp
-	85,  // 35: chalk.server.v1.GetChartSnapshotRequest.end_time:type_name -> google.protobuf.Timestamp
+	89,  // 33: chalk.server.v1.GetChartSnapshotRequest.metric_config:type_name -> chalk.artifacts.v1.MetricConfig
+	86,  // 34: chalk.server.v1.GetChartSnapshotRequest.start_time:type_name -> google.protobuf.Timestamp
+	86,  // 35: chalk.server.v1.GetChartSnapshotRequest.end_time:type_name -> google.protobuf.Timestamp
 	1,   // 36: chalk.server.v1.GetChartSnapshotRequest.metrics_backend:type_name -> chalk.server.v1.ChartMetricsBackend
-	86,  // 37: chalk.server.v1.GetChartSnapshotRequest.comparison_lookback_offset:type_name -> google.protobuf.Duration
-	96,  // 38: chalk.server.v1.GetChartSnapshotResponse.charts:type_name -> chalk.chart.v1.DenseTimeSeriesChart
-	85,  // 39: chalk.server.v1.GetChartSnapshotResponse.x_series:type_name -> google.protobuf.Timestamp
-	86,  // 40: chalk.server.v1.GetChartSnapshotResponse.window_period:type_name -> google.protobuf.Duration
+	87,  // 37: chalk.server.v1.GetChartSnapshotRequest.comparison_lookback_offset:type_name -> google.protobuf.Duration
+	97,  // 38: chalk.server.v1.GetChartSnapshotResponse.charts:type_name -> chalk.chart.v1.DenseTimeSeriesChart
+	86,  // 39: chalk.server.v1.GetChartSnapshotResponse.x_series:type_name -> google.protobuf.Timestamp
+	87,  // 40: chalk.server.v1.GetChartSnapshotResponse.window_period:type_name -> google.protobuf.Duration
 	1,   // 41: chalk.server.v1.GetChartSnapshotResponse.metrics_backend:type_name -> chalk.server.v1.ChartMetricsBackend
 	39,  // 42: chalk.server.v1.GetChartSnapshotResponse.statistic:type_name -> chalk.server.v1.StatisticResult
-	97,  // 43: chalk.server.v1.ClusterMetricConfigSeries.metric:type_name -> chalk.artifacts.v1.MetricKind
+	98,  // 43: chalk.server.v1.ClusterMetricConfigSeries.metric:type_name -> chalk.artifacts.v1.MetricKind
 	33,  // 44: chalk.server.v1.ClusterMetricConfig.series:type_name -> chalk.server.v1.ClusterMetricConfigSeries
 	34,  // 45: chalk.server.v1.GetClusterChartSnapshotRequest.metric_config:type_name -> chalk.server.v1.ClusterMetricConfig
-	85,  // 46: chalk.server.v1.GetClusterChartSnapshotRequest.start_time:type_name -> google.protobuf.Timestamp
-	85,  // 47: chalk.server.v1.GetClusterChartSnapshotRequest.end_time:type_name -> google.protobuf.Timestamp
-	86,  // 48: chalk.server.v1.GetClusterChartSnapshotRequest.step:type_name -> google.protobuf.Duration
-	96,  // 49: chalk.server.v1.GetClusterChartSnapshotResponse.charts:type_name -> chalk.chart.v1.DenseTimeSeriesChart
-	85,  // 50: chalk.server.v1.GetClusterChartSnapshotResponse.x_series:type_name -> google.protobuf.Timestamp
-	86,  // 51: chalk.server.v1.GetClusterChartSnapshotResponse.window_period:type_name -> google.protobuf.Duration
+	86,  // 46: chalk.server.v1.GetClusterChartSnapshotRequest.start_time:type_name -> google.protobuf.Timestamp
+	86,  // 47: chalk.server.v1.GetClusterChartSnapshotRequest.end_time:type_name -> google.protobuf.Timestamp
+	87,  // 48: chalk.server.v1.GetClusterChartSnapshotRequest.step:type_name -> google.protobuf.Duration
+	97,  // 49: chalk.server.v1.GetClusterChartSnapshotResponse.charts:type_name -> chalk.chart.v1.DenseTimeSeriesChart
+	86,  // 50: chalk.server.v1.GetClusterChartSnapshotResponse.x_series:type_name -> google.protobuf.Timestamp
+	87,  // 51: chalk.server.v1.GetClusterChartSnapshotResponse.window_period:type_name -> google.protobuf.Duration
 	1,   // 52: chalk.server.v1.GetClusterChartSnapshotResponse.metrics_backend:type_name -> chalk.server.v1.ChartMetricsBackend
-	85,  // 53: chalk.server.v1.GetChartSnapshotByQueryRequest.start_time:type_name -> google.protobuf.Timestamp
-	85,  // 54: chalk.server.v1.GetChartSnapshotByQueryRequest.end_time:type_name -> google.protobuf.Timestamp
+	86,  // 53: chalk.server.v1.GetChartSnapshotByQueryRequest.start_time:type_name -> google.protobuf.Timestamp
+	86,  // 54: chalk.server.v1.GetChartSnapshotByQueryRequest.end_time:type_name -> google.protobuf.Timestamp
 	1,   // 55: chalk.server.v1.GetChartSnapshotByQueryRequest.metrics_backend:type_name -> chalk.server.v1.ChartMetricsBackend
-	96,  // 56: chalk.server.v1.GetChartSnapshotByQueryResponse.charts:type_name -> chalk.chart.v1.DenseTimeSeriesChart
-	85,  // 57: chalk.server.v1.GetChartSnapshotByQueryResponse.x_series:type_name -> google.protobuf.Timestamp
-	86,  // 58: chalk.server.v1.GetChartSnapshotByQueryResponse.window_period:type_name -> google.protobuf.Duration
-	88,  // 59: chalk.server.v1.GetChartSnapshotByQueryResponse.compiled_metric_config:type_name -> chalk.artifacts.v1.MetricConfig
-	86,  // 60: chalk.server.v1.StatisticResult.comparison_lookback_offset:type_name -> google.protobuf.Duration
-	86,  // 61: chalk.server.v1.StatisticResult.evaluated_window:type_name -> google.protobuf.Duration
-	89,  // 62: chalk.server.v1.GetChartResponse.chart:type_name -> chalk.artifacts.v1.Chart
-	98,  // 63: chalk.server.v1.GetChartResponse.active_incidents:type_name -> chalk.server.v1.MetricIncident
-	99,  // 64: chalk.server.v1.FilterOption.kind:type_name -> chalk.artifacts.v1.FilterKind
-	45,  // 65: chalk.server.v1.FilterOption.namespaced_values:type_name -> chalk.server.v1.FilterOptionNamespace
-	100, // 66: chalk.server.v1.GroupOption.kind:type_name -> chalk.artifacts.v1.GroupByKind
-	101, // 67: chalk.server.v1.WindowFunctionOption.window_function:type_name -> chalk.artifacts.v1.WindowFunctionKind
-	97,  // 68: chalk.server.v1.MetricOptions.kind:type_name -> chalk.artifacts.v1.MetricKind
-	46,  // 69: chalk.server.v1.MetricOptions.filters:type_name -> chalk.server.v1.FilterOption
-	47,  // 70: chalk.server.v1.MetricOptions.groups:type_name -> chalk.server.v1.GroupOption
-	48,  // 71: chalk.server.v1.MetricOptions.window_functions:type_name -> chalk.server.v1.WindowFunctionOption
-	2,   // 72: chalk.server.v1.MetricOptions.metric_kind_group:type_name -> chalk.server.v1.MetricKindGroup
-	101, // 73: chalk.server.v1.MetricOptions.default_window_function:type_name -> chalk.artifacts.v1.WindowFunctionKind
-	50,  // 74: chalk.server.v1.MetricFormulaFeatureOperandList.features:type_name -> chalk.server.v1.MetricFormulaFeatureOperandInput
-	52,  // 75: chalk.server.v1.MetricFormulaDatasetOperandList.datasets:type_name -> chalk.server.v1.MetricFormulaDatasetOperandInput
-	3,   // 76: chalk.server.v1.MetricFormulaOperand.kind:type_name -> chalk.server.v1.MetricFormulaOperandKind
-	53,  // 77: chalk.server.v1.MetricFormulaOperand.dataset_operands:type_name -> chalk.server.v1.MetricFormulaDatasetOperandList
-	51,  // 78: chalk.server.v1.MetricFormulaOperand.feature_operands:type_name -> chalk.server.v1.MetricFormulaFeatureOperandList
-	102, // 79: chalk.server.v1.MetricFormulaOption.kind:type_name -> chalk.artifacts.v1.MetricFormulaKind
-	54,  // 80: chalk.server.v1.MetricFormulaOption.operands:type_name -> chalk.server.v1.MetricFormulaOperand
-	49,  // 81: chalk.server.v1.GetChartOptionsResponse.metrics:type_name -> chalk.server.v1.MetricOptions
-	55,  // 82: chalk.server.v1.GetChartOptionsResponse.formulas:type_name -> chalk.server.v1.MetricFormulaOption
-	4,   // 83: chalk.server.v1.MetricHealthCheck.status:type_name -> chalk.server.v1.MetricHealthStatus
-	58,  // 84: chalk.server.v1.SparkSeries.points:type_name -> chalk.server.v1.SparkPoint
-	59,  // 85: chalk.server.v1.EntityMetrics.successful_requests:type_name -> chalk.server.v1.SparkSeries
-	59,  // 86: chalk.server.v1.EntityMetrics.failed_requests:type_name -> chalk.server.v1.SparkSeries
-	57,  // 87: chalk.server.v1.EntityMetrics.health:type_name -> chalk.server.v1.MetricHealthCheck
-	60,  // 88: chalk.server.v1.GetFeatureMetricsResponse.metrics:type_name -> chalk.server.v1.EntityMetrics
-	60,  // 89: chalk.server.v1.GetResolverMetricsResponse.metrics:type_name -> chalk.server.v1.EntityMetrics
-	60,  // 90: chalk.server.v1.GetQueryMetricsResponse.metrics:type_name -> chalk.server.v1.EntityMetrics
-	97,  // 91: chalk.server.v1.GetMetricOptionsRequest.metric_kind:type_name -> chalk.artifacts.v1.MetricKind
-	49,  // 92: chalk.server.v1.GetMetricOptionsResponse.metric_options:type_name -> chalk.server.v1.MetricOptions
-	102, // 93: chalk.server.v1.GetFormulaOptionsRequest.formula_kind:type_name -> chalk.artifacts.v1.MetricFormulaKind
-	55,  // 94: chalk.server.v1.GetFormulaOptionsResponse.formula_options:type_name -> chalk.server.v1.MetricFormulaOption
-	103, // 95: chalk.server.v1.RawMetricDescriptor.value_kind:type_name -> chalk.artifacts.v1.RawMetricValueKind
-	71,  // 96: chalk.server.v1.ListRawMetricsResponse.metrics:type_name -> chalk.server.v1.RawMetricDescriptor
-	85,  // 97: chalk.server.v1.RawMetricsQueryPoint.timestamp:type_name -> google.protobuf.Timestamp
-	84,  // 98: chalk.server.v1.RawMetricsQuerySeries.labels:type_name -> chalk.server.v1.RawMetricsQuerySeries.LabelsEntry
-	78,  // 99: chalk.server.v1.RawMetricsQuerySeries.points:type_name -> chalk.server.v1.RawMetricsQueryPoint
-	85,  // 100: chalk.server.v1.QueryRawMetricsRequest.start_time:type_name -> google.protobuf.Timestamp
-	85,  // 101: chalk.server.v1.QueryRawMetricsRequest.end_time:type_name -> google.protobuf.Timestamp
-	86,  // 102: chalk.server.v1.QueryRawMetricsRequest.step:type_name -> google.protobuf.Duration
-	79,  // 103: chalk.server.v1.QueryRawMetricsResponse.series:type_name -> chalk.server.v1.RawMetricsQuerySeries
-	96,  // 104: chalk.server.v1.GetOfflineStorageHistoryResponse.chart:type_name -> chalk.chart.v1.DenseTimeSeriesChart
-	82,  // 105: chalk.server.v1.ChartsService.GetOfflineStorageHistory:input_type -> chalk.server.v1.GetOfflineStorageHistoryRequest
-	72,  // 106: chalk.server.v1.ChartsService.ListRawMetrics:input_type -> chalk.server.v1.ListRawMetricsRequest
-	74,  // 107: chalk.server.v1.ChartsService.GetRawMetricLabelNames:input_type -> chalk.server.v1.GetRawMetricLabelNamesRequest
-	76,  // 108: chalk.server.v1.ChartsService.GetRawMetricLabelValues:input_type -> chalk.server.v1.GetRawMetricLabelValuesRequest
-	80,  // 109: chalk.server.v1.ChartsService.QueryRawMetrics:input_type -> chalk.server.v1.QueryRawMetricsRequest
-	14,  // 110: chalk.server.v1.ChartsService.ListCharts:input_type -> chalk.server.v1.ListChartsRequest
-	18,  // 111: chalk.server.v1.ChartsService.ListChartAnnotations:input_type -> chalk.server.v1.ListChartAnnotationsRequest
-	16,  // 112: chalk.server.v1.ChartsService.CreateChartAnnotation:input_type -> chalk.server.v1.CreateChartAnnotationRequest
-	20,  // 113: chalk.server.v1.ChartsService.DeleteChartAnnotation:input_type -> chalk.server.v1.DeleteChartAnnotationRequest
-	31,  // 114: chalk.server.v1.ChartsService.GetChartSnapshot:input_type -> chalk.server.v1.GetChartSnapshotRequest
-	35,  // 115: chalk.server.v1.ChartsService.GetClusterChartSnapshot:input_type -> chalk.server.v1.GetClusterChartSnapshotRequest
-	37,  // 116: chalk.server.v1.ChartsService.GetChartSnapshotByQuery:input_type -> chalk.server.v1.GetChartSnapshotByQueryRequest
-	27,  // 117: chalk.server.v1.ChartsService.UpdateMetricConfig:input_type -> chalk.server.v1.UpdateMetricConfigRequest
-	29,  // 118: chalk.server.v1.ChartsService.DecompileMetricConfig:input_type -> chalk.server.v1.DecompileMetricConfigRequest
-	25,  // 119: chalk.server.v1.ChartsService.CreateChart:input_type -> chalk.server.v1.CreateChartRequest
-	40,  // 120: chalk.server.v1.ChartsService.DeleteChart:input_type -> chalk.server.v1.DeleteChartRequest
-	42,  // 121: chalk.server.v1.ChartsService.GetChart:input_type -> chalk.server.v1.GetChartRequest
-	44,  // 122: chalk.server.v1.ChartsService.GetChartOptions:input_type -> chalk.server.v1.GetChartOptionsRequest
-	61,  // 123: chalk.server.v1.ChartsService.GetFeatureMetrics:input_type -> chalk.server.v1.GetFeatureMetricsRequest
-	63,  // 124: chalk.server.v1.ChartsService.GetResolverMetrics:input_type -> chalk.server.v1.GetResolverMetricsRequest
-	65,  // 125: chalk.server.v1.ChartsService.GetQueryMetrics:input_type -> chalk.server.v1.GetQueryMetricsRequest
-	67,  // 126: chalk.server.v1.ChartsService.GetMetricOptions:input_type -> chalk.server.v1.GetMetricOptionsRequest
-	69,  // 127: chalk.server.v1.ChartsService.GetFormulaOptions:input_type -> chalk.server.v1.GetFormulaOptionsRequest
-	22,  // 128: chalk.server.v1.ChartsService.ListChartsWithCronAlerts:input_type -> chalk.server.v1.ListChartsWithCronAlertsRequest
-	83,  // 129: chalk.server.v1.ChartsService.GetOfflineStorageHistory:output_type -> chalk.server.v1.GetOfflineStorageHistoryResponse
-	73,  // 130: chalk.server.v1.ChartsService.ListRawMetrics:output_type -> chalk.server.v1.ListRawMetricsResponse
-	75,  // 131: chalk.server.v1.ChartsService.GetRawMetricLabelNames:output_type -> chalk.server.v1.GetRawMetricLabelNamesResponse
-	77,  // 132: chalk.server.v1.ChartsService.GetRawMetricLabelValues:output_type -> chalk.server.v1.GetRawMetricLabelValuesResponse
-	81,  // 133: chalk.server.v1.ChartsService.QueryRawMetrics:output_type -> chalk.server.v1.QueryRawMetricsResponse
-	15,  // 134: chalk.server.v1.ChartsService.ListCharts:output_type -> chalk.server.v1.ListChartsResponse
-	19,  // 135: chalk.server.v1.ChartsService.ListChartAnnotations:output_type -> chalk.server.v1.ListChartAnnotationsResponse
-	17,  // 136: chalk.server.v1.ChartsService.CreateChartAnnotation:output_type -> chalk.server.v1.CreateChartAnnotationResponse
-	21,  // 137: chalk.server.v1.ChartsService.DeleteChartAnnotation:output_type -> chalk.server.v1.DeleteChartAnnotationResponse
-	32,  // 138: chalk.server.v1.ChartsService.GetChartSnapshot:output_type -> chalk.server.v1.GetChartSnapshotResponse
-	36,  // 139: chalk.server.v1.ChartsService.GetClusterChartSnapshot:output_type -> chalk.server.v1.GetClusterChartSnapshotResponse
-	38,  // 140: chalk.server.v1.ChartsService.GetChartSnapshotByQuery:output_type -> chalk.server.v1.GetChartSnapshotByQueryResponse
-	28,  // 141: chalk.server.v1.ChartsService.UpdateMetricConfig:output_type -> chalk.server.v1.UpdateMetricConfigResponse
-	30,  // 142: chalk.server.v1.ChartsService.DecompileMetricConfig:output_type -> chalk.server.v1.DecompileMetricConfigResponse
-	26,  // 143: chalk.server.v1.ChartsService.CreateChart:output_type -> chalk.server.v1.CreateChartResponse
-	41,  // 144: chalk.server.v1.ChartsService.DeleteChart:output_type -> chalk.server.v1.DeleteChartResponse
-	43,  // 145: chalk.server.v1.ChartsService.GetChart:output_type -> chalk.server.v1.GetChartResponse
-	56,  // 146: chalk.server.v1.ChartsService.GetChartOptions:output_type -> chalk.server.v1.GetChartOptionsResponse
-	62,  // 147: chalk.server.v1.ChartsService.GetFeatureMetrics:output_type -> chalk.server.v1.GetFeatureMetricsResponse
-	64,  // 148: chalk.server.v1.ChartsService.GetResolverMetrics:output_type -> chalk.server.v1.GetResolverMetricsResponse
-	66,  // 149: chalk.server.v1.ChartsService.GetQueryMetrics:output_type -> chalk.server.v1.GetQueryMetricsResponse
-	68,  // 150: chalk.server.v1.ChartsService.GetMetricOptions:output_type -> chalk.server.v1.GetMetricOptionsResponse
-	70,  // 151: chalk.server.v1.ChartsService.GetFormulaOptions:output_type -> chalk.server.v1.GetFormulaOptionsResponse
-	23,  // 152: chalk.server.v1.ChartsService.ListChartsWithCronAlerts:output_type -> chalk.server.v1.ListChartsWithCronAlertsResponse
-	129, // [129:153] is the sub-list for method output_type
-	105, // [105:129] is the sub-list for method input_type
-	105, // [105:105] is the sub-list for extension type_name
-	105, // [105:105] is the sub-list for extension extendee
-	0,   // [0:105] is the sub-list for field type_name
+	97,  // 56: chalk.server.v1.GetChartSnapshotByQueryResponse.charts:type_name -> chalk.chart.v1.DenseTimeSeriesChart
+	86,  // 57: chalk.server.v1.GetChartSnapshotByQueryResponse.x_series:type_name -> google.protobuf.Timestamp
+	87,  // 58: chalk.server.v1.GetChartSnapshotByQueryResponse.window_period:type_name -> google.protobuf.Duration
+	89,  // 59: chalk.server.v1.GetChartSnapshotByQueryResponse.compiled_metric_config:type_name -> chalk.artifacts.v1.MetricConfig
+	87,  // 60: chalk.server.v1.StatisticResult.comparison_lookback_offset:type_name -> google.protobuf.Duration
+	87,  // 61: chalk.server.v1.StatisticResult.evaluated_window:type_name -> google.protobuf.Duration
+	90,  // 62: chalk.server.v1.GetChartResponse.chart:type_name -> chalk.artifacts.v1.Chart
+	99,  // 63: chalk.server.v1.GetChartResponse.active_incidents:type_name -> chalk.server.v1.MetricIncident
+	86,  // 64: chalk.server.v1.GetChartOptionsRequest.start_time:type_name -> google.protobuf.Timestamp
+	86,  // 65: chalk.server.v1.GetChartOptionsRequest.end_time:type_name -> google.protobuf.Timestamp
+	45,  // 66: chalk.server.v1.FilterOptionNamespace.values_detailed:type_name -> chalk.server.v1.FilterOptionValue
+	100, // 67: chalk.server.v1.FilterOption.kind:type_name -> chalk.artifacts.v1.FilterKind
+	46,  // 68: chalk.server.v1.FilterOption.namespaced_values:type_name -> chalk.server.v1.FilterOptionNamespace
+	101, // 69: chalk.server.v1.FilterOption.comparators:type_name -> chalk.artifacts.v1.ComparatorKind
+	102, // 70: chalk.server.v1.GroupOption.kind:type_name -> chalk.artifacts.v1.GroupByKind
+	103, // 71: chalk.server.v1.WindowFunctionOption.window_function:type_name -> chalk.artifacts.v1.WindowFunctionKind
+	98,  // 72: chalk.server.v1.MetricOptions.kind:type_name -> chalk.artifacts.v1.MetricKind
+	47,  // 73: chalk.server.v1.MetricOptions.filters:type_name -> chalk.server.v1.FilterOption
+	48,  // 74: chalk.server.v1.MetricOptions.groups:type_name -> chalk.server.v1.GroupOption
+	49,  // 75: chalk.server.v1.MetricOptions.window_functions:type_name -> chalk.server.v1.WindowFunctionOption
+	2,   // 76: chalk.server.v1.MetricOptions.metric_kind_group:type_name -> chalk.server.v1.MetricKindGroup
+	103, // 77: chalk.server.v1.MetricOptions.default_window_function:type_name -> chalk.artifacts.v1.WindowFunctionKind
+	51,  // 78: chalk.server.v1.MetricFormulaFeatureOperandList.features:type_name -> chalk.server.v1.MetricFormulaFeatureOperandInput
+	53,  // 79: chalk.server.v1.MetricFormulaDatasetOperandList.datasets:type_name -> chalk.server.v1.MetricFormulaDatasetOperandInput
+	3,   // 80: chalk.server.v1.MetricFormulaOperand.kind:type_name -> chalk.server.v1.MetricFormulaOperandKind
+	54,  // 81: chalk.server.v1.MetricFormulaOperand.dataset_operands:type_name -> chalk.server.v1.MetricFormulaDatasetOperandList
+	52,  // 82: chalk.server.v1.MetricFormulaOperand.feature_operands:type_name -> chalk.server.v1.MetricFormulaFeatureOperandList
+	104, // 83: chalk.server.v1.MetricFormulaOption.kind:type_name -> chalk.artifacts.v1.MetricFormulaKind
+	55,  // 84: chalk.server.v1.MetricFormulaOption.operands:type_name -> chalk.server.v1.MetricFormulaOperand
+	50,  // 85: chalk.server.v1.GetChartOptionsResponse.metrics:type_name -> chalk.server.v1.MetricOptions
+	56,  // 86: chalk.server.v1.GetChartOptionsResponse.formulas:type_name -> chalk.server.v1.MetricFormulaOption
+	4,   // 87: chalk.server.v1.MetricHealthCheck.status:type_name -> chalk.server.v1.MetricHealthStatus
+	59,  // 88: chalk.server.v1.SparkSeries.points:type_name -> chalk.server.v1.SparkPoint
+	60,  // 89: chalk.server.v1.EntityMetrics.successful_requests:type_name -> chalk.server.v1.SparkSeries
+	60,  // 90: chalk.server.v1.EntityMetrics.failed_requests:type_name -> chalk.server.v1.SparkSeries
+	58,  // 91: chalk.server.v1.EntityMetrics.health:type_name -> chalk.server.v1.MetricHealthCheck
+	61,  // 92: chalk.server.v1.GetFeatureMetricsResponse.metrics:type_name -> chalk.server.v1.EntityMetrics
+	61,  // 93: chalk.server.v1.GetResolverMetricsResponse.metrics:type_name -> chalk.server.v1.EntityMetrics
+	61,  // 94: chalk.server.v1.GetQueryMetricsResponse.metrics:type_name -> chalk.server.v1.EntityMetrics
+	98,  // 95: chalk.server.v1.GetMetricOptionsRequest.metric_kind:type_name -> chalk.artifacts.v1.MetricKind
+	86,  // 96: chalk.server.v1.GetMetricOptionsRequest.start_time:type_name -> google.protobuf.Timestamp
+	86,  // 97: chalk.server.v1.GetMetricOptionsRequest.end_time:type_name -> google.protobuf.Timestamp
+	50,  // 98: chalk.server.v1.GetMetricOptionsResponse.metric_options:type_name -> chalk.server.v1.MetricOptions
+	104, // 99: chalk.server.v1.GetFormulaOptionsRequest.formula_kind:type_name -> chalk.artifacts.v1.MetricFormulaKind
+	56,  // 100: chalk.server.v1.GetFormulaOptionsResponse.formula_options:type_name -> chalk.server.v1.MetricFormulaOption
+	105, // 101: chalk.server.v1.RawMetricDescriptor.value_kind:type_name -> chalk.artifacts.v1.RawMetricValueKind
+	72,  // 102: chalk.server.v1.ListRawMetricsResponse.metrics:type_name -> chalk.server.v1.RawMetricDescriptor
+	86,  // 103: chalk.server.v1.GetRawMetricLabelNamesRequest.start_time:type_name -> google.protobuf.Timestamp
+	86,  // 104: chalk.server.v1.GetRawMetricLabelNamesRequest.end_time:type_name -> google.protobuf.Timestamp
+	86,  // 105: chalk.server.v1.GetRawMetricLabelNamesResponse.end_time:type_name -> google.protobuf.Timestamp
+	86,  // 106: chalk.server.v1.GetRawMetricLabelValuesRequest.start_time:type_name -> google.protobuf.Timestamp
+	86,  // 107: chalk.server.v1.GetRawMetricLabelValuesRequest.end_time:type_name -> google.protobuf.Timestamp
+	86,  // 108: chalk.server.v1.RawMetricsQueryPoint.timestamp:type_name -> google.protobuf.Timestamp
+	85,  // 109: chalk.server.v1.RawMetricsQuerySeries.labels:type_name -> chalk.server.v1.RawMetricsQuerySeries.LabelsEntry
+	79,  // 110: chalk.server.v1.RawMetricsQuerySeries.points:type_name -> chalk.server.v1.RawMetricsQueryPoint
+	86,  // 111: chalk.server.v1.QueryRawMetricsRequest.start_time:type_name -> google.protobuf.Timestamp
+	86,  // 112: chalk.server.v1.QueryRawMetricsRequest.end_time:type_name -> google.protobuf.Timestamp
+	87,  // 113: chalk.server.v1.QueryRawMetricsRequest.step:type_name -> google.protobuf.Duration
+	80,  // 114: chalk.server.v1.QueryRawMetricsResponse.series:type_name -> chalk.server.v1.RawMetricsQuerySeries
+	97,  // 115: chalk.server.v1.GetOfflineStorageHistoryResponse.chart:type_name -> chalk.chart.v1.DenseTimeSeriesChart
+	83,  // 116: chalk.server.v1.ChartsService.GetOfflineStorageHistory:input_type -> chalk.server.v1.GetOfflineStorageHistoryRequest
+	73,  // 117: chalk.server.v1.ChartsService.ListRawMetrics:input_type -> chalk.server.v1.ListRawMetricsRequest
+	75,  // 118: chalk.server.v1.ChartsService.GetRawMetricLabelNames:input_type -> chalk.server.v1.GetRawMetricLabelNamesRequest
+	77,  // 119: chalk.server.v1.ChartsService.GetRawMetricLabelValues:input_type -> chalk.server.v1.GetRawMetricLabelValuesRequest
+	81,  // 120: chalk.server.v1.ChartsService.QueryRawMetrics:input_type -> chalk.server.v1.QueryRawMetricsRequest
+	14,  // 121: chalk.server.v1.ChartsService.ListCharts:input_type -> chalk.server.v1.ListChartsRequest
+	18,  // 122: chalk.server.v1.ChartsService.ListChartAnnotations:input_type -> chalk.server.v1.ListChartAnnotationsRequest
+	16,  // 123: chalk.server.v1.ChartsService.CreateChartAnnotation:input_type -> chalk.server.v1.CreateChartAnnotationRequest
+	20,  // 124: chalk.server.v1.ChartsService.DeleteChartAnnotation:input_type -> chalk.server.v1.DeleteChartAnnotationRequest
+	31,  // 125: chalk.server.v1.ChartsService.GetChartSnapshot:input_type -> chalk.server.v1.GetChartSnapshotRequest
+	35,  // 126: chalk.server.v1.ChartsService.GetClusterChartSnapshot:input_type -> chalk.server.v1.GetClusterChartSnapshotRequest
+	37,  // 127: chalk.server.v1.ChartsService.GetChartSnapshotByQuery:input_type -> chalk.server.v1.GetChartSnapshotByQueryRequest
+	27,  // 128: chalk.server.v1.ChartsService.UpdateMetricConfig:input_type -> chalk.server.v1.UpdateMetricConfigRequest
+	29,  // 129: chalk.server.v1.ChartsService.DecompileMetricConfig:input_type -> chalk.server.v1.DecompileMetricConfigRequest
+	25,  // 130: chalk.server.v1.ChartsService.CreateChart:input_type -> chalk.server.v1.CreateChartRequest
+	40,  // 131: chalk.server.v1.ChartsService.DeleteChart:input_type -> chalk.server.v1.DeleteChartRequest
+	42,  // 132: chalk.server.v1.ChartsService.GetChart:input_type -> chalk.server.v1.GetChartRequest
+	44,  // 133: chalk.server.v1.ChartsService.GetChartOptions:input_type -> chalk.server.v1.GetChartOptionsRequest
+	62,  // 134: chalk.server.v1.ChartsService.GetFeatureMetrics:input_type -> chalk.server.v1.GetFeatureMetricsRequest
+	64,  // 135: chalk.server.v1.ChartsService.GetResolverMetrics:input_type -> chalk.server.v1.GetResolverMetricsRequest
+	66,  // 136: chalk.server.v1.ChartsService.GetQueryMetrics:input_type -> chalk.server.v1.GetQueryMetricsRequest
+	68,  // 137: chalk.server.v1.ChartsService.GetMetricOptions:input_type -> chalk.server.v1.GetMetricOptionsRequest
+	70,  // 138: chalk.server.v1.ChartsService.GetFormulaOptions:input_type -> chalk.server.v1.GetFormulaOptionsRequest
+	22,  // 139: chalk.server.v1.ChartsService.ListChartsWithCronAlerts:input_type -> chalk.server.v1.ListChartsWithCronAlertsRequest
+	84,  // 140: chalk.server.v1.ChartsService.GetOfflineStorageHistory:output_type -> chalk.server.v1.GetOfflineStorageHistoryResponse
+	74,  // 141: chalk.server.v1.ChartsService.ListRawMetrics:output_type -> chalk.server.v1.ListRawMetricsResponse
+	76,  // 142: chalk.server.v1.ChartsService.GetRawMetricLabelNames:output_type -> chalk.server.v1.GetRawMetricLabelNamesResponse
+	78,  // 143: chalk.server.v1.ChartsService.GetRawMetricLabelValues:output_type -> chalk.server.v1.GetRawMetricLabelValuesResponse
+	82,  // 144: chalk.server.v1.ChartsService.QueryRawMetrics:output_type -> chalk.server.v1.QueryRawMetricsResponse
+	15,  // 145: chalk.server.v1.ChartsService.ListCharts:output_type -> chalk.server.v1.ListChartsResponse
+	19,  // 146: chalk.server.v1.ChartsService.ListChartAnnotations:output_type -> chalk.server.v1.ListChartAnnotationsResponse
+	17,  // 147: chalk.server.v1.ChartsService.CreateChartAnnotation:output_type -> chalk.server.v1.CreateChartAnnotationResponse
+	21,  // 148: chalk.server.v1.ChartsService.DeleteChartAnnotation:output_type -> chalk.server.v1.DeleteChartAnnotationResponse
+	32,  // 149: chalk.server.v1.ChartsService.GetChartSnapshot:output_type -> chalk.server.v1.GetChartSnapshotResponse
+	36,  // 150: chalk.server.v1.ChartsService.GetClusterChartSnapshot:output_type -> chalk.server.v1.GetClusterChartSnapshotResponse
+	38,  // 151: chalk.server.v1.ChartsService.GetChartSnapshotByQuery:output_type -> chalk.server.v1.GetChartSnapshotByQueryResponse
+	28,  // 152: chalk.server.v1.ChartsService.UpdateMetricConfig:output_type -> chalk.server.v1.UpdateMetricConfigResponse
+	30,  // 153: chalk.server.v1.ChartsService.DecompileMetricConfig:output_type -> chalk.server.v1.DecompileMetricConfigResponse
+	26,  // 154: chalk.server.v1.ChartsService.CreateChart:output_type -> chalk.server.v1.CreateChartResponse
+	41,  // 155: chalk.server.v1.ChartsService.DeleteChart:output_type -> chalk.server.v1.DeleteChartResponse
+	43,  // 156: chalk.server.v1.ChartsService.GetChart:output_type -> chalk.server.v1.GetChartResponse
+	57,  // 157: chalk.server.v1.ChartsService.GetChartOptions:output_type -> chalk.server.v1.GetChartOptionsResponse
+	63,  // 158: chalk.server.v1.ChartsService.GetFeatureMetrics:output_type -> chalk.server.v1.GetFeatureMetricsResponse
+	65,  // 159: chalk.server.v1.ChartsService.GetResolverMetrics:output_type -> chalk.server.v1.GetResolverMetricsResponse
+	67,  // 160: chalk.server.v1.ChartsService.GetQueryMetrics:output_type -> chalk.server.v1.GetQueryMetricsResponse
+	69,  // 161: chalk.server.v1.ChartsService.GetMetricOptions:output_type -> chalk.server.v1.GetMetricOptionsResponse
+	71,  // 162: chalk.server.v1.ChartsService.GetFormulaOptions:output_type -> chalk.server.v1.GetFormulaOptionsResponse
+	23,  // 163: chalk.server.v1.ChartsService.ListChartsWithCronAlerts:output_type -> chalk.server.v1.ListChartsWithCronAlertsResponse
+	140, // [140:164] is the sub-list for method output_type
+	116, // [116:140] is the sub-list for method input_type
+	116, // [116:116] is the sub-list for extension type_name
+	116, // [116:116] is the sub-list for extension extendee
+	0,   // [0:116] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_chart_proto_init() }
@@ -5768,24 +5959,27 @@ func file_chalk_server_v1_chart_proto_init() {
 	file_chalk_server_v1_chart_proto_msgTypes[31].OneofWrappers = []any{}
 	file_chalk_server_v1_chart_proto_msgTypes[32].OneofWrappers = []any{}
 	file_chalk_server_v1_chart_proto_msgTypes[34].OneofWrappers = []any{}
-	file_chalk_server_v1_chart_proto_msgTypes[44].OneofWrappers = []any{}
-	file_chalk_server_v1_chart_proto_msgTypes[49].OneofWrappers = []any{
+	file_chalk_server_v1_chart_proto_msgTypes[39].OneofWrappers = []any{}
+	file_chalk_server_v1_chart_proto_msgTypes[45].OneofWrappers = []any{}
+	file_chalk_server_v1_chart_proto_msgTypes[50].OneofWrappers = []any{
 		(*MetricFormulaOperand_DatasetOperands)(nil),
 		(*MetricFormulaOperand_FeatureOperands)(nil),
 	}
-	file_chalk_server_v1_chart_proto_msgTypes[53].OneofWrappers = []any{}
-	file_chalk_server_v1_chart_proto_msgTypes[55].OneofWrappers = []any{}
-	file_chalk_server_v1_chart_proto_msgTypes[66].OneofWrappers = []any{}
+	file_chalk_server_v1_chart_proto_msgTypes[54].OneofWrappers = []any{}
+	file_chalk_server_v1_chart_proto_msgTypes[56].OneofWrappers = []any{}
+	file_chalk_server_v1_chart_proto_msgTypes[63].OneofWrappers = []any{}
 	file_chalk_server_v1_chart_proto_msgTypes[67].OneofWrappers = []any{}
-	file_chalk_server_v1_chart_proto_msgTypes[71].OneofWrappers = []any{}
-	file_chalk_server_v1_chart_proto_msgTypes[75].OneofWrappers = []any{}
+	file_chalk_server_v1_chart_proto_msgTypes[68].OneofWrappers = []any{}
+	file_chalk_server_v1_chart_proto_msgTypes[70].OneofWrappers = []any{}
+	file_chalk_server_v1_chart_proto_msgTypes[72].OneofWrappers = []any{}
+	file_chalk_server_v1_chart_proto_msgTypes[76].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_chart_proto_rawDesc), len(file_chalk_server_v1_chart_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   80,
+			NumMessages:   81,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

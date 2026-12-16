@@ -495,8 +495,9 @@ type AWSCloudConfig struct {
 	// Deprecated: Marked as deprecated in chalk/server/v1/cloud_config.proto.
 	DeprecatedSecretManagerConfig *AWSSecretManagerConfig `protobuf:"bytes,6,opt,name=deprecated_secret_manager_config,json=deprecatedSecretManagerConfig,proto3" json:"deprecated_secret_manager_config,omitempty"`
 	// Deprecated: Marked as deprecated in chalk/server/v1/cloud_config.proto.
-	WorkloadIdentity       *GCPWorkloadIdentity    `protobuf:"bytes,7,opt,name=workload_identity,json=workloadIdentity,proto3" json:"workload_identity,omitempty"`
-	DockerBuildConfig      *DockerBuildConfig      `protobuf:"bytes,8,opt,name=docker_build_config,json=dockerBuildConfig,proto3" json:"docker_build_config,omitempty"`
+	WorkloadIdentity  *GCPWorkloadIdentity `protobuf:"bytes,7,opt,name=workload_identity,json=workloadIdentity,proto3" json:"workload_identity,omitempty"`
+	DockerBuildConfig *DockerBuildConfig   `protobuf:"bytes,8,opt,name=docker_build_config,json=dockerBuildConfig,proto3" json:"docker_build_config,omitempty"`
+	// Deprecated: Marked as deprecated in chalk/server/v1/cloud_config.proto.
 	ElasticsearchLogConfig *ElasticsearchLogConfig `protobuf:"bytes,9,opt,name=elasticsearch_log_config,json=elasticsearchLogConfig,proto3" json:"elasticsearch_log_config,omitempty"`
 	CloudwatchConfig       *AWSCloudWatchConfig    `protobuf:"bytes,10,opt,name=cloudwatch_config,json=cloudwatchConfig,proto3" json:"cloudwatch_config,omitempty"`
 	SecretmanagerConfig    *AWSSecretManagerConfig `protobuf:"bytes,11,opt,name=secretmanager_config,json=secretmanagerConfig,proto3" json:"secretmanager_config,omitempty"`
@@ -595,6 +596,7 @@ func (x *AWSCloudConfig) GetDockerBuildConfig() *DockerBuildConfig {
 	return nil
 }
 
+// Deprecated: Marked as deprecated in chalk/server/v1/cloud_config.proto.
 func (x *AWSCloudConfig) GetElasticsearchLogConfig() *ElasticsearchLogConfig {
 	if x != nil {
 		return x.ElasticsearchLogConfig
@@ -1101,7 +1103,7 @@ const file_chalk_server_v1_cloud_config_proto_rawDesc = "" +
 	"\x16ElasticsearchLogConfig\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12 \n" +
 	"\bpassword\x18\x02 \x01(\tB\x04ء'\x01R\bpassword\x12\x1a\n" +
-	"\bendpoint\x18\x03 \x01(\tR\bendpoint\"\x83\b\n" +
+	"\bendpoint\x18\x03 \x01(\tR\bendpoint\"\x87\b\n" +
 	"\x0eAWSCloudConfig\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\x12.\n" +
@@ -1112,8 +1114,8 @@ const file_chalk_server_v1_cloud_config_proto_rawDesc = "" +
 	"\x1ddeprecated_cloud_watch_config\x18\x05 \x01(\v2$.chalk.server.v1.AWSCloudWatchConfigB\x02\x18\x01R\x1adeprecatedCloudWatchConfig\x12t\n" +
 	" deprecated_secret_manager_config\x18\x06 \x01(\v2'.chalk.server.v1.AWSSecretManagerConfigB\x02\x18\x01R\x1ddeprecatedSecretManagerConfig\x12U\n" +
 	"\x11workload_identity\x18\a \x01(\v2$.chalk.server.v1.GCPWorkloadIdentityB\x02\x18\x01R\x10workloadIdentity\x12R\n" +
-	"\x13docker_build_config\x18\b \x01(\v2\".chalk.server.v1.DockerBuildConfigR\x11dockerBuildConfig\x12a\n" +
-	"\x18elasticsearch_log_config\x18\t \x01(\v2'.chalk.server.v1.ElasticsearchLogConfigR\x16elasticsearchLogConfig\x12Q\n" +
+	"\x13docker_build_config\x18\b \x01(\v2\".chalk.server.v1.DockerBuildConfigR\x11dockerBuildConfig\x12e\n" +
+	"\x18elasticsearch_log_config\x18\t \x01(\v2'.chalk.server.v1.ElasticsearchLogConfigB\x02\x18\x01R\x16elasticsearchLogConfig\x12Q\n" +
 	"\x11cloudwatch_config\x18\n" +
 	" \x01(\v2$.chalk.server.v1.AWSCloudWatchConfigR\x10cloudwatchConfig\x12Z\n" +
 	"\x14secretmanager_config\x18\v \x01(\v2'.chalk.server.v1.AWSSecretManagerConfigR\x13secretmanagerConfig\x12X\n" +

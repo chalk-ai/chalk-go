@@ -11,6 +11,7 @@ import (
 	v12 "github.com/chalk-ai/chalk-go/gen/chalk/kubernetes/v1"
 	v11 "github.com/chalk-ai/chalk-go/gen/chalk/pubsub/v1"
 	v1 "github.com/chalk-ai/chalk-go/gen/chalk/usage/v1"
+	_ "github.com/chalk-ai/chalk-go/gen/chalk/utils/v1"
 	date "google.golang.org/genproto/googleapis/type/date"
 	decimal "google.golang.org/genproto/googleapis/type/decimal"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -681,6 +682,7 @@ type GetUsageChartV2Request struct {
 	// UsageFacet paths, outermost first; at most three. None sums all usage into one series, if any matched.
 	GroupBy []string `protobuf:"bytes,4,rep,name=group_by,json=groupBy,proto3" json:"group_by,omitempty"`
 	// Faceted search syntax over UsageFacet paths, e.g. `cluster:prod -nodepool:gpu`; empty reads all.
+	// GetUsageFacets lists the keys for the selected data source. GetUsageFacetValues lists their values.
 	Query  string           `protobuf:"bytes,5,opt,name=query,proto3" json:"query,omitempty"`
 	Source UsageChartSource `protobuf:"varint,6,opt,name=source,proto3,enum=chalk.server.v1.UsageChartSource" json:"source,omitempty"`
 	// Bundle source only, which never mixes units; unspecified charts the team's current model.
@@ -3589,7 +3591,7 @@ var File_chalk_server_v1_billing_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_billing_proto_rawDesc = "" +
 	"\n" +
-	"\x1dchalk/server/v1/billing.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1fchalk/kubernetes/v1/nodes.proto\x1a\x1echalk/kubernetes/v1/pods.proto\x1a!chalk/pubsub/v1/node_status.proto\x1a chalk/pubsub/v1/pod_status.proto\x1a\x1bchalk/server/v1/chart.proto\x1a!chalk/server/v1/pod_request.proto\x1a\x19chalk/usage/v1/rate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x19google/type/decimal.proto\"\xd2\x01\n" +
+	"\x1dchalk/server/v1/billing.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1fchalk/kubernetes/v1/nodes.proto\x1a\x1echalk/kubernetes/v1/pods.proto\x1a!chalk/pubsub/v1/node_status.proto\x1a chalk/pubsub/v1/pod_status.proto\x1a\x1bchalk/server/v1/chart.proto\x1a!chalk/server/v1/pod_request.proto\x1a\x19chalk/usage/v1/rate.proto\x1a\x1bchalk/utils/v1/filter.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x19google/type/decimal.proto\"\xd2\x01\n" +
 	"\x15UsageBillingModelSpan\x12G\n" +
 	"\rbilling_model\x18\x01 \x01(\x0e2\".chalk.server.v1.UsageBillingModelR\fbillingModel\x129\n" +
 	"\n" +
@@ -3616,14 +3618,30 @@ const file_chalk_server_v1_billing_proto_rawDesc = "" +
 	"\x15GetUsageFacetsRequest\x129\n" +
 	"\x06source\x18\x01 \x01(\x0e2!.chalk.server.v1.UsageChartSourceR\x06source\"M\n" +
 	"\x16GetUsageFacetsResponse\x123\n" +
-	"\x06facets\x18\x01 \x03(\v2\x1b.chalk.server.v1.UsageFacetR\x06facets\"\xfa\x02\n" +
+	"\x06facets\x18\x01 \x03(\v2\x1b.chalk.server.v1.UsageFacetR\x06facets\"\x8f\a\n" +
 	"\x16GetUsageChartV2Request\x129\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
 	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x129\n" +
 	"\x06period\x18\x03 \x01(\x0e2!.chalk.server.v1.UsageChartPeriodR\x06period\x12\x19\n" +
-	"\bgroup_by\x18\x04 \x03(\tR\agroupBy\x12\x14\n" +
-	"\x05query\x18\x05 \x01(\tR\x05query\x129\n" +
+	"\bgroup_by\x18\x04 \x03(\tR\agroupBy\x12\xa8\x04\n" +
+	"\x05query\x18\x05 \x01(\tB\x91\x04\xf2\xa1'\x8c\x04\n" +
+	"\x1a\n" +
+	"\acluster\x12\rCluster name.\x18\x01\n" +
+	"\"\n" +
+	"\tcomponent\x12\x13Workload component.\x18\x01\n" +
+	"P\n" +
+	"\rinstance_type\x12=Instance type. Available for infrastructure and bundle usage.\x18\x01\n" +
+	"L\n" +
+	"\bnodepool\x12>Node pool name. Available for infrastructure and bundle usage.\x18\x01\n" +
+	"P\n" +
+	"\rworkload_type\x12=Workload type. Available for infrastructure and bundle usage.\x18\x01\n" +
+	"L\n" +
+	"\venvironment\x12;Environment. Available for infrastructure and bundle usage.\x18\x01\n" +
+	"R\n" +
+	"\x0eresource_group\x12>Resource group. Available for infrastructure and bundle usage.\x18\x01\n" +
+	"6\n" +
+	"\x06bundle\x12*Credit bundle. Available for bundle usage.\x18\x01R\x05query\x129\n" +
 	"\x06source\x18\x06 \x01(\x0e2!.chalk.server.v1.UsageChartSourceR\x06source\x12G\n" +
 	"\rbilling_model\x18\a \x01(\x0e2\".chalk.server.v1.UsageBillingModelR\fbillingModel\"\xf3\x01\n" +
 	"\x17GetUsageChartV2Response\x12,\n" +
@@ -3887,8 +3905,8 @@ const file_chalk_server_v1_billing_proto_rawDesc = "" +
 	"\x0eBillingService\x12r\n" +
 	"\x11GetNodesAndPodsUI\x12).chalk.server.v1.GetNodesAndPodsUIRequest\x1a*.chalk.server.v1.GetNodesAndPodsUIResponse\"\x06\x80}\v\x90\x02\x01\x12l\n" +
 	"\x0fGetNodesAndPods\x12'.chalk.server.v1.GetNodesAndPodsRequest\x1a(.chalk.server.v1.GetNodesAndPodsResponse\"\x06\x80}\v\x90\x02\x01\x12l\n" +
-	"\x10PublishNodeUsage\x12(.chalk.server.v1.PublishNodeUsageRequest\x1a).chalk.server.v1.PublishNodeUsageResponse\"\x03\x80}\x01\x12i\n" +
-	"\x0fPublishPodUsage\x12'.chalk.server.v1.PublishPodUsageRequest\x1a(.chalk.server.v1.PublishPodUsageResponse\"\x03\x80}\x01\x12\x93\x01\n" +
+	"\x10PublishNodeUsage\x12(.chalk.server.v1.PublishNodeUsageRequest\x1a).chalk.server.v1.PublishNodeUsageResponse\"\x03\x80}P\x12i\n" +
+	"\x0fPublishPodUsage\x12'.chalk.server.v1.PublishPodUsageRequest\x1a(.chalk.server.v1.PublishPodUsageResponse\"\x03\x80}P\x12\x93\x01\n" +
 	"\x1dPublishProductAnalyticsEvents\x125.chalk.server.v1.PublishProductAnalyticsEventsRequest\x1a6.chalk.server.v1.PublishProductAnalyticsEventsResponse\"\x03\x80})\x12f\n" +
 	"\rGetUsageChart\x12%.chalk.server.v1.GetUsageChartRequest\x1a&.chalk.server.v1.GetUsageChartResponse\"\x06\x80}\x1c\x90\x02\x01\x12l\n" +
 	"\x0fGetUsageChartV2\x12'.chalk.server.v1.GetUsageChartV2Request\x1a(.chalk.server.v1.GetUsageChartV2Response\"\x06\x80}\x1c\x90\x02\x01\x12i\n" +

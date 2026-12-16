@@ -591,7 +591,15 @@ type ApiKey struct {
 	RevokedAt *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=revoked_at,json=revokedAt,proto3" json:"revoked_at,omitempty"`
 	// Unset means the key never expires. From this time the key is inactive and
 	// read-only, like a revoked key, and cannot be renewed.
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// Subject of the Chalk token that created the key: a Chalk user id or a
+	// service-token id. Unset for keys created with the router admin key and for
+	// keys created before creators were recorded.
+	CreatedBy *string `protobuf:"bytes,15,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`
+	RevokedBy *string `protobuf:"bytes,16,opt,name=revoked_by,json=revokedBy,proto3,oneof" json:"revoked_by,omitempty"`
+	// Final four characters of the secret, excluding any environment locator.
+	// Unset for keys created before this field was introduced.
+	KeySuffix     *string `protobuf:"bytes,17,opt,name=key_suffix,json=keySuffix,proto3,oneof" json:"key_suffix,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -726,6 +734,27 @@ func (x *ApiKey) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *ApiKey) GetCreatedBy() string {
+	if x != nil && x.CreatedBy != nil {
+		return *x.CreatedBy
+	}
+	return ""
+}
+
+func (x *ApiKey) GetRevokedBy() string {
+	if x != nil && x.RevokedBy != nil {
+		return *x.RevokedBy
+	}
+	return ""
+}
+
+func (x *ApiKey) GetKeySuffix() string {
+	if x != nil && x.KeySuffix != nil {
+		return *x.KeySuffix
+	}
+	return ""
+}
+
 type CreateKeyRequest struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Description string                 `protobuf:"bytes,1,opt,name=description,proto3" json:"description,omitempty"`
@@ -739,9 +768,11 @@ type CreateKeyRequest struct {
 	RateLimits   []*ApiKeyRateLimit `protobuf:"bytes,7,rep,name=rate_limits,json=rateLimits,proto3" json:"rate_limits,omitempty"`
 	UsageBudgets []*UsageBudgetSpec `protobuf:"bytes,8,rep,name=usage_budgets,json=usageBudgets,proto3" json:"usage_budgets,omitempty"`
 	// Must be in the future. Unset means the key never expires.
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// Direct policies for this key. The server assigns their IDs and scope.
+	GuardrailPolicies []*GuardrailPolicySpec `protobuf:"bytes,10,rep,name=guardrail_policies,json=guardrailPolicies,proto3" json:"guardrail_policies,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CreateKeyRequest) Reset() {
@@ -835,6 +866,13 @@ func (x *CreateKeyRequest) GetUsageBudgets() []*UsageBudgetSpec {
 func (x *CreateKeyRequest) GetExpiresAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *CreateKeyRequest) GetGuardrailPolicies() []*GuardrailPolicySpec {
+	if x != nil {
+		return x.GuardrailPolicies
 	}
 	return nil
 }
@@ -986,8 +1024,10 @@ type ListKeysRequest struct {
 	Cursor *string                `protobuf:"bytes,2,opt,name=cursor,proto3,oneof" json:"cursor,omitempty"`
 	// Include revoked and expired keys.
 	IncludeArchived *bool `protobuf:"varint,3,opt,name=include_archived,json=includeArchived,proto3,oneof" json:"include_archived,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Case-insensitive substring search over key metadata, or a complete raw key.
+	Search        *string `protobuf:"bytes,4,opt,name=search,proto3,oneof" json:"search,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListKeysRequest) Reset() {
@@ -1039,6 +1079,13 @@ func (x *ListKeysRequest) GetIncludeArchived() bool {
 		return *x.IncludeArchived
 	}
 	return false
+}
+
+func (x *ListKeysRequest) GetSearch() string {
+	if x != nil && x.Search != nil {
+		return *x.Search
+	}
+	return ""
 }
 
 type ListKeysResponse struct {
@@ -1106,9 +1153,12 @@ type UpdateKeyOperation struct {
 	UsageBudgets []*UsageBudgetSpec `protobuf:"bytes,7,rep,name=usage_budgets,json=usageBudgets,proto3" json:"usage_budgets,omitempty"`
 	// With `expires_at` in the update mask: a future time, or unset to clear.
 	// Only an active key can change its expiry.
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// Replaces direct policies as a set. An explicit guardrail_policies mask
+	// path with an empty list clears the set. An empty wildcard preserves it.
+	GuardrailPolicies []*ApiKeyGuardrailPolicyInput `protobuf:"bytes,9,rep,name=guardrail_policies,json=guardrailPolicies,proto3" json:"guardrail_policies,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *UpdateKeyOperation) Reset() {
@@ -1199,6 +1249,66 @@ func (x *UpdateKeyOperation) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *UpdateKeyOperation) GetGuardrailPolicies() []*ApiKeyGuardrailPolicyInput {
+	if x != nil {
+		return x.GuardrailPolicies
+	}
+	return nil
+}
+
+type ApiKeyGuardrailPolicyInput struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Omit to create a policy. Supply an active direct policy ID to retain it.
+	Id            *string              `protobuf:"bytes,1,opt,name=id,proto3,oneof" json:"id,omitempty"`
+	Spec          *GuardrailPolicySpec `protobuf:"bytes,2,opt,name=spec,proto3" json:"spec,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ApiKeyGuardrailPolicyInput) Reset() {
+	*x = ApiKeyGuardrailPolicyInput{}
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApiKeyGuardrailPolicyInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApiKeyGuardrailPolicyInput) ProtoMessage() {}
+
+func (x *ApiKeyGuardrailPolicyInput) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApiKeyGuardrailPolicyInput.ProtoReflect.Descriptor instead.
+func (*ApiKeyGuardrailPolicyInput) Descriptor() ([]byte, []int) {
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ApiKeyGuardrailPolicyInput) GetId() string {
+	if x != nil && x.Id != nil {
+		return *x.Id
+	}
+	return ""
+}
+
+func (x *ApiKeyGuardrailPolicyInput) GetSpec() *GuardrailPolicySpec {
+	if x != nil {
+		return x.Spec
+	}
+	return nil
+}
+
 type UpdateKeyRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
@@ -1210,7 +1320,7 @@ type UpdateKeyRequest struct {
 
 func (x *UpdateKeyRequest) Reset() {
 	*x = UpdateKeyRequest{}
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[14]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1222,7 +1332,7 @@ func (x *UpdateKeyRequest) String() string {
 func (*UpdateKeyRequest) ProtoMessage() {}
 
 func (x *UpdateKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[14]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1235,7 +1345,7 @@ func (x *UpdateKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateKeyRequest.ProtoReflect.Descriptor instead.
 func (*UpdateKeyRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{14}
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *UpdateKeyRequest) GetKey() string {
@@ -1268,7 +1378,7 @@ type UpdateKeyResponse struct {
 
 func (x *UpdateKeyResponse) Reset() {
 	*x = UpdateKeyResponse{}
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[15]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1280,7 +1390,7 @@ func (x *UpdateKeyResponse) String() string {
 func (*UpdateKeyResponse) ProtoMessage() {}
 
 func (x *UpdateKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[15]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1293,7 +1403,7 @@ func (x *UpdateKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateKeyResponse.ProtoReflect.Descriptor instead.
 func (*UpdateKeyResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{15}
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *UpdateKeyResponse) GetKey() *ApiKey {
@@ -1312,7 +1422,7 @@ type RevokeKeyRequest struct {
 
 func (x *RevokeKeyRequest) Reset() {
 	*x = RevokeKeyRequest{}
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[16]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1324,7 +1434,7 @@ func (x *RevokeKeyRequest) String() string {
 func (*RevokeKeyRequest) ProtoMessage() {}
 
 func (x *RevokeKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[16]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1337,7 +1447,7 @@ func (x *RevokeKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeKeyRequest.ProtoReflect.Descriptor instead.
 func (*RevokeKeyRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{16}
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *RevokeKeyRequest) GetKey() string {
@@ -1356,7 +1466,7 @@ type RevokeKeyResponse struct {
 
 func (x *RevokeKeyResponse) Reset() {
 	*x = RevokeKeyResponse{}
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[17]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1368,7 +1478,7 @@ func (x *RevokeKeyResponse) String() string {
 func (*RevokeKeyResponse) ProtoMessage() {}
 
 func (x *RevokeKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[17]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1381,7 +1491,7 @@ func (x *RevokeKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeKeyResponse.ProtoReflect.Descriptor instead.
 func (*RevokeKeyResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{17}
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *RevokeKeyResponse) GetKey() string {
@@ -1400,7 +1510,7 @@ type GetKeyUsageRequest struct {
 
 func (x *GetKeyUsageRequest) Reset() {
 	*x = GetKeyUsageRequest{}
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[18]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1412,7 +1522,7 @@ func (x *GetKeyUsageRequest) String() string {
 func (*GetKeyUsageRequest) ProtoMessage() {}
 
 func (x *GetKeyUsageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[18]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1425,7 +1535,7 @@ func (x *GetKeyUsageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetKeyUsageRequest.ProtoReflect.Descriptor instead.
 func (*GetKeyUsageRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{18}
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetKeyUsageRequest) GetKey() string {
@@ -1447,7 +1557,7 @@ type GetKeyUsageResponse struct {
 
 func (x *GetKeyUsageResponse) Reset() {
 	*x = GetKeyUsageResponse{}
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[19]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1459,7 +1569,7 @@ func (x *GetKeyUsageResponse) String() string {
 func (*GetKeyUsageResponse) ProtoMessage() {}
 
 func (x *GetKeyUsageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[19]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1472,7 +1582,7 @@ func (x *GetKeyUsageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetKeyUsageResponse.ProtoReflect.Descriptor instead.
 func (*GetKeyUsageResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{19}
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetKeyUsageResponse) GetKey() string {
@@ -1511,7 +1621,7 @@ type ListAllUsageRequest struct {
 
 func (x *ListAllUsageRequest) Reset() {
 	*x = ListAllUsageRequest{}
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[20]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1523,7 +1633,7 @@ func (x *ListAllUsageRequest) String() string {
 func (*ListAllUsageRequest) ProtoMessage() {}
 
 func (x *ListAllUsageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[20]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1536,7 +1646,7 @@ func (x *ListAllUsageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAllUsageRequest.ProtoReflect.Descriptor instead.
 func (*ListAllUsageRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{20}
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{21}
 }
 
 type ListAllUsageResponse struct {
@@ -1548,7 +1658,7 @@ type ListAllUsageResponse struct {
 
 func (x *ListAllUsageResponse) Reset() {
 	*x = ListAllUsageResponse{}
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[21]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1560,7 +1670,7 @@ func (x *ListAllUsageResponse) String() string {
 func (*ListAllUsageResponse) ProtoMessage() {}
 
 func (x *ListAllUsageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[21]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1573,7 +1683,7 @@ func (x *ListAllUsageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAllUsageResponse.ProtoReflect.Descriptor instead.
 func (*ListAllUsageResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{21}
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListAllUsageResponse) GetKeys() []*GetKeyUsageResponse {
@@ -1595,7 +1705,7 @@ type GetUsageHistogramRequest struct {
 
 func (x *GetUsageHistogramRequest) Reset() {
 	*x = GetUsageHistogramRequest{}
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[22]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1607,7 +1717,7 @@ func (x *GetUsageHistogramRequest) String() string {
 func (*GetUsageHistogramRequest) ProtoMessage() {}
 
 func (x *GetUsageHistogramRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[22]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1620,7 +1730,7 @@ func (x *GetUsageHistogramRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsageHistogramRequest.ProtoReflect.Descriptor instead.
 func (*GetUsageHistogramRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{22}
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GetUsageHistogramRequest) GetBucketSize() string {
@@ -1670,7 +1780,7 @@ type UsageHistogramRow struct {
 
 func (x *UsageHistogramRow) Reset() {
 	*x = UsageHistogramRow{}
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[23]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1682,7 +1792,7 @@ func (x *UsageHistogramRow) String() string {
 func (*UsageHistogramRow) ProtoMessage() {}
 
 func (x *UsageHistogramRow) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[23]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1695,7 +1805,7 @@ func (x *UsageHistogramRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageHistogramRow.ProtoReflect.Descriptor instead.
 func (*UsageHistogramRow) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{23}
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{24}
 }
 
 // Deprecated: Marked as deprecated in chalk/router/v1/api_key.proto.
@@ -1778,7 +1888,7 @@ type GetUsageHistogramResponse struct {
 
 func (x *GetUsageHistogramResponse) Reset() {
 	*x = GetUsageHistogramResponse{}
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[24]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1790,7 +1900,7 @@ func (x *GetUsageHistogramResponse) String() string {
 func (*GetUsageHistogramResponse) ProtoMessage() {}
 
 func (x *GetUsageHistogramResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_api_key_proto_msgTypes[24]
+	mi := &file_chalk_router_v1_api_key_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1803,7 +1913,7 @@ func (x *GetUsageHistogramResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsageHistogramResponse.ProtoReflect.Descriptor instead.
 func (*GetUsageHistogramResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{24}
+	return file_chalk_router_v1_api_key_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *GetUsageHistogramResponse) GetRows() []*UsageHistogramRow {
@@ -1817,7 +1927,7 @@ var File_chalk_router_v1_api_key_proto protoreflect.FileDescriptor
 
 const file_chalk_router_v1_api_key_proto_rawDesc = "" +
 	"\n" +
-	"\x1dchalk/router/v1/api_key.proto\x12\x0fchalk.router.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1achalk/flags/v1/flags.proto\x1a chalk/router/v1/rate_limit.proto\x1a\"chalk/router/v1/usage_budget.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc8\x01\n" +
+	"\x1dchalk/router/v1/api_key.proto\x12\x0fchalk.router.v1\x1a\x19chalk/auth/v1/audit.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1achalk/flags/v1/flags.proto\x1a&chalk/router/v1/guardrail_policy.proto\x1a chalk/router/v1/rate_limit.proto\x1a\"chalk/router/v1/usage_budget.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc8\x01\n" +
 	"\vCachePolicy\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x121\n" +
 	"\x05scope\x18\x02 \x01(\x0e2\x1b.chalk.router.v1.CacheScopeR\x05scope\x12\x1e\n" +
@@ -1855,7 +1965,7 @@ const file_chalk_router_v1_api_key_proto_rawDesc = "" +
 	"\rprompt_tokens\x18\x01 \x01(\x04R\fpromptTokens\x12+\n" +
 	"\x11completion_tokens\x18\x02 \x01(\x04R\x10completionTokens\x12!\n" +
 	"\ftotal_tokens\x18\x03 \x01(\x04R\vtotalTokens\x12#\n" +
-	"\rrequest_count\x18\x04 \x01(\x04R\frequestCount\"\x9a\a\n" +
+	"\rrequest_count\x18\x04 \x01(\x04R\frequestCount\"\xb3\b\n" +
 	"\x06ApiKey\x12\x19\n" +
 	"\bkey_hash\x18\x01 \x01(\tR\akeyHash\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x129\n" +
@@ -1878,7 +1988,13 @@ const file_chalk_router_v1_api_key_proto_rawDesc = "" +
 	"\n" +
 	"revoked_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\trevokedAt\x129\n" +
 	"\n" +
-	"expires_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x1a9\n" +
+	"expires_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\"\n" +
+	"\n" +
+	"created_by\x18\x0f \x01(\tH\x02R\tcreatedBy\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"revoked_by\x18\x10 \x01(\tH\x03R\trevokedBy\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"key_suffix\x18\x11 \x01(\tH\x04R\tkeySuffix\x88\x01\x01\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a;\n" +
@@ -1886,7 +2002,10 @@ const file_chalk_router_v1_api_key_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x15\n" +
 	"\x13_daily_token_budgetB\x10\n" +
-	"\x0e_usage_pool_id\"\xd6\x05\n" +
+	"\x0e_usage_pool_idB\r\n" +
+	"\v_created_byB\r\n" +
+	"\v_revoked_byB\r\n" +
+	"\v_key_suffix\"\xab\x06\n" +
 	"\x10CreateKeyRequest\x12 \n" +
 	"\vdescription\x18\x01 \x01(\tR\vdescription\x12A\n" +
 	"\n" +
@@ -1900,7 +2019,9 @@ const file_chalk_router_v1_api_key_proto_rawDesc = "" +
 	"rateLimits\x12E\n" +
 	"\rusage_budgets\x18\b \x03(\v2 .chalk.router.v1.UsageBudgetSpecR\fusageBudgets\x129\n" +
 	"\n" +
-	"expires_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x1a9\n" +
+	"expires_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12S\n" +
+	"\x12guardrail_policies\x18\n" +
+	" \x03(\v2$.chalk.router.v1.GuardrailPolicySpecR\x11guardrailPolicies\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a;\n" +
@@ -1915,19 +2036,21 @@ const file_chalk_router_v1_api_key_proto_rawDesc = "" +
 	"\rGetKeyRequest\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\";\n" +
 	"\x0eGetKeyResponse\x12)\n" +
-	"\x03key\x18\x01 \x01(\v2\x17.chalk.router.v1.ApiKeyR\x03key\"\xa3\x01\n" +
+	"\x03key\x18\x01 \x01(\v2\x17.chalk.router.v1.ApiKeyR\x03key\"\xd1\x01\n" +
 	"\x0fListKeysRequest\x12\x19\n" +
 	"\x05limit\x18\x01 \x01(\x05H\x00R\x05limit\x88\x01\x01\x12\x1b\n" +
 	"\x06cursor\x18\x02 \x01(\tH\x01R\x06cursor\x88\x01\x01\x12.\n" +
-	"\x10include_archived\x18\x03 \x01(\bH\x02R\x0fincludeArchived\x88\x01\x01B\b\n" +
+	"\x10include_archived\x18\x03 \x01(\bH\x02R\x0fincludeArchived\x88\x01\x01\x12!\n" +
+	"\x06search\x18\x04 \x01(\tB\x04ء'\x01H\x03R\x06search\x88\x01\x01B\b\n" +
 	"\x06_limitB\t\n" +
 	"\a_cursorB\x13\n" +
-	"\x11_include_archived\"u\n" +
+	"\x11_include_archivedB\t\n" +
+	"\a_search\"u\n" +
 	"\x10ListKeysResponse\x12+\n" +
 	"\x04keys\x18\x01 \x03(\v2\x17.chalk.router.v1.ApiKeyR\x04keys\x12$\n" +
 	"\vnext_cursor\x18\x02 \x01(\tH\x00R\n" +
 	"nextCursor\x88\x01\x01B\x0e\n" +
-	"\f_next_cursor\"\x81\x05\n" +
+	"\f_next_cursor\"\xdd\x05\n" +
 	"\x12UpdateKeyOperation\x12%\n" +
 	"\vdescription\x18\x01 \x01(\tH\x00R\vdescription\x88\x01\x01\x125\n" +
 	"\x12daily_token_budget\x18\x02 \x01(\x04B\x02\x18\x01H\x01R\x10dailyTokenBudget\x88\x01\x01\x12'\n" +
@@ -1940,14 +2063,19 @@ const file_chalk_router_v1_api_key_proto_rawDesc = "" +
 	"rateLimits\x12E\n" +
 	"\rusage_budgets\x18\a \x03(\v2 .chalk.router.v1.UsageBudgetSpecR\fusageBudgets\x129\n" +
 	"\n" +
-	"expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x1a;\n" +
+	"expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12Z\n" +
+	"\x12guardrail_policies\x18\t \x03(\v2+.chalk.router.v1.ApiKeyGuardrailPolicyInputR\x11guardrailPolicies\x1a;\n" +
 	"\rCostTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0e\n" +
 	"\f_descriptionB\x15\n" +
 	"\x13_daily_token_budgetB\x10\n" +
 	"\x0e_usage_pool_idB\r\n" +
-	"\v_permission\"\x9e\x01\n" +
+	"\v_permission\"r\n" +
+	"\x1aApiKeyGuardrailPolicyInput\x12\x13\n" +
+	"\x02id\x18\x01 \x01(\tH\x00R\x02id\x88\x01\x01\x128\n" +
+	"\x04spec\x18\x02 \x01(\v2$.chalk.router.v1.GuardrailPolicySpecR\x04specB\x05\n" +
+	"\x03_id\"\x9e\x01\n" +
 	"\x10UpdateKeyRequest\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12;\n" +
 	"\x06update\x18\x02 \x01(\v2#.chalk.router.v1.UpdateKeyOperationR\x06update\x12;\n" +
@@ -2002,22 +2130,18 @@ const file_chalk_router_v1_api_key_proto_rawDesc = "" +
 	"\x18USAGE_SOURCE_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15USAGE_SOURCE_REPORTED\x10\x01\x12\x1a\n" +
 	"\x16USAGE_SOURCE_ESTIMATED\x10\x02\x12\x1f\n" +
-	"\x1bUSAGE_SOURCE_LEGACY_UNKNOWN\x10\x032\xdb\x06\n" +
-	"\rApiKeyService\x12R\n" +
-	"\x06GetKey\x12\x1e.chalk.router.v1.GetKeyRequest\x1a\x1f.chalk.router.v1.GetKeyResponse\"\a\x80}L\x92}\x01\x02\x12\x97\x01\n" +
-	"\tCreateKey\x12!.chalk.router.v1.CreateKeyRequest\x1a\".chalk.router.v1.CreateKeyResponse\"C\x80}L\x92}\x01\x02\x92\xd3\x0e8\n" +
-	"\x0erouter_enabled\x12&Enables LLM Gateway access management.\x12[\n" +
-	"\bListKeys\x12 .chalk.router.v1.ListKeysRequest\x1a!.chalk.router.v1.ListKeysResponse\"\n" +
-	"\x80}L\x92}\x01\x02\x90\x02\x01\x12[\n" +
-	"\tUpdateKey\x12!.chalk.router.v1.UpdateKeyRequest\x1a\".chalk.router.v1.UpdateKeyResponse\"\a\x80}L\x92}\x01\x02\x12[\n" +
-	"\tRevokeKey\x12!.chalk.router.v1.RevokeKeyRequest\x1a\".chalk.router.v1.RevokeKeyResponse\"\a\x80}L\x92}\x01\x02\x12d\n" +
-	"\vGetKeyUsage\x12#.chalk.router.v1.GetKeyUsageRequest\x1a$.chalk.router.v1.GetKeyUsageResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12g\n" +
-	"\fListAllUsage\x12$.chalk.router.v1.ListAllUsageRequest\x1a%.chalk.router.v1.ListAllUsageResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12v\n" +
-	"\x11GetUsageHistogram\x12).chalk.router.v1.GetUsageHistogramRequest\x1a*.chalk.router.v1.GetUsageHistogramResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01B\xbb\x01\n" +
-	"\x13com.chalk.router.v1B\vApiKeyProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/router/v1;routerv1\xa2\x02\x03CRX\xaa\x02\x0fChalk.Router.V1\xca\x02\x0fChalk\\Router\\V1\xe2\x02\x1bChalk\\Router\\V1\\GPBMetadata\xea\x02\x11Chalk::Router::V1P\x02b\x06proto3"
+	"\x1bUSAGE_SOURCE_LEGACY_UNKNOWN\x10\x032\xb0\a\n" +
+	"\rApiKeyService\x12N\n" +
+	"\x06GetKey\x12\x1e.chalk.router.v1.GetKeyRequest\x1a\x1f.chalk.router.v1.GetKeyResponse\"\x03\x80}L\x12\xba\x01\n" +
+	"\tCreateKey\x12!.chalk.router.v1.CreateKeyRequest\x1a\".chalk.router.v1.CreateKeyResponse\"f\x80}L\x8a\xd3\x0e#\b\x02\x12\x1fCreated a Model Gateway API key\x92\xd3\x0e8\n" +
+	"\x0erouter_enabled\x12&Enables LLM Gateway access management.\x12W\n" +
+	"\bListKeys\x12 .chalk.router.v1.ListKeysRequest\x1a!.chalk.router.v1.ListKeysResponse\"\x06\x80}L\x90\x02\x01\x12~\n" +
+	"\tUpdateKey\x12!.chalk.router.v1.UpdateKeyRequest\x1a\".chalk.router.v1.UpdateKeyResponse\"*\x80}L\x8a\xd3\x0e#\b\x02\x12\x1fUpdated a Model Gateway API key\x12~\n" +
+	"\tRevokeKey\x12!.chalk.router.v1.RevokeKeyRequest\x1a\".chalk.router.v1.RevokeKeyResponse\"*\x80}L\x8a\xd3\x0e#\b\x02\x12\x1fRevoked a Model Gateway API key\x12`\n" +
+	"\vGetKeyUsage\x12#.chalk.router.v1.GetKeyUsageRequest\x1a$.chalk.router.v1.GetKeyUsageResponse\"\x06\x80}K\x90\x02\x01\x12c\n" +
+	"\fListAllUsage\x12$.chalk.router.v1.ListAllUsageRequest\x1a%.chalk.router.v1.ListAllUsageResponse\"\x06\x80}K\x90\x02\x01\x12r\n" +
+	"\x11GetUsageHistogram\x12).chalk.router.v1.GetUsageHistogramRequest\x1a*.chalk.router.v1.GetUsageHistogramResponse\"\x06\x80}K\x90\x02\x01B\xbb\x01\n" +
+	"\x13com.chalk.router.v1B\vApiKeyProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/router/v1;routerv1\xa2\x02\x03CRX\xaa\x02\x0fChalk.Router.V1\xca\x02\x0fChalk\\Router\\V1\xe2\x02\x1bChalk\\Router\\V1\\GPBMetadata\xea\x02\x11Chalk::Router::V1P\x04b\x06proto3"
 
 var (
 	file_chalk_router_v1_api_key_proto_rawDescOnce sync.Once
@@ -2032,45 +2156,47 @@ func file_chalk_router_v1_api_key_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_router_v1_api_key_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_chalk_router_v1_api_key_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_chalk_router_v1_api_key_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_chalk_router_v1_api_key_proto_goTypes = []any{
-	(CacheScope)(0),                   // 0: chalk.router.v1.CacheScope
-	(UsageSource)(0),                  // 1: chalk.router.v1.UsageSource
-	(*CachePolicy)(nil),               // 2: chalk.router.v1.CachePolicy
-	(*ApiKeyConnectionScope)(nil),     // 3: chalk.router.v1.ApiKeyConnectionScope
-	(*ApiKeyRouteRef)(nil),            // 4: chalk.router.v1.ApiKeyRouteRef
-	(*ApiKeyRouteScope)(nil),          // 5: chalk.router.v1.ApiKeyRouteScope
-	(*ApiKeyPermission)(nil),          // 6: chalk.router.v1.ApiKeyPermission
-	(*UsageSnapshot)(nil),             // 7: chalk.router.v1.UsageSnapshot
-	(*ApiKey)(nil),                    // 8: chalk.router.v1.ApiKey
-	(*CreateKeyRequest)(nil),          // 9: chalk.router.v1.CreateKeyRequest
-	(*CreateKeyResponse)(nil),         // 10: chalk.router.v1.CreateKeyResponse
-	(*GetKeyRequest)(nil),             // 11: chalk.router.v1.GetKeyRequest
-	(*GetKeyResponse)(nil),            // 12: chalk.router.v1.GetKeyResponse
-	(*ListKeysRequest)(nil),           // 13: chalk.router.v1.ListKeysRequest
-	(*ListKeysResponse)(nil),          // 14: chalk.router.v1.ListKeysResponse
-	(*UpdateKeyOperation)(nil),        // 15: chalk.router.v1.UpdateKeyOperation
-	(*UpdateKeyRequest)(nil),          // 16: chalk.router.v1.UpdateKeyRequest
-	(*UpdateKeyResponse)(nil),         // 17: chalk.router.v1.UpdateKeyResponse
-	(*RevokeKeyRequest)(nil),          // 18: chalk.router.v1.RevokeKeyRequest
-	(*RevokeKeyResponse)(nil),         // 19: chalk.router.v1.RevokeKeyResponse
-	(*GetKeyUsageRequest)(nil),        // 20: chalk.router.v1.GetKeyUsageRequest
-	(*GetKeyUsageResponse)(nil),       // 21: chalk.router.v1.GetKeyUsageResponse
-	(*ListAllUsageRequest)(nil),       // 22: chalk.router.v1.ListAllUsageRequest
-	(*ListAllUsageResponse)(nil),      // 23: chalk.router.v1.ListAllUsageResponse
-	(*GetUsageHistogramRequest)(nil),  // 24: chalk.router.v1.GetUsageHistogramRequest
-	(*UsageHistogramRow)(nil),         // 25: chalk.router.v1.UsageHistogramRow
-	(*GetUsageHistogramResponse)(nil), // 26: chalk.router.v1.GetUsageHistogramResponse
-	nil,                               // 27: chalk.router.v1.ApiKey.LabelsEntry
-	nil,                               // 28: chalk.router.v1.ApiKey.CostTagsEntry
-	nil,                               // 29: chalk.router.v1.CreateKeyRequest.LabelsEntry
-	nil,                               // 30: chalk.router.v1.CreateKeyRequest.CostTagsEntry
-	nil,                               // 31: chalk.router.v1.UpdateKeyOperation.CostTagsEntry
-	(*timestamppb.Timestamp)(nil),     // 32: google.protobuf.Timestamp
-	(*ApiKeyRateLimit)(nil),           // 33: chalk.router.v1.ApiKeyRateLimit
-	(*UsageBudget)(nil),               // 34: chalk.router.v1.UsageBudget
-	(*UsageBudgetSpec)(nil),           // 35: chalk.router.v1.UsageBudgetSpec
-	(*fieldmaskpb.FieldMask)(nil),     // 36: google.protobuf.FieldMask
+	(CacheScope)(0),                    // 0: chalk.router.v1.CacheScope
+	(UsageSource)(0),                   // 1: chalk.router.v1.UsageSource
+	(*CachePolicy)(nil),                // 2: chalk.router.v1.CachePolicy
+	(*ApiKeyConnectionScope)(nil),      // 3: chalk.router.v1.ApiKeyConnectionScope
+	(*ApiKeyRouteRef)(nil),             // 4: chalk.router.v1.ApiKeyRouteRef
+	(*ApiKeyRouteScope)(nil),           // 5: chalk.router.v1.ApiKeyRouteScope
+	(*ApiKeyPermission)(nil),           // 6: chalk.router.v1.ApiKeyPermission
+	(*UsageSnapshot)(nil),              // 7: chalk.router.v1.UsageSnapshot
+	(*ApiKey)(nil),                     // 8: chalk.router.v1.ApiKey
+	(*CreateKeyRequest)(nil),           // 9: chalk.router.v1.CreateKeyRequest
+	(*CreateKeyResponse)(nil),          // 10: chalk.router.v1.CreateKeyResponse
+	(*GetKeyRequest)(nil),              // 11: chalk.router.v1.GetKeyRequest
+	(*GetKeyResponse)(nil),             // 12: chalk.router.v1.GetKeyResponse
+	(*ListKeysRequest)(nil),            // 13: chalk.router.v1.ListKeysRequest
+	(*ListKeysResponse)(nil),           // 14: chalk.router.v1.ListKeysResponse
+	(*UpdateKeyOperation)(nil),         // 15: chalk.router.v1.UpdateKeyOperation
+	(*ApiKeyGuardrailPolicyInput)(nil), // 16: chalk.router.v1.ApiKeyGuardrailPolicyInput
+	(*UpdateKeyRequest)(nil),           // 17: chalk.router.v1.UpdateKeyRequest
+	(*UpdateKeyResponse)(nil),          // 18: chalk.router.v1.UpdateKeyResponse
+	(*RevokeKeyRequest)(nil),           // 19: chalk.router.v1.RevokeKeyRequest
+	(*RevokeKeyResponse)(nil),          // 20: chalk.router.v1.RevokeKeyResponse
+	(*GetKeyUsageRequest)(nil),         // 21: chalk.router.v1.GetKeyUsageRequest
+	(*GetKeyUsageResponse)(nil),        // 22: chalk.router.v1.GetKeyUsageResponse
+	(*ListAllUsageRequest)(nil),        // 23: chalk.router.v1.ListAllUsageRequest
+	(*ListAllUsageResponse)(nil),       // 24: chalk.router.v1.ListAllUsageResponse
+	(*GetUsageHistogramRequest)(nil),   // 25: chalk.router.v1.GetUsageHistogramRequest
+	(*UsageHistogramRow)(nil),          // 26: chalk.router.v1.UsageHistogramRow
+	(*GetUsageHistogramResponse)(nil),  // 27: chalk.router.v1.GetUsageHistogramResponse
+	nil,                                // 28: chalk.router.v1.ApiKey.LabelsEntry
+	nil,                                // 29: chalk.router.v1.ApiKey.CostTagsEntry
+	nil,                                // 30: chalk.router.v1.CreateKeyRequest.LabelsEntry
+	nil,                                // 31: chalk.router.v1.CreateKeyRequest.CostTagsEntry
+	nil,                                // 32: chalk.router.v1.UpdateKeyOperation.CostTagsEntry
+	(*timestamppb.Timestamp)(nil),      // 33: google.protobuf.Timestamp
+	(*ApiKeyRateLimit)(nil),            // 34: chalk.router.v1.ApiKeyRateLimit
+	(*UsageBudget)(nil),                // 35: chalk.router.v1.UsageBudget
+	(*UsageBudgetSpec)(nil),            // 36: chalk.router.v1.UsageBudgetSpec
+	(*GuardrailPolicySpec)(nil),        // 37: chalk.router.v1.GuardrailPolicySpec
+	(*fieldmaskpb.FieldMask)(nil),      // 38: google.protobuf.FieldMask
 }
 var file_chalk_router_v1_api_key_proto_depIdxs = []int32{
 	0,  // 0: chalk.router.v1.CachePolicy.scope:type_name -> chalk.router.v1.CacheScope
@@ -2078,59 +2204,62 @@ var file_chalk_router_v1_api_key_proto_depIdxs = []int32{
 	3,  // 2: chalk.router.v1.ApiKeyPermission.connection_scopes:type_name -> chalk.router.v1.ApiKeyConnectionScope
 	2,  // 3: chalk.router.v1.ApiKeyPermission.cache:type_name -> chalk.router.v1.CachePolicy
 	5,  // 4: chalk.router.v1.ApiKeyPermission.routes:type_name -> chalk.router.v1.ApiKeyRouteScope
-	32, // 5: chalk.router.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
+	33, // 5: chalk.router.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
 	6,  // 6: chalk.router.v1.ApiKey.permission:type_name -> chalk.router.v1.ApiKeyPermission
-	27, // 7: chalk.router.v1.ApiKey.labels:type_name -> chalk.router.v1.ApiKey.LabelsEntry
+	28, // 7: chalk.router.v1.ApiKey.labels:type_name -> chalk.router.v1.ApiKey.LabelsEntry
 	7,  // 8: chalk.router.v1.ApiKey.usage:type_name -> chalk.router.v1.UsageSnapshot
-	28, // 9: chalk.router.v1.ApiKey.cost_tags:type_name -> chalk.router.v1.ApiKey.CostTagsEntry
-	33, // 10: chalk.router.v1.ApiKey.rate_limits:type_name -> chalk.router.v1.ApiKeyRateLimit
-	34, // 11: chalk.router.v1.ApiKey.usage_budgets:type_name -> chalk.router.v1.UsageBudget
-	32, // 12: chalk.router.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
-	32, // 13: chalk.router.v1.ApiKey.expires_at:type_name -> google.protobuf.Timestamp
+	29, // 9: chalk.router.v1.ApiKey.cost_tags:type_name -> chalk.router.v1.ApiKey.CostTagsEntry
+	34, // 10: chalk.router.v1.ApiKey.rate_limits:type_name -> chalk.router.v1.ApiKeyRateLimit
+	35, // 11: chalk.router.v1.ApiKey.usage_budgets:type_name -> chalk.router.v1.UsageBudget
+	33, // 12: chalk.router.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
+	33, // 13: chalk.router.v1.ApiKey.expires_at:type_name -> google.protobuf.Timestamp
 	6,  // 14: chalk.router.v1.CreateKeyRequest.permission:type_name -> chalk.router.v1.ApiKeyPermission
-	29, // 15: chalk.router.v1.CreateKeyRequest.labels:type_name -> chalk.router.v1.CreateKeyRequest.LabelsEntry
-	30, // 16: chalk.router.v1.CreateKeyRequest.cost_tags:type_name -> chalk.router.v1.CreateKeyRequest.CostTagsEntry
-	33, // 17: chalk.router.v1.CreateKeyRequest.rate_limits:type_name -> chalk.router.v1.ApiKeyRateLimit
-	35, // 18: chalk.router.v1.CreateKeyRequest.usage_budgets:type_name -> chalk.router.v1.UsageBudgetSpec
-	32, // 19: chalk.router.v1.CreateKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
-	8,  // 20: chalk.router.v1.CreateKeyResponse.key:type_name -> chalk.router.v1.ApiKey
-	8,  // 21: chalk.router.v1.GetKeyResponse.key:type_name -> chalk.router.v1.ApiKey
-	8,  // 22: chalk.router.v1.ListKeysResponse.keys:type_name -> chalk.router.v1.ApiKey
-	31, // 23: chalk.router.v1.UpdateKeyOperation.cost_tags:type_name -> chalk.router.v1.UpdateKeyOperation.CostTagsEntry
-	6,  // 24: chalk.router.v1.UpdateKeyOperation.permission:type_name -> chalk.router.v1.ApiKeyPermission
-	33, // 25: chalk.router.v1.UpdateKeyOperation.rate_limits:type_name -> chalk.router.v1.ApiKeyRateLimit
-	35, // 26: chalk.router.v1.UpdateKeyOperation.usage_budgets:type_name -> chalk.router.v1.UsageBudgetSpec
-	32, // 27: chalk.router.v1.UpdateKeyOperation.expires_at:type_name -> google.protobuf.Timestamp
-	15, // 28: chalk.router.v1.UpdateKeyRequest.update:type_name -> chalk.router.v1.UpdateKeyOperation
-	36, // 29: chalk.router.v1.UpdateKeyRequest.update_mask:type_name -> google.protobuf.FieldMask
-	8,  // 30: chalk.router.v1.UpdateKeyResponse.key:type_name -> chalk.router.v1.ApiKey
-	7,  // 31: chalk.router.v1.GetKeyUsageResponse.usage:type_name -> chalk.router.v1.UsageSnapshot
-	21, // 32: chalk.router.v1.ListAllUsageResponse.keys:type_name -> chalk.router.v1.GetKeyUsageResponse
-	32, // 33: chalk.router.v1.GetUsageHistogramRequest.start:type_name -> google.protobuf.Timestamp
-	32, // 34: chalk.router.v1.GetUsageHistogramRequest.end:type_name -> google.protobuf.Timestamp
-	32, // 35: chalk.router.v1.UsageHistogramRow.bucket:type_name -> google.protobuf.Timestamp
-	25, // 36: chalk.router.v1.GetUsageHistogramResponse.rows:type_name -> chalk.router.v1.UsageHistogramRow
-	11, // 37: chalk.router.v1.ApiKeyService.GetKey:input_type -> chalk.router.v1.GetKeyRequest
-	9,  // 38: chalk.router.v1.ApiKeyService.CreateKey:input_type -> chalk.router.v1.CreateKeyRequest
-	13, // 39: chalk.router.v1.ApiKeyService.ListKeys:input_type -> chalk.router.v1.ListKeysRequest
-	16, // 40: chalk.router.v1.ApiKeyService.UpdateKey:input_type -> chalk.router.v1.UpdateKeyRequest
-	18, // 41: chalk.router.v1.ApiKeyService.RevokeKey:input_type -> chalk.router.v1.RevokeKeyRequest
-	20, // 42: chalk.router.v1.ApiKeyService.GetKeyUsage:input_type -> chalk.router.v1.GetKeyUsageRequest
-	22, // 43: chalk.router.v1.ApiKeyService.ListAllUsage:input_type -> chalk.router.v1.ListAllUsageRequest
-	24, // 44: chalk.router.v1.ApiKeyService.GetUsageHistogram:input_type -> chalk.router.v1.GetUsageHistogramRequest
-	12, // 45: chalk.router.v1.ApiKeyService.GetKey:output_type -> chalk.router.v1.GetKeyResponse
-	10, // 46: chalk.router.v1.ApiKeyService.CreateKey:output_type -> chalk.router.v1.CreateKeyResponse
-	14, // 47: chalk.router.v1.ApiKeyService.ListKeys:output_type -> chalk.router.v1.ListKeysResponse
-	17, // 48: chalk.router.v1.ApiKeyService.UpdateKey:output_type -> chalk.router.v1.UpdateKeyResponse
-	19, // 49: chalk.router.v1.ApiKeyService.RevokeKey:output_type -> chalk.router.v1.RevokeKeyResponse
-	21, // 50: chalk.router.v1.ApiKeyService.GetKeyUsage:output_type -> chalk.router.v1.GetKeyUsageResponse
-	23, // 51: chalk.router.v1.ApiKeyService.ListAllUsage:output_type -> chalk.router.v1.ListAllUsageResponse
-	26, // 52: chalk.router.v1.ApiKeyService.GetUsageHistogram:output_type -> chalk.router.v1.GetUsageHistogramResponse
-	45, // [45:53] is the sub-list for method output_type
-	37, // [37:45] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	30, // 15: chalk.router.v1.CreateKeyRequest.labels:type_name -> chalk.router.v1.CreateKeyRequest.LabelsEntry
+	31, // 16: chalk.router.v1.CreateKeyRequest.cost_tags:type_name -> chalk.router.v1.CreateKeyRequest.CostTagsEntry
+	34, // 17: chalk.router.v1.CreateKeyRequest.rate_limits:type_name -> chalk.router.v1.ApiKeyRateLimit
+	36, // 18: chalk.router.v1.CreateKeyRequest.usage_budgets:type_name -> chalk.router.v1.UsageBudgetSpec
+	33, // 19: chalk.router.v1.CreateKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
+	37, // 20: chalk.router.v1.CreateKeyRequest.guardrail_policies:type_name -> chalk.router.v1.GuardrailPolicySpec
+	8,  // 21: chalk.router.v1.CreateKeyResponse.key:type_name -> chalk.router.v1.ApiKey
+	8,  // 22: chalk.router.v1.GetKeyResponse.key:type_name -> chalk.router.v1.ApiKey
+	8,  // 23: chalk.router.v1.ListKeysResponse.keys:type_name -> chalk.router.v1.ApiKey
+	32, // 24: chalk.router.v1.UpdateKeyOperation.cost_tags:type_name -> chalk.router.v1.UpdateKeyOperation.CostTagsEntry
+	6,  // 25: chalk.router.v1.UpdateKeyOperation.permission:type_name -> chalk.router.v1.ApiKeyPermission
+	34, // 26: chalk.router.v1.UpdateKeyOperation.rate_limits:type_name -> chalk.router.v1.ApiKeyRateLimit
+	36, // 27: chalk.router.v1.UpdateKeyOperation.usage_budgets:type_name -> chalk.router.v1.UsageBudgetSpec
+	33, // 28: chalk.router.v1.UpdateKeyOperation.expires_at:type_name -> google.protobuf.Timestamp
+	16, // 29: chalk.router.v1.UpdateKeyOperation.guardrail_policies:type_name -> chalk.router.v1.ApiKeyGuardrailPolicyInput
+	37, // 30: chalk.router.v1.ApiKeyGuardrailPolicyInput.spec:type_name -> chalk.router.v1.GuardrailPolicySpec
+	15, // 31: chalk.router.v1.UpdateKeyRequest.update:type_name -> chalk.router.v1.UpdateKeyOperation
+	38, // 32: chalk.router.v1.UpdateKeyRequest.update_mask:type_name -> google.protobuf.FieldMask
+	8,  // 33: chalk.router.v1.UpdateKeyResponse.key:type_name -> chalk.router.v1.ApiKey
+	7,  // 34: chalk.router.v1.GetKeyUsageResponse.usage:type_name -> chalk.router.v1.UsageSnapshot
+	22, // 35: chalk.router.v1.ListAllUsageResponse.keys:type_name -> chalk.router.v1.GetKeyUsageResponse
+	33, // 36: chalk.router.v1.GetUsageHistogramRequest.start:type_name -> google.protobuf.Timestamp
+	33, // 37: chalk.router.v1.GetUsageHistogramRequest.end:type_name -> google.protobuf.Timestamp
+	33, // 38: chalk.router.v1.UsageHistogramRow.bucket:type_name -> google.protobuf.Timestamp
+	26, // 39: chalk.router.v1.GetUsageHistogramResponse.rows:type_name -> chalk.router.v1.UsageHistogramRow
+	11, // 40: chalk.router.v1.ApiKeyService.GetKey:input_type -> chalk.router.v1.GetKeyRequest
+	9,  // 41: chalk.router.v1.ApiKeyService.CreateKey:input_type -> chalk.router.v1.CreateKeyRequest
+	13, // 42: chalk.router.v1.ApiKeyService.ListKeys:input_type -> chalk.router.v1.ListKeysRequest
+	17, // 43: chalk.router.v1.ApiKeyService.UpdateKey:input_type -> chalk.router.v1.UpdateKeyRequest
+	19, // 44: chalk.router.v1.ApiKeyService.RevokeKey:input_type -> chalk.router.v1.RevokeKeyRequest
+	21, // 45: chalk.router.v1.ApiKeyService.GetKeyUsage:input_type -> chalk.router.v1.GetKeyUsageRequest
+	23, // 46: chalk.router.v1.ApiKeyService.ListAllUsage:input_type -> chalk.router.v1.ListAllUsageRequest
+	25, // 47: chalk.router.v1.ApiKeyService.GetUsageHistogram:input_type -> chalk.router.v1.GetUsageHistogramRequest
+	12, // 48: chalk.router.v1.ApiKeyService.GetKey:output_type -> chalk.router.v1.GetKeyResponse
+	10, // 49: chalk.router.v1.ApiKeyService.CreateKey:output_type -> chalk.router.v1.CreateKeyResponse
+	14, // 50: chalk.router.v1.ApiKeyService.ListKeys:output_type -> chalk.router.v1.ListKeysResponse
+	18, // 51: chalk.router.v1.ApiKeyService.UpdateKey:output_type -> chalk.router.v1.UpdateKeyResponse
+	20, // 52: chalk.router.v1.ApiKeyService.RevokeKey:output_type -> chalk.router.v1.RevokeKeyResponse
+	22, // 53: chalk.router.v1.ApiKeyService.GetKeyUsage:output_type -> chalk.router.v1.GetKeyUsageResponse
+	24, // 54: chalk.router.v1.ApiKeyService.ListAllUsage:output_type -> chalk.router.v1.ListAllUsageResponse
+	27, // 55: chalk.router.v1.ApiKeyService.GetUsageHistogram:output_type -> chalk.router.v1.GetUsageHistogramResponse
+	48, // [48:56] is the sub-list for method output_type
+	40, // [40:48] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_chalk_router_v1_api_key_proto_init() }
@@ -2138,6 +2267,7 @@ func file_chalk_router_v1_api_key_proto_init() {
 	if File_chalk_router_v1_api_key_proto != nil {
 		return
 	}
+	file_chalk_router_v1_guardrail_policy_proto_init()
 	file_chalk_router_v1_rate_limit_proto_init()
 	file_chalk_router_v1_usage_budget_proto_init()
 	file_chalk_router_v1_api_key_proto_msgTypes[0].OneofWrappers = []any{}
@@ -2151,15 +2281,16 @@ func file_chalk_router_v1_api_key_proto_init() {
 	file_chalk_router_v1_api_key_proto_msgTypes[11].OneofWrappers = []any{}
 	file_chalk_router_v1_api_key_proto_msgTypes[12].OneofWrappers = []any{}
 	file_chalk_router_v1_api_key_proto_msgTypes[13].OneofWrappers = []any{}
-	file_chalk_router_v1_api_key_proto_msgTypes[19].OneofWrappers = []any{}
-	file_chalk_router_v1_api_key_proto_msgTypes[22].OneofWrappers = []any{}
+	file_chalk_router_v1_api_key_proto_msgTypes[14].OneofWrappers = []any{}
+	file_chalk_router_v1_api_key_proto_msgTypes[20].OneofWrappers = []any{}
+	file_chalk_router_v1_api_key_proto_msgTypes[23].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_router_v1_api_key_proto_rawDesc), len(file_chalk_router_v1_api_key_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   30,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

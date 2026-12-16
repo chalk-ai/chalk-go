@@ -8,6 +8,7 @@ package serverv1
 
 import (
 	_ "github.com/chalk-ai/chalk-go/gen/chalk/auth/v1"
+	_ "github.com/chalk-ai/chalk-go/gen/chalk/utils/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -253,12 +254,66 @@ func (WorkflowScheduleRunStatus) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{3}
 }
 
+type SqlJobCreateConflict int32
+
+const (
+	SqlJobCreateConflict_SQL_JOB_CREATE_CONFLICT_UNSPECIFIED SqlJobCreateConflict = 0
+	SqlJobCreateConflict_SQL_JOB_CREATE_CONFLICT_IGNORE      SqlJobCreateConflict = 1
+	SqlJobCreateConflict_SQL_JOB_CREATE_CONFLICT_REPLACE     SqlJobCreateConflict = 2
+)
+
+// Enum value maps for SqlJobCreateConflict.
+var (
+	SqlJobCreateConflict_name = map[int32]string{
+		0: "SQL_JOB_CREATE_CONFLICT_UNSPECIFIED",
+		1: "SQL_JOB_CREATE_CONFLICT_IGNORE",
+		2: "SQL_JOB_CREATE_CONFLICT_REPLACE",
+	}
+	SqlJobCreateConflict_value = map[string]int32{
+		"SQL_JOB_CREATE_CONFLICT_UNSPECIFIED": 0,
+		"SQL_JOB_CREATE_CONFLICT_IGNORE":      1,
+		"SQL_JOB_CREATE_CONFLICT_REPLACE":     2,
+	}
+)
+
+func (x SqlJobCreateConflict) Enum() *SqlJobCreateConflict {
+	p := new(SqlJobCreateConflict)
+	*p = x
+	return p
+}
+
+func (x SqlJobCreateConflict) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SqlJobCreateConflict) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_server_v1_workflow_schedule_proto_enumTypes[4].Descriptor()
+}
+
+func (SqlJobCreateConflict) Type() protoreflect.EnumType {
+	return &file_chalk_server_v1_workflow_schedule_proto_enumTypes[4]
+}
+
+func (x SqlJobCreateConflict) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SqlJobCreateConflict.Descriptor instead.
+func (SqlJobCreateConflict) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{4}
+}
+
 // What to invoke, independently of the cadence and overlap rules.
 type WorkflowInvocationSpec struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
 	WorkflowName string                 `protobuf:"bytes,1,opt,name=workflow_name,json=workflowName,proto3" json:"workflow_name,omitempty"`
 	// Temporal execution routing. Absent or empty selects `chalk-workflows`;
 	// dedicated compute workers use `chalkcompute-workflows.<worker-name>`.
+	//
+	// Deprecated: ignored for catalog workflows, where each firing starts on the
+	// workflow's current version. Still returned for existing schedules.
+	//
+	// Deprecated: Marked as deprecated in chalk/server/v1/workflow_schedule.proto.
 	TaskQueue *string          `protobuf:"bytes,2,opt,name=task_queue,json=taskQueue,proto3,oneof" json:"task_queue,omitempty"`
 	Inputs    *structpb.Struct `protobuf:"bytes,3,opt,name=inputs,proto3" json:"inputs,omitempty"`
 	// Bounds total execution duration. Absent means unbounded.
@@ -304,6 +359,7 @@ func (x *WorkflowInvocationSpec) GetWorkflowName() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in chalk/server/v1/workflow_schedule.proto.
 func (x *WorkflowInvocationSpec) GetTaskQueue() string {
 	if x != nil && x.TaskQueue != nil {
 		return *x.TaskQueue
@@ -325,6 +381,76 @@ func (x *WorkflowInvocationSpec) GetExecutionTimeout() *durationpb.Duration {
 	return nil
 }
 
+type ScheduledSql struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Statement     string                 `protobuf:"bytes,1,opt,name=statement,proto3" json:"statement,omitempty"`
+	ResourceGroup *string                `protobuf:"bytes,2,opt,name=resource_group,json=resourceGroup,proto3,oneof" json:"resource_group,omitempty"`
+	// Additional execution attempts after the first, from 0 through 8.
+	MaxRetries uint32 `protobuf:"varint,3,opt,name=max_retries,json=maxRetries,proto3" json:"max_retries,omitempty"`
+	// Whether to save result rows and compute column profiles. Defaults to true when absent.
+	PersistResults *bool `protobuf:"varint,4,opt,name=persist_results,json=persistResults,proto3,oneof" json:"persist_results,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ScheduledSql) Reset() {
+	*x = ScheduledSql{}
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ScheduledSql) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ScheduledSql) ProtoMessage() {}
+
+func (x *ScheduledSql) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ScheduledSql.ProtoReflect.Descriptor instead.
+func (*ScheduledSql) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ScheduledSql) GetStatement() string {
+	if x != nil {
+		return x.Statement
+	}
+	return ""
+}
+
+func (x *ScheduledSql) GetResourceGroup() string {
+	if x != nil && x.ResourceGroup != nil {
+		return *x.ResourceGroup
+	}
+	return ""
+}
+
+func (x *ScheduledSql) GetMaxRetries() uint32 {
+	if x != nil {
+		return x.MaxRetries
+	}
+	return 0
+}
+
+func (x *ScheduledSql) GetPersistResults() bool {
+	if x != nil && x.PersistResults != nil {
+		return *x.PersistResults
+	}
+	return false
+}
+
 type WorkflowScheduleSpec struct {
 	state    protoimpl.MessageState  `protogen:"open.v1"`
 	Workflow *WorkflowInvocationSpec `protobuf:"bytes,1,opt,name=workflow,proto3" json:"workflow,omitempty"`
@@ -332,13 +458,15 @@ type WorkflowScheduleSpec struct {
 	Schedule      string                        `protobuf:"bytes,2,opt,name=schedule,proto3" json:"schedule,omitempty"`
 	OverlapPolicy WorkflowScheduleOverlapPolicy `protobuf:"varint,3,opt,name=overlap_policy,json=overlapPolicy,proto3,enum=chalk.server.v1.WorkflowScheduleOverlapPolicy" json:"overlap_policy,omitempty"`
 	Status        WorkflowScheduleControlStatus `protobuf:"varint,4,opt,name=status,proto3,enum=chalk.server.v1.WorkflowScheduleControlStatus" json:"status,omitempty"`
+	// Exactly one of sql and workflow identifies the target.
+	Sql           *ScheduledSql `protobuf:"bytes,5,opt,name=sql,proto3" json:"sql,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *WorkflowScheduleSpec) Reset() {
 	*x = WorkflowScheduleSpec{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[1]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -350,7 +478,7 @@ func (x *WorkflowScheduleSpec) String() string {
 func (*WorkflowScheduleSpec) ProtoMessage() {}
 
 func (x *WorkflowScheduleSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[1]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -363,7 +491,7 @@ func (x *WorkflowScheduleSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowScheduleSpec.ProtoReflect.Descriptor instead.
 func (*WorkflowScheduleSpec) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{1}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *WorkflowScheduleSpec) GetWorkflow() *WorkflowInvocationSpec {
@@ -394,6 +522,13 @@ func (x *WorkflowScheduleSpec) GetStatus() WorkflowScheduleControlStatus {
 	return WorkflowScheduleControlStatus_WORKFLOW_SCHEDULE_CONTROL_STATUS_UNSPECIFIED
 }
 
+func (x *WorkflowScheduleSpec) GetSql() *ScheduledSql {
+	if x != nil {
+		return x.Sql
+	}
+	return nil
+}
+
 type WorkflowSchedule struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -412,7 +547,7 @@ type WorkflowSchedule struct {
 
 func (x *WorkflowSchedule) Reset() {
 	*x = WorkflowSchedule{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[2]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -424,7 +559,7 @@ func (x *WorkflowSchedule) String() string {
 func (*WorkflowSchedule) ProtoMessage() {}
 
 func (x *WorkflowSchedule) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[2]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -437,7 +572,7 @@ func (x *WorkflowSchedule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowSchedule.ProtoReflect.Descriptor instead.
 func (*WorkflowSchedule) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{2}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *WorkflowSchedule) GetId() string {
@@ -513,7 +648,7 @@ type WorkflowExecutionReference struct {
 
 func (x *WorkflowExecutionReference) Reset() {
 	*x = WorkflowExecutionReference{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[3]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -525,7 +660,7 @@ func (x *WorkflowExecutionReference) String() string {
 func (*WorkflowExecutionReference) ProtoMessage() {}
 
 func (x *WorkflowExecutionReference) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[3]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -538,7 +673,7 @@ func (x *WorkflowExecutionReference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowExecutionReference.ProtoReflect.Descriptor instead.
 func (*WorkflowExecutionReference) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{3}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *WorkflowExecutionReference) GetWorkflowId() string {
@@ -569,17 +704,18 @@ type WorkflowScheduleRun struct {
 	SourceJobId *int64                 `protobuf:"varint,6,opt,name=source_job_id,json=sourceJobId,proto3,oneof" json:"source_job_id,omitempty"`
 	TriggeredAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=triggered_at,json=triggeredAt,proto3" json:"triggered_at,omitempty"`
 	// May contain a candidate workflow_id while acceptance is still uncertain.
-	Execution     *WorkflowExecutionReference `protobuf:"bytes,8,opt,name=execution,proto3" json:"execution,omitempty"`
-	CreatedAt     *timestamppb.Timestamp      `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp      `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	CompletedAt   *timestamppb.Timestamp      `protobuf:"bytes,11,opt,name=completed_at,json=completedAt,proto3" json:"completed_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Execution      *WorkflowExecutionReference `protobuf:"bytes,8,opt,name=execution,proto3" json:"execution,omitempty"`
+	CreatedAt      *timestamppb.Timestamp      `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt      *timestamppb.Timestamp      `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	CompletedAt    *timestamppb.Timestamp      `protobuf:"bytes,11,opt,name=completed_at,json=completedAt,proto3" json:"completed_at,omitempty"`
+	SqlOperationId *string                     `protobuf:"bytes,12,opt,name=sql_operation_id,json=sqlOperationId,proto3,oneof" json:"sql_operation_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *WorkflowScheduleRun) Reset() {
 	*x = WorkflowScheduleRun{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[4]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -591,7 +727,7 @@ func (x *WorkflowScheduleRun) String() string {
 func (*WorkflowScheduleRun) ProtoMessage() {}
 
 func (x *WorkflowScheduleRun) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[4]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -604,7 +740,7 @@ func (x *WorkflowScheduleRun) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowScheduleRun.ProtoReflect.Descriptor instead.
 func (*WorkflowScheduleRun) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{4}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *WorkflowScheduleRun) GetId() string {
@@ -684,18 +820,28 @@ func (x *WorkflowScheduleRun) GetCompletedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *WorkflowScheduleRun) GetSqlOperationId() string {
+	if x != nil && x.SqlOperationId != nil {
+		return *x.SqlOperationId
+	}
+	return ""
+}
+
 type CreateWorkflowScheduleRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	Spec          *WorkflowScheduleSpec  `protobuf:"bytes,3,opt,name=spec,proto3" json:"spec,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Name        string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Description string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	Spec        *WorkflowScheduleSpec  `protobuf:"bytes,3,opt,name=spec,proto3" json:"spec,omitempty"`
+	// Applies to SQL jobs only. Replacement requires the original creator and preserves
+	// the schedule's identity, history, and control state.
+	SqlJobConflict SqlJobCreateConflict `protobuf:"varint,4,opt,name=sql_job_conflict,json=sqlJobConflict,proto3,enum=chalk.server.v1.SqlJobCreateConflict" json:"sql_job_conflict,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CreateWorkflowScheduleRequest) Reset() {
 	*x = CreateWorkflowScheduleRequest{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[5]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -707,7 +853,7 @@ func (x *CreateWorkflowScheduleRequest) String() string {
 func (*CreateWorkflowScheduleRequest) ProtoMessage() {}
 
 func (x *CreateWorkflowScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[5]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -720,7 +866,7 @@ func (x *CreateWorkflowScheduleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateWorkflowScheduleRequest.ProtoReflect.Descriptor instead.
 func (*CreateWorkflowScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{5}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CreateWorkflowScheduleRequest) GetName() string {
@@ -744,6 +890,13 @@ func (x *CreateWorkflowScheduleRequest) GetSpec() *WorkflowScheduleSpec {
 	return nil
 }
 
+func (x *CreateWorkflowScheduleRequest) GetSqlJobConflict() SqlJobCreateConflict {
+	if x != nil {
+		return x.SqlJobConflict
+	}
+	return SqlJobCreateConflict_SQL_JOB_CREATE_CONFLICT_UNSPECIFIED
+}
+
 type CreateWorkflowScheduleResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Schedule      *WorkflowSchedule      `protobuf:"bytes,1,opt,name=schedule,proto3" json:"schedule,omitempty"`
@@ -753,7 +906,7 @@ type CreateWorkflowScheduleResponse struct {
 
 func (x *CreateWorkflowScheduleResponse) Reset() {
 	*x = CreateWorkflowScheduleResponse{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[6]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -765,7 +918,7 @@ func (x *CreateWorkflowScheduleResponse) String() string {
 func (*CreateWorkflowScheduleResponse) ProtoMessage() {}
 
 func (x *CreateWorkflowScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[6]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -778,7 +931,7 @@ func (x *CreateWorkflowScheduleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateWorkflowScheduleResponse.ProtoReflect.Descriptor instead.
 func (*CreateWorkflowScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{6}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CreateWorkflowScheduleResponse) GetSchedule() *WorkflowSchedule {
@@ -797,7 +950,7 @@ type GetWorkflowScheduleRequest struct {
 
 func (x *GetWorkflowScheduleRequest) Reset() {
 	*x = GetWorkflowScheduleRequest{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[7]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -809,7 +962,7 @@ func (x *GetWorkflowScheduleRequest) String() string {
 func (*GetWorkflowScheduleRequest) ProtoMessage() {}
 
 func (x *GetWorkflowScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[7]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -822,7 +975,7 @@ func (x *GetWorkflowScheduleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkflowScheduleRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkflowScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{7}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetWorkflowScheduleRequest) GetId() string {
@@ -841,7 +994,7 @@ type GetWorkflowScheduleResponse struct {
 
 func (x *GetWorkflowScheduleResponse) Reset() {
 	*x = GetWorkflowScheduleResponse{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[8]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -853,7 +1006,7 @@ func (x *GetWorkflowScheduleResponse) String() string {
 func (*GetWorkflowScheduleResponse) ProtoMessage() {}
 
 func (x *GetWorkflowScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[8]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -866,7 +1019,7 @@ func (x *GetWorkflowScheduleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkflowScheduleResponse.ProtoReflect.Descriptor instead.
 func (*GetWorkflowScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{8}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetWorkflowScheduleResponse) GetSchedule() *WorkflowSchedule {
@@ -877,19 +1030,25 @@ func (x *GetWorkflowScheduleResponse) GetSchedule() *WorkflowSchedule {
 }
 
 type ListWorkflowSchedulesFilters struct {
-	state     protoimpl.MessageState         `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Deprecated: filter by workflow_name instead. Still matches the queue
+	// stored on existing schedules.
+	//
+	// Deprecated: Marked as deprecated in chalk/server/v1/workflow_schedule.proto.
 	TaskQueue *string                        `protobuf:"bytes,1,opt,name=task_queue,json=taskQueue,proto3,oneof" json:"task_queue,omitempty"`
 	Status    *WorkflowScheduleControlStatus `protobuf:"varint,2,opt,name=status,proto3,enum=chalk.server.v1.WorkflowScheduleControlStatus,oneof" json:"status,omitempty"`
 	// Select schedules with at least one recorded trigger of this kind.
 	TriggerKind    *WorkflowScheduleTriggerKind `protobuf:"varint,3,opt,name=trigger_kind,json=triggerKind,proto3,enum=chalk.server.v1.WorkflowScheduleTriggerKind,oneof" json:"trigger_kind,omitempty"`
 	IncludeDeleted *bool                        `protobuf:"varint,4,opt,name=include_deleted,json=includeDeleted,proto3,oneof" json:"include_deleted,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Select schedules that start this workflow. Absent means any workflow.
+	WorkflowName  *string `protobuf:"bytes,5,opt,name=workflow_name,json=workflowName,proto3,oneof" json:"workflow_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListWorkflowSchedulesFilters) Reset() {
 	*x = ListWorkflowSchedulesFilters{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[9]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -901,7 +1060,7 @@ func (x *ListWorkflowSchedulesFilters) String() string {
 func (*ListWorkflowSchedulesFilters) ProtoMessage() {}
 
 func (x *ListWorkflowSchedulesFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[9]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -914,9 +1073,10 @@ func (x *ListWorkflowSchedulesFilters) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkflowSchedulesFilters.ProtoReflect.Descriptor instead.
 func (*ListWorkflowSchedulesFilters) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{9}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{10}
 }
 
+// Deprecated: Marked as deprecated in chalk/server/v1/workflow_schedule.proto.
 func (x *ListWorkflowSchedulesFilters) GetTaskQueue() string {
 	if x != nil && x.TaskQueue != nil {
 		return *x.TaskQueue
@@ -945,6 +1105,13 @@ func (x *ListWorkflowSchedulesFilters) GetIncludeDeleted() bool {
 	return false
 }
 
+func (x *ListWorkflowSchedulesFilters) GetWorkflowName() string {
+	if x != nil && x.WorkflowName != nil {
+		return *x.WorkflowName
+	}
+	return ""
+}
+
 type ListWorkflowSchedulesRequest struct {
 	state   protoimpl.MessageState        `protogen:"open.v1"`
 	Filters *ListWorkflowSchedulesFilters `protobuf:"bytes,1,opt,name=filters,proto3" json:"filters,omitempty"`
@@ -957,7 +1124,7 @@ type ListWorkflowSchedulesRequest struct {
 
 func (x *ListWorkflowSchedulesRequest) Reset() {
 	*x = ListWorkflowSchedulesRequest{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[10]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -969,7 +1136,7 @@ func (x *ListWorkflowSchedulesRequest) String() string {
 func (*ListWorkflowSchedulesRequest) ProtoMessage() {}
 
 func (x *ListWorkflowSchedulesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[10]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -982,7 +1149,7 @@ func (x *ListWorkflowSchedulesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkflowSchedulesRequest.ProtoReflect.Descriptor instead.
 func (*ListWorkflowSchedulesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{10}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListWorkflowSchedulesRequest) GetFilters() *ListWorkflowSchedulesFilters {
@@ -1016,7 +1183,7 @@ type ListWorkflowSchedulesResponse struct {
 
 func (x *ListWorkflowSchedulesResponse) Reset() {
 	*x = ListWorkflowSchedulesResponse{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[11]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1028,7 +1195,7 @@ func (x *ListWorkflowSchedulesResponse) String() string {
 func (*ListWorkflowSchedulesResponse) ProtoMessage() {}
 
 func (x *ListWorkflowSchedulesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[11]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1041,7 +1208,7 @@ func (x *ListWorkflowSchedulesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkflowSchedulesResponse.ProtoReflect.Descriptor instead.
 func (*ListWorkflowSchedulesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{11}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListWorkflowSchedulesResponse) GetSchedules() []*WorkflowSchedule {
@@ -1059,18 +1226,22 @@ func (x *ListWorkflowSchedulesResponse) GetNextCursor() string {
 }
 
 type UpdateWorkflowInvocationOperation struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	WorkflowName     *string                `protobuf:"bytes,1,opt,name=workflow_name,json=workflowName,proto3,oneof" json:"workflow_name,omitempty"`
-	TaskQueue        *string                `protobuf:"bytes,2,opt,name=task_queue,json=taskQueue,proto3,oneof" json:"task_queue,omitempty"`
-	Inputs           *structpb.Struct       `protobuf:"bytes,3,opt,name=inputs,proto3" json:"inputs,omitempty"`
-	ExecutionTimeout *durationpb.Duration   `protobuf:"bytes,4,opt,name=execution_timeout,json=executionTimeout,proto3" json:"execution_timeout,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	WorkflowName *string                `protobuf:"bytes,1,opt,name=workflow_name,json=workflowName,proto3,oneof" json:"workflow_name,omitempty"`
+	// Deprecated: ignored for catalog workflows, where each firing starts on the
+	// workflow's current version. Still returned for existing schedules.
+	//
+	// Deprecated: Marked as deprecated in chalk/server/v1/workflow_schedule.proto.
+	TaskQueue        *string              `protobuf:"bytes,2,opt,name=task_queue,json=taskQueue,proto3,oneof" json:"task_queue,omitempty"`
+	Inputs           *structpb.Struct     `protobuf:"bytes,3,opt,name=inputs,proto3" json:"inputs,omitempty"`
+	ExecutionTimeout *durationpb.Duration `protobuf:"bytes,4,opt,name=execution_timeout,json=executionTimeout,proto3" json:"execution_timeout,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
 
 func (x *UpdateWorkflowInvocationOperation) Reset() {
 	*x = UpdateWorkflowInvocationOperation{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[12]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1082,7 +1253,7 @@ func (x *UpdateWorkflowInvocationOperation) String() string {
 func (*UpdateWorkflowInvocationOperation) ProtoMessage() {}
 
 func (x *UpdateWorkflowInvocationOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[12]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1095,7 +1266,7 @@ func (x *UpdateWorkflowInvocationOperation) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use UpdateWorkflowInvocationOperation.ProtoReflect.Descriptor instead.
 func (*UpdateWorkflowInvocationOperation) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{12}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *UpdateWorkflowInvocationOperation) GetWorkflowName() string {
@@ -1105,6 +1276,7 @@ func (x *UpdateWorkflowInvocationOperation) GetWorkflowName() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in chalk/server/v1/workflow_schedule.proto.
 func (x *UpdateWorkflowInvocationOperation) GetTaskQueue() string {
 	if x != nil && x.TaskQueue != nil {
 		return *x.TaskQueue
@@ -1127,18 +1299,19 @@ func (x *UpdateWorkflowInvocationOperation) GetExecutionTimeout() *durationpb.Du
 }
 
 type UpdateWorkflowScheduleSpecOperation struct {
-	state         protoimpl.MessageState             `protogen:"open.v1"`
-	Workflow      *UpdateWorkflowInvocationOperation `protobuf:"bytes,1,opt,name=workflow,proto3" json:"workflow,omitempty"`
-	Schedule      *string                            `protobuf:"bytes,2,opt,name=schedule,proto3,oneof" json:"schedule,omitempty"`
-	OverlapPolicy *WorkflowScheduleOverlapPolicy     `protobuf:"varint,3,opt,name=overlap_policy,json=overlapPolicy,proto3,enum=chalk.server.v1.WorkflowScheduleOverlapPolicy,oneof" json:"overlap_policy,omitempty"`
-	Status        *WorkflowScheduleControlStatus     `protobuf:"varint,4,opt,name=status,proto3,enum=chalk.server.v1.WorkflowScheduleControlStatus,oneof" json:"status,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState             `protogen:"open.v1"`
+	Workflow         *UpdateWorkflowInvocationOperation `protobuf:"bytes,1,opt,name=workflow,proto3" json:"workflow,omitempty"`
+	Schedule         *string                            `protobuf:"bytes,2,opt,name=schedule,proto3,oneof" json:"schedule,omitempty"`
+	OverlapPolicy    *WorkflowScheduleOverlapPolicy     `protobuf:"varint,3,opt,name=overlap_policy,json=overlapPolicy,proto3,enum=chalk.server.v1.WorkflowScheduleOverlapPolicy,oneof" json:"overlap_policy,omitempty"`
+	Status           *WorkflowScheduleControlStatus     `protobuf:"varint,4,opt,name=status,proto3,enum=chalk.server.v1.WorkflowScheduleControlStatus,oneof" json:"status,omitempty"`
+	SqlResourceGroup *string                            `protobuf:"bytes,5,opt,name=sql_resource_group,json=sqlResourceGroup,proto3,oneof" json:"sql_resource_group,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *UpdateWorkflowScheduleSpecOperation) Reset() {
 	*x = UpdateWorkflowScheduleSpecOperation{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[13]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1150,7 +1323,7 @@ func (x *UpdateWorkflowScheduleSpecOperation) String() string {
 func (*UpdateWorkflowScheduleSpecOperation) ProtoMessage() {}
 
 func (x *UpdateWorkflowScheduleSpecOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[13]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1163,7 +1336,7 @@ func (x *UpdateWorkflowScheduleSpecOperation) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use UpdateWorkflowScheduleSpecOperation.ProtoReflect.Descriptor instead.
 func (*UpdateWorkflowScheduleSpecOperation) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{13}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *UpdateWorkflowScheduleSpecOperation) GetWorkflow() *UpdateWorkflowInvocationOperation {
@@ -1194,6 +1367,13 @@ func (x *UpdateWorkflowScheduleSpecOperation) GetStatus() WorkflowScheduleContro
 	return WorkflowScheduleControlStatus_WORKFLOW_SCHEDULE_CONTROL_STATUS_UNSPECIFIED
 }
 
+func (x *UpdateWorkflowScheduleSpecOperation) GetSqlResourceGroup() string {
+	if x != nil && x.SqlResourceGroup != nil {
+		return *x.SqlResourceGroup
+	}
+	return ""
+}
+
 type UpdateWorkflowScheduleOperation struct {
 	state         protoimpl.MessageState               `protogen:"open.v1"`
 	Name          *string                              `protobuf:"bytes,1,opt,name=name,proto3,oneof" json:"name,omitempty"`
@@ -1205,7 +1385,7 @@ type UpdateWorkflowScheduleOperation struct {
 
 func (x *UpdateWorkflowScheduleOperation) Reset() {
 	*x = UpdateWorkflowScheduleOperation{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[14]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1217,7 +1397,7 @@ func (x *UpdateWorkflowScheduleOperation) String() string {
 func (*UpdateWorkflowScheduleOperation) ProtoMessage() {}
 
 func (x *UpdateWorkflowScheduleOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[14]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1230,7 +1410,7 @@ func (x *UpdateWorkflowScheduleOperation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWorkflowScheduleOperation.ProtoReflect.Descriptor instead.
 func (*UpdateWorkflowScheduleOperation) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{14}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *UpdateWorkflowScheduleOperation) GetName() string {
@@ -1270,7 +1450,7 @@ type UpdateWorkflowScheduleRequest struct {
 
 func (x *UpdateWorkflowScheduleRequest) Reset() {
 	*x = UpdateWorkflowScheduleRequest{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[15]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1282,7 +1462,7 @@ func (x *UpdateWorkflowScheduleRequest) String() string {
 func (*UpdateWorkflowScheduleRequest) ProtoMessage() {}
 
 func (x *UpdateWorkflowScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[15]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1295,7 +1475,7 @@ func (x *UpdateWorkflowScheduleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWorkflowScheduleRequest.ProtoReflect.Descriptor instead.
 func (*UpdateWorkflowScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{15}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *UpdateWorkflowScheduleRequest) GetId() string {
@@ -1328,7 +1508,7 @@ type UpdateWorkflowScheduleResponse struct {
 
 func (x *UpdateWorkflowScheduleResponse) Reset() {
 	*x = UpdateWorkflowScheduleResponse{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[16]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1340,7 +1520,7 @@ func (x *UpdateWorkflowScheduleResponse) String() string {
 func (*UpdateWorkflowScheduleResponse) ProtoMessage() {}
 
 func (x *UpdateWorkflowScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[16]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1353,7 +1533,7 @@ func (x *UpdateWorkflowScheduleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWorkflowScheduleResponse.ProtoReflect.Descriptor instead.
 func (*UpdateWorkflowScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{16}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UpdateWorkflowScheduleResponse) GetSchedule() *WorkflowSchedule {
@@ -1374,7 +1554,7 @@ type DeleteWorkflowScheduleRequest struct {
 
 func (x *DeleteWorkflowScheduleRequest) Reset() {
 	*x = DeleteWorkflowScheduleRequest{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[17]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1386,7 +1566,7 @@ func (x *DeleteWorkflowScheduleRequest) String() string {
 func (*DeleteWorkflowScheduleRequest) ProtoMessage() {}
 
 func (x *DeleteWorkflowScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[17]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1399,7 +1579,7 @@ func (x *DeleteWorkflowScheduleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteWorkflowScheduleRequest.ProtoReflect.Descriptor instead.
 func (*DeleteWorkflowScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{17}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DeleteWorkflowScheduleRequest) GetId() string {
@@ -1417,7 +1597,7 @@ type DeleteWorkflowScheduleResponse struct {
 
 func (x *DeleteWorkflowScheduleResponse) Reset() {
 	*x = DeleteWorkflowScheduleResponse{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[18]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1429,7 +1609,7 @@ func (x *DeleteWorkflowScheduleResponse) String() string {
 func (*DeleteWorkflowScheduleResponse) ProtoMessage() {}
 
 func (x *DeleteWorkflowScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[18]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1442,7 +1622,7 @@ func (x *DeleteWorkflowScheduleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteWorkflowScheduleResponse.ProtoReflect.Descriptor instead.
 func (*DeleteWorkflowScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{18}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{19}
 }
 
 type TriggerWorkflowScheduleRequest struct {
@@ -1454,7 +1634,7 @@ type TriggerWorkflowScheduleRequest struct {
 
 func (x *TriggerWorkflowScheduleRequest) Reset() {
 	*x = TriggerWorkflowScheduleRequest{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[19]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1466,7 +1646,7 @@ func (x *TriggerWorkflowScheduleRequest) String() string {
 func (*TriggerWorkflowScheduleRequest) ProtoMessage() {}
 
 func (x *TriggerWorkflowScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[19]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1479,7 +1659,7 @@ func (x *TriggerWorkflowScheduleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TriggerWorkflowScheduleRequest.ProtoReflect.Descriptor instead.
 func (*TriggerWorkflowScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{19}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *TriggerWorkflowScheduleRequest) GetId() string {
@@ -1498,7 +1678,7 @@ type TriggerWorkflowScheduleResponse struct {
 
 func (x *TriggerWorkflowScheduleResponse) Reset() {
 	*x = TriggerWorkflowScheduleResponse{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[20]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1510,7 +1690,7 @@ func (x *TriggerWorkflowScheduleResponse) String() string {
 func (*TriggerWorkflowScheduleResponse) ProtoMessage() {}
 
 func (x *TriggerWorkflowScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[20]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1523,10 +1703,98 @@ func (x *TriggerWorkflowScheduleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TriggerWorkflowScheduleResponse.ProtoReflect.Descriptor instead.
 func (*TriggerWorkflowScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{20}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *TriggerWorkflowScheduleResponse) GetRun() *WorkflowScheduleRun {
+	if x != nil {
+		return x.Run
+	}
+	return nil
+}
+
+type GetWorkflowScheduleRunRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWorkflowScheduleRunRequest) Reset() {
+	*x = GetWorkflowScheduleRunRequest{}
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWorkflowScheduleRunRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWorkflowScheduleRunRequest) ProtoMessage() {}
+
+func (x *GetWorkflowScheduleRunRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWorkflowScheduleRunRequest.ProtoReflect.Descriptor instead.
+func (*GetWorkflowScheduleRunRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *GetWorkflowScheduleRunRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type GetWorkflowScheduleRunResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Run           *WorkflowScheduleRun   `protobuf:"bytes,1,opt,name=run,proto3" json:"run,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWorkflowScheduleRunResponse) Reset() {
+	*x = GetWorkflowScheduleRunResponse{}
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWorkflowScheduleRunResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWorkflowScheduleRunResponse) ProtoMessage() {}
+
+func (x *GetWorkflowScheduleRunResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWorkflowScheduleRunResponse.ProtoReflect.Descriptor instead.
+func (*GetWorkflowScheduleRunResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *GetWorkflowScheduleRunResponse) GetRun() *WorkflowScheduleRun {
 	if x != nil {
 		return x.Run
 	}
@@ -1543,7 +1811,7 @@ type ListWorkflowScheduleRunsFilters struct {
 
 func (x *ListWorkflowScheduleRunsFilters) Reset() {
 	*x = ListWorkflowScheduleRunsFilters{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[21]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1555,7 +1823,7 @@ func (x *ListWorkflowScheduleRunsFilters) String() string {
 func (*ListWorkflowScheduleRunsFilters) ProtoMessage() {}
 
 func (x *ListWorkflowScheduleRunsFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[21]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1568,7 +1836,7 @@ func (x *ListWorkflowScheduleRunsFilters) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkflowScheduleRunsFilters.ProtoReflect.Descriptor instead.
 func (*ListWorkflowScheduleRunsFilters) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{21}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListWorkflowScheduleRunsFilters) GetStatus() WorkflowScheduleRunStatus {
@@ -1591,14 +1859,23 @@ type ListWorkflowScheduleRunsRequest struct {
 	Filters            *ListWorkflowScheduleRunsFilters `protobuf:"bytes,2,opt,name=filters,proto3" json:"filters,omitempty"`
 	Cursor             *string                          `protobuf:"bytes,3,opt,name=cursor,proto3,oneof" json:"cursor,omitempty"`
 	// Defaults to 50, capped at 100. Explicit values must be positive.
-	Limit         *int32 `protobuf:"varint,4,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Limit *int32 `protobuf:"varint,4,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	// Include recorded SQL query summaries for this page.
+	IncludeSqlHistory bool `protobuf:"varint,5,opt,name=include_sql_history,json=includeSqlHistory,proto3" json:"include_sql_history,omitempty"`
+	// Boolean expression of exact key:value terms.
+	// Supports AND, OR, NOT, and parentheses, e.g. status:(FAILED OR TIMED_OUT).
+	// Combined with the typed filters using AND.
+	Filter *string `protobuf:"bytes,6,opt,name=filter,proto3,oneof" json:"filter,omitempty"`
+	// Boolean SQL history expression. Requires include_sql_history.
+	// Evaluated against each run and its authorized SQL summary before pagination.
+	SqlHistoryFilter *string `protobuf:"bytes,7,opt,name=sql_history_filter,json=sqlHistoryFilter,proto3,oneof" json:"sql_history_filter,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ListWorkflowScheduleRunsRequest) Reset() {
 	*x = ListWorkflowScheduleRunsRequest{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[22]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1610,7 +1887,7 @@ func (x *ListWorkflowScheduleRunsRequest) String() string {
 func (*ListWorkflowScheduleRunsRequest) ProtoMessage() {}
 
 func (x *ListWorkflowScheduleRunsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[22]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1623,7 +1900,7 @@ func (x *ListWorkflowScheduleRunsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkflowScheduleRunsRequest.ProtoReflect.Descriptor instead.
 func (*ListWorkflowScheduleRunsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{22}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ListWorkflowScheduleRunsRequest) GetWorkflowScheduleId() string {
@@ -1654,17 +1931,159 @@ func (x *ListWorkflowScheduleRunsRequest) GetLimit() int32 {
 	return 0
 }
 
-type ListWorkflowScheduleRunsResponse struct {
+func (x *ListWorkflowScheduleRunsRequest) GetIncludeSqlHistory() bool {
+	if x != nil {
+		return x.IncludeSqlHistory
+	}
+	return false
+}
+
+func (x *ListWorkflowScheduleRunsRequest) GetFilter() string {
+	if x != nil && x.Filter != nil {
+		return *x.Filter
+	}
+	return ""
+}
+
+func (x *ListWorkflowScheduleRunsRequest) GetSqlHistoryFilter() string {
+	if x != nil && x.SqlHistoryFilter != nil {
+		return *x.SqlHistoryFilter
+	}
+	return ""
+}
+
+// Columns from the recorded SQL execution used by the scheduled SQL history table.
+type ScheduledSqlQuerySummary struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Runs          []*WorkflowScheduleRun `protobuf:"bytes,1,rep,name=runs,proto3" json:"runs,omitempty"`
-	NextCursor    *string                `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor,proto3,oneof" json:"next_cursor,omitempty"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	QueryText     string                 `protobuf:"bytes,2,opt,name=query_text,json=queryText,proto3" json:"query_text,omitempty"`
+	Status        int32                  `protobuf:"varint,3,opt,name=status,proto3" json:"status,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	Duration      *float64               `protobuf:"fixed64,5,opt,name=duration,proto3,oneof" json:"duration,omitempty"`
+	AgentId       *string                `protobuf:"bytes,6,opt,name=agent_id,json=agentId,proto3,oneof" json:"agent_id,omitempty"`
+	ResourceGroup *string                `protobuf:"bytes,7,opt,name=resource_group,json=resourceGroup,proto3,oneof" json:"resource_group,omitempty"`
+	ExternalId    *string                `protobuf:"bytes,8,opt,name=external_id,json=externalId,proto3,oneof" json:"external_id,omitempty"`
+	CorrelationId *string                `protobuf:"bytes,9,opt,name=correlation_id,json=correlationId,proto3,oneof" json:"correlation_id,omitempty"`
+	QueryMetadata *string                `protobuf:"bytes,10,opt,name=query_metadata,json=queryMetadata,proto3,oneof" json:"query_metadata,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
+func (x *ScheduledSqlQuerySummary) Reset() {
+	*x = ScheduledSqlQuerySummary{}
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ScheduledSqlQuerySummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ScheduledSqlQuerySummary) ProtoMessage() {}
+
+func (x *ScheduledSqlQuerySummary) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ScheduledSqlQuerySummary.ProtoReflect.Descriptor instead.
+func (*ScheduledSqlQuerySummary) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *ScheduledSqlQuerySummary) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ScheduledSqlQuerySummary) GetQueryText() string {
+	if x != nil {
+		return x.QueryText
+	}
+	return ""
+}
+
+func (x *ScheduledSqlQuerySummary) GetStatus() int32 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
+}
+
+func (x *ScheduledSqlQuerySummary) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *ScheduledSqlQuerySummary) GetDuration() float64 {
+	if x != nil && x.Duration != nil {
+		return *x.Duration
+	}
+	return 0
+}
+
+func (x *ScheduledSqlQuerySummary) GetAgentId() string {
+	if x != nil && x.AgentId != nil {
+		return *x.AgentId
+	}
+	return ""
+}
+
+func (x *ScheduledSqlQuerySummary) GetResourceGroup() string {
+	if x != nil && x.ResourceGroup != nil {
+		return *x.ResourceGroup
+	}
+	return ""
+}
+
+func (x *ScheduledSqlQuerySummary) GetExternalId() string {
+	if x != nil && x.ExternalId != nil {
+		return *x.ExternalId
+	}
+	return ""
+}
+
+func (x *ScheduledSqlQuerySummary) GetCorrelationId() string {
+	if x != nil && x.CorrelationId != nil {
+		return *x.CorrelationId
+	}
+	return ""
+}
+
+func (x *ScheduledSqlQuerySummary) GetQueryMetadata() string {
+	if x != nil && x.QueryMetadata != nil {
+		return *x.QueryMetadata
+	}
+	return ""
+}
+
+type ListWorkflowScheduleRunsResponse struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Runs       []*WorkflowScheduleRun `protobuf:"bytes,1,rep,name=runs,proto3" json:"runs,omitempty"`
+	NextCursor *string                `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor,proto3,oneof" json:"next_cursor,omitempty"`
+	// Keyed by sql_operation_id. Only included for callers with query-online permission.
+	SqlQueries map[string]*ScheduledSqlQuerySummary `protobuf:"bytes,3,rep,name=sql_queries,json=sqlQueries,proto3" json:"sql_queries,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Runs remain available when the metrics store cannot provide query summaries.
+	SqlQueriesUnavailable bool `protobuf:"varint,4,opt,name=sql_queries_unavailable,json=sqlQueriesUnavailable,proto3" json:"sql_queries_unavailable,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
 func (x *ListWorkflowScheduleRunsResponse) Reset() {
 	*x = ListWorkflowScheduleRunsResponse{}
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[23]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1676,7 +2095,7 @@ func (x *ListWorkflowScheduleRunsResponse) String() string {
 func (*ListWorkflowScheduleRunsResponse) ProtoMessage() {}
 
 func (x *ListWorkflowScheduleRunsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[23]
+	mi := &file_chalk_server_v1_workflow_schedule_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1689,7 +2108,7 @@ func (x *ListWorkflowScheduleRunsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkflowScheduleRunsResponse.ProtoReflect.Descriptor instead.
 func (*ListWorkflowScheduleRunsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{23}
+	return file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ListWorkflowScheduleRunsResponse) GetRuns() []*WorkflowScheduleRun {
@@ -1706,23 +2125,46 @@ func (x *ListWorkflowScheduleRunsResponse) GetNextCursor() string {
 	return ""
 }
 
+func (x *ListWorkflowScheduleRunsResponse) GetSqlQueries() map[string]*ScheduledSqlQuerySummary {
+	if x != nil {
+		return x.SqlQueries
+	}
+	return nil
+}
+
+func (x *ListWorkflowScheduleRunsResponse) GetSqlQueriesUnavailable() bool {
+	if x != nil {
+		return x.SqlQueriesUnavailable
+	}
+	return false
+}
+
 var File_chalk_server_v1_workflow_schedule_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_workflow_schedule_proto_rawDesc = "" +
 	"\n" +
-	"'chalk/server/v1/workflow_schedule.proto\x12\x0fchalk.server.v1\x1a\x19chalk/auth/v1/audit.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe9\x01\n" +
+	"'chalk/server/v1/workflow_schedule.proto\x12\x0fchalk.server.v1\x1a\x19chalk/auth/v1/audit.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1bchalk/utils/v1/filter.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xed\x01\n" +
 	"\x16WorkflowInvocationSpec\x12#\n" +
-	"\rworkflow_name\x18\x01 \x01(\tR\fworkflowName\x12\"\n" +
+	"\rworkflow_name\x18\x01 \x01(\tR\fworkflowName\x12&\n" +
 	"\n" +
-	"task_queue\x18\x02 \x01(\tH\x00R\ttaskQueue\x88\x01\x01\x12/\n" +
+	"task_queue\x18\x02 \x01(\tB\x02\x18\x01H\x00R\ttaskQueue\x88\x01\x01\x12/\n" +
 	"\x06inputs\x18\x03 \x01(\v2\x17.google.protobuf.StructR\x06inputs\x12F\n" +
 	"\x11execution_timeout\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x10executionTimeoutB\r\n" +
-	"\v_task_queue\"\x96\x02\n" +
+	"\v_task_queue\"\xce\x01\n" +
+	"\fScheduledSql\x12\x1c\n" +
+	"\tstatement\x18\x01 \x01(\tR\tstatement\x12*\n" +
+	"\x0eresource_group\x18\x02 \x01(\tH\x00R\rresourceGroup\x88\x01\x01\x12\x1f\n" +
+	"\vmax_retries\x18\x03 \x01(\rR\n" +
+	"maxRetries\x12,\n" +
+	"\x0fpersist_results\x18\x04 \x01(\bH\x01R\x0epersistResults\x88\x01\x01B\x11\n" +
+	"\x0f_resource_groupB\x12\n" +
+	"\x10_persist_results\"\xc7\x02\n" +
 	"\x14WorkflowScheduleSpec\x12C\n" +
 	"\bworkflow\x18\x01 \x01(\v2'.chalk.server.v1.WorkflowInvocationSpecR\bworkflow\x12\x1a\n" +
 	"\bschedule\x18\x02 \x01(\tR\bschedule\x12U\n" +
 	"\x0eoverlap_policy\x18\x03 \x01(\x0e2..chalk.server.v1.WorkflowScheduleOverlapPolicyR\roverlapPolicy\x12F\n" +
-	"\x06status\x18\x04 \x01(\x0e2..chalk.server.v1.WorkflowScheduleControlStatusR\x06status\"\x96\x03\n" +
+	"\x06status\x18\x04 \x01(\x0e2..chalk.server.v1.WorkflowScheduleControlStatusR\x06status\x12/\n" +
+	"\x03sql\x18\x05 \x01(\v2\x1d.chalk.server.v1.ScheduledSqlR\x03sql\"\x96\x03\n" +
 	"\x10WorkflowSchedule\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1743,7 +2185,7 @@ const file_chalk_server_v1_workflow_schedule_proto_rawDesc = "" +
 	"\vworkflow_id\x18\x01 \x01(\tR\n" +
 	"workflowId\x12+\n" +
 	"\x0fworkflow_run_id\x18\x02 \x01(\tH\x00R\rworkflowRunId\x88\x01\x01B\x12\n" +
-	"\x10_workflow_run_id\"\xa5\x05\n" +
+	"\x10_workflow_run_id\"\xe9\x05\n" +
 	"\x13WorkflowScheduleRun\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x120\n" +
 	"\x14workflow_schedule_id\x18\x02 \x01(\tR\x12workflowScheduleId\x12O\n" +
@@ -1758,29 +2200,34 @@ const file_chalk_server_v1_workflow_schedule_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12=\n" +
-	"\fcompleted_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAtB\x11\n" +
+	"\fcompleted_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\x12-\n" +
+	"\x10sql_operation_id\x18\f \x01(\tH\x02R\x0esqlOperationId\x88\x01\x01B\x11\n" +
 	"\x0f_status_messageB\x10\n" +
-	"\x0e_source_job_id\"\x90\x01\n" +
+	"\x0e_source_job_idB\x13\n" +
+	"\x11_sql_operation_id\"\xe1\x01\n" +
 	"\x1dCreateWorkflowScheduleRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x129\n" +
-	"\x04spec\x18\x03 \x01(\v2%.chalk.server.v1.WorkflowScheduleSpecR\x04spec\"_\n" +
+	"\x04spec\x18\x03 \x01(\v2%.chalk.server.v1.WorkflowScheduleSpecR\x04spec\x12O\n" +
+	"\x10sql_job_conflict\x18\x04 \x01(\x0e2%.chalk.server.v1.SqlJobCreateConflictR\x0esqlJobConflict\"_\n" +
 	"\x1eCreateWorkflowScheduleResponse\x12=\n" +
 	"\bschedule\x18\x01 \x01(\v2!.chalk.server.v1.WorkflowScheduleR\bschedule\",\n" +
 	"\x1aGetWorkflowScheduleRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\\\n" +
 	"\x1bGetWorkflowScheduleResponse\x12=\n" +
-	"\bschedule\x18\x01 \x01(\v2!.chalk.server.v1.WorkflowScheduleR\bschedule\"\xd2\x02\n" +
-	"\x1cListWorkflowSchedulesFilters\x12\"\n" +
+	"\bschedule\x18\x01 \x01(\v2!.chalk.server.v1.WorkflowScheduleR\bschedule\"\x92\x03\n" +
+	"\x1cListWorkflowSchedulesFilters\x12&\n" +
 	"\n" +
-	"task_queue\x18\x01 \x01(\tH\x00R\ttaskQueue\x88\x01\x01\x12K\n" +
+	"task_queue\x18\x01 \x01(\tB\x02\x18\x01H\x00R\ttaskQueue\x88\x01\x01\x12K\n" +
 	"\x06status\x18\x02 \x01(\x0e2..chalk.server.v1.WorkflowScheduleControlStatusH\x01R\x06status\x88\x01\x01\x12T\n" +
 	"\ftrigger_kind\x18\x03 \x01(\x0e2,.chalk.server.v1.WorkflowScheduleTriggerKindH\x02R\vtriggerKind\x88\x01\x01\x12,\n" +
-	"\x0finclude_deleted\x18\x04 \x01(\bH\x03R\x0eincludeDeleted\x88\x01\x01B\r\n" +
+	"\x0finclude_deleted\x18\x04 \x01(\bH\x03R\x0eincludeDeleted\x88\x01\x01\x12(\n" +
+	"\rworkflow_name\x18\x05 \x01(\tH\x04R\fworkflowName\x88\x01\x01B\r\n" +
 	"\v_task_queueB\t\n" +
 	"\a_statusB\x0f\n" +
 	"\r_trigger_kindB\x12\n" +
-	"\x10_include_deleted\"\xb4\x01\n" +
+	"\x10_include_deletedB\x10\n" +
+	"\x0e_workflow_name\"\xb4\x01\n" +
 	"\x1cListWorkflowSchedulesRequest\x12G\n" +
 	"\afilters\x18\x01 \x01(\v2-.chalk.server.v1.ListWorkflowSchedulesFiltersR\afilters\x12\x1b\n" +
 	"\x06cursor\x18\x02 \x01(\tH\x00R\x06cursor\x88\x01\x01\x12\x19\n" +
@@ -1791,23 +2238,25 @@ const file_chalk_server_v1_workflow_schedule_proto_rawDesc = "" +
 	"\tschedules\x18\x01 \x03(\v2!.chalk.server.v1.WorkflowScheduleR\tschedules\x12$\n" +
 	"\vnext_cursor\x18\x02 \x01(\tH\x00R\n" +
 	"nextCursor\x88\x01\x01B\x0e\n" +
-	"\f_next_cursor\"\x8b\x02\n" +
+	"\f_next_cursor\"\x8f\x02\n" +
 	"!UpdateWorkflowInvocationOperation\x12(\n" +
-	"\rworkflow_name\x18\x01 \x01(\tH\x00R\fworkflowName\x88\x01\x01\x12\"\n" +
+	"\rworkflow_name\x18\x01 \x01(\tH\x00R\fworkflowName\x88\x01\x01\x12&\n" +
 	"\n" +
-	"task_queue\x18\x02 \x01(\tH\x01R\ttaskQueue\x88\x01\x01\x12/\n" +
+	"task_queue\x18\x02 \x01(\tB\x02\x18\x01H\x01R\ttaskQueue\x88\x01\x01\x12/\n" +
 	"\x06inputs\x18\x03 \x01(\v2\x17.google.protobuf.StructR\x06inputs\x12F\n" +
 	"\x11execution_timeout\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x10executionTimeoutB\x10\n" +
 	"\x0e_workflow_nameB\r\n" +
-	"\v_task_queue\"\xea\x02\n" +
+	"\v_task_queue\"\xb4\x03\n" +
 	"#UpdateWorkflowScheduleSpecOperation\x12N\n" +
 	"\bworkflow\x18\x01 \x01(\v22.chalk.server.v1.UpdateWorkflowInvocationOperationR\bworkflow\x12\x1f\n" +
 	"\bschedule\x18\x02 \x01(\tH\x00R\bschedule\x88\x01\x01\x12Z\n" +
 	"\x0eoverlap_policy\x18\x03 \x01(\x0e2..chalk.server.v1.WorkflowScheduleOverlapPolicyH\x01R\roverlapPolicy\x88\x01\x01\x12K\n" +
-	"\x06status\x18\x04 \x01(\x0e2..chalk.server.v1.WorkflowScheduleControlStatusH\x02R\x06status\x88\x01\x01B\v\n" +
+	"\x06status\x18\x04 \x01(\x0e2..chalk.server.v1.WorkflowScheduleControlStatusH\x02R\x06status\x88\x01\x01\x121\n" +
+	"\x12sql_resource_group\x18\x05 \x01(\tH\x03R\x10sqlResourceGroup\x88\x01\x01B\v\n" +
 	"\t_scheduleB\x11\n" +
 	"\x0f_overlap_policyB\t\n" +
-	"\a_status\"\xc4\x01\n" +
+	"\a_statusB\x15\n" +
+	"\x13_sql_resource_group\"\xc4\x01\n" +
 	"\x1fUpdateWorkflowScheduleOperation\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12%\n" +
 	"\vdescription\x18\x02 \x01(\tH\x01R\vdescription\x88\x01\x01\x12H\n" +
@@ -1827,23 +2276,77 @@ const file_chalk_server_v1_workflow_schedule_proto_rawDesc = "" +
 	"\x1eTriggerWorkflowScheduleRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"Y\n" +
 	"\x1fTriggerWorkflowScheduleResponse\x126\n" +
+	"\x03run\x18\x01 \x01(\v2$.chalk.server.v1.WorkflowScheduleRunR\x03run\"/\n" +
+	"\x1dGetWorkflowScheduleRunRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"X\n" +
+	"\x1eGetWorkflowScheduleRunResponse\x126\n" +
 	"\x03run\x18\x01 \x01(\v2$.chalk.server.v1.WorkflowScheduleRunR\x03run\"\xdc\x01\n" +
 	"\x1fListWorkflowScheduleRunsFilters\x12G\n" +
 	"\x06status\x18\x01 \x01(\x0e2*.chalk.server.v1.WorkflowScheduleRunStatusH\x00R\x06status\x88\x01\x01\x12T\n" +
 	"\ftrigger_kind\x18\x02 \x01(\x0e2,.chalk.server.v1.WorkflowScheduleTriggerKindH\x01R\vtriggerKind\x88\x01\x01B\t\n" +
 	"\a_statusB\x0f\n" +
-	"\r_trigger_kind\"\xec\x01\n" +
+	"\r_trigger_kind\"\xc9\b\n" +
 	"\x1fListWorkflowScheduleRunsRequest\x120\n" +
 	"\x14workflow_schedule_id\x18\x01 \x01(\tR\x12workflowScheduleId\x12J\n" +
 	"\afilters\x18\x02 \x01(\v20.chalk.server.v1.ListWorkflowScheduleRunsFiltersR\afilters\x12\x1b\n" +
 	"\x06cursor\x18\x03 \x01(\tH\x00R\x06cursor\x88\x01\x01\x12\x19\n" +
-	"\x05limit\x18\x04 \x01(\x05H\x01R\x05limit\x88\x01\x01B\t\n" +
+	"\x05limit\x18\x04 \x01(\x05H\x01R\x05limit\x88\x01\x01\x12.\n" +
+	"\x13include_sql_history\x18\x05 \x01(\bR\x11includeSqlHistory\x12\xe3\x01\n" +
+	"\x06filter\x18\x06 \x01(\tB\xc5\x01\xf2\xa1'\xc0\x01\n" +
+	"y\n" +
+	"\x06status\x12mRun status. Use uppercase WorkflowScheduleRunStatus names without the protobuf prefix, excluding UNSPECIFIED.\x18\x01\n" +
+	"C\n" +
+	"\ftrigger_kind\x121How the run started. Accepts MANUAL or SCHEDULED.\x18\x01H\x02R\x06filter\x88\x01\x01\x12\xa2\x04\n" +
+	"\x12sql_history_filter\x18\a \x01(\tB\xee\x03\xf2\xa1'\xe9\x03\n" +
+	"N\n" +
+	"\x06status\x12BDisplayed SQL history status, such as Success, Failed, or Skipped.\x18\x01\n" +
+	"F\n" +
+	"\x06origin\x12:Displayed SQL history origin, such as Scheduled or Manual.\x18\x01\n" +
+	":\n" +
+	"\bagent_id\x12,ID of the agent that executed the SQL query.\x18\x01\n" +
+	"A\n" +
+	"\x0eresource_group\x12-Resource group used to execute the SQL query.\x18\x01\n" +
+	"R\n" +
+	"\x06search\x12FCase-insensitive substring of SQL text, query ID, run ID, or agent ID.\x18\x01\n" +
+	"?\n" +
+	"\x05start\x124Inclusive earliest creation time in RFC 3339 format.\x18\x01\n" +
+	";\n" +
+	"\x03end\x122Inclusive latest creation time in RFC 3339 format.\x18\x01H\x03R\x10sqlHistoryFilter\x88\x01\x01B\t\n" +
 	"\a_cursorB\b\n" +
-	"\x06_limit\"\x92\x01\n" +
+	"\x06_limitB\t\n" +
+	"\a_filterB\x15\n" +
+	"\x13_sql_history_filter\"\xea\x03\n" +
+	"\x18ScheduledSqlQuerySummary\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
+	"\n" +
+	"query_text\x18\x02 \x01(\tR\tqueryText\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\x05R\x06status\x129\n" +
+	"\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x1f\n" +
+	"\bduration\x18\x05 \x01(\x01H\x00R\bduration\x88\x01\x01\x12\x1e\n" +
+	"\bagent_id\x18\x06 \x01(\tH\x01R\aagentId\x88\x01\x01\x12*\n" +
+	"\x0eresource_group\x18\a \x01(\tH\x02R\rresourceGroup\x88\x01\x01\x12$\n" +
+	"\vexternal_id\x18\b \x01(\tH\x03R\n" +
+	"externalId\x88\x01\x01\x12*\n" +
+	"\x0ecorrelation_id\x18\t \x01(\tH\x04R\rcorrelationId\x88\x01\x01\x12*\n" +
+	"\x0equery_metadata\x18\n" +
+	" \x01(\tH\x05R\rqueryMetadata\x88\x01\x01B\v\n" +
+	"\t_durationB\v\n" +
+	"\t_agent_idB\x11\n" +
+	"\x0f_resource_groupB\x0e\n" +
+	"\f_external_idB\x11\n" +
+	"\x0f_correlation_idB\x11\n" +
+	"\x0f_query_metadata\"\x98\x03\n" +
 	" ListWorkflowScheduleRunsResponse\x128\n" +
 	"\x04runs\x18\x01 \x03(\v2$.chalk.server.v1.WorkflowScheduleRunR\x04runs\x12$\n" +
 	"\vnext_cursor\x18\x02 \x01(\tH\x00R\n" +
-	"nextCursor\x88\x01\x01B\x0e\n" +
+	"nextCursor\x88\x01\x01\x12b\n" +
+	"\vsql_queries\x18\x03 \x03(\v2A.chalk.server.v1.ListWorkflowScheduleRunsResponse.SqlQueriesEntryR\n" +
+	"sqlQueries\x126\n" +
+	"\x17sql_queries_unavailable\x18\x04 \x01(\bR\x15sqlQueriesUnavailable\x1ah\n" +
+	"\x0fSqlQueriesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12?\n" +
+	"\x05value\x18\x02 \x01(\v2).chalk.server.v1.ScheduledSqlQuerySummaryR\x05value:\x028\x01B\x0e\n" +
 	"\f_next_cursor*\xac\x01\n" +
 	"\x1dWorkflowScheduleOverlapPolicy\x120\n" +
 	",WORKFLOW_SCHEDULE_OVERLAP_POLICY_UNSPECIFIED\x10\x00\x12)\n" +
@@ -1870,18 +2373,20 @@ const file_chalk_server_v1_workflow_schedule_proto_rawDesc = "" +
 	"%WORKFLOW_SCHEDULE_RUN_STATUS_CANCELED\x10\t\x12*\n" +
 	"&WORKFLOW_SCHEDULE_RUN_STATUS_TIMED_OUT\x10\n" +
 	"\x12+\n" +
-	"'WORKFLOW_SCHEDULE_RUN_STATUS_TERMINATED\x10\v2\xd5\b\n" +
-	"\x17WorkflowScheduleService\x12\xa5\x01\n" +
-	"\x16CreateWorkflowSchedule\x12..chalk.server.v1.CreateWorkflowScheduleRequest\x1a/.chalk.server.v1.CreateWorkflowScheduleResponse\"*\x80}H\x92}\x01\f\x8a\xd3\x0e\x1f\b\x02\x12\x1bCreated a workflow schedule\x12|\n" +
-	"\x13GetWorkflowSchedule\x12+.chalk.server.v1.GetWorkflowScheduleRequest\x1a,.chalk.server.v1.GetWorkflowScheduleResponse\"\n" +
-	"\x80}F\x92}\x01\x10\x90\x02\x01\x12\x82\x01\n" +
-	"\x15ListWorkflowSchedules\x12-.chalk.server.v1.ListWorkflowSchedulesRequest\x1a..chalk.server.v1.ListWorkflowSchedulesResponse\"\n" +
-	"\x80}F\x92}\x01\x10\x90\x02\x01\x12\xa8\x01\n" +
-	"\x16UpdateWorkflowSchedule\x12..chalk.server.v1.UpdateWorkflowScheduleRequest\x1a/.chalk.server.v1.UpdateWorkflowScheduleResponse\"-\x80}H\x92}\x01\f\x8a\xd3\x0e\x1f\b\x02\x12\x1bUpdated a workflow schedule\x90\x02\x02\x12\xa8\x01\n" +
-	"\x16DeleteWorkflowSchedule\x12..chalk.server.v1.DeleteWorkflowScheduleRequest\x1a/.chalk.server.v1.DeleteWorkflowScheduleResponse\"-\x80}H\x92}\x01\f\x8a\xd3\x0e\x1f\b\x02\x12\x1bDeleted a workflow schedule\x90\x02\x02\x12\xaa\x01\n" +
-	"\x17TriggerWorkflowSchedule\x12/.chalk.server.v1.TriggerWorkflowScheduleRequest\x1a0.chalk.server.v1.TriggerWorkflowScheduleResponse\",\x80}G\x92}\x01\f\x8a\xd3\x0e!\b\x02\x12\x1dTriggered a workflow schedule\x12\x8b\x01\n" +
-	"\x18ListWorkflowScheduleRuns\x120.chalk.server.v1.ListWorkflowScheduleRunsRequest\x1a1.chalk.server.v1.ListWorkflowScheduleRunsResponse\"\n" +
-	"\x80}F\x92}\x01\x10\x90\x02\x01B\xc5\x01\n" +
+	"'WORKFLOW_SCHEDULE_RUN_STATUS_TERMINATED\x10\v*\x88\x01\n" +
+	"\x14SqlJobCreateConflict\x12'\n" +
+	"#SQL_JOB_CREATE_CONFLICT_UNSPECIFIED\x10\x00\x12\"\n" +
+	"\x1eSQL_JOB_CREATE_CONFLICT_IGNORE\x10\x01\x12#\n" +
+	"\x1fSQL_JOB_CREATE_CONFLICT_REPLACE\x10\x022\xbc\t\n" +
+	"\x17WorkflowScheduleService\x12\xa1\x01\n" +
+	"\x16CreateWorkflowSchedule\x12..chalk.server.v1.CreateWorkflowScheduleRequest\x1a/.chalk.server.v1.CreateWorkflowScheduleResponse\"&\x80}H\x8a\xd3\x0e\x1f\b\x02\x12\x1bCreated a workflow schedule\x12x\n" +
+	"\x13GetWorkflowSchedule\x12+.chalk.server.v1.GetWorkflowScheduleRequest\x1a,.chalk.server.v1.GetWorkflowScheduleResponse\"\x06\x80}F\x90\x02\x01\x12~\n" +
+	"\x15ListWorkflowSchedules\x12-.chalk.server.v1.ListWorkflowSchedulesRequest\x1a..chalk.server.v1.ListWorkflowSchedulesResponse\"\x06\x80}F\x90\x02\x01\x12\xa4\x01\n" +
+	"\x16UpdateWorkflowSchedule\x12..chalk.server.v1.UpdateWorkflowScheduleRequest\x1a/.chalk.server.v1.UpdateWorkflowScheduleResponse\")\x80}H\x8a\xd3\x0e\x1f\b\x02\x12\x1bUpdated a workflow schedule\x90\x02\x02\x12\xa4\x01\n" +
+	"\x16DeleteWorkflowSchedule\x12..chalk.server.v1.DeleteWorkflowScheduleRequest\x1a/.chalk.server.v1.DeleteWorkflowScheduleResponse\")\x80}H\x8a\xd3\x0e\x1f\b\x02\x12\x1bDeleted a workflow schedule\x90\x02\x02\x12\xa6\x01\n" +
+	"\x17TriggerWorkflowSchedule\x12/.chalk.server.v1.TriggerWorkflowScheduleRequest\x1a0.chalk.server.v1.TriggerWorkflowScheduleResponse\"(\x80}G\x8a\xd3\x0e!\b\x02\x12\x1dTriggered a workflow schedule\x12\x81\x01\n" +
+	"\x16GetWorkflowScheduleRun\x12..chalk.server.v1.GetWorkflowScheduleRunRequest\x1a/.chalk.server.v1.GetWorkflowScheduleRunResponse\"\x06\x80}F\x90\x02\x01\x12\x87\x01\n" +
+	"\x18ListWorkflowScheduleRuns\x120.chalk.server.v1.ListWorkflowScheduleRunsRequest\x1a1.chalk.server.v1.ListWorkflowScheduleRunsResponse\"\x06\x80}F\x90\x02\x01B\xc5\x01\n" +
 	"\x13com.chalk.server.v1B\x15WorkflowScheduleProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/server/v1;serverv1\xa2\x02\x03CSX\xaa\x02\x0fChalk.Server.V1\xca\x02\x0fChalk\\Server\\V1\xe2\x02\x1bChalk\\Server\\V1\\GPBMetadata\xea\x02\x11Chalk::Server::V1b\x06proto3"
 
 var (
@@ -1896,99 +2401,113 @@ func file_chalk_server_v1_workflow_schedule_proto_rawDescGZIP() []byte {
 	return file_chalk_server_v1_workflow_schedule_proto_rawDescData
 }
 
-var file_chalk_server_v1_workflow_schedule_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_chalk_server_v1_workflow_schedule_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_chalk_server_v1_workflow_schedule_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_chalk_server_v1_workflow_schedule_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_chalk_server_v1_workflow_schedule_proto_goTypes = []any{
 	(WorkflowScheduleOverlapPolicy)(0),          // 0: chalk.server.v1.WorkflowScheduleOverlapPolicy
 	(WorkflowScheduleControlStatus)(0),          // 1: chalk.server.v1.WorkflowScheduleControlStatus
 	(WorkflowScheduleTriggerKind)(0),            // 2: chalk.server.v1.WorkflowScheduleTriggerKind
 	(WorkflowScheduleRunStatus)(0),              // 3: chalk.server.v1.WorkflowScheduleRunStatus
-	(*WorkflowInvocationSpec)(nil),              // 4: chalk.server.v1.WorkflowInvocationSpec
-	(*WorkflowScheduleSpec)(nil),                // 5: chalk.server.v1.WorkflowScheduleSpec
-	(*WorkflowSchedule)(nil),                    // 6: chalk.server.v1.WorkflowSchedule
-	(*WorkflowExecutionReference)(nil),          // 7: chalk.server.v1.WorkflowExecutionReference
-	(*WorkflowScheduleRun)(nil),                 // 8: chalk.server.v1.WorkflowScheduleRun
-	(*CreateWorkflowScheduleRequest)(nil),       // 9: chalk.server.v1.CreateWorkflowScheduleRequest
-	(*CreateWorkflowScheduleResponse)(nil),      // 10: chalk.server.v1.CreateWorkflowScheduleResponse
-	(*GetWorkflowScheduleRequest)(nil),          // 11: chalk.server.v1.GetWorkflowScheduleRequest
-	(*GetWorkflowScheduleResponse)(nil),         // 12: chalk.server.v1.GetWorkflowScheduleResponse
-	(*ListWorkflowSchedulesFilters)(nil),        // 13: chalk.server.v1.ListWorkflowSchedulesFilters
-	(*ListWorkflowSchedulesRequest)(nil),        // 14: chalk.server.v1.ListWorkflowSchedulesRequest
-	(*ListWorkflowSchedulesResponse)(nil),       // 15: chalk.server.v1.ListWorkflowSchedulesResponse
-	(*UpdateWorkflowInvocationOperation)(nil),   // 16: chalk.server.v1.UpdateWorkflowInvocationOperation
-	(*UpdateWorkflowScheduleSpecOperation)(nil), // 17: chalk.server.v1.UpdateWorkflowScheduleSpecOperation
-	(*UpdateWorkflowScheduleOperation)(nil),     // 18: chalk.server.v1.UpdateWorkflowScheduleOperation
-	(*UpdateWorkflowScheduleRequest)(nil),       // 19: chalk.server.v1.UpdateWorkflowScheduleRequest
-	(*UpdateWorkflowScheduleResponse)(nil),      // 20: chalk.server.v1.UpdateWorkflowScheduleResponse
-	(*DeleteWorkflowScheduleRequest)(nil),       // 21: chalk.server.v1.DeleteWorkflowScheduleRequest
-	(*DeleteWorkflowScheduleResponse)(nil),      // 22: chalk.server.v1.DeleteWorkflowScheduleResponse
-	(*TriggerWorkflowScheduleRequest)(nil),      // 23: chalk.server.v1.TriggerWorkflowScheduleRequest
-	(*TriggerWorkflowScheduleResponse)(nil),     // 24: chalk.server.v1.TriggerWorkflowScheduleResponse
-	(*ListWorkflowScheduleRunsFilters)(nil),     // 25: chalk.server.v1.ListWorkflowScheduleRunsFilters
-	(*ListWorkflowScheduleRunsRequest)(nil),     // 26: chalk.server.v1.ListWorkflowScheduleRunsRequest
-	(*ListWorkflowScheduleRunsResponse)(nil),    // 27: chalk.server.v1.ListWorkflowScheduleRunsResponse
-	(*structpb.Struct)(nil),                     // 28: google.protobuf.Struct
-	(*durationpb.Duration)(nil),                 // 29: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),               // 30: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),               // 31: google.protobuf.FieldMask
+	(SqlJobCreateConflict)(0),                   // 4: chalk.server.v1.SqlJobCreateConflict
+	(*WorkflowInvocationSpec)(nil),              // 5: chalk.server.v1.WorkflowInvocationSpec
+	(*ScheduledSql)(nil),                        // 6: chalk.server.v1.ScheduledSql
+	(*WorkflowScheduleSpec)(nil),                // 7: chalk.server.v1.WorkflowScheduleSpec
+	(*WorkflowSchedule)(nil),                    // 8: chalk.server.v1.WorkflowSchedule
+	(*WorkflowExecutionReference)(nil),          // 9: chalk.server.v1.WorkflowExecutionReference
+	(*WorkflowScheduleRun)(nil),                 // 10: chalk.server.v1.WorkflowScheduleRun
+	(*CreateWorkflowScheduleRequest)(nil),       // 11: chalk.server.v1.CreateWorkflowScheduleRequest
+	(*CreateWorkflowScheduleResponse)(nil),      // 12: chalk.server.v1.CreateWorkflowScheduleResponse
+	(*GetWorkflowScheduleRequest)(nil),          // 13: chalk.server.v1.GetWorkflowScheduleRequest
+	(*GetWorkflowScheduleResponse)(nil),         // 14: chalk.server.v1.GetWorkflowScheduleResponse
+	(*ListWorkflowSchedulesFilters)(nil),        // 15: chalk.server.v1.ListWorkflowSchedulesFilters
+	(*ListWorkflowSchedulesRequest)(nil),        // 16: chalk.server.v1.ListWorkflowSchedulesRequest
+	(*ListWorkflowSchedulesResponse)(nil),       // 17: chalk.server.v1.ListWorkflowSchedulesResponse
+	(*UpdateWorkflowInvocationOperation)(nil),   // 18: chalk.server.v1.UpdateWorkflowInvocationOperation
+	(*UpdateWorkflowScheduleSpecOperation)(nil), // 19: chalk.server.v1.UpdateWorkflowScheduleSpecOperation
+	(*UpdateWorkflowScheduleOperation)(nil),     // 20: chalk.server.v1.UpdateWorkflowScheduleOperation
+	(*UpdateWorkflowScheduleRequest)(nil),       // 21: chalk.server.v1.UpdateWorkflowScheduleRequest
+	(*UpdateWorkflowScheduleResponse)(nil),      // 22: chalk.server.v1.UpdateWorkflowScheduleResponse
+	(*DeleteWorkflowScheduleRequest)(nil),       // 23: chalk.server.v1.DeleteWorkflowScheduleRequest
+	(*DeleteWorkflowScheduleResponse)(nil),      // 24: chalk.server.v1.DeleteWorkflowScheduleResponse
+	(*TriggerWorkflowScheduleRequest)(nil),      // 25: chalk.server.v1.TriggerWorkflowScheduleRequest
+	(*TriggerWorkflowScheduleResponse)(nil),     // 26: chalk.server.v1.TriggerWorkflowScheduleResponse
+	(*GetWorkflowScheduleRunRequest)(nil),       // 27: chalk.server.v1.GetWorkflowScheduleRunRequest
+	(*GetWorkflowScheduleRunResponse)(nil),      // 28: chalk.server.v1.GetWorkflowScheduleRunResponse
+	(*ListWorkflowScheduleRunsFilters)(nil),     // 29: chalk.server.v1.ListWorkflowScheduleRunsFilters
+	(*ListWorkflowScheduleRunsRequest)(nil),     // 30: chalk.server.v1.ListWorkflowScheduleRunsRequest
+	(*ScheduledSqlQuerySummary)(nil),            // 31: chalk.server.v1.ScheduledSqlQuerySummary
+	(*ListWorkflowScheduleRunsResponse)(nil),    // 32: chalk.server.v1.ListWorkflowScheduleRunsResponse
+	nil,                                         // 33: chalk.server.v1.ListWorkflowScheduleRunsResponse.SqlQueriesEntry
+	(*structpb.Struct)(nil),                     // 34: google.protobuf.Struct
+	(*durationpb.Duration)(nil),                 // 35: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),               // 36: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),               // 37: google.protobuf.FieldMask
 }
 var file_chalk_server_v1_workflow_schedule_proto_depIdxs = []int32{
-	28, // 0: chalk.server.v1.WorkflowInvocationSpec.inputs:type_name -> google.protobuf.Struct
-	29, // 1: chalk.server.v1.WorkflowInvocationSpec.execution_timeout:type_name -> google.protobuf.Duration
-	4,  // 2: chalk.server.v1.WorkflowScheduleSpec.workflow:type_name -> chalk.server.v1.WorkflowInvocationSpec
+	34, // 0: chalk.server.v1.WorkflowInvocationSpec.inputs:type_name -> google.protobuf.Struct
+	35, // 1: chalk.server.v1.WorkflowInvocationSpec.execution_timeout:type_name -> google.protobuf.Duration
+	5,  // 2: chalk.server.v1.WorkflowScheduleSpec.workflow:type_name -> chalk.server.v1.WorkflowInvocationSpec
 	0,  // 3: chalk.server.v1.WorkflowScheduleSpec.overlap_policy:type_name -> chalk.server.v1.WorkflowScheduleOverlapPolicy
 	1,  // 4: chalk.server.v1.WorkflowScheduleSpec.status:type_name -> chalk.server.v1.WorkflowScheduleControlStatus
-	5,  // 5: chalk.server.v1.WorkflowSchedule.spec:type_name -> chalk.server.v1.WorkflowScheduleSpec
-	30, // 6: chalk.server.v1.WorkflowSchedule.created_at:type_name -> google.protobuf.Timestamp
-	30, // 7: chalk.server.v1.WorkflowSchedule.updated_at:type_name -> google.protobuf.Timestamp
-	30, // 8: chalk.server.v1.WorkflowSchedule.deleted_at:type_name -> google.protobuf.Timestamp
-	2,  // 9: chalk.server.v1.WorkflowScheduleRun.trigger_kind:type_name -> chalk.server.v1.WorkflowScheduleTriggerKind
-	3,  // 10: chalk.server.v1.WorkflowScheduleRun.status:type_name -> chalk.server.v1.WorkflowScheduleRunStatus
-	30, // 11: chalk.server.v1.WorkflowScheduleRun.triggered_at:type_name -> google.protobuf.Timestamp
-	7,  // 12: chalk.server.v1.WorkflowScheduleRun.execution:type_name -> chalk.server.v1.WorkflowExecutionReference
-	30, // 13: chalk.server.v1.WorkflowScheduleRun.created_at:type_name -> google.protobuf.Timestamp
-	30, // 14: chalk.server.v1.WorkflowScheduleRun.updated_at:type_name -> google.protobuf.Timestamp
-	30, // 15: chalk.server.v1.WorkflowScheduleRun.completed_at:type_name -> google.protobuf.Timestamp
-	5,  // 16: chalk.server.v1.CreateWorkflowScheduleRequest.spec:type_name -> chalk.server.v1.WorkflowScheduleSpec
-	6,  // 17: chalk.server.v1.CreateWorkflowScheduleResponse.schedule:type_name -> chalk.server.v1.WorkflowSchedule
-	6,  // 18: chalk.server.v1.GetWorkflowScheduleResponse.schedule:type_name -> chalk.server.v1.WorkflowSchedule
-	1,  // 19: chalk.server.v1.ListWorkflowSchedulesFilters.status:type_name -> chalk.server.v1.WorkflowScheduleControlStatus
-	2,  // 20: chalk.server.v1.ListWorkflowSchedulesFilters.trigger_kind:type_name -> chalk.server.v1.WorkflowScheduleTriggerKind
-	13, // 21: chalk.server.v1.ListWorkflowSchedulesRequest.filters:type_name -> chalk.server.v1.ListWorkflowSchedulesFilters
-	6,  // 22: chalk.server.v1.ListWorkflowSchedulesResponse.schedules:type_name -> chalk.server.v1.WorkflowSchedule
-	28, // 23: chalk.server.v1.UpdateWorkflowInvocationOperation.inputs:type_name -> google.protobuf.Struct
-	29, // 24: chalk.server.v1.UpdateWorkflowInvocationOperation.execution_timeout:type_name -> google.protobuf.Duration
-	16, // 25: chalk.server.v1.UpdateWorkflowScheduleSpecOperation.workflow:type_name -> chalk.server.v1.UpdateWorkflowInvocationOperation
-	0,  // 26: chalk.server.v1.UpdateWorkflowScheduleSpecOperation.overlap_policy:type_name -> chalk.server.v1.WorkflowScheduleOverlapPolicy
-	1,  // 27: chalk.server.v1.UpdateWorkflowScheduleSpecOperation.status:type_name -> chalk.server.v1.WorkflowScheduleControlStatus
-	17, // 28: chalk.server.v1.UpdateWorkflowScheduleOperation.spec:type_name -> chalk.server.v1.UpdateWorkflowScheduleSpecOperation
-	18, // 29: chalk.server.v1.UpdateWorkflowScheduleRequest.update:type_name -> chalk.server.v1.UpdateWorkflowScheduleOperation
-	31, // 30: chalk.server.v1.UpdateWorkflowScheduleRequest.update_mask:type_name -> google.protobuf.FieldMask
-	6,  // 31: chalk.server.v1.UpdateWorkflowScheduleResponse.schedule:type_name -> chalk.server.v1.WorkflowSchedule
-	8,  // 32: chalk.server.v1.TriggerWorkflowScheduleResponse.run:type_name -> chalk.server.v1.WorkflowScheduleRun
-	3,  // 33: chalk.server.v1.ListWorkflowScheduleRunsFilters.status:type_name -> chalk.server.v1.WorkflowScheduleRunStatus
-	2,  // 34: chalk.server.v1.ListWorkflowScheduleRunsFilters.trigger_kind:type_name -> chalk.server.v1.WorkflowScheduleTriggerKind
-	25, // 35: chalk.server.v1.ListWorkflowScheduleRunsRequest.filters:type_name -> chalk.server.v1.ListWorkflowScheduleRunsFilters
-	8,  // 36: chalk.server.v1.ListWorkflowScheduleRunsResponse.runs:type_name -> chalk.server.v1.WorkflowScheduleRun
-	9,  // 37: chalk.server.v1.WorkflowScheduleService.CreateWorkflowSchedule:input_type -> chalk.server.v1.CreateWorkflowScheduleRequest
-	11, // 38: chalk.server.v1.WorkflowScheduleService.GetWorkflowSchedule:input_type -> chalk.server.v1.GetWorkflowScheduleRequest
-	14, // 39: chalk.server.v1.WorkflowScheduleService.ListWorkflowSchedules:input_type -> chalk.server.v1.ListWorkflowSchedulesRequest
-	19, // 40: chalk.server.v1.WorkflowScheduleService.UpdateWorkflowSchedule:input_type -> chalk.server.v1.UpdateWorkflowScheduleRequest
-	21, // 41: chalk.server.v1.WorkflowScheduleService.DeleteWorkflowSchedule:input_type -> chalk.server.v1.DeleteWorkflowScheduleRequest
-	23, // 42: chalk.server.v1.WorkflowScheduleService.TriggerWorkflowSchedule:input_type -> chalk.server.v1.TriggerWorkflowScheduleRequest
-	26, // 43: chalk.server.v1.WorkflowScheduleService.ListWorkflowScheduleRuns:input_type -> chalk.server.v1.ListWorkflowScheduleRunsRequest
-	10, // 44: chalk.server.v1.WorkflowScheduleService.CreateWorkflowSchedule:output_type -> chalk.server.v1.CreateWorkflowScheduleResponse
-	12, // 45: chalk.server.v1.WorkflowScheduleService.GetWorkflowSchedule:output_type -> chalk.server.v1.GetWorkflowScheduleResponse
-	15, // 46: chalk.server.v1.WorkflowScheduleService.ListWorkflowSchedules:output_type -> chalk.server.v1.ListWorkflowSchedulesResponse
-	20, // 47: chalk.server.v1.WorkflowScheduleService.UpdateWorkflowSchedule:output_type -> chalk.server.v1.UpdateWorkflowScheduleResponse
-	22, // 48: chalk.server.v1.WorkflowScheduleService.DeleteWorkflowSchedule:output_type -> chalk.server.v1.DeleteWorkflowScheduleResponse
-	24, // 49: chalk.server.v1.WorkflowScheduleService.TriggerWorkflowSchedule:output_type -> chalk.server.v1.TriggerWorkflowScheduleResponse
-	27, // 50: chalk.server.v1.WorkflowScheduleService.ListWorkflowScheduleRuns:output_type -> chalk.server.v1.ListWorkflowScheduleRunsResponse
-	44, // [44:51] is the sub-list for method output_type
-	37, // [37:44] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	6,  // 5: chalk.server.v1.WorkflowScheduleSpec.sql:type_name -> chalk.server.v1.ScheduledSql
+	7,  // 6: chalk.server.v1.WorkflowSchedule.spec:type_name -> chalk.server.v1.WorkflowScheduleSpec
+	36, // 7: chalk.server.v1.WorkflowSchedule.created_at:type_name -> google.protobuf.Timestamp
+	36, // 8: chalk.server.v1.WorkflowSchedule.updated_at:type_name -> google.protobuf.Timestamp
+	36, // 9: chalk.server.v1.WorkflowSchedule.deleted_at:type_name -> google.protobuf.Timestamp
+	2,  // 10: chalk.server.v1.WorkflowScheduleRun.trigger_kind:type_name -> chalk.server.v1.WorkflowScheduleTriggerKind
+	3,  // 11: chalk.server.v1.WorkflowScheduleRun.status:type_name -> chalk.server.v1.WorkflowScheduleRunStatus
+	36, // 12: chalk.server.v1.WorkflowScheduleRun.triggered_at:type_name -> google.protobuf.Timestamp
+	9,  // 13: chalk.server.v1.WorkflowScheduleRun.execution:type_name -> chalk.server.v1.WorkflowExecutionReference
+	36, // 14: chalk.server.v1.WorkflowScheduleRun.created_at:type_name -> google.protobuf.Timestamp
+	36, // 15: chalk.server.v1.WorkflowScheduleRun.updated_at:type_name -> google.protobuf.Timestamp
+	36, // 16: chalk.server.v1.WorkflowScheduleRun.completed_at:type_name -> google.protobuf.Timestamp
+	7,  // 17: chalk.server.v1.CreateWorkflowScheduleRequest.spec:type_name -> chalk.server.v1.WorkflowScheduleSpec
+	4,  // 18: chalk.server.v1.CreateWorkflowScheduleRequest.sql_job_conflict:type_name -> chalk.server.v1.SqlJobCreateConflict
+	8,  // 19: chalk.server.v1.CreateWorkflowScheduleResponse.schedule:type_name -> chalk.server.v1.WorkflowSchedule
+	8,  // 20: chalk.server.v1.GetWorkflowScheduleResponse.schedule:type_name -> chalk.server.v1.WorkflowSchedule
+	1,  // 21: chalk.server.v1.ListWorkflowSchedulesFilters.status:type_name -> chalk.server.v1.WorkflowScheduleControlStatus
+	2,  // 22: chalk.server.v1.ListWorkflowSchedulesFilters.trigger_kind:type_name -> chalk.server.v1.WorkflowScheduleTriggerKind
+	15, // 23: chalk.server.v1.ListWorkflowSchedulesRequest.filters:type_name -> chalk.server.v1.ListWorkflowSchedulesFilters
+	8,  // 24: chalk.server.v1.ListWorkflowSchedulesResponse.schedules:type_name -> chalk.server.v1.WorkflowSchedule
+	34, // 25: chalk.server.v1.UpdateWorkflowInvocationOperation.inputs:type_name -> google.protobuf.Struct
+	35, // 26: chalk.server.v1.UpdateWorkflowInvocationOperation.execution_timeout:type_name -> google.protobuf.Duration
+	18, // 27: chalk.server.v1.UpdateWorkflowScheduleSpecOperation.workflow:type_name -> chalk.server.v1.UpdateWorkflowInvocationOperation
+	0,  // 28: chalk.server.v1.UpdateWorkflowScheduleSpecOperation.overlap_policy:type_name -> chalk.server.v1.WorkflowScheduleOverlapPolicy
+	1,  // 29: chalk.server.v1.UpdateWorkflowScheduleSpecOperation.status:type_name -> chalk.server.v1.WorkflowScheduleControlStatus
+	19, // 30: chalk.server.v1.UpdateWorkflowScheduleOperation.spec:type_name -> chalk.server.v1.UpdateWorkflowScheduleSpecOperation
+	20, // 31: chalk.server.v1.UpdateWorkflowScheduleRequest.update:type_name -> chalk.server.v1.UpdateWorkflowScheduleOperation
+	37, // 32: chalk.server.v1.UpdateWorkflowScheduleRequest.update_mask:type_name -> google.protobuf.FieldMask
+	8,  // 33: chalk.server.v1.UpdateWorkflowScheduleResponse.schedule:type_name -> chalk.server.v1.WorkflowSchedule
+	10, // 34: chalk.server.v1.TriggerWorkflowScheduleResponse.run:type_name -> chalk.server.v1.WorkflowScheduleRun
+	10, // 35: chalk.server.v1.GetWorkflowScheduleRunResponse.run:type_name -> chalk.server.v1.WorkflowScheduleRun
+	3,  // 36: chalk.server.v1.ListWorkflowScheduleRunsFilters.status:type_name -> chalk.server.v1.WorkflowScheduleRunStatus
+	2,  // 37: chalk.server.v1.ListWorkflowScheduleRunsFilters.trigger_kind:type_name -> chalk.server.v1.WorkflowScheduleTriggerKind
+	29, // 38: chalk.server.v1.ListWorkflowScheduleRunsRequest.filters:type_name -> chalk.server.v1.ListWorkflowScheduleRunsFilters
+	36, // 39: chalk.server.v1.ScheduledSqlQuerySummary.created_at:type_name -> google.protobuf.Timestamp
+	10, // 40: chalk.server.v1.ListWorkflowScheduleRunsResponse.runs:type_name -> chalk.server.v1.WorkflowScheduleRun
+	33, // 41: chalk.server.v1.ListWorkflowScheduleRunsResponse.sql_queries:type_name -> chalk.server.v1.ListWorkflowScheduleRunsResponse.SqlQueriesEntry
+	31, // 42: chalk.server.v1.ListWorkflowScheduleRunsResponse.SqlQueriesEntry.value:type_name -> chalk.server.v1.ScheduledSqlQuerySummary
+	11, // 43: chalk.server.v1.WorkflowScheduleService.CreateWorkflowSchedule:input_type -> chalk.server.v1.CreateWorkflowScheduleRequest
+	13, // 44: chalk.server.v1.WorkflowScheduleService.GetWorkflowSchedule:input_type -> chalk.server.v1.GetWorkflowScheduleRequest
+	16, // 45: chalk.server.v1.WorkflowScheduleService.ListWorkflowSchedules:input_type -> chalk.server.v1.ListWorkflowSchedulesRequest
+	21, // 46: chalk.server.v1.WorkflowScheduleService.UpdateWorkflowSchedule:input_type -> chalk.server.v1.UpdateWorkflowScheduleRequest
+	23, // 47: chalk.server.v1.WorkflowScheduleService.DeleteWorkflowSchedule:input_type -> chalk.server.v1.DeleteWorkflowScheduleRequest
+	25, // 48: chalk.server.v1.WorkflowScheduleService.TriggerWorkflowSchedule:input_type -> chalk.server.v1.TriggerWorkflowScheduleRequest
+	27, // 49: chalk.server.v1.WorkflowScheduleService.GetWorkflowScheduleRun:input_type -> chalk.server.v1.GetWorkflowScheduleRunRequest
+	30, // 50: chalk.server.v1.WorkflowScheduleService.ListWorkflowScheduleRuns:input_type -> chalk.server.v1.ListWorkflowScheduleRunsRequest
+	12, // 51: chalk.server.v1.WorkflowScheduleService.CreateWorkflowSchedule:output_type -> chalk.server.v1.CreateWorkflowScheduleResponse
+	14, // 52: chalk.server.v1.WorkflowScheduleService.GetWorkflowSchedule:output_type -> chalk.server.v1.GetWorkflowScheduleResponse
+	17, // 53: chalk.server.v1.WorkflowScheduleService.ListWorkflowSchedules:output_type -> chalk.server.v1.ListWorkflowSchedulesResponse
+	22, // 54: chalk.server.v1.WorkflowScheduleService.UpdateWorkflowSchedule:output_type -> chalk.server.v1.UpdateWorkflowScheduleResponse
+	24, // 55: chalk.server.v1.WorkflowScheduleService.DeleteWorkflowSchedule:output_type -> chalk.server.v1.DeleteWorkflowScheduleResponse
+	26, // 56: chalk.server.v1.WorkflowScheduleService.TriggerWorkflowSchedule:output_type -> chalk.server.v1.TriggerWorkflowScheduleResponse
+	28, // 57: chalk.server.v1.WorkflowScheduleService.GetWorkflowScheduleRun:output_type -> chalk.server.v1.GetWorkflowScheduleRunResponse
+	32, // 58: chalk.server.v1.WorkflowScheduleService.ListWorkflowScheduleRuns:output_type -> chalk.server.v1.ListWorkflowScheduleRunsResponse
+	51, // [51:59] is the sub-list for method output_type
+	43, // [43:51] is the sub-list for method input_type
+	43, // [43:43] is the sub-list for extension type_name
+	43, // [43:43] is the sub-list for extension extendee
+	0,  // [0:43] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_workflow_schedule_proto_init() }
@@ -1997,25 +2516,27 @@ func file_chalk_server_v1_workflow_schedule_proto_init() {
 		return
 	}
 	file_chalk_server_v1_workflow_schedule_proto_msgTypes[0].OneofWrappers = []any{}
-	file_chalk_server_v1_workflow_schedule_proto_msgTypes[2].OneofWrappers = []any{}
+	file_chalk_server_v1_workflow_schedule_proto_msgTypes[1].OneofWrappers = []any{}
 	file_chalk_server_v1_workflow_schedule_proto_msgTypes[3].OneofWrappers = []any{}
 	file_chalk_server_v1_workflow_schedule_proto_msgTypes[4].OneofWrappers = []any{}
-	file_chalk_server_v1_workflow_schedule_proto_msgTypes[9].OneofWrappers = []any{}
+	file_chalk_server_v1_workflow_schedule_proto_msgTypes[5].OneofWrappers = []any{}
 	file_chalk_server_v1_workflow_schedule_proto_msgTypes[10].OneofWrappers = []any{}
 	file_chalk_server_v1_workflow_schedule_proto_msgTypes[11].OneofWrappers = []any{}
 	file_chalk_server_v1_workflow_schedule_proto_msgTypes[12].OneofWrappers = []any{}
 	file_chalk_server_v1_workflow_schedule_proto_msgTypes[13].OneofWrappers = []any{}
 	file_chalk_server_v1_workflow_schedule_proto_msgTypes[14].OneofWrappers = []any{}
-	file_chalk_server_v1_workflow_schedule_proto_msgTypes[21].OneofWrappers = []any{}
-	file_chalk_server_v1_workflow_schedule_proto_msgTypes[22].OneofWrappers = []any{}
-	file_chalk_server_v1_workflow_schedule_proto_msgTypes[23].OneofWrappers = []any{}
+	file_chalk_server_v1_workflow_schedule_proto_msgTypes[15].OneofWrappers = []any{}
+	file_chalk_server_v1_workflow_schedule_proto_msgTypes[24].OneofWrappers = []any{}
+	file_chalk_server_v1_workflow_schedule_proto_msgTypes[25].OneofWrappers = []any{}
+	file_chalk_server_v1_workflow_schedule_proto_msgTypes[26].OneofWrappers = []any{}
+	file_chalk_server_v1_workflow_schedule_proto_msgTypes[27].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_workflow_schedule_proto_rawDesc), len(file_chalk_server_v1_workflow_schedule_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   24,
+			NumEnums:      5,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

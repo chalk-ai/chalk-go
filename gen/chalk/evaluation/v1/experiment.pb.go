@@ -13,6 +13,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -25,6 +26,63 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+// What an experiment trains, and so which config fields it reads.
+type ExperimentKind int32
+
+const (
+	ExperimentKind_EXPERIMENT_KIND_UNSPECIFIED ExperimentKind = 0
+	// Post-trains base_model on the evaluation's task with the evaluation's scorers as the reward.
+	// The server runs the loop: each iteration it runs the evaluation, then starts a training run
+	// of its own trainer on the scored runs.
+	ExperimentKind_EXPERIMENT_KIND_POST_TRAIN ExperimentKind = 1
+	// One training run, which training_run describes in full, trains the model and owns its loop:
+	// how it samples, what it rewards and how many steps it takes are the run's own business. The
+	// server pins the baseline, starts the run, registers what it leaves, and scores that with one
+	// final evaluation run. It needs the environment's experiments_enabled flag.
+	ExperimentKind_EXPERIMENT_KIND_CUSTOM ExperimentKind = 2
+)
+
+// Enum value maps for ExperimentKind.
+var (
+	ExperimentKind_name = map[int32]string{
+		0: "EXPERIMENT_KIND_UNSPECIFIED",
+		1: "EXPERIMENT_KIND_POST_TRAIN",
+		2: "EXPERIMENT_KIND_CUSTOM",
+	}
+	ExperimentKind_value = map[string]int32{
+		"EXPERIMENT_KIND_UNSPECIFIED": 0,
+		"EXPERIMENT_KIND_POST_TRAIN":  1,
+		"EXPERIMENT_KIND_CUSTOM":      2,
+	}
+)
+
+func (x ExperimentKind) Enum() *ExperimentKind {
+	p := new(ExperimentKind)
+	*p = x
+	return p
+}
+
+func (x ExperimentKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ExperimentKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_evaluation_v1_experiment_proto_enumTypes[0].Descriptor()
+}
+
+func (ExperimentKind) Type() protoreflect.EnumType {
+	return &file_chalk_evaluation_v1_experiment_proto_enumTypes[0]
+}
+
+func (x ExperimentKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ExperimentKind.Descriptor instead.
+func (ExperimentKind) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{0}
+}
 
 // How an experiment trains its model.
 type ExperimentMethod int32
@@ -65,11 +123,11 @@ func (x ExperimentMethod) String() string {
 }
 
 func (ExperimentMethod) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_evaluation_v1_experiment_proto_enumTypes[0].Descriptor()
+	return file_chalk_evaluation_v1_experiment_proto_enumTypes[1].Descriptor()
 }
 
 func (ExperimentMethod) Type() protoreflect.EnumType {
-	return &file_chalk_evaluation_v1_experiment_proto_enumTypes[0]
+	return &file_chalk_evaluation_v1_experiment_proto_enumTypes[1]
 }
 
 func (x ExperimentMethod) Number() protoreflect.EnumNumber {
@@ -78,7 +136,7 @@ func (x ExperimentMethod) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ExperimentMethod.Descriptor instead.
 func (ExperimentMethod) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{0}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{1}
 }
 
 type ExperimentStatus int32
@@ -123,11 +181,11 @@ func (x ExperimentStatus) String() string {
 }
 
 func (ExperimentStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_evaluation_v1_experiment_proto_enumTypes[1].Descriptor()
+	return file_chalk_evaluation_v1_experiment_proto_enumTypes[2].Descriptor()
 }
 
 func (ExperimentStatus) Type() protoreflect.EnumType {
-	return &file_chalk_evaluation_v1_experiment_proto_enumTypes[1]
+	return &file_chalk_evaluation_v1_experiment_proto_enumTypes[2]
 }
 
 func (x ExperimentStatus) Number() protoreflect.EnumNumber {
@@ -136,7 +194,7 @@ func (x ExperimentStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ExperimentStatus.Descriptor instead.
 func (ExperimentStatus) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{1}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{2}
 }
 
 type ExperimentPhase int32
@@ -177,11 +235,11 @@ func (x ExperimentPhase) String() string {
 }
 
 func (ExperimentPhase) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_evaluation_v1_experiment_proto_enumTypes[2].Descriptor()
+	return file_chalk_evaluation_v1_experiment_proto_enumTypes[3].Descriptor()
 }
 
 func (ExperimentPhase) Type() protoreflect.EnumType {
-	return &file_chalk_evaluation_v1_experiment_proto_enumTypes[2]
+	return &file_chalk_evaluation_v1_experiment_proto_enumTypes[3]
 }
 
 func (x ExperimentPhase) Number() protoreflect.EnumNumber {
@@ -190,12 +248,226 @@ func (x ExperimentPhase) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ExperimentPhase.Descriptor instead.
 func (ExperimentPhase) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{2}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{3}
 }
+
+// The training run a CUSTOM experiment starts. Each field means what the field of the same name
+// means on chalk.server.v1.CreateTrainingRunRequest; the run's name and experiment_id are the
+// server's to set.
+type ExperimentTrainingRun struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Image     string                 `protobuf:"bytes,1,opt,name=image,proto3" json:"image,omitempty"`
+	Resources *v1.ResourceLimits     `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	// The run's config. The server adds an "experiment" key, which this must not use, holding
+	// experiment_id, evaluation_id, base_model, baseline_run_id when one is pinned, and where to
+	// leave the model: adapter_out, adapter_dir, policy_server_url and policy_adapter_dir. The run
+	// saves a LoRA adapter of base_model at <adapter_dir>/<adapter_out>, records it as a checkpoint,
+	// which is what the model version is registered from, and loads it into policy_server_url under
+	// the name adapter_out, which is how the final evaluation run reaches it.
+	Config     *structpb.Struct  `protobuf:"bytes,3,opt,name=config,proto3" json:"config,omitempty"`
+	Env        map[string]string `protobuf:"bytes,4,rep,name=env,proto3" json:"env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Entrypoint []string          `protobuf:"bytes,5,rep,name=entrypoint,proto3" json:"entrypoint,omitempty"`
+	SecretRefs []*v1.SecretRef   `protobuf:"bytes,6,rep,name=secret_refs,json=secretRefs,proto3" json:"secret_refs,omitempty"`
+	// The experiment's adapter_volume is mounted at adapter_dir in addition.
+	VolumeMounts []*v1.VolumeMount `protobuf:"bytes,7,rep,name=volume_mounts,json=volumeMounts,proto3" json:"volume_mounts,omitempty"`
+	ComputeClass *v1.ComputeClass  `protobuf:"varint,8,opt,name=compute_class,json=computeClass,proto3,enum=chalk.container.v1.ComputeClass,oneof" json:"compute_class,omitempty"`
+	// When set, the policy server's host is allowed in addition.
+	NetworkPolicy   *v1.NetworkPolicy   `protobuf:"bytes,9,opt,name=network_policy,json=networkPolicy,proto3,oneof" json:"network_policy,omitempty"`
+	ExecutionTarget *v1.ExecutionTarget `protobuf:"bytes,10,opt,name=execution_target,json=executionTarget,proto3" json:"execution_target,omitempty"`
+	MaxRetries      *int32              `protobuf:"varint,11,opt,name=max_retries,json=maxRetries,proto3,oneof" json:"max_retries,omitempty"`
+	// What the run trains on. Unset trains on the evaluation's dataset revision.
+	//
+	// Types that are valid to be assigned to Data:
+	//
+	//	*ExperimentTrainingRun_DatasetName
+	//	*ExperimentTrainingRun_DatasetRevisionId
+	//	*ExperimentTrainingRun_InputSql
+	Data isExperimentTrainingRun_Data `protobuf_oneof:"data"`
+	// The run's metadata. The server sets evaluation_id, replacing a value given here.
+	MetaData      map[string]*structpb.Value `protobuf:"bytes,15,rep,name=meta_data,json=metaData,proto3" json:"meta_data,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExperimentTrainingRun) Reset() {
+	*x = ExperimentTrainingRun{}
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExperimentTrainingRun) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExperimentTrainingRun) ProtoMessage() {}
+
+func (x *ExperimentTrainingRun) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExperimentTrainingRun.ProtoReflect.Descriptor instead.
+func (*ExperimentTrainingRun) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *ExperimentTrainingRun) GetImage() string {
+	if x != nil {
+		return x.Image
+	}
+	return ""
+}
+
+func (x *ExperimentTrainingRun) GetResources() *v1.ResourceLimits {
+	if x != nil {
+		return x.Resources
+	}
+	return nil
+}
+
+func (x *ExperimentTrainingRun) GetConfig() *structpb.Struct {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+func (x *ExperimentTrainingRun) GetEnv() map[string]string {
+	if x != nil {
+		return x.Env
+	}
+	return nil
+}
+
+func (x *ExperimentTrainingRun) GetEntrypoint() []string {
+	if x != nil {
+		return x.Entrypoint
+	}
+	return nil
+}
+
+func (x *ExperimentTrainingRun) GetSecretRefs() []*v1.SecretRef {
+	if x != nil {
+		return x.SecretRefs
+	}
+	return nil
+}
+
+func (x *ExperimentTrainingRun) GetVolumeMounts() []*v1.VolumeMount {
+	if x != nil {
+		return x.VolumeMounts
+	}
+	return nil
+}
+
+func (x *ExperimentTrainingRun) GetComputeClass() v1.ComputeClass {
+	if x != nil && x.ComputeClass != nil {
+		return *x.ComputeClass
+	}
+	return v1.ComputeClass(0)
+}
+
+func (x *ExperimentTrainingRun) GetNetworkPolicy() *v1.NetworkPolicy {
+	if x != nil {
+		return x.NetworkPolicy
+	}
+	return nil
+}
+
+func (x *ExperimentTrainingRun) GetExecutionTarget() *v1.ExecutionTarget {
+	if x != nil {
+		return x.ExecutionTarget
+	}
+	return nil
+}
+
+func (x *ExperimentTrainingRun) GetMaxRetries() int32 {
+	if x != nil && x.MaxRetries != nil {
+		return *x.MaxRetries
+	}
+	return 0
+}
+
+func (x *ExperimentTrainingRun) GetData() isExperimentTrainingRun_Data {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *ExperimentTrainingRun) GetDatasetName() string {
+	if x != nil {
+		if x, ok := x.Data.(*ExperimentTrainingRun_DatasetName); ok {
+			return x.DatasetName
+		}
+	}
+	return ""
+}
+
+func (x *ExperimentTrainingRun) GetDatasetRevisionId() string {
+	if x != nil {
+		if x, ok := x.Data.(*ExperimentTrainingRun_DatasetRevisionId); ok {
+			return x.DatasetRevisionId
+		}
+	}
+	return ""
+}
+
+func (x *ExperimentTrainingRun) GetInputSql() string {
+	if x != nil {
+		if x, ok := x.Data.(*ExperimentTrainingRun_InputSql); ok {
+			return x.InputSql
+		}
+	}
+	return ""
+}
+
+func (x *ExperimentTrainingRun) GetMetaData() map[string]*structpb.Value {
+	if x != nil {
+		return x.MetaData
+	}
+	return nil
+}
+
+type isExperimentTrainingRun_Data interface {
+	isExperimentTrainingRun_Data()
+}
+
+type ExperimentTrainingRun_DatasetName struct {
+	DatasetName string `protobuf:"bytes,12,opt,name=dataset_name,json=datasetName,proto3,oneof"`
+}
+
+type ExperimentTrainingRun_DatasetRevisionId struct {
+	DatasetRevisionId string `protobuf:"bytes,13,opt,name=dataset_revision_id,json=datasetRevisionId,proto3,oneof"`
+}
+
+type ExperimentTrainingRun_InputSql struct {
+	InputSql string `protobuf:"bytes,14,opt,name=input_sql,json=inputSql,proto3,oneof"`
+}
+
+func (*ExperimentTrainingRun_DatasetName) isExperimentTrainingRun_Data() {}
+
+func (*ExperimentTrainingRun_DatasetRevisionId) isExperimentTrainingRun_Data() {}
+
+func (*ExperimentTrainingRun_InputSql) isExperimentTrainingRun_Data() {}
 
 // An experiment post-trains a model to replace an evaluation's task, using the evaluation's
 // scorers as the reward. With GRPO, each iteration serves the current policy, runs the evaluation
 // samples_per_row times with it, and takes one GRPO step on the scored trajectories.
+// Unspecified kind is POST_TRAIN.
+//
+// A CUSTOM experiment reads base_model, model_registry_name, policy_router_prefix,
+// policy_server_url, adapter_volume, reward_weights (optional, and only to report the final run's
+// weighted reward) and training_run. Every other field describes the server's own trainer and is
+// rejected.
 type ExperimentConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hugging Face id of the base model the policy server serves, e.g. Qwen/Qwen3-4B-Instruct-2507.
@@ -220,7 +492,8 @@ type ExperimentConfig struct {
 	PolicyServerUrl string `protobuf:"bytes,10,opt,name=policy_server_url,json=policyServerUrl,proto3" json:"policy_server_url,omitempty"`
 	// Volume shared by the training runs and the policy server that holds the adapters.
 	AdapterVolume string `protobuf:"bytes,11,opt,name=adapter_volume,json=adapterVolume,proto3" json:"adapter_volume,omitempty"`
-	// When set, each iteration's adapter is registered as a version of this model.
+	// The model each iteration's adapter is registered as a version of. Empty names a model after
+	// the evaluation.
 	ModelRegistryName *string `protobuf:"bytes,12,opt,name=model_registry_name,json=modelRegistryName,proto3,oneof" json:"model_registry_name,omitempty"`
 	// Where the training runs execute. Absent means COMPUTE_CLASS_K8S.
 	TrainerComputeClass *v1.ComputeClass `protobuf:"varint,13,opt,name=trainer_compute_class,json=trainerComputeClass,proto3,enum=chalk.container.v1.ComputeClass,oneof" json:"trainer_compute_class,omitempty"`
@@ -234,14 +507,21 @@ type ExperimentConfig struct {
 	// REJECTION_SAMPLED_SFT: the model whose accepted samples are the training labels.
 	TeacherModel *string `protobuf:"bytes,16,opt,name=teacher_model,json=teacherModel,proto3,oneof" json:"teacher_model,omitempty"`
 	// REJECTION_SAMPLED_SFT: passes the training run makes over the accepted samples.
-	Epochs        *int32 `protobuf:"varint,17,opt,name=epochs,proto3,oneof" json:"epochs,omitempty"`
+	Epochs *int32         `protobuf:"varint,17,opt,name=epochs,proto3,oneof" json:"epochs,omitempty"`
+	Kind   ExperimentKind `protobuf:"varint,18,opt,name=kind,proto3,enum=chalk.evaluation.v1.ExperimentKind" json:"kind,omitempty"`
+	// The recipe's own settings, such as the training method. The server passes them to the
+	// trainer image unchanged, as the "recipe" key of the training run config, and reads none of
+	// them; the trainer validates them.
+	Recipe *structpb.Struct `protobuf:"bytes,19,opt,name=recipe,proto3" json:"recipe,omitempty"`
+	// CUSTOM: the training run the experiment starts.
+	TrainingRun   *ExperimentTrainingRun `protobuf:"bytes,20,opt,name=training_run,json=trainingRun,proto3" json:"training_run,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ExperimentConfig) Reset() {
 	*x = ExperimentConfig{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[0]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -253,7 +533,7 @@ func (x *ExperimentConfig) String() string {
 func (*ExperimentConfig) ProtoMessage() {}
 
 func (x *ExperimentConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[0]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -266,7 +546,7 @@ func (x *ExperimentConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExperimentConfig.ProtoReflect.Descriptor instead.
 func (*ExperimentConfig) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{0}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *ExperimentConfig) GetBaseModel() string {
@@ -388,6 +668,27 @@ func (x *ExperimentConfig) GetEpochs() int32 {
 	return 0
 }
 
+func (x *ExperimentConfig) GetKind() ExperimentKind {
+	if x != nil {
+		return x.Kind
+	}
+	return ExperimentKind_EXPERIMENT_KIND_UNSPECIFIED
+}
+
+func (x *ExperimentConfig) GetRecipe() *structpb.Struct {
+	if x != nil {
+		return x.Recipe
+	}
+	return nil
+}
+
+func (x *ExperimentConfig) GetTrainingRun() *ExperimentTrainingRun {
+	if x != nil {
+		return x.TrainingRun
+	}
+	return nil
+}
+
 type ExperimentIteration struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Iteration int32                  `protobuf:"varint,1,opt,name=iteration,proto3" json:"iteration,omitempty"`
@@ -415,7 +716,7 @@ type ExperimentIteration struct {
 
 func (x *ExperimentIteration) Reset() {
 	*x = ExperimentIteration{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[1]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -427,7 +728,7 @@ func (x *ExperimentIteration) String() string {
 func (*ExperimentIteration) ProtoMessage() {}
 
 func (x *ExperimentIteration) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[1]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -440,7 +741,7 @@ func (x *ExperimentIteration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExperimentIteration.ProtoReflect.Descriptor instead.
 func (*ExperimentIteration) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{1}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ExperimentIteration) GetIteration() int32 {
@@ -534,14 +835,29 @@ type Experiment struct {
 	ErrorMessage *string                `protobuf:"bytes,10,opt,name=error_message,json=errorMessage,proto3,oneof" json:"error_message,omitempty"`
 	// How many times RetryExperiment has resumed the experiment. Each retry runs its own workflow,
 	// and a workflow started before the latest retry stops at its next step.
-	RetryCount    int32 `protobuf:"varint,11,opt,name=retry_count,json=retryCount,proto3" json:"retry_count,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RetryCount int32 `protobuf:"varint,11,opt,name=retry_count,json=retryCount,proto3" json:"retry_count,omitempty"`
+	// The evaluation run the final run is compared with, pinned when the experiment starts: the
+	// evaluation's selected baseline run, else its latest succeeded run of its own task, else a run
+	// of the task's current model the experiment creates as it begins.
+	BaselineRunId *string `protobuf:"bytes,12,opt,name=baseline_run_id,json=baselineRunId,proto3,oneof" json:"baseline_run_id,omitempty"`
+	// The training run whose checkpoint is the experiment's model. While the rollout loop runs in
+	// this server, every iteration is its own training run and this is the last one's.
+	TrainingRunId *string `protobuf:"bytes,13,opt,name=training_run_id,json=trainingRunId,proto3,oneof" json:"training_run_id,omitempty"`
+	// The model version registered from training_run_id's checkpoint.
+	ModelVersionId *string `protobuf:"bytes,14,opt,name=model_version_id,json=modelVersionId,proto3,oneof" json:"model_version_id,omitempty"`
+	// The evaluation run of model_version_id that scores the experiment's result.
+	FinalRunId *string `protobuf:"bytes,15,opt,name=final_run_id,json=finalRunId,proto3,oneof" json:"final_run_id,omitempty"`
+	// Each scorer's average score in the baseline run and in the final run, keyed by scorer id.
+	// Set once the run has succeeded and been summarized; a run that failed leaves its map empty.
+	BaselineScorerScores map[string]float64 `protobuf:"bytes,16,rep,name=baseline_scorer_scores,json=baselineScorerScores,proto3" json:"baseline_scorer_scores,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"`
+	FinalScorerScores    map[string]float64 `protobuf:"bytes,17,rep,name=final_scorer_scores,json=finalScorerScores,proto3" json:"final_scorer_scores,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *Experiment) Reset() {
 	*x = Experiment{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[2]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -553,7 +869,7 @@ func (x *Experiment) String() string {
 func (*Experiment) ProtoMessage() {}
 
 func (x *Experiment) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[2]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -566,7 +882,7 @@ func (x *Experiment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Experiment.ProtoReflect.Descriptor instead.
 func (*Experiment) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{2}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Experiment) GetId() string {
@@ -646,6 +962,48 @@ func (x *Experiment) GetRetryCount() int32 {
 	return 0
 }
 
+func (x *Experiment) GetBaselineRunId() string {
+	if x != nil && x.BaselineRunId != nil {
+		return *x.BaselineRunId
+	}
+	return ""
+}
+
+func (x *Experiment) GetTrainingRunId() string {
+	if x != nil && x.TrainingRunId != nil {
+		return *x.TrainingRunId
+	}
+	return ""
+}
+
+func (x *Experiment) GetModelVersionId() string {
+	if x != nil && x.ModelVersionId != nil {
+		return *x.ModelVersionId
+	}
+	return ""
+}
+
+func (x *Experiment) GetFinalRunId() string {
+	if x != nil && x.FinalRunId != nil {
+		return *x.FinalRunId
+	}
+	return ""
+}
+
+func (x *Experiment) GetBaselineScorerScores() map[string]float64 {
+	if x != nil {
+		return x.BaselineScorerScores
+	}
+	return nil
+}
+
+func (x *Experiment) GetFinalScorerScores() map[string]float64 {
+	if x != nil {
+		return x.FinalScorerScores
+	}
+	return nil
+}
+
 type StartExperimentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EvaluationId  string                 `protobuf:"bytes,1,opt,name=evaluation_id,json=evaluationId,proto3" json:"evaluation_id,omitempty"`
@@ -656,7 +1014,7 @@ type StartExperimentRequest struct {
 
 func (x *StartExperimentRequest) Reset() {
 	*x = StartExperimentRequest{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[3]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -668,7 +1026,7 @@ func (x *StartExperimentRequest) String() string {
 func (*StartExperimentRequest) ProtoMessage() {}
 
 func (x *StartExperimentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[3]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -681,7 +1039,7 @@ func (x *StartExperimentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartExperimentRequest.ProtoReflect.Descriptor instead.
 func (*StartExperimentRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{3}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *StartExperimentRequest) GetEvaluationId() string {
@@ -707,7 +1065,7 @@ type StartExperimentResponse struct {
 
 func (x *StartExperimentResponse) Reset() {
 	*x = StartExperimentResponse{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[4]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -719,7 +1077,7 @@ func (x *StartExperimentResponse) String() string {
 func (*StartExperimentResponse) ProtoMessage() {}
 
 func (x *StartExperimentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[4]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -732,7 +1090,7 @@ func (x *StartExperimentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartExperimentResponse.ProtoReflect.Descriptor instead.
 func (*StartExperimentResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{4}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *StartExperimentResponse) GetExperiment() *Experiment {
@@ -751,7 +1109,7 @@ type GetExperimentRequest struct {
 
 func (x *GetExperimentRequest) Reset() {
 	*x = GetExperimentRequest{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[5]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -763,7 +1121,7 @@ func (x *GetExperimentRequest) String() string {
 func (*GetExperimentRequest) ProtoMessage() {}
 
 func (x *GetExperimentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[5]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -776,7 +1134,7 @@ func (x *GetExperimentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetExperimentRequest.ProtoReflect.Descriptor instead.
 func (*GetExperimentRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{5}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetExperimentRequest) GetExperimentId() string {
@@ -795,7 +1153,7 @@ type GetExperimentResponse struct {
 
 func (x *GetExperimentResponse) Reset() {
 	*x = GetExperimentResponse{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[6]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -807,7 +1165,7 @@ func (x *GetExperimentResponse) String() string {
 func (*GetExperimentResponse) ProtoMessage() {}
 
 func (x *GetExperimentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[6]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -820,7 +1178,7 @@ func (x *GetExperimentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetExperimentResponse.ProtoReflect.Descriptor instead.
 func (*GetExperimentResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{6}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetExperimentResponse) GetExperiment() *Experiment {
@@ -830,16 +1188,65 @@ func (x *GetExperimentResponse) GetExperiment() *Experiment {
 	return nil
 }
 
+type ListExperimentsFilters struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Experiments judged by this evaluation.
+	EvaluationId  *string `protobuf:"bytes,1,opt,name=evaluation_id,json=evaluationId,proto3,oneof" json:"evaluation_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListExperimentsFilters) Reset() {
+	*x = ListExperimentsFilters{}
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListExperimentsFilters) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListExperimentsFilters) ProtoMessage() {}
+
+func (x *ListExperimentsFilters) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListExperimentsFilters.ProtoReflect.Descriptor instead.
+func (*ListExperimentsFilters) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ListExperimentsFilters) GetEvaluationId() string {
+	if x != nil && x.EvaluationId != nil {
+		return *x.EvaluationId
+	}
+	return ""
+}
+
 type ListExperimentsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	EvaluationId  string                 `protobuf:"bytes,1,opt,name=evaluation_id,json=evaluationId,proto3" json:"evaluation_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Deprecated: use filters.evaluation_id.
+	//
+	// Deprecated: Marked as deprecated in chalk/evaluation/v1/experiment.proto.
+	EvaluationId  string                  `protobuf:"bytes,1,opt,name=evaluation_id,json=evaluationId,proto3" json:"evaluation_id,omitempty"`
+	Filters       *ListExperimentsFilters `protobuf:"bytes,2,opt,name=filters,proto3" json:"filters,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListExperimentsRequest) Reset() {
 	*x = ListExperimentsRequest{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[7]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -851,7 +1258,7 @@ func (x *ListExperimentsRequest) String() string {
 func (*ListExperimentsRequest) ProtoMessage() {}
 
 func (x *ListExperimentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[7]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -864,14 +1271,22 @@ func (x *ListExperimentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListExperimentsRequest.ProtoReflect.Descriptor instead.
 func (*ListExperimentsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{7}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{9}
 }
 
+// Deprecated: Marked as deprecated in chalk/evaluation/v1/experiment.proto.
 func (x *ListExperimentsRequest) GetEvaluationId() string {
 	if x != nil {
 		return x.EvaluationId
 	}
 	return ""
+}
+
+func (x *ListExperimentsRequest) GetFilters() *ListExperimentsFilters {
+	if x != nil {
+		return x.Filters
+	}
+	return nil
 }
 
 type ListExperimentsResponse struct {
@@ -883,7 +1298,7 @@ type ListExperimentsResponse struct {
 
 func (x *ListExperimentsResponse) Reset() {
 	*x = ListExperimentsResponse{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[8]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -895,7 +1310,7 @@ func (x *ListExperimentsResponse) String() string {
 func (*ListExperimentsResponse) ProtoMessage() {}
 
 func (x *ListExperimentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[8]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -908,7 +1323,7 @@ func (x *ListExperimentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListExperimentsResponse.ProtoReflect.Descriptor instead.
 func (*ListExperimentsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{8}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListExperimentsResponse) GetExperiments() []*Experiment {
@@ -927,7 +1342,7 @@ type CancelExperimentRequest struct {
 
 func (x *CancelExperimentRequest) Reset() {
 	*x = CancelExperimentRequest{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[9]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -939,7 +1354,7 @@ func (x *CancelExperimentRequest) String() string {
 func (*CancelExperimentRequest) ProtoMessage() {}
 
 func (x *CancelExperimentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[9]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -952,7 +1367,7 @@ func (x *CancelExperimentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelExperimentRequest.ProtoReflect.Descriptor instead.
 func (*CancelExperimentRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{9}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CancelExperimentRequest) GetExperimentId() string {
@@ -971,7 +1386,7 @@ type CancelExperimentResponse struct {
 
 func (x *CancelExperimentResponse) Reset() {
 	*x = CancelExperimentResponse{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[10]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -983,7 +1398,7 @@ func (x *CancelExperimentResponse) String() string {
 func (*CancelExperimentResponse) ProtoMessage() {}
 
 func (x *CancelExperimentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[10]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -996,7 +1411,7 @@ func (x *CancelExperimentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelExperimentResponse.ProtoReflect.Descriptor instead.
 func (*CancelExperimentResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{10}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CancelExperimentResponse) GetExperiment() *Experiment {
@@ -1015,11 +1430,15 @@ type RetryExperimentRequest struct {
 	Config *ExperimentConfig `protobuf:"bytes,2,opt,name=config,proto3" json:"config,omitempty"`
 	// Top-level ExperimentConfig fields to replace before retrying. Only fields that leave the
 	// completed rollouts valid may change: trainer_image, trainer_gpu, trainer_compute_class,
-	// trainer_allowed_hosts, learning_rate, policy_server_url, model_registry_name and iterations
-	// (which may only grow), plus lora_rank and adapter_volume while no earlier iteration has
-	// trained an adapter. base_model, samples_per_row, policy_router_prefix and reward_weights are
+	// trainer_allowed_hosts, learning_rate, policy_server_url, model_registry_name, recipe and
+	// iterations (which may only grow), plus lora_rank and adapter_volume while no earlier iteration
+	// has trained an adapter. base_model, samples_per_row, policy_router_prefix and reward_weights are
 	// rejected: the rollouts were generated and rewarded under them, and every iteration's mean
-	// reward is compared under one set of weights. Absent or empty keeps the config.
+	// reward is compared under one set of weights. A CUSTOM experiment may replace training_run,
+	// policy_server_url, adapter_volume and model_registry_name. Absent or empty keeps the config.
+	//
+	// training_run and trainer_image choose the code the training run executes, and the run executes
+	// as the principal who started the experiment, so only that principal may replace them.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,3,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1027,7 +1446,7 @@ type RetryExperimentRequest struct {
 
 func (x *RetryExperimentRequest) Reset() {
 	*x = RetryExperimentRequest{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[11]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1039,7 +1458,7 @@ func (x *RetryExperimentRequest) String() string {
 func (*RetryExperimentRequest) ProtoMessage() {}
 
 func (x *RetryExperimentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[11]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1052,7 +1471,7 @@ func (x *RetryExperimentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryExperimentRequest.ProtoReflect.Descriptor instead.
 func (*RetryExperimentRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{11}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RetryExperimentRequest) GetExperimentId() string {
@@ -1085,7 +1504,7 @@ type RetryExperimentResponse struct {
 
 func (x *RetryExperimentResponse) Reset() {
 	*x = RetryExperimentResponse{}
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[12]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1097,7 +1516,7 @@ func (x *RetryExperimentResponse) String() string {
 func (*RetryExperimentResponse) ProtoMessage() {}
 
 func (x *RetryExperimentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[12]
+	mi := &file_chalk_evaluation_v1_experiment_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1110,7 +1529,7 @@ func (x *RetryExperimentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryExperimentResponse.ProtoReflect.Descriptor instead.
 func (*RetryExperimentResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{12}
+	return file_chalk_evaluation_v1_experiment_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RetryExperimentResponse) GetExperiment() *Experiment {
@@ -1124,7 +1543,38 @@ var File_chalk_evaluation_v1_experiment_proto protoreflect.FileDescriptor
 
 const file_chalk_evaluation_v1_experiment_proto_rawDesc = "" +
 	"\n" +
-	"$chalk/evaluation/v1/experiment.proto\x12\x13chalk.evaluation.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a chalk/container/v1/service.proto\x1a\x1achalk/flags/v1/flags.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc2\a\n" +
+	"$chalk/evaluation/v1/experiment.proto\x12\x13chalk.evaluation.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a chalk/container/v1/service.proto\x1a\x1achalk/flags/v1/flags.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb5\b\n" +
+	"\x15ExperimentTrainingRun\x12\x14\n" +
+	"\x05image\x18\x01 \x01(\tR\x05image\x12@\n" +
+	"\tresources\x18\x02 \x01(\v2\".chalk.container.v1.ResourceLimitsR\tresources\x12/\n" +
+	"\x06config\x18\x03 \x01(\v2\x17.google.protobuf.StructR\x06config\x12E\n" +
+	"\x03env\x18\x04 \x03(\v23.chalk.evaluation.v1.ExperimentTrainingRun.EnvEntryR\x03env\x12\x1e\n" +
+	"\n" +
+	"entrypoint\x18\x05 \x03(\tR\n" +
+	"entrypoint\x12>\n" +
+	"\vsecret_refs\x18\x06 \x03(\v2\x1d.chalk.container.v1.SecretRefR\n" +
+	"secretRefs\x12D\n" +
+	"\rvolume_mounts\x18\a \x03(\v2\x1f.chalk.container.v1.VolumeMountR\fvolumeMounts\x12J\n" +
+	"\rcompute_class\x18\b \x01(\x0e2 .chalk.container.v1.ComputeClassH\x01R\fcomputeClass\x88\x01\x01\x12M\n" +
+	"\x0enetwork_policy\x18\t \x01(\v2!.chalk.container.v1.NetworkPolicyH\x02R\rnetworkPolicy\x88\x01\x01\x12N\n" +
+	"\x10execution_target\x18\n" +
+	" \x01(\v2#.chalk.container.v1.ExecutionTargetR\x0fexecutionTarget\x12$\n" +
+	"\vmax_retries\x18\v \x01(\x05H\x03R\n" +
+	"maxRetries\x88\x01\x01\x12#\n" +
+	"\fdataset_name\x18\f \x01(\tH\x00R\vdatasetName\x120\n" +
+	"\x13dataset_revision_id\x18\r \x01(\tH\x00R\x11datasetRevisionId\x12\x1d\n" +
+	"\tinput_sql\x18\x0e \x01(\tH\x00R\binputSql\x12U\n" +
+	"\tmeta_data\x18\x0f \x03(\v28.chalk.evaluation.v1.ExperimentTrainingRun.MetaDataEntryR\bmetaData\x1a6\n" +
+	"\bEnvEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aS\n" +
+	"\rMetaDataEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12,\n" +
+	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value:\x028\x01B\x06\n" +
+	"\x04dataB\x10\n" +
+	"\x0e_compute_classB\x11\n" +
+	"\x0f_network_policyB\x0e\n" +
+	"\f_max_retries\"\xfb\b\n" +
 	"\x10ExperimentConfig\x12\x1d\n" +
 	"\n" +
 	"base_model\x18\x01 \x01(\tR\tbaseModel\x12\x1e\n" +
@@ -1147,7 +1597,10 @@ const file_chalk_evaluation_v1_experiment_proto_rawDesc = "" +
 	"\x15trainer_allowed_hosts\x18\x0e \x03(\tR\x13trainerAllowedHosts\x12=\n" +
 	"\x06method\x18\x0f \x01(\x0e2%.chalk.evaluation.v1.ExperimentMethodR\x06method\x12(\n" +
 	"\rteacher_model\x18\x10 \x01(\tH\x02R\fteacherModel\x88\x01\x01\x12\x1b\n" +
-	"\x06epochs\x18\x11 \x01(\x05H\x03R\x06epochs\x88\x01\x01\x1a@\n" +
+	"\x06epochs\x18\x11 \x01(\x05H\x03R\x06epochs\x88\x01\x01\x127\n" +
+	"\x04kind\x18\x12 \x01(\x0e2#.chalk.evaluation.v1.ExperimentKindR\x04kind\x12/\n" +
+	"\x06recipe\x18\x13 \x01(\v2\x17.google.protobuf.StructR\x06recipe\x12M\n" +
+	"\ftraining_run\x18\x14 \x01(\v2*.chalk.evaluation.v1.ExperimentTrainingRunR\vtrainingRun\x1a@\n" +
 	"\x12RewardWeightsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x01B\x16\n" +
@@ -1177,7 +1630,7 @@ const file_chalk_evaluation_v1_experiment_proto_rawDesc = "" +
 	"\r_adapter_nameB\x13\n" +
 	"\x11_model_version_idB\x14\n" +
 	"\x12_samples_generatedB\x13\n" +
-	"\x11_samples_accepted\"\xf8\x04\n" +
+	"\x11_samples_accepted\"\xde\t\n" +
 	"\n" +
 	"Experiment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
@@ -1197,11 +1650,28 @@ const file_chalk_evaluation_v1_experiment_proto_rawDesc = "" +
 	"\rerror_message\x18\n" +
 	" \x01(\tH\x03R\ferrorMessage\x88\x01\x01\x12\x1f\n" +
 	"\vretry_count\x18\v \x01(\x05R\n" +
-	"retryCountB\r\n" +
+	"retryCount\x12+\n" +
+	"\x0fbaseline_run_id\x18\f \x01(\tH\x04R\rbaselineRunId\x88\x01\x01\x12+\n" +
+	"\x0ftraining_run_id\x18\r \x01(\tH\x05R\rtrainingRunId\x88\x01\x01\x12-\n" +
+	"\x10model_version_id\x18\x0e \x01(\tH\x06R\x0emodelVersionId\x88\x01\x01\x12%\n" +
+	"\ffinal_run_id\x18\x0f \x01(\tH\aR\n" +
+	"finalRunId\x88\x01\x01\x12o\n" +
+	"\x16baseline_scorer_scores\x18\x10 \x03(\v29.chalk.evaluation.v1.Experiment.BaselineScorerScoresEntryR\x14baselineScorerScores\x12f\n" +
+	"\x13final_scorer_scores\x18\x11 \x03(\v26.chalk.evaluation.v1.Experiment.FinalScorerScoresEntryR\x11finalScorerScores\x1aG\n" +
+	"\x19BaselineScorerScoresEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x01\x1aD\n" +
+	"\x16FinalScorerScoresEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x01B\r\n" +
 	"\v_created_byB\r\n" +
 	"\v_started_atB\x0f\n" +
 	"\r_completed_atB\x10\n" +
-	"\x0e_error_message\"|\n" +
+	"\x0e_error_messageB\x12\n" +
+	"\x10_baseline_run_idB\x12\n" +
+	"\x10_training_run_idB\x13\n" +
+	"\x11_model_version_idB\x0f\n" +
+	"\r_final_run_id\"|\n" +
 	"\x16StartExperimentRequest\x12#\n" +
 	"\revaluation_id\x18\x01 \x01(\tR\fevaluationId\x12=\n" +
 	"\x06config\x18\x02 \x01(\v2%.chalk.evaluation.v1.ExperimentConfigR\x06config\"Z\n" +
@@ -1214,9 +1684,13 @@ const file_chalk_evaluation_v1_experiment_proto_rawDesc = "" +
 	"\x15GetExperimentResponse\x12?\n" +
 	"\n" +
 	"experiment\x18\x01 \x01(\v2\x1f.chalk.evaluation.v1.ExperimentR\n" +
-	"experiment\"=\n" +
-	"\x16ListExperimentsRequest\x12#\n" +
-	"\revaluation_id\x18\x01 \x01(\tR\fevaluationId\"\\\n" +
+	"experiment\"T\n" +
+	"\x16ListExperimentsFilters\x12(\n" +
+	"\revaluation_id\x18\x01 \x01(\tH\x00R\fevaluationId\x88\x01\x01B\x10\n" +
+	"\x0e_evaluation_id\"\x88\x01\n" +
+	"\x16ListExperimentsRequest\x12'\n" +
+	"\revaluation_id\x18\x01 \x01(\tB\x02\x18\x01R\fevaluationId\x12E\n" +
+	"\afilters\x18\x02 \x01(\v2+.chalk.evaluation.v1.ListExperimentsFiltersR\afilters\"\\\n" +
 	"\x17ListExperimentsResponse\x12A\n" +
 	"\vexperiments\x18\x01 \x03(\v2\x1f.chalk.evaluation.v1.ExperimentR\vexperiments\">\n" +
 	"\x17CancelExperimentRequest\x12#\n" +
@@ -1233,7 +1707,11 @@ const file_chalk_evaluation_v1_experiment_proto_rawDesc = "" +
 	"\x17RetryExperimentResponse\x12?\n" +
 	"\n" +
 	"experiment\x18\x01 \x01(\v2\x1f.chalk.evaluation.v1.ExperimentR\n" +
-	"experiment*~\n" +
+	"experiment*m\n" +
+	"\x0eExperimentKind\x12\x1f\n" +
+	"\x1bEXPERIMENT_KIND_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aEXPERIMENT_KIND_POST_TRAIN\x10\x01\x12\x1a\n" +
+	"\x16EXPERIMENT_KIND_CUSTOM\x10\x02*~\n" +
 	"\x10ExperimentMethod\x12!\n" +
 	"\x1dEXPERIMENT_METHOD_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16EXPERIMENT_METHOD_GRPO\x10\x01\x12+\n" +
@@ -1249,18 +1727,18 @@ const file_chalk_evaluation_v1_experiment_proto_rawDesc = "" +
 	"\x1cEXPERIMENT_PHASE_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18EXPERIMENT_PHASE_ROLLOUT\x10\x01\x12\x1d\n" +
 	"\x19EXPERIMENT_PHASE_TRAINING\x10\x02\x12\x19\n" +
-	"\x15EXPERIMENT_PHASE_DONE\x10\x032\xa7\n" +
+	"\x15EXPERIMENT_PHASE_DONE\x10\x032\x91\n" +
 	"\n" +
-	"\x11ExperimentService\x12\x80\x02\n" +
-	"\x0fStartExperiment\x12+.chalk.evaluation.v1.StartExperimentRequest\x1a,.chalk.evaluation.v1.StartExperimentResponse\"\x91\x01\x80}E\x92}\x01\x04\x92\xd3\x0e\x85\x01\n" +
-	" evaluation_post_training_enabled\x12aEnables experiments: training a model on an evaluation's task and judging it with the evaluation.\x12\xfe\x01\n" +
-	"\rGetExperiment\x12).chalk.evaluation.v1.GetExperimentRequest\x1a*.chalk.evaluation.v1.GetExperimentResponse\"\x95\x01\x80}D\x92}\x02\x04$\x92\xd3\x0e\x85\x01\n" +
-	" evaluation_post_training_enabled\x12aEnables experiments: training a model on an evaluation's task and judging it with the evaluation.\x90\x02\x01\x12\x84\x02\n" +
-	"\x0fListExperiments\x12+.chalk.evaluation.v1.ListExperimentsRequest\x1a,.chalk.evaluation.v1.ListExperimentsResponse\"\x95\x01\x80}D\x92}\x02\x04$\x92\xd3\x0e\x85\x01\n" +
-	" evaluation_post_training_enabled\x12aEnables experiments: training a model on an evaluation's task and judging it with the evaluation.\x90\x02\x01\x12\x80\x02\n" +
-	"\x0fRetryExperiment\x12+.chalk.evaluation.v1.RetryExperimentRequest\x1a,.chalk.evaluation.v1.RetryExperimentResponse\"\x91\x01\x80}E\x92}\x01\x04\x92\xd3\x0e\x85\x01\n" +
-	" evaluation_post_training_enabled\x12aEnables experiments: training a model on an evaluation's task and judging it with the evaluation.\x12\x83\x02\n" +
-	"\x10CancelExperiment\x12,.chalk.evaluation.v1.CancelExperimentRequest\x1a-.chalk.evaluation.v1.CancelExperimentResponse\"\x91\x01\x80}E\x92}\x01\x04\x92\xd3\x0e\x85\x01\n" +
+	"\x11ExperimentService\x12\xfc\x01\n" +
+	"\x0fStartExperiment\x12+.chalk.evaluation.v1.StartExperimentRequest\x1a,.chalk.evaluation.v1.StartExperimentResponse\"\x8d\x01\x80}E\x92\xd3\x0e\x85\x01\n" +
+	" evaluation_post_training_enabled\x12aEnables experiments: training a model on an evaluation's task and judging it with the evaluation.\x12\xf9\x01\n" +
+	"\rGetExperiment\x12).chalk.evaluation.v1.GetExperimentRequest\x1a*.chalk.evaluation.v1.GetExperimentResponse\"\x90\x01\x80}D\x92\xd3\x0e\x85\x01\n" +
+	" evaluation_post_training_enabled\x12aEnables experiments: training a model on an evaluation's task and judging it with the evaluation.\x90\x02\x01\x12\xff\x01\n" +
+	"\x0fListExperiments\x12+.chalk.evaluation.v1.ListExperimentsRequest\x1a,.chalk.evaluation.v1.ListExperimentsResponse\"\x90\x01\x80}D\x92\xd3\x0e\x85\x01\n" +
+	" evaluation_post_training_enabled\x12aEnables experiments: training a model on an evaluation's task and judging it with the evaluation.\x90\x02\x01\x12\xfc\x01\n" +
+	"\x0fRetryExperiment\x12+.chalk.evaluation.v1.RetryExperimentRequest\x1a,.chalk.evaluation.v1.RetryExperimentResponse\"\x8d\x01\x80}E\x92\xd3\x0e\x85\x01\n" +
+	" evaluation_post_training_enabled\x12aEnables experiments: training a model on an evaluation's task and judging it with the evaluation.\x12\xff\x01\n" +
+	"\x10CancelExperiment\x12,.chalk.evaluation.v1.CancelExperimentRequest\x1a-.chalk.evaluation.v1.CancelExperimentResponse\"\x8d\x01\x80}E\x92\xd3\x0e\x85\x01\n" +
 	" evaluation_post_training_enabled\x12aEnables experiments: training a model on an evaluation's task and judging it with the evaluation.B\xdb\x01\n" +
 	"\x17com.chalk.evaluation.v1B\x0fExperimentProtoP\x01ZAgithub.com/chalk-ai/chalk-go/gen/chalk/evaluation/v1;evaluationv1\xa2\x02\x03CEX\xaa\x02\x13Chalk.Evaluation.V1\xca\x02\x13Chalk\\Evaluation\\V1\xe2\x02\x1fChalk\\Evaluation\\V1\\GPBMetadata\xea\x02\x15Chalk::Evaluation::V1b\x06proto3"
 
@@ -1276,66 +1754,96 @@ func file_chalk_evaluation_v1_experiment_proto_rawDescGZIP() []byte {
 	return file_chalk_evaluation_v1_experiment_proto_rawDescData
 }
 
-var file_chalk_evaluation_v1_experiment_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_chalk_evaluation_v1_experiment_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_chalk_evaluation_v1_experiment_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_chalk_evaluation_v1_experiment_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_chalk_evaluation_v1_experiment_proto_goTypes = []any{
-	(ExperimentMethod)(0),            // 0: chalk.evaluation.v1.ExperimentMethod
-	(ExperimentStatus)(0),            // 1: chalk.evaluation.v1.ExperimentStatus
-	(ExperimentPhase)(0),             // 2: chalk.evaluation.v1.ExperimentPhase
-	(*ExperimentConfig)(nil),         // 3: chalk.evaluation.v1.ExperimentConfig
-	(*ExperimentIteration)(nil),      // 4: chalk.evaluation.v1.ExperimentIteration
-	(*Experiment)(nil),               // 5: chalk.evaluation.v1.Experiment
-	(*StartExperimentRequest)(nil),   // 6: chalk.evaluation.v1.StartExperimentRequest
-	(*StartExperimentResponse)(nil),  // 7: chalk.evaluation.v1.StartExperimentResponse
-	(*GetExperimentRequest)(nil),     // 8: chalk.evaluation.v1.GetExperimentRequest
-	(*GetExperimentResponse)(nil),    // 9: chalk.evaluation.v1.GetExperimentResponse
-	(*ListExperimentsRequest)(nil),   // 10: chalk.evaluation.v1.ListExperimentsRequest
-	(*ListExperimentsResponse)(nil),  // 11: chalk.evaluation.v1.ListExperimentsResponse
-	(*CancelExperimentRequest)(nil),  // 12: chalk.evaluation.v1.CancelExperimentRequest
-	(*CancelExperimentResponse)(nil), // 13: chalk.evaluation.v1.CancelExperimentResponse
-	(*RetryExperimentRequest)(nil),   // 14: chalk.evaluation.v1.RetryExperimentRequest
-	(*RetryExperimentResponse)(nil),  // 15: chalk.evaluation.v1.RetryExperimentResponse
-	nil,                              // 16: chalk.evaluation.v1.ExperimentConfig.RewardWeightsEntry
-	nil,                              // 17: chalk.evaluation.v1.ExperimentIteration.ScorerAverageScoresEntry
-	(v1.ComputeClass)(0),             // 18: chalk.container.v1.ComputeClass
-	(*timestamppb.Timestamp)(nil),    // 19: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),    // 20: google.protobuf.FieldMask
+	(ExperimentKind)(0),              // 0: chalk.evaluation.v1.ExperimentKind
+	(ExperimentMethod)(0),            // 1: chalk.evaluation.v1.ExperimentMethod
+	(ExperimentStatus)(0),            // 2: chalk.evaluation.v1.ExperimentStatus
+	(ExperimentPhase)(0),             // 3: chalk.evaluation.v1.ExperimentPhase
+	(*ExperimentTrainingRun)(nil),    // 4: chalk.evaluation.v1.ExperimentTrainingRun
+	(*ExperimentConfig)(nil),         // 5: chalk.evaluation.v1.ExperimentConfig
+	(*ExperimentIteration)(nil),      // 6: chalk.evaluation.v1.ExperimentIteration
+	(*Experiment)(nil),               // 7: chalk.evaluation.v1.Experiment
+	(*StartExperimentRequest)(nil),   // 8: chalk.evaluation.v1.StartExperimentRequest
+	(*StartExperimentResponse)(nil),  // 9: chalk.evaluation.v1.StartExperimentResponse
+	(*GetExperimentRequest)(nil),     // 10: chalk.evaluation.v1.GetExperimentRequest
+	(*GetExperimentResponse)(nil),    // 11: chalk.evaluation.v1.GetExperimentResponse
+	(*ListExperimentsFilters)(nil),   // 12: chalk.evaluation.v1.ListExperimentsFilters
+	(*ListExperimentsRequest)(nil),   // 13: chalk.evaluation.v1.ListExperimentsRequest
+	(*ListExperimentsResponse)(nil),  // 14: chalk.evaluation.v1.ListExperimentsResponse
+	(*CancelExperimentRequest)(nil),  // 15: chalk.evaluation.v1.CancelExperimentRequest
+	(*CancelExperimentResponse)(nil), // 16: chalk.evaluation.v1.CancelExperimentResponse
+	(*RetryExperimentRequest)(nil),   // 17: chalk.evaluation.v1.RetryExperimentRequest
+	(*RetryExperimentResponse)(nil),  // 18: chalk.evaluation.v1.RetryExperimentResponse
+	nil,                              // 19: chalk.evaluation.v1.ExperimentTrainingRun.EnvEntry
+	nil,                              // 20: chalk.evaluation.v1.ExperimentTrainingRun.MetaDataEntry
+	nil,                              // 21: chalk.evaluation.v1.ExperimentConfig.RewardWeightsEntry
+	nil,                              // 22: chalk.evaluation.v1.ExperimentIteration.ScorerAverageScoresEntry
+	nil,                              // 23: chalk.evaluation.v1.Experiment.BaselineScorerScoresEntry
+	nil,                              // 24: chalk.evaluation.v1.Experiment.FinalScorerScoresEntry
+	(*v1.ResourceLimits)(nil),        // 25: chalk.container.v1.ResourceLimits
+	(*structpb.Struct)(nil),          // 26: google.protobuf.Struct
+	(*v1.SecretRef)(nil),             // 27: chalk.container.v1.SecretRef
+	(*v1.VolumeMount)(nil),           // 28: chalk.container.v1.VolumeMount
+	(v1.ComputeClass)(0),             // 29: chalk.container.v1.ComputeClass
+	(*v1.NetworkPolicy)(nil),         // 30: chalk.container.v1.NetworkPolicy
+	(*v1.ExecutionTarget)(nil),       // 31: chalk.container.v1.ExecutionTarget
+	(*timestamppb.Timestamp)(nil),    // 32: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),    // 33: google.protobuf.FieldMask
+	(*structpb.Value)(nil),           // 34: google.protobuf.Value
 }
 var file_chalk_evaluation_v1_experiment_proto_depIdxs = []int32{
-	16, // 0: chalk.evaluation.v1.ExperimentConfig.reward_weights:type_name -> chalk.evaluation.v1.ExperimentConfig.RewardWeightsEntry
-	18, // 1: chalk.evaluation.v1.ExperimentConfig.trainer_compute_class:type_name -> chalk.container.v1.ComputeClass
-	0,  // 2: chalk.evaluation.v1.ExperimentConfig.method:type_name -> chalk.evaluation.v1.ExperimentMethod
-	2,  // 3: chalk.evaluation.v1.ExperimentIteration.phase:type_name -> chalk.evaluation.v1.ExperimentPhase
-	17, // 4: chalk.evaluation.v1.ExperimentIteration.scorer_average_scores:type_name -> chalk.evaluation.v1.ExperimentIteration.ScorerAverageScoresEntry
-	1,  // 5: chalk.evaluation.v1.Experiment.status:type_name -> chalk.evaluation.v1.ExperimentStatus
-	3,  // 6: chalk.evaluation.v1.Experiment.config:type_name -> chalk.evaluation.v1.ExperimentConfig
-	4,  // 7: chalk.evaluation.v1.Experiment.iterations:type_name -> chalk.evaluation.v1.ExperimentIteration
-	19, // 8: chalk.evaluation.v1.Experiment.created_at:type_name -> google.protobuf.Timestamp
-	19, // 9: chalk.evaluation.v1.Experiment.started_at:type_name -> google.protobuf.Timestamp
-	19, // 10: chalk.evaluation.v1.Experiment.completed_at:type_name -> google.protobuf.Timestamp
-	3,  // 11: chalk.evaluation.v1.StartExperimentRequest.config:type_name -> chalk.evaluation.v1.ExperimentConfig
-	5,  // 12: chalk.evaluation.v1.StartExperimentResponse.experiment:type_name -> chalk.evaluation.v1.Experiment
-	5,  // 13: chalk.evaluation.v1.GetExperimentResponse.experiment:type_name -> chalk.evaluation.v1.Experiment
-	5,  // 14: chalk.evaluation.v1.ListExperimentsResponse.experiments:type_name -> chalk.evaluation.v1.Experiment
-	5,  // 15: chalk.evaluation.v1.CancelExperimentResponse.experiment:type_name -> chalk.evaluation.v1.Experiment
-	3,  // 16: chalk.evaluation.v1.RetryExperimentRequest.config:type_name -> chalk.evaluation.v1.ExperimentConfig
-	20, // 17: chalk.evaluation.v1.RetryExperimentRequest.update_mask:type_name -> google.protobuf.FieldMask
-	5,  // 18: chalk.evaluation.v1.RetryExperimentResponse.experiment:type_name -> chalk.evaluation.v1.Experiment
-	6,  // 19: chalk.evaluation.v1.ExperimentService.StartExperiment:input_type -> chalk.evaluation.v1.StartExperimentRequest
-	8,  // 20: chalk.evaluation.v1.ExperimentService.GetExperiment:input_type -> chalk.evaluation.v1.GetExperimentRequest
-	10, // 21: chalk.evaluation.v1.ExperimentService.ListExperiments:input_type -> chalk.evaluation.v1.ListExperimentsRequest
-	14, // 22: chalk.evaluation.v1.ExperimentService.RetryExperiment:input_type -> chalk.evaluation.v1.RetryExperimentRequest
-	12, // 23: chalk.evaluation.v1.ExperimentService.CancelExperiment:input_type -> chalk.evaluation.v1.CancelExperimentRequest
-	7,  // 24: chalk.evaluation.v1.ExperimentService.StartExperiment:output_type -> chalk.evaluation.v1.StartExperimentResponse
-	9,  // 25: chalk.evaluation.v1.ExperimentService.GetExperiment:output_type -> chalk.evaluation.v1.GetExperimentResponse
-	11, // 26: chalk.evaluation.v1.ExperimentService.ListExperiments:output_type -> chalk.evaluation.v1.ListExperimentsResponse
-	15, // 27: chalk.evaluation.v1.ExperimentService.RetryExperiment:output_type -> chalk.evaluation.v1.RetryExperimentResponse
-	13, // 28: chalk.evaluation.v1.ExperimentService.CancelExperiment:output_type -> chalk.evaluation.v1.CancelExperimentResponse
-	24, // [24:29] is the sub-list for method output_type
-	19, // [19:24] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	25, // 0: chalk.evaluation.v1.ExperimentTrainingRun.resources:type_name -> chalk.container.v1.ResourceLimits
+	26, // 1: chalk.evaluation.v1.ExperimentTrainingRun.config:type_name -> google.protobuf.Struct
+	19, // 2: chalk.evaluation.v1.ExperimentTrainingRun.env:type_name -> chalk.evaluation.v1.ExperimentTrainingRun.EnvEntry
+	27, // 3: chalk.evaluation.v1.ExperimentTrainingRun.secret_refs:type_name -> chalk.container.v1.SecretRef
+	28, // 4: chalk.evaluation.v1.ExperimentTrainingRun.volume_mounts:type_name -> chalk.container.v1.VolumeMount
+	29, // 5: chalk.evaluation.v1.ExperimentTrainingRun.compute_class:type_name -> chalk.container.v1.ComputeClass
+	30, // 6: chalk.evaluation.v1.ExperimentTrainingRun.network_policy:type_name -> chalk.container.v1.NetworkPolicy
+	31, // 7: chalk.evaluation.v1.ExperimentTrainingRun.execution_target:type_name -> chalk.container.v1.ExecutionTarget
+	20, // 8: chalk.evaluation.v1.ExperimentTrainingRun.meta_data:type_name -> chalk.evaluation.v1.ExperimentTrainingRun.MetaDataEntry
+	21, // 9: chalk.evaluation.v1.ExperimentConfig.reward_weights:type_name -> chalk.evaluation.v1.ExperimentConfig.RewardWeightsEntry
+	29, // 10: chalk.evaluation.v1.ExperimentConfig.trainer_compute_class:type_name -> chalk.container.v1.ComputeClass
+	1,  // 11: chalk.evaluation.v1.ExperimentConfig.method:type_name -> chalk.evaluation.v1.ExperimentMethod
+	0,  // 12: chalk.evaluation.v1.ExperimentConfig.kind:type_name -> chalk.evaluation.v1.ExperimentKind
+	26, // 13: chalk.evaluation.v1.ExperimentConfig.recipe:type_name -> google.protobuf.Struct
+	4,  // 14: chalk.evaluation.v1.ExperimentConfig.training_run:type_name -> chalk.evaluation.v1.ExperimentTrainingRun
+	3,  // 15: chalk.evaluation.v1.ExperimentIteration.phase:type_name -> chalk.evaluation.v1.ExperimentPhase
+	22, // 16: chalk.evaluation.v1.ExperimentIteration.scorer_average_scores:type_name -> chalk.evaluation.v1.ExperimentIteration.ScorerAverageScoresEntry
+	2,  // 17: chalk.evaluation.v1.Experiment.status:type_name -> chalk.evaluation.v1.ExperimentStatus
+	5,  // 18: chalk.evaluation.v1.Experiment.config:type_name -> chalk.evaluation.v1.ExperimentConfig
+	6,  // 19: chalk.evaluation.v1.Experiment.iterations:type_name -> chalk.evaluation.v1.ExperimentIteration
+	32, // 20: chalk.evaluation.v1.Experiment.created_at:type_name -> google.protobuf.Timestamp
+	32, // 21: chalk.evaluation.v1.Experiment.started_at:type_name -> google.protobuf.Timestamp
+	32, // 22: chalk.evaluation.v1.Experiment.completed_at:type_name -> google.protobuf.Timestamp
+	23, // 23: chalk.evaluation.v1.Experiment.baseline_scorer_scores:type_name -> chalk.evaluation.v1.Experiment.BaselineScorerScoresEntry
+	24, // 24: chalk.evaluation.v1.Experiment.final_scorer_scores:type_name -> chalk.evaluation.v1.Experiment.FinalScorerScoresEntry
+	5,  // 25: chalk.evaluation.v1.StartExperimentRequest.config:type_name -> chalk.evaluation.v1.ExperimentConfig
+	7,  // 26: chalk.evaluation.v1.StartExperimentResponse.experiment:type_name -> chalk.evaluation.v1.Experiment
+	7,  // 27: chalk.evaluation.v1.GetExperimentResponse.experiment:type_name -> chalk.evaluation.v1.Experiment
+	12, // 28: chalk.evaluation.v1.ListExperimentsRequest.filters:type_name -> chalk.evaluation.v1.ListExperimentsFilters
+	7,  // 29: chalk.evaluation.v1.ListExperimentsResponse.experiments:type_name -> chalk.evaluation.v1.Experiment
+	7,  // 30: chalk.evaluation.v1.CancelExperimentResponse.experiment:type_name -> chalk.evaluation.v1.Experiment
+	5,  // 31: chalk.evaluation.v1.RetryExperimentRequest.config:type_name -> chalk.evaluation.v1.ExperimentConfig
+	33, // 32: chalk.evaluation.v1.RetryExperimentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	7,  // 33: chalk.evaluation.v1.RetryExperimentResponse.experiment:type_name -> chalk.evaluation.v1.Experiment
+	34, // 34: chalk.evaluation.v1.ExperimentTrainingRun.MetaDataEntry.value:type_name -> google.protobuf.Value
+	8,  // 35: chalk.evaluation.v1.ExperimentService.StartExperiment:input_type -> chalk.evaluation.v1.StartExperimentRequest
+	10, // 36: chalk.evaluation.v1.ExperimentService.GetExperiment:input_type -> chalk.evaluation.v1.GetExperimentRequest
+	13, // 37: chalk.evaluation.v1.ExperimentService.ListExperiments:input_type -> chalk.evaluation.v1.ListExperimentsRequest
+	17, // 38: chalk.evaluation.v1.ExperimentService.RetryExperiment:input_type -> chalk.evaluation.v1.RetryExperimentRequest
+	15, // 39: chalk.evaluation.v1.ExperimentService.CancelExperiment:input_type -> chalk.evaluation.v1.CancelExperimentRequest
+	9,  // 40: chalk.evaluation.v1.ExperimentService.StartExperiment:output_type -> chalk.evaluation.v1.StartExperimentResponse
+	11, // 41: chalk.evaluation.v1.ExperimentService.GetExperiment:output_type -> chalk.evaluation.v1.GetExperimentResponse
+	14, // 42: chalk.evaluation.v1.ExperimentService.ListExperiments:output_type -> chalk.evaluation.v1.ListExperimentsResponse
+	18, // 43: chalk.evaluation.v1.ExperimentService.RetryExperiment:output_type -> chalk.evaluation.v1.RetryExperimentResponse
+	16, // 44: chalk.evaluation.v1.ExperimentService.CancelExperiment:output_type -> chalk.evaluation.v1.CancelExperimentResponse
+	40, // [40:45] is the sub-list for method output_type
+	35, // [35:40] is the sub-list for method input_type
+	35, // [35:35] is the sub-list for extension type_name
+	35, // [35:35] is the sub-list for extension extendee
+	0,  // [0:35] is the sub-list for field type_name
 }
 
 func init() { file_chalk_evaluation_v1_experiment_proto_init() }
@@ -1343,16 +1851,22 @@ func file_chalk_evaluation_v1_experiment_proto_init() {
 	if File_chalk_evaluation_v1_experiment_proto != nil {
 		return
 	}
-	file_chalk_evaluation_v1_experiment_proto_msgTypes[0].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_experiment_proto_msgTypes[0].OneofWrappers = []any{
+		(*ExperimentTrainingRun_DatasetName)(nil),
+		(*ExperimentTrainingRun_DatasetRevisionId)(nil),
+		(*ExperimentTrainingRun_InputSql)(nil),
+	}
 	file_chalk_evaluation_v1_experiment_proto_msgTypes[1].OneofWrappers = []any{}
 	file_chalk_evaluation_v1_experiment_proto_msgTypes[2].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_experiment_proto_msgTypes[3].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_experiment_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_evaluation_v1_experiment_proto_rawDesc), len(file_chalk_evaluation_v1_experiment_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   15,
+			NumEnums:      4,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

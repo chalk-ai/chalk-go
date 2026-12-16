@@ -943,15 +943,18 @@ func (x *RemoteCallBatchChunkAccepted) GetCalls() []*RemoteCallBatchCall {
 // One incremental or terminal event for a logical row call. Events can arrive
 // out of row order; sequence is monotonic within an individual call.
 type RemoteCallBatchResult struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RowIndex      uint64                 `protobuf:"varint,1,opt,name=row_index,json=rowIndex,proto3" json:"row_index,omitempty"`
-	CallId        string                 `protobuf:"bytes,2,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
-	Sequence      uint64                 `protobuf:"varint,3,opt,name=sequence,proto3" json:"sequence,omitempty"`
-	Status        RemoteCallStatus       `protobuf:"varint,4,opt,name=status,proto3,enum=chalk.runtime.v1.RemoteCallStatus" json:"status,omitempty"`
-	Result        *CallFunctionResponse  `protobuf:"bytes,5,opt,name=result,proto3" json:"result,omitempty"`
-	Errors        []*v1.ChalkError       `protobuf:"bytes,6,rep,name=errors,proto3" json:"errors,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	RowIndex uint64                 `protobuf:"varint,1,opt,name=row_index,json=rowIndex,proto3" json:"row_index,omitempty"`
+	CallId   string                 `protobuf:"bytes,2,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
+	Sequence uint64                 `protobuf:"varint,3,opt,name=sequence,proto3" json:"sequence,omitempty"`
+	Status   RemoteCallStatus       `protobuf:"varint,4,opt,name=status,proto3,enum=chalk.runtime.v1.RemoteCallStatus" json:"status,omitempty"`
+	Result   *CallFunctionResponse  `protobuf:"bytes,5,opt,name=result,proto3" json:"result,omitempty"`
+	Errors   []*v1.ChalkError       `protobuf:"bytes,6,rep,name=errors,proto3" json:"errors,omitempty"`
+	// The handler's own failure, when the worker reported it. `errors` keeps its legacy encoding
+	// either way: `exception` may be a placeholder and `message` the serialized error envelope.
+	HandlerFailure *RemoteFunctionFailure `protobuf:"bytes,7,opt,name=handler_failure,json=handlerFailure,proto3" json:"handler_failure,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *RemoteCallBatchResult) Reset() {
@@ -1022,6 +1025,13 @@ func (x *RemoteCallBatchResult) GetResult() *CallFunctionResponse {
 func (x *RemoteCallBatchResult) GetErrors() []*v1.ChalkError {
 	if x != nil {
 		return x.Errors
+	}
+	return nil
+}
+
+func (x *RemoteCallBatchResult) GetHandlerFailure() *RemoteFunctionFailure {
+	if x != nil {
+		return x.HandlerFailure
 	}
 	return nil
 }
@@ -2122,7 +2132,7 @@ var File_chalk_runtime_v1_remote_python_call_proto protoreflect.FileDescriptor
 
 const file_chalk_runtime_v1_remote_python_call_proto_rawDesc = "" +
 	"\n" +
-	")chalk/runtime/v1/remote_python_call.proto\x12\x10chalk.runtime.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a!chalk/common/v1/chalk_error.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"P\n" +
+	")chalk/runtime/v1/remote_python_call.proto\x12\x10chalk.runtime.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a!chalk/common/v1/chalk_error.proto\x1a.chalk/runtime/v1/remote_function_failure.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"P\n" +
 	"\x13CallFunctionRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
 	"\x0efeather_stream\x18\x02 \x01(\fR\rfeatherStream\"=\n" +
@@ -2172,14 +2182,15 @@ const file_chalk_runtime_v1_remote_python_call_proto_rawDesc = "" +
 	"\x1cRemoteCallBatchChunkAccepted\x12\x1f\n" +
 	"\vchunk_index\x18\x01 \x01(\x04R\n" +
 	"chunkIndex\x12;\n" +
-	"\x05calls\x18\x02 \x03(\v2%.chalk.runtime.v1.RemoteCallBatchCallR\x05calls\"\x9a\x02\n" +
+	"\x05calls\x18\x02 \x03(\v2%.chalk.runtime.v1.RemoteCallBatchCallR\x05calls\"\xec\x02\n" +
 	"\x15RemoteCallBatchResult\x12\x1b\n" +
 	"\trow_index\x18\x01 \x01(\x04R\browIndex\x12\x17\n" +
 	"\acall_id\x18\x02 \x01(\tR\x06callId\x12\x1a\n" +
 	"\bsequence\x18\x03 \x01(\x04R\bsequence\x12:\n" +
 	"\x06status\x18\x04 \x01(\x0e2\".chalk.runtime.v1.RemoteCallStatusR\x06status\x12>\n" +
 	"\x06result\x18\x05 \x01(\v2&.chalk.runtime.v1.CallFunctionResponseR\x06result\x123\n" +
-	"\x06errors\x18\x06 \x03(\v2\x1b.chalk.common.v1.ChalkErrorR\x06errors\"w\n" +
+	"\x06errors\x18\x06 \x03(\v2\x1b.chalk.common.v1.ChalkErrorR\x06errors\x12P\n" +
+	"\x0fhandler_failure\x18\a \x01(\v2'.chalk.runtime.v1.RemoteFunctionFailureR\x0ehandlerFailure\"w\n" +
 	"\x1aRemoteCallBatchResultChunk\x12A\n" +
 	"\aresults\x18\x01 \x03(\v2'.chalk.runtime.v1.RemoteCallBatchResultR\aresults\x12\x16\n" +
 	"\x06cursor\x18\x02 \x01(\tR\x06cursor\"\x87\x01\n" +
@@ -2331,8 +2342,9 @@ var file_chalk_runtime_v1_remote_python_call_proto_goTypes = []any{
 	(*GetCallCountResponse)(nil),            // 32: chalk.runtime.v1.GetCallCountResponse
 	nil,                                     // 33: chalk.runtime.v1.PurgeQueueResponse.ItemsRemovedByFunctionEntry
 	(*v1.ChalkError)(nil),                   // 34: chalk.common.v1.ChalkError
-	(*timestamppb.Timestamp)(nil),           // 35: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),             // 36: google.protobuf.Duration
+	(*RemoteFunctionFailure)(nil),           // 35: chalk.runtime.v1.RemoteFunctionFailure
+	(*timestamppb.Timestamp)(nil),           // 36: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),             // 37: google.protobuf.Duration
 }
 var file_chalk_runtime_v1_remote_python_call_proto_depIdxs = []int32{
 	4,  // 0: chalk.runtime.v1.EnqueueRemoteCallRequest.args:type_name -> chalk.runtime.v1.RemoteCallArgs
@@ -2345,48 +2357,49 @@ var file_chalk_runtime_v1_remote_python_call_proto_depIdxs = []int32{
 	0,  // 7: chalk.runtime.v1.RemoteCallBatchResult.status:type_name -> chalk.runtime.v1.RemoteCallStatus
 	3,  // 8: chalk.runtime.v1.RemoteCallBatchResult.result:type_name -> chalk.runtime.v1.CallFunctionResponse
 	34, // 9: chalk.runtime.v1.RemoteCallBatchResult.errors:type_name -> chalk.common.v1.ChalkError
-	15, // 10: chalk.runtime.v1.RemoteCallBatchResultChunk.results:type_name -> chalk.runtime.v1.RemoteCallBatchResult
-	12, // 11: chalk.runtime.v1.StreamRemoteCallBatchResponse.opened:type_name -> chalk.runtime.v1.RemoteCallBatchOpened
-	14, // 12: chalk.runtime.v1.StreamRemoteCallBatchResponse.accepted:type_name -> chalk.runtime.v1.RemoteCallBatchChunkAccepted
-	16, // 13: chalk.runtime.v1.StreamRemoteCallBatchResponse.results:type_name -> chalk.runtime.v1.RemoteCallBatchResultChunk
-	17, // 14: chalk.runtime.v1.StreamRemoteCallBatchResponse.completed:type_name -> chalk.runtime.v1.RemoteCallBatchCompleted
-	1,  // 15: chalk.runtime.v1.CancelRemoteCallRequest.policy:type_name -> chalk.runtime.v1.CancellationPolicy
-	0,  // 16: chalk.runtime.v1.CancelRemoteCallResponse.status:type_name -> chalk.runtime.v1.RemoteCallStatus
-	0,  // 17: chalk.runtime.v1.PollRemoteCallResponse.status:type_name -> chalk.runtime.v1.RemoteCallStatus
-	3,  // 18: chalk.runtime.v1.PollRemoteCallResponse.results:type_name -> chalk.runtime.v1.CallFunctionResponse
-	34, // 19: chalk.runtime.v1.PollRemoteCallResponse.errors:type_name -> chalk.common.v1.ChalkError
-	33, // 20: chalk.runtime.v1.PurgeQueueResponse.items_removed_by_function:type_name -> chalk.runtime.v1.PurgeQueueResponse.ItemsRemovedByFunctionEntry
-	35, // 21: chalk.runtime.v1.FunctionCallInfo.enqueued_at:type_name -> google.protobuf.Timestamp
-	0,  // 22: chalk.runtime.v1.FunctionCallInfo.status:type_name -> chalk.runtime.v1.RemoteCallStatus
-	35, // 23: chalk.runtime.v1.FunctionCallInfo.last_attempt_at:type_name -> google.protobuf.Timestamp
-	36, // 24: chalk.runtime.v1.FunctionCallInfo.queue_duration:type_name -> google.protobuf.Duration
-	36, // 25: chalk.runtime.v1.FunctionCallInfo.call_duration:type_name -> google.protobuf.Duration
-	25, // 26: chalk.runtime.v1.GetRecentCallsResponse.calls:type_name -> chalk.runtime.v1.FunctionCallInfo
-	22, // 27: chalk.runtime.v1.CallResult.response:type_name -> chalk.runtime.v1.PollRemoteCallResponse
-	29, // 28: chalk.runtime.v1.GetCallResultsResponse.results:type_name -> chalk.runtime.v1.CallResult
-	2,  // 29: chalk.runtime.v1.RemoteCallService.CallFunction:input_type -> chalk.runtime.v1.CallFunctionRequest
-	5,  // 30: chalk.runtime.v1.AsyncRemoteCallService.EnqueueRemoteCall:input_type -> chalk.runtime.v1.EnqueueRemoteCallRequest
-	19, // 31: chalk.runtime.v1.AsyncRemoteCallService.PollRemoteCall:input_type -> chalk.runtime.v1.PollRemoteCallRequest
-	20, // 32: chalk.runtime.v1.AsyncRemoteCallService.CancelRemoteCall:input_type -> chalk.runtime.v1.CancelRemoteCallRequest
-	11, // 33: chalk.runtime.v1.AsyncRemoteCallService.StreamRemoteCallBatch:input_type -> chalk.runtime.v1.StreamRemoteCallBatchRequest
-	23, // 34: chalk.runtime.v1.AsyncRemoteCallService.PurgeQueue:input_type -> chalk.runtime.v1.PurgeQueueRequest
-	26, // 35: chalk.runtime.v1.FunctionQueueMetaService.GetRecentCalls:input_type -> chalk.runtime.v1.GetRecentCallsRequest
-	28, // 36: chalk.runtime.v1.FunctionQueueMetaService.GetCallResults:input_type -> chalk.runtime.v1.GetCallResultsRequest
-	31, // 37: chalk.runtime.v1.FunctionQueueMetaService.GetCallCount:input_type -> chalk.runtime.v1.GetCallCountRequest
-	3,  // 38: chalk.runtime.v1.RemoteCallService.CallFunction:output_type -> chalk.runtime.v1.CallFunctionResponse
-	6,  // 39: chalk.runtime.v1.AsyncRemoteCallService.EnqueueRemoteCall:output_type -> chalk.runtime.v1.EnqueueRemoteCallResponse
-	22, // 40: chalk.runtime.v1.AsyncRemoteCallService.PollRemoteCall:output_type -> chalk.runtime.v1.PollRemoteCallResponse
-	21, // 41: chalk.runtime.v1.AsyncRemoteCallService.CancelRemoteCall:output_type -> chalk.runtime.v1.CancelRemoteCallResponse
-	18, // 42: chalk.runtime.v1.AsyncRemoteCallService.StreamRemoteCallBatch:output_type -> chalk.runtime.v1.StreamRemoteCallBatchResponse
-	24, // 43: chalk.runtime.v1.AsyncRemoteCallService.PurgeQueue:output_type -> chalk.runtime.v1.PurgeQueueResponse
-	27, // 44: chalk.runtime.v1.FunctionQueueMetaService.GetRecentCalls:output_type -> chalk.runtime.v1.GetRecentCallsResponse
-	30, // 45: chalk.runtime.v1.FunctionQueueMetaService.GetCallResults:output_type -> chalk.runtime.v1.GetCallResultsResponse
-	32, // 46: chalk.runtime.v1.FunctionQueueMetaService.GetCallCount:output_type -> chalk.runtime.v1.GetCallCountResponse
-	38, // [38:47] is the sub-list for method output_type
-	29, // [29:38] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	35, // 10: chalk.runtime.v1.RemoteCallBatchResult.handler_failure:type_name -> chalk.runtime.v1.RemoteFunctionFailure
+	15, // 11: chalk.runtime.v1.RemoteCallBatchResultChunk.results:type_name -> chalk.runtime.v1.RemoteCallBatchResult
+	12, // 12: chalk.runtime.v1.StreamRemoteCallBatchResponse.opened:type_name -> chalk.runtime.v1.RemoteCallBatchOpened
+	14, // 13: chalk.runtime.v1.StreamRemoteCallBatchResponse.accepted:type_name -> chalk.runtime.v1.RemoteCallBatchChunkAccepted
+	16, // 14: chalk.runtime.v1.StreamRemoteCallBatchResponse.results:type_name -> chalk.runtime.v1.RemoteCallBatchResultChunk
+	17, // 15: chalk.runtime.v1.StreamRemoteCallBatchResponse.completed:type_name -> chalk.runtime.v1.RemoteCallBatchCompleted
+	1,  // 16: chalk.runtime.v1.CancelRemoteCallRequest.policy:type_name -> chalk.runtime.v1.CancellationPolicy
+	0,  // 17: chalk.runtime.v1.CancelRemoteCallResponse.status:type_name -> chalk.runtime.v1.RemoteCallStatus
+	0,  // 18: chalk.runtime.v1.PollRemoteCallResponse.status:type_name -> chalk.runtime.v1.RemoteCallStatus
+	3,  // 19: chalk.runtime.v1.PollRemoteCallResponse.results:type_name -> chalk.runtime.v1.CallFunctionResponse
+	34, // 20: chalk.runtime.v1.PollRemoteCallResponse.errors:type_name -> chalk.common.v1.ChalkError
+	33, // 21: chalk.runtime.v1.PurgeQueueResponse.items_removed_by_function:type_name -> chalk.runtime.v1.PurgeQueueResponse.ItemsRemovedByFunctionEntry
+	36, // 22: chalk.runtime.v1.FunctionCallInfo.enqueued_at:type_name -> google.protobuf.Timestamp
+	0,  // 23: chalk.runtime.v1.FunctionCallInfo.status:type_name -> chalk.runtime.v1.RemoteCallStatus
+	36, // 24: chalk.runtime.v1.FunctionCallInfo.last_attempt_at:type_name -> google.protobuf.Timestamp
+	37, // 25: chalk.runtime.v1.FunctionCallInfo.queue_duration:type_name -> google.protobuf.Duration
+	37, // 26: chalk.runtime.v1.FunctionCallInfo.call_duration:type_name -> google.protobuf.Duration
+	25, // 27: chalk.runtime.v1.GetRecentCallsResponse.calls:type_name -> chalk.runtime.v1.FunctionCallInfo
+	22, // 28: chalk.runtime.v1.CallResult.response:type_name -> chalk.runtime.v1.PollRemoteCallResponse
+	29, // 29: chalk.runtime.v1.GetCallResultsResponse.results:type_name -> chalk.runtime.v1.CallResult
+	2,  // 30: chalk.runtime.v1.RemoteCallService.CallFunction:input_type -> chalk.runtime.v1.CallFunctionRequest
+	5,  // 31: chalk.runtime.v1.AsyncRemoteCallService.EnqueueRemoteCall:input_type -> chalk.runtime.v1.EnqueueRemoteCallRequest
+	19, // 32: chalk.runtime.v1.AsyncRemoteCallService.PollRemoteCall:input_type -> chalk.runtime.v1.PollRemoteCallRequest
+	20, // 33: chalk.runtime.v1.AsyncRemoteCallService.CancelRemoteCall:input_type -> chalk.runtime.v1.CancelRemoteCallRequest
+	11, // 34: chalk.runtime.v1.AsyncRemoteCallService.StreamRemoteCallBatch:input_type -> chalk.runtime.v1.StreamRemoteCallBatchRequest
+	23, // 35: chalk.runtime.v1.AsyncRemoteCallService.PurgeQueue:input_type -> chalk.runtime.v1.PurgeQueueRequest
+	26, // 36: chalk.runtime.v1.FunctionQueueMetaService.GetRecentCalls:input_type -> chalk.runtime.v1.GetRecentCallsRequest
+	28, // 37: chalk.runtime.v1.FunctionQueueMetaService.GetCallResults:input_type -> chalk.runtime.v1.GetCallResultsRequest
+	31, // 38: chalk.runtime.v1.FunctionQueueMetaService.GetCallCount:input_type -> chalk.runtime.v1.GetCallCountRequest
+	3,  // 39: chalk.runtime.v1.RemoteCallService.CallFunction:output_type -> chalk.runtime.v1.CallFunctionResponse
+	6,  // 40: chalk.runtime.v1.AsyncRemoteCallService.EnqueueRemoteCall:output_type -> chalk.runtime.v1.EnqueueRemoteCallResponse
+	22, // 41: chalk.runtime.v1.AsyncRemoteCallService.PollRemoteCall:output_type -> chalk.runtime.v1.PollRemoteCallResponse
+	21, // 42: chalk.runtime.v1.AsyncRemoteCallService.CancelRemoteCall:output_type -> chalk.runtime.v1.CancelRemoteCallResponse
+	18, // 43: chalk.runtime.v1.AsyncRemoteCallService.StreamRemoteCallBatch:output_type -> chalk.runtime.v1.StreamRemoteCallBatchResponse
+	24, // 44: chalk.runtime.v1.AsyncRemoteCallService.PurgeQueue:output_type -> chalk.runtime.v1.PurgeQueueResponse
+	27, // 45: chalk.runtime.v1.FunctionQueueMetaService.GetRecentCalls:output_type -> chalk.runtime.v1.GetRecentCallsResponse
+	30, // 46: chalk.runtime.v1.FunctionQueueMetaService.GetCallResults:output_type -> chalk.runtime.v1.GetCallResultsResponse
+	32, // 47: chalk.runtime.v1.FunctionQueueMetaService.GetCallCount:output_type -> chalk.runtime.v1.GetCallCountResponse
+	39, // [39:48] is the sub-list for method output_type
+	30, // [30:39] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_chalk_runtime_v1_remote_python_call_proto_init() }
@@ -2394,6 +2407,7 @@ func file_chalk_runtime_v1_remote_python_call_proto_init() {
 	if File_chalk_runtime_v1_remote_python_call_proto != nil {
 		return
 	}
+	file_chalk_runtime_v1_remote_function_failure_proto_init()
 	file_chalk_runtime_v1_remote_python_call_proto_msgTypes[2].OneofWrappers = []any{
 		(*RemoteCallArgs_FeatherBytes)(nil),
 		(*RemoteCallArgs_StorageObjectId)(nil),

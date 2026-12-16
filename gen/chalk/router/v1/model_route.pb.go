@@ -83,6 +83,63 @@ func (RouteDiagnostic) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{0}
 }
 
+// When a route judge re-classifies the requests of one session (identified by
+// session_id / x-session-id, prompt_cache_key, or the conversation prefix).
+type JudgeSessionAffinity int32
+
+const (
+	JudgeSessionAffinity_JUDGE_SESSION_AFFINITY_UNSPECIFIED JudgeSessionAffinity = 0 // defaults to PIN_AFTER_FIRST
+	// Judge a session's first request, then keep the session on that choice.
+	JudgeSessionAffinity_JUDGE_SESSION_AFFINITY_PIN_AFTER_FIRST JudgeSessionAffinity = 1
+	// Re-judge when the latest human instruction changes; tool-use turns reuse the pin.
+	JudgeSessionAffinity_JUDGE_SESSION_AFFINITY_REJUDGE_ON_TASK_CHANGE JudgeSessionAffinity = 2
+	// Judge every request independently.
+	JudgeSessionAffinity_JUDGE_SESSION_AFFINITY_REJUDGE_EVERY_REQUEST JudgeSessionAffinity = 3
+)
+
+// Enum value maps for JudgeSessionAffinity.
+var (
+	JudgeSessionAffinity_name = map[int32]string{
+		0: "JUDGE_SESSION_AFFINITY_UNSPECIFIED",
+		1: "JUDGE_SESSION_AFFINITY_PIN_AFTER_FIRST",
+		2: "JUDGE_SESSION_AFFINITY_REJUDGE_ON_TASK_CHANGE",
+		3: "JUDGE_SESSION_AFFINITY_REJUDGE_EVERY_REQUEST",
+	}
+	JudgeSessionAffinity_value = map[string]int32{
+		"JUDGE_SESSION_AFFINITY_UNSPECIFIED":            0,
+		"JUDGE_SESSION_AFFINITY_PIN_AFTER_FIRST":        1,
+		"JUDGE_SESSION_AFFINITY_REJUDGE_ON_TASK_CHANGE": 2,
+		"JUDGE_SESSION_AFFINITY_REJUDGE_EVERY_REQUEST":  3,
+	}
+)
+
+func (x JudgeSessionAffinity) Enum() *JudgeSessionAffinity {
+	p := new(JudgeSessionAffinity)
+	*p = x
+	return p
+}
+
+func (x JudgeSessionAffinity) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (JudgeSessionAffinity) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_router_v1_model_route_proto_enumTypes[1].Descriptor()
+}
+
+func (JudgeSessionAffinity) Type() protoreflect.EnumType {
+	return &file_chalk_router_v1_model_route_proto_enumTypes[1]
+}
+
+func (x JudgeSessionAffinity) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use JudgeSessionAffinity.Descriptor instead.
+func (JudgeSessionAffinity) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{1}
+}
+
 type JudgeMode int32
 
 const (
@@ -119,11 +176,11 @@ func (x JudgeMode) String() string {
 }
 
 func (JudgeMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_router_v1_model_route_proto_enumTypes[1].Descriptor()
+	return file_chalk_router_v1_model_route_proto_enumTypes[2].Descriptor()
 }
 
 func (JudgeMode) Type() protoreflect.EnumType {
-	return &file_chalk_router_v1_model_route_proto_enumTypes[1]
+	return &file_chalk_router_v1_model_route_proto_enumTypes[2]
 }
 
 func (x JudgeMode) Number() protoreflect.EnumNumber {
@@ -132,7 +189,7 @@ func (x JudgeMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use JudgeMode.Descriptor instead.
 func (JudgeMode) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{1}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{2}
 }
 
 type Classification int32
@@ -168,11 +225,11 @@ func (x Classification) String() string {
 }
 
 func (Classification) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_router_v1_model_route_proto_enumTypes[2].Descriptor()
+	return file_chalk_router_v1_model_route_proto_enumTypes[3].Descriptor()
 }
 
 func (Classification) Type() protoreflect.EnumType {
-	return &file_chalk_router_v1_model_route_proto_enumTypes[2]
+	return &file_chalk_router_v1_model_route_proto_enumTypes[3]
 }
 
 func (x Classification) Number() protoreflect.EnumNumber {
@@ -181,7 +238,7 @@ func (x Classification) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Classification.Descriptor instead.
 func (Classification) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{2}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{3}
 }
 
 // Concrete targets are connection_id/upstream_model_id, never chalk/* aliases.
@@ -669,13 +726,14 @@ func (x *JudgeOutcomeConfig) GetFallbacks() *RouteFallbacks {
 }
 
 type RouteJudge struct {
-	state          protoimpl.MessageState         `protogen:"open.v1"`
-	Mode           JudgeMode                      `protobuf:"varint,1,opt,name=mode,proto3,enum=chalk.router.v1.JudgeMode" json:"mode,omitempty"`
-	Classification Classification                 `protobuf:"varint,2,opt,name=classification,proto3,enum=chalk.router.v1.Classification" json:"classification,omitempty"`
-	Backend        *RouteJudgeBackend             `protobuf:"bytes,3,opt,name=backend,proto3" json:"backend,omitempty"`
-	Outcomes       map[string]*JudgeOutcomeConfig `protobuf:"bytes,5,rep,name=outcomes,proto3" json:"outcomes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // classification bucket -> configured model + fallbacks
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state           protoimpl.MessageState         `protogen:"open.v1"`
+	Mode            JudgeMode                      `protobuf:"varint,1,opt,name=mode,proto3,enum=chalk.router.v1.JudgeMode" json:"mode,omitempty"`
+	Classification  Classification                 `protobuf:"varint,2,opt,name=classification,proto3,enum=chalk.router.v1.Classification" json:"classification,omitempty"`
+	Backend         *RouteJudgeBackend             `protobuf:"bytes,3,opt,name=backend,proto3" json:"backend,omitempty"`
+	Outcomes        map[string]*JudgeOutcomeConfig `protobuf:"bytes,5,rep,name=outcomes,proto3" json:"outcomes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // classification bucket -> configured model + fallbacks
+	SessionAffinity JudgeSessionAffinity           `protobuf:"varint,6,opt,name=session_affinity,json=sessionAffinity,proto3,enum=chalk.router.v1.JudgeSessionAffinity" json:"session_affinity,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *RouteJudge) Reset() {
@@ -736,57 +794,11 @@ func (x *RouteJudge) GetOutcomes() map[string]*JudgeOutcomeConfig {
 	return nil
 }
 
-// A concrete provider target, never a chalk/* route alias.
-type RouteTarget struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	ConnectionId    string                 `protobuf:"bytes,1,opt,name=connection_id,json=connectionId,proto3" json:"connection_id,omitempty"`
-	UpstreamModelId string                 `protobuf:"bytes,2,opt,name=upstream_model_id,json=upstreamModelId,proto3" json:"upstream_model_id,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *RouteTarget) Reset() {
-	*x = RouteTarget{}
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RouteTarget) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RouteTarget) ProtoMessage() {}
-
-func (x *RouteTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[8]
+func (x *RouteJudge) GetSessionAffinity() JudgeSessionAffinity {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
+		return x.SessionAffinity
 	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RouteTarget.ProtoReflect.Descriptor instead.
-func (*RouteTarget) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *RouteTarget) GetConnectionId() string {
-	if x != nil {
-		return x.ConnectionId
-	}
-	return ""
-}
-
-func (x *RouteTarget) GetUpstreamModelId() string {
-	if x != nil {
-		return x.UpstreamModelId
-	}
-	return ""
+	return JudgeSessionAffinity_JUDGE_SESSION_AFFINITY_UNSPECIFIED
 }
 
 type RouteGrid struct {
@@ -803,7 +815,7 @@ type RouteGrid struct {
 
 func (x *RouteGrid) Reset() {
 	*x = RouteGrid{}
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[9]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -815,7 +827,7 @@ func (x *RouteGrid) String() string {
 func (*RouteGrid) ProtoMessage() {}
 
 func (x *RouteGrid) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[9]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -828,7 +840,7 @@ func (x *RouteGrid) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RouteGrid.ProtoReflect.Descriptor instead.
 func (*RouteGrid) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{9}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RouteGrid) GetFallbacks() map[string]*RouteFallbacks {
@@ -866,13 +878,14 @@ type ModelRoute struct {
 	Routing         *RouteGrid             `protobuf:"bytes,9,opt,name=routing,proto3,oneof" json:"routing,omitempty"`
 	// Set once the route is deleted; an archived route is retained read-only.
 	ArchivedAt    *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=archived_at,json=archivedAt,proto3" json:"archived_at,omitempty"`
+	ArchivedBy    *string                `protobuf:"bytes,11,opt,name=archived_by,json=archivedBy,proto3,oneof" json:"archived_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ModelRoute) Reset() {
 	*x = ModelRoute{}
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[10]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -884,7 +897,7 @@ func (x *ModelRoute) String() string {
 func (*ModelRoute) ProtoMessage() {}
 
 func (x *ModelRoute) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[10]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -897,7 +910,7 @@ func (x *ModelRoute) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModelRoute.ProtoReflect.Descriptor instead.
 func (*ModelRoute) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{10}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ModelRoute) GetId() string {
@@ -970,6 +983,13 @@ func (x *ModelRoute) GetArchivedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *ModelRoute) GetArchivedBy() string {
+	if x != nil && x.ArchivedBy != nil {
+		return *x.ArchivedBy
+	}
+	return ""
+}
+
 // Fetch one resource by ID, including archived resources.
 type GetModelRouteRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -980,7 +1000,7 @@ type GetModelRouteRequest struct {
 
 func (x *GetModelRouteRequest) Reset() {
 	*x = GetModelRouteRequest{}
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[11]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -992,7 +1012,7 @@ func (x *GetModelRouteRequest) String() string {
 func (*GetModelRouteRequest) ProtoMessage() {}
 
 func (x *GetModelRouteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[11]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1005,7 +1025,7 @@ func (x *GetModelRouteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetModelRouteRequest.ProtoReflect.Descriptor instead.
 func (*GetModelRouteRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{11}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetModelRouteRequest) GetId() string {
@@ -1024,7 +1044,7 @@ type GetModelRouteResponse struct {
 
 func (x *GetModelRouteResponse) Reset() {
 	*x = GetModelRouteResponse{}
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[12]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1036,7 +1056,7 @@ func (x *GetModelRouteResponse) String() string {
 func (*GetModelRouteResponse) ProtoMessage() {}
 
 func (x *GetModelRouteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[12]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1049,7 +1069,7 @@ func (x *GetModelRouteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetModelRouteResponse.ProtoReflect.Descriptor instead.
 func (*GetModelRouteResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{12}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetModelRouteResponse) GetRoute() *ModelRoute {
@@ -1071,7 +1091,7 @@ type ListModelRoutesFilters struct {
 
 func (x *ListModelRoutesFilters) Reset() {
 	*x = ListModelRoutesFilters{}
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[13]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1083,7 +1103,7 @@ func (x *ListModelRoutesFilters) String() string {
 func (*ListModelRoutesFilters) ProtoMessage() {}
 
 func (x *ListModelRoutesFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[13]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1096,7 +1116,7 @@ func (x *ListModelRoutesFilters) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListModelRoutesFilters.ProtoReflect.Descriptor instead.
 func (*ListModelRoutesFilters) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{13}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListModelRoutesFilters) GetConnectionIds() []string {
@@ -1131,7 +1151,7 @@ type ListModelRoutesRequest struct {
 
 func (x *ListModelRoutesRequest) Reset() {
 	*x = ListModelRoutesRequest{}
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[14]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1143,7 +1163,7 @@ func (x *ListModelRoutesRequest) String() string {
 func (*ListModelRoutesRequest) ProtoMessage() {}
 
 func (x *ListModelRoutesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[14]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1156,7 +1176,7 @@ func (x *ListModelRoutesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListModelRoutesRequest.ProtoReflect.Descriptor instead.
 func (*ListModelRoutesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{14}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListModelRoutesRequest) GetLimit() int32 {
@@ -1190,7 +1210,7 @@ type ListModelRoutesResponse struct {
 
 func (x *ListModelRoutesResponse) Reset() {
 	*x = ListModelRoutesResponse{}
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[15]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1202,7 +1222,7 @@ func (x *ListModelRoutesResponse) String() string {
 func (*ListModelRoutesResponse) ProtoMessage() {}
 
 func (x *ListModelRoutesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[15]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1215,7 +1235,7 @@ func (x *ListModelRoutesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListModelRoutesResponse.ProtoReflect.Descriptor instead.
 func (*ListModelRoutesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{15}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListModelRoutesResponse) GetRoutes() []*ModelRoute {
@@ -1240,13 +1260,15 @@ type CreateModelRouteRequest struct {
 	UpstreamModelId string     `protobuf:"bytes,3,opt,name=upstream_model_id,json=upstreamModelId,proto3" json:"upstream_model_id,omitempty"`
 	Published       bool       `protobuf:"varint,4,opt,name=published,proto3" json:"published,omitempty"`
 	Routing         *RouteGrid `protobuf:"bytes,5,opt,name=routing,proto3,oneof" json:"routing,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Direct policies for this route. The server assigns their IDs and scope.
+	GuardrailPolicies []*GuardrailPolicySpec `protobuf:"bytes,6,rep,name=guardrail_policies,json=guardrailPolicies,proto3" json:"guardrail_policies,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CreateModelRouteRequest) Reset() {
 	*x = CreateModelRouteRequest{}
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[16]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1258,7 +1280,7 @@ func (x *CreateModelRouteRequest) String() string {
 func (*CreateModelRouteRequest) ProtoMessage() {}
 
 func (x *CreateModelRouteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[16]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1271,7 +1293,7 @@ func (x *CreateModelRouteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateModelRouteRequest.ProtoReflect.Descriptor instead.
 func (*CreateModelRouteRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{16}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CreateModelRouteRequest) GetPublicModelId() string {
@@ -1309,6 +1331,13 @@ func (x *CreateModelRouteRequest) GetRouting() *RouteGrid {
 	return nil
 }
 
+func (x *CreateModelRouteRequest) GetGuardrailPolicies() []*GuardrailPolicySpec {
+	if x != nil {
+		return x.GuardrailPolicies
+	}
+	return nil
+}
+
 type CreateModelRouteResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Route         *ModelRoute            `protobuf:"bytes,1,opt,name=route,proto3" json:"route,omitempty"`
@@ -1318,7 +1347,7 @@ type CreateModelRouteResponse struct {
 
 func (x *CreateModelRouteResponse) Reset() {
 	*x = CreateModelRouteResponse{}
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[17]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1330,7 +1359,7 @@ func (x *CreateModelRouteResponse) String() string {
 func (*CreateModelRouteResponse) ProtoMessage() {}
 
 func (x *CreateModelRouteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[17]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1343,7 +1372,7 @@ func (x *CreateModelRouteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateModelRouteResponse.ProtoReflect.Descriptor instead.
 func (*CreateModelRouteResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{17}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CreateModelRouteResponse) GetRoute() *ModelRoute {
@@ -1359,14 +1388,17 @@ type UpdateModelRouteOperation struct {
 	UpstreamModelId *string                `protobuf:"bytes,2,opt,name=upstream_model_id,json=upstreamModelId,proto3,oneof" json:"upstream_model_id,omitempty"`
 	Published       *bool                  `protobuf:"varint,3,opt,name=published,proto3,oneof" json:"published,omitempty"`
 	// Replaced atomically. Selecting routing in the mask with no value clears it.
-	Routing       *RouteGrid `protobuf:"bytes,4,opt,name=routing,proto3,oneof" json:"routing,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Routing *RouteGrid `protobuf:"bytes,4,opt,name=routing,proto3,oneof" json:"routing,omitempty"`
+	// Replaces direct policies as a set. An explicit guardrail_policies mask
+	// path with an empty list clears the set. An empty wildcard preserves it.
+	GuardrailPolicies []*ModelRouteGuardrailPolicyInput `protobuf:"bytes,5,rep,name=guardrail_policies,json=guardrailPolicies,proto3" json:"guardrail_policies,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *UpdateModelRouteOperation) Reset() {
 	*x = UpdateModelRouteOperation{}
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[18]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1378,7 +1410,7 @@ func (x *UpdateModelRouteOperation) String() string {
 func (*UpdateModelRouteOperation) ProtoMessage() {}
 
 func (x *UpdateModelRouteOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_model_route_proto_msgTypes[18]
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1391,7 +1423,7 @@ func (x *UpdateModelRouteOperation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateModelRouteOperation.ProtoReflect.Descriptor instead.
 func (*UpdateModelRouteOperation) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{18}
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UpdateModelRouteOperation) GetConnectionId() string {
@@ -1418,6 +1450,66 @@ func (x *UpdateModelRouteOperation) GetPublished() bool {
 func (x *UpdateModelRouteOperation) GetRouting() *RouteGrid {
 	if x != nil {
 		return x.Routing
+	}
+	return nil
+}
+
+func (x *UpdateModelRouteOperation) GetGuardrailPolicies() []*ModelRouteGuardrailPolicyInput {
+	if x != nil {
+		return x.GuardrailPolicies
+	}
+	return nil
+}
+
+type ModelRouteGuardrailPolicyInput struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Omit to create a policy. Supply an active direct policy ID to retain it.
+	Id            *string              `protobuf:"bytes,1,opt,name=id,proto3,oneof" json:"id,omitempty"`
+	Spec          *GuardrailPolicySpec `protobuf:"bytes,2,opt,name=spec,proto3" json:"spec,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ModelRouteGuardrailPolicyInput) Reset() {
+	*x = ModelRouteGuardrailPolicyInput{}
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ModelRouteGuardrailPolicyInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ModelRouteGuardrailPolicyInput) ProtoMessage() {}
+
+func (x *ModelRouteGuardrailPolicyInput) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_router_v1_model_route_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ModelRouteGuardrailPolicyInput.ProtoReflect.Descriptor instead.
+func (*ModelRouteGuardrailPolicyInput) Descriptor() ([]byte, []int) {
+	return file_chalk_router_v1_model_route_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ModelRouteGuardrailPolicyInput) GetId() string {
+	if x != nil && x.Id != nil {
+		return *x.Id
+	}
+	return ""
+}
+
+func (x *ModelRouteGuardrailPolicyInput) GetSpec() *GuardrailPolicySpec {
+	if x != nil {
+		return x.Spec
 	}
 	return nil
 }
@@ -1848,7 +1940,7 @@ var File_chalk_router_v1_model_route_proto protoreflect.FileDescriptor
 
 const file_chalk_router_v1_model_route_proto_rawDesc = "" +
 	"\n" +
-	"!chalk/router/v1/model_route.proto\x12\x0fchalk.router.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1achalk/flags/v1/flags.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"(\n" +
+	"!chalk/router/v1/model_route.proto\x12\x0fchalk.router.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1achalk/flags/v1/flags.proto\x1a&chalk/router/v1/guardrail_policy.proto\x1a\"chalk/router/v1/route_target.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"(\n" +
 	"\x0eRouteFallbacks\x12\x16\n" +
 	"\x06models\x18\x01 \x03(\tR\x06models\"\xe9\x02\n" +
 	"\x15HeuristicJudgeBackend\x125\n" +
@@ -1885,26 +1977,24 @@ const file_chalk_router_v1_model_route_proto_rawDesc = "" +
 	"\x12JudgeOutcomeConfig\x12\x14\n" +
 	"\x05model\x18\x01 \x01(\tR\x05model\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12=\n" +
-	"\tfallbacks\x18\x03 \x01(\v2\x1f.chalk.router.v1.RouteFallbacksR\tfallbacks\"\xec\x02\n" +
+	"\tfallbacks\x18\x03 \x01(\v2\x1f.chalk.router.v1.RouteFallbacksR\tfallbacks\"\xbe\x03\n" +
 	"\n" +
 	"RouteJudge\x12.\n" +
 	"\x04mode\x18\x01 \x01(\x0e2\x1a.chalk.router.v1.JudgeModeR\x04mode\x12G\n" +
 	"\x0eclassification\x18\x02 \x01(\x0e2\x1f.chalk.router.v1.ClassificationR\x0eclassification\x12<\n" +
 	"\abackend\x18\x03 \x01(\v2\".chalk.router.v1.RouteJudgeBackendR\abackend\x12E\n" +
-	"\boutcomes\x18\x05 \x03(\v2).chalk.router.v1.RouteJudge.OutcomesEntryR\boutcomes\x1a`\n" +
+	"\boutcomes\x18\x05 \x03(\v2).chalk.router.v1.RouteJudge.OutcomesEntryR\boutcomes\x12P\n" +
+	"\x10session_affinity\x18\x06 \x01(\x0e2%.chalk.router.v1.JudgeSessionAffinityR\x0fsessionAffinity\x1a`\n" +
 	"\rOutcomesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x129\n" +
-	"\x05value\x18\x02 \x01(\v2#.chalk.router.v1.JudgeOutcomeConfigR\x05value:\x028\x01\"^\n" +
-	"\vRouteTarget\x12#\n" +
-	"\rconnection_id\x18\x01 \x01(\tR\fconnectionId\x12*\n" +
-	"\x11upstream_model_id\x18\x02 \x01(\tR\x0fupstreamModelId\"\xab\x02\n" +
+	"\x05value\x18\x02 \x01(\v2#.chalk.router.v1.JudgeOutcomeConfigR\x05value:\x028\x01\"\xab\x02\n" +
 	"\tRouteGrid\x12G\n" +
 	"\tfallbacks\x18\x01 \x03(\v2).chalk.router.v1.RouteGrid.FallbacksEntryR\tfallbacks\x121\n" +
 	"\x05judge\x18\x02 \x01(\v2\x1b.chalk.router.v1.RouteJudgeR\x05judge\x12C\n" +
 	"\x0edefault_target\x18\x03 \x01(\v2\x1c.chalk.router.v1.RouteTargetR\rdefaultTarget\x1a]\n" +
 	"\x0eFallbacksEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x125\n" +
-	"\x05value\x18\x02 \x01(\v2\x1f.chalk.router.v1.RouteFallbacksR\x05value:\x028\x01\"\xef\x03\n" +
+	"\x05value\x18\x02 \x01(\v2\x1f.chalk.router.v1.RouteFallbacksR\x05value:\x028\x01\"\xa5\x04\n" +
 	"\n" +
 	"ModelRoute\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12&\n" +
@@ -1922,9 +2012,12 @@ const file_chalk_router_v1_model_route_proto_rawDesc = "" +
 	"\arouting\x18\t \x01(\v2\x1a.chalk.router.v1.RouteGridH\x00R\arouting\x88\x01\x01\x12;\n" +
 	"\varchived_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"archivedAtB\n" +
+	"archivedAt\x12$\n" +
+	"\varchived_by\x18\v \x01(\tH\x01R\n" +
+	"archivedBy\x88\x01\x01B\n" +
 	"\n" +
-	"\b_routing\"&\n" +
+	"\b_routingB\x0e\n" +
+	"\f_archived_by\"&\n" +
 	"\x14GetModelRouteRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"J\n" +
 	"\x15GetModelRouteResponse\x121\n" +
@@ -1946,28 +2039,34 @@ const file_chalk_router_v1_model_route_proto_rawDesc = "" +
 	"\x06routes\x18\x01 \x03(\v2\x1b.chalk.router.v1.ModelRouteR\x06routes\x12$\n" +
 	"\vnext_cursor\x18\x02 \x01(\tH\x00R\n" +
 	"nextCursor\x88\x01\x01B\x0e\n" +
-	"\f_next_cursor\"\xf7\x01\n" +
+	"\f_next_cursor\"\xcc\x02\n" +
 	"\x17CreateModelRouteRequest\x12&\n" +
 	"\x0fpublic_model_id\x18\x01 \x01(\tR\rpublicModelId\x12#\n" +
 	"\rconnection_id\x18\x02 \x01(\tR\fconnectionId\x12*\n" +
 	"\x11upstream_model_id\x18\x03 \x01(\tR\x0fupstreamModelId\x12\x1c\n" +
 	"\tpublished\x18\x04 \x01(\bR\tpublished\x129\n" +
-	"\arouting\x18\x05 \x01(\v2\x1a.chalk.router.v1.RouteGridH\x00R\arouting\x88\x01\x01B\n" +
+	"\arouting\x18\x05 \x01(\v2\x1a.chalk.router.v1.RouteGridH\x00R\arouting\x88\x01\x01\x12S\n" +
+	"\x12guardrail_policies\x18\x06 \x03(\v2$.chalk.router.v1.GuardrailPolicySpecR\x11guardrailPoliciesB\n" +
 	"\n" +
 	"\b_routing\"M\n" +
 	"\x18CreateModelRouteResponse\x121\n" +
-	"\x05route\x18\x01 \x01(\v2\x1b.chalk.router.v1.ModelRouteR\x05route\"\x96\x02\n" +
+	"\x05route\x18\x01 \x01(\v2\x1b.chalk.router.v1.ModelRouteR\x05route\"\xf6\x02\n" +
 	"\x19UpdateModelRouteOperation\x12(\n" +
 	"\rconnection_id\x18\x01 \x01(\tH\x00R\fconnectionId\x88\x01\x01\x12/\n" +
 	"\x11upstream_model_id\x18\x02 \x01(\tH\x01R\x0fupstreamModelId\x88\x01\x01\x12!\n" +
 	"\tpublished\x18\x03 \x01(\bH\x02R\tpublished\x88\x01\x01\x129\n" +
-	"\arouting\x18\x04 \x01(\v2\x1a.chalk.router.v1.RouteGridH\x03R\arouting\x88\x01\x01B\x10\n" +
+	"\arouting\x18\x04 \x01(\v2\x1a.chalk.router.v1.RouteGridH\x03R\arouting\x88\x01\x01\x12^\n" +
+	"\x12guardrail_policies\x18\x05 \x03(\v2/.chalk.router.v1.ModelRouteGuardrailPolicyInputR\x11guardrailPoliciesB\x10\n" +
 	"\x0e_connection_idB\x14\n" +
 	"\x12_upstream_model_idB\f\n" +
 	"\n" +
 	"_publishedB\n" +
 	"\n" +
-	"\b_routing\"\xaa\x01\n" +
+	"\b_routing\"v\n" +
+	"\x1eModelRouteGuardrailPolicyInput\x12\x13\n" +
+	"\x02id\x18\x01 \x01(\tH\x00R\x02id\x88\x01\x01\x128\n" +
+	"\x04spec\x18\x02 \x01(\v2$.chalk.router.v1.GuardrailPolicySpecR\x04specB\x05\n" +
+	"\x03_id\"\xaa\x01\n" +
 	"\x17UpdateModelRouteRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12B\n" +
 	"\x06update\x18\x02 \x01(\v2*.chalk.router.v1.UpdateModelRouteOperationR\x06update\x12;\n" +
@@ -1998,7 +2097,12 @@ const file_chalk_router_v1_model_route_proto_rawDesc = "" +
 	"\x1dROUTE_DIAGNOSTIC_UNCONFIGURED\x10\x02\x12\x1d\n" +
 	"\x19ROUTE_DIAGNOSTIC_DISABLED\x10\x03\x12\x1f\n" +
 	"\x1bROUTE_DIAGNOSTIC_UNREADABLE\x10\x04\x12'\n" +
-	"#ROUTE_DIAGNOSTIC_MISSING_CONNECTION\x10\x05*g\n" +
+	"#ROUTE_DIAGNOSTIC_MISSING_CONNECTION\x10\x05*\xcf\x01\n" +
+	"\x14JudgeSessionAffinity\x12&\n" +
+	"\"JUDGE_SESSION_AFFINITY_UNSPECIFIED\x10\x00\x12*\n" +
+	"&JUDGE_SESSION_AFFINITY_PIN_AFTER_FIRST\x10\x01\x121\n" +
+	"-JUDGE_SESSION_AFFINITY_REJUDGE_ON_TASK_CHANGE\x10\x02\x120\n" +
+	",JUDGE_SESSION_AFFINITY_REJUDGE_EVERY_REQUEST\x10\x03*g\n" +
 	"\tJudgeMode\x12\x1a\n" +
 	"\x16JUDGE_MODE_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eJUDGE_MODE_OFF\x10\x01\x12\x15\n" +
@@ -2007,20 +2111,17 @@ const file_chalk_router_v1_model_route_proto_rawDesc = "" +
 	"\x0eClassification\x12\x1e\n" +
 	"\x1aCLASSIFICATION_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13CLASSIFICATION_TASK\x10\x01\x12\x1d\n" +
-	"\x19CLASSIFICATION_DIFFICULTY\x10\x022\x98\a\n" +
-	"\x11ModelRouteService\x12g\n" +
-	"\rGetModelRoute\x12%.chalk.router.v1.GetModelRouteRequest\x1a&.chalk.router.v1.GetModelRouteResponse\"\a\x80}K\x92}\x01\x02\x12\x82\x01\n" +
-	"\x15GetRouteJudgeDefaults\x12-.chalk.router.v1.GetRouteJudgeDefaultsRequest\x1a..chalk.router.v1.GetRouteJudgeDefaultsResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12\x8e\x01\n" +
-	"\x19ValidateRouteJudgeBackend\x121.chalk.router.v1.ValidateRouteJudgeBackendRequest\x1a2.chalk.router.v1.ValidateRouteJudgeBackendResponse\"\n" +
-	"\x80}L\x92}\x01\x02\x90\x02\x01\x12p\n" +
-	"\x0fListModelRoutes\x12'.chalk.router.v1.ListModelRoutesRequest\x1a(.chalk.router.v1.ListModelRoutesResponse\"\n" +
-	"\x80}K\x92}\x01\x02\x90\x02\x01\x12\xad\x01\n" +
-	"\x10CreateModelRoute\x12(.chalk.router.v1.CreateModelRouteRequest\x1a).chalk.router.v1.CreateModelRouteResponse\"D\x80}L\x92}\x01\x02\x92\xd3\x0e9\n" +
-	"\x0erouter_enabled\x12'Enables LLM Gateway routing management.\x12p\n" +
-	"\x10UpdateModelRoute\x12(.chalk.router.v1.UpdateModelRouteRequest\x1a).chalk.router.v1.UpdateModelRouteResponse\"\a\x80}L\x92}\x01\x02\x12p\n" +
-	"\x10DeleteModelRoute\x12(.chalk.router.v1.DeleteModelRouteRequest\x1a).chalk.router.v1.DeleteModelRouteResponse\"\a\x80}L\x92}\x01\x02B\xbf\x01\n" +
-	"\x13com.chalk.router.v1B\x0fModelRouteProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/router/v1;routerv1\xa2\x02\x03CRX\xaa\x02\x0fChalk.Router.V1\xca\x02\x0fChalk\\Router\\V1\xe2\x02\x1bChalk\\Router\\V1\\GPBMetadata\xea\x02\x11Chalk::Router::V1b\x06proto3"
+	"\x19CLASSIFICATION_DIFFICULTY\x10\x022\xfb\x06\n" +
+	"\x11ModelRouteService\x12c\n" +
+	"\rGetModelRoute\x12%.chalk.router.v1.GetModelRouteRequest\x1a&.chalk.router.v1.GetModelRouteResponse\"\x03\x80}K\x12~\n" +
+	"\x15GetRouteJudgeDefaults\x12-.chalk.router.v1.GetRouteJudgeDefaultsRequest\x1a..chalk.router.v1.GetRouteJudgeDefaultsResponse\"\x06\x80}K\x90\x02\x01\x12\x8a\x01\n" +
+	"\x19ValidateRouteJudgeBackend\x121.chalk.router.v1.ValidateRouteJudgeBackendRequest\x1a2.chalk.router.v1.ValidateRouteJudgeBackendResponse\"\x06\x80}L\x90\x02\x01\x12l\n" +
+	"\x0fListModelRoutes\x12'.chalk.router.v1.ListModelRoutesRequest\x1a(.chalk.router.v1.ListModelRoutesResponse\"\x06\x80}K\x90\x02\x01\x12\xa9\x01\n" +
+	"\x10CreateModelRoute\x12(.chalk.router.v1.CreateModelRouteRequest\x1a).chalk.router.v1.CreateModelRouteResponse\"@\x80}L\x92\xd3\x0e9\n" +
+	"\x0erouter_enabled\x12'Enables LLM Gateway routing management.\x12l\n" +
+	"\x10UpdateModelRoute\x12(.chalk.router.v1.UpdateModelRouteRequest\x1a).chalk.router.v1.UpdateModelRouteResponse\"\x03\x80}L\x12l\n" +
+	"\x10DeleteModelRoute\x12(.chalk.router.v1.DeleteModelRouteRequest\x1a).chalk.router.v1.DeleteModelRouteResponse\"\x03\x80}LB\xbf\x01\n" +
+	"\x13com.chalk.router.v1B\x0fModelRouteProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/router/v1;routerv1\xa2\x02\x03CRX\xaa\x02\x0fChalk.Router.V1\xca\x02\x0fChalk\\Router\\V1\xe2\x02\x1bChalk\\Router\\V1\\GPBMetadata\xea\x02\x11Chalk::Router::V1P\x03b\x06proto3"
 
 var (
 	file_chalk_router_v1_model_route_proto_rawDescOnce sync.Once
@@ -2034,21 +2135,21 @@ func file_chalk_router_v1_model_route_proto_rawDescGZIP() []byte {
 	return file_chalk_router_v1_model_route_proto_rawDescData
 }
 
-var file_chalk_router_v1_model_route_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_chalk_router_v1_model_route_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
 var file_chalk_router_v1_model_route_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_chalk_router_v1_model_route_proto_goTypes = []any{
 	(RouteDiagnostic)(0),                      // 0: chalk.router.v1.RouteDiagnostic
-	(JudgeMode)(0),                            // 1: chalk.router.v1.JudgeMode
-	(Classification)(0),                       // 2: chalk.router.v1.Classification
-	(*RouteFallbacks)(nil),                    // 3: chalk.router.v1.RouteFallbacks
-	(*HeuristicJudgeBackend)(nil),             // 4: chalk.router.v1.HeuristicJudgeBackend
-	(*CompletionJudgeBackend)(nil),            // 5: chalk.router.v1.CompletionJudgeBackend
-	(*DecisionsJudgeBackend)(nil),             // 6: chalk.router.v1.DecisionsJudgeBackend
-	(*FunctionClassifierBackend)(nil),         // 7: chalk.router.v1.FunctionClassifierBackend
-	(*RouteJudgeBackend)(nil),                 // 8: chalk.router.v1.RouteJudgeBackend
-	(*JudgeOutcomeConfig)(nil),                // 9: chalk.router.v1.JudgeOutcomeConfig
-	(*RouteJudge)(nil),                        // 10: chalk.router.v1.RouteJudge
-	(*RouteTarget)(nil),                       // 11: chalk.router.v1.RouteTarget
+	(JudgeSessionAffinity)(0),                 // 1: chalk.router.v1.JudgeSessionAffinity
+	(JudgeMode)(0),                            // 2: chalk.router.v1.JudgeMode
+	(Classification)(0),                       // 3: chalk.router.v1.Classification
+	(*RouteFallbacks)(nil),                    // 4: chalk.router.v1.RouteFallbacks
+	(*HeuristicJudgeBackend)(nil),             // 5: chalk.router.v1.HeuristicJudgeBackend
+	(*CompletionJudgeBackend)(nil),            // 6: chalk.router.v1.CompletionJudgeBackend
+	(*DecisionsJudgeBackend)(nil),             // 7: chalk.router.v1.DecisionsJudgeBackend
+	(*FunctionClassifierBackend)(nil),         // 8: chalk.router.v1.FunctionClassifierBackend
+	(*RouteJudgeBackend)(nil),                 // 9: chalk.router.v1.RouteJudgeBackend
+	(*JudgeOutcomeConfig)(nil),                // 10: chalk.router.v1.JudgeOutcomeConfig
+	(*RouteJudge)(nil),                        // 11: chalk.router.v1.RouteJudge
 	(*RouteGrid)(nil),                         // 12: chalk.router.v1.RouteGrid
 	(*ModelRoute)(nil),                        // 13: chalk.router.v1.ModelRoute
 	(*GetModelRouteRequest)(nil),              // 14: chalk.router.v1.GetModelRouteRequest
@@ -2059,73 +2160,80 @@ var file_chalk_router_v1_model_route_proto_goTypes = []any{
 	(*CreateModelRouteRequest)(nil),           // 19: chalk.router.v1.CreateModelRouteRequest
 	(*CreateModelRouteResponse)(nil),          // 20: chalk.router.v1.CreateModelRouteResponse
 	(*UpdateModelRouteOperation)(nil),         // 21: chalk.router.v1.UpdateModelRouteOperation
-	(*UpdateModelRouteRequest)(nil),           // 22: chalk.router.v1.UpdateModelRouteRequest
-	(*UpdateModelRouteResponse)(nil),          // 23: chalk.router.v1.UpdateModelRouteResponse
-	(*DeleteModelRouteRequest)(nil),           // 24: chalk.router.v1.DeleteModelRouteRequest
-	(*DeleteModelRouteResponse)(nil),          // 25: chalk.router.v1.DeleteModelRouteResponse
-	(*JudgeOutcomeDefault)(nil),               // 26: chalk.router.v1.JudgeOutcomeDefault
-	(*GetRouteJudgeDefaultsRequest)(nil),      // 27: chalk.router.v1.GetRouteJudgeDefaultsRequest
-	(*GetRouteJudgeDefaultsResponse)(nil),     // 28: chalk.router.v1.GetRouteJudgeDefaultsResponse
-	(*ValidateRouteJudgeBackendRequest)(nil),  // 29: chalk.router.v1.ValidateRouteJudgeBackendRequest
-	(*ValidateRouteJudgeBackendResponse)(nil), // 30: chalk.router.v1.ValidateRouteJudgeBackendResponse
-	nil,                           // 31: chalk.router.v1.RouteJudge.OutcomesEntry
-	nil,                           // 32: chalk.router.v1.RouteGrid.FallbacksEntry
-	(*timestamppb.Timestamp)(nil), // 33: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil), // 34: google.protobuf.FieldMask
+	(*ModelRouteGuardrailPolicyInput)(nil),    // 22: chalk.router.v1.ModelRouteGuardrailPolicyInput
+	(*UpdateModelRouteRequest)(nil),           // 23: chalk.router.v1.UpdateModelRouteRequest
+	(*UpdateModelRouteResponse)(nil),          // 24: chalk.router.v1.UpdateModelRouteResponse
+	(*DeleteModelRouteRequest)(nil),           // 25: chalk.router.v1.DeleteModelRouteRequest
+	(*DeleteModelRouteResponse)(nil),          // 26: chalk.router.v1.DeleteModelRouteResponse
+	(*JudgeOutcomeDefault)(nil),               // 27: chalk.router.v1.JudgeOutcomeDefault
+	(*GetRouteJudgeDefaultsRequest)(nil),      // 28: chalk.router.v1.GetRouteJudgeDefaultsRequest
+	(*GetRouteJudgeDefaultsResponse)(nil),     // 29: chalk.router.v1.GetRouteJudgeDefaultsResponse
+	(*ValidateRouteJudgeBackendRequest)(nil),  // 30: chalk.router.v1.ValidateRouteJudgeBackendRequest
+	(*ValidateRouteJudgeBackendResponse)(nil), // 31: chalk.router.v1.ValidateRouteJudgeBackendResponse
+	nil,                           // 32: chalk.router.v1.RouteJudge.OutcomesEntry
+	nil,                           // 33: chalk.router.v1.RouteGrid.FallbacksEntry
+	(*RouteTarget)(nil),           // 34: chalk.router.v1.RouteTarget
+	(*timestamppb.Timestamp)(nil), // 35: google.protobuf.Timestamp
+	(*GuardrailPolicySpec)(nil),   // 36: chalk.router.v1.GuardrailPolicySpec
+	(*fieldmaskpb.FieldMask)(nil), // 37: google.protobuf.FieldMask
 }
 var file_chalk_router_v1_model_route_proto_depIdxs = []int32{
-	11, // 0: chalk.router.v1.CompletionJudgeBackend.target:type_name -> chalk.router.v1.RouteTarget
-	11, // 1: chalk.router.v1.DecisionsJudgeBackend.target:type_name -> chalk.router.v1.RouteTarget
-	4,  // 2: chalk.router.v1.RouteJudgeBackend.heuristic:type_name -> chalk.router.v1.HeuristicJudgeBackend
-	5,  // 3: chalk.router.v1.RouteJudgeBackend.completion:type_name -> chalk.router.v1.CompletionJudgeBackend
-	6,  // 4: chalk.router.v1.RouteJudgeBackend.decisions:type_name -> chalk.router.v1.DecisionsJudgeBackend
-	7,  // 5: chalk.router.v1.RouteJudgeBackend.function:type_name -> chalk.router.v1.FunctionClassifierBackend
-	3,  // 6: chalk.router.v1.JudgeOutcomeConfig.fallbacks:type_name -> chalk.router.v1.RouteFallbacks
-	1,  // 7: chalk.router.v1.RouteJudge.mode:type_name -> chalk.router.v1.JudgeMode
-	2,  // 8: chalk.router.v1.RouteJudge.classification:type_name -> chalk.router.v1.Classification
-	8,  // 9: chalk.router.v1.RouteJudge.backend:type_name -> chalk.router.v1.RouteJudgeBackend
-	31, // 10: chalk.router.v1.RouteJudge.outcomes:type_name -> chalk.router.v1.RouteJudge.OutcomesEntry
-	32, // 11: chalk.router.v1.RouteGrid.fallbacks:type_name -> chalk.router.v1.RouteGrid.FallbacksEntry
-	10, // 12: chalk.router.v1.RouteGrid.judge:type_name -> chalk.router.v1.RouteJudge
-	11, // 13: chalk.router.v1.RouteGrid.default_target:type_name -> chalk.router.v1.RouteTarget
-	0,  // 14: chalk.router.v1.ModelRoute.diagnostic:type_name -> chalk.router.v1.RouteDiagnostic
-	33, // 15: chalk.router.v1.ModelRoute.created_at:type_name -> google.protobuf.Timestamp
-	33, // 16: chalk.router.v1.ModelRoute.updated_at:type_name -> google.protobuf.Timestamp
-	12, // 17: chalk.router.v1.ModelRoute.routing:type_name -> chalk.router.v1.RouteGrid
-	33, // 18: chalk.router.v1.ModelRoute.archived_at:type_name -> google.protobuf.Timestamp
-	13, // 19: chalk.router.v1.GetModelRouteResponse.route:type_name -> chalk.router.v1.ModelRoute
-	16, // 20: chalk.router.v1.ListModelRoutesRequest.filters:type_name -> chalk.router.v1.ListModelRoutesFilters
-	13, // 21: chalk.router.v1.ListModelRoutesResponse.routes:type_name -> chalk.router.v1.ModelRoute
-	12, // 22: chalk.router.v1.CreateModelRouteRequest.routing:type_name -> chalk.router.v1.RouteGrid
-	13, // 23: chalk.router.v1.CreateModelRouteResponse.route:type_name -> chalk.router.v1.ModelRoute
-	12, // 24: chalk.router.v1.UpdateModelRouteOperation.routing:type_name -> chalk.router.v1.RouteGrid
-	21, // 25: chalk.router.v1.UpdateModelRouteRequest.update:type_name -> chalk.router.v1.UpdateModelRouteOperation
-	34, // 26: chalk.router.v1.UpdateModelRouteRequest.update_mask:type_name -> google.protobuf.FieldMask
-	13, // 27: chalk.router.v1.UpdateModelRouteResponse.route:type_name -> chalk.router.v1.ModelRoute
-	26, // 28: chalk.router.v1.GetRouteJudgeDefaultsResponse.difficulty:type_name -> chalk.router.v1.JudgeOutcomeDefault
-	26, // 29: chalk.router.v1.GetRouteJudgeDefaultsResponse.task:type_name -> chalk.router.v1.JudgeOutcomeDefault
-	8,  // 30: chalk.router.v1.ValidateRouteJudgeBackendRequest.backend:type_name -> chalk.router.v1.RouteJudgeBackend
-	9,  // 31: chalk.router.v1.RouteJudge.OutcomesEntry.value:type_name -> chalk.router.v1.JudgeOutcomeConfig
-	3,  // 32: chalk.router.v1.RouteGrid.FallbacksEntry.value:type_name -> chalk.router.v1.RouteFallbacks
-	14, // 33: chalk.router.v1.ModelRouteService.GetModelRoute:input_type -> chalk.router.v1.GetModelRouteRequest
-	27, // 34: chalk.router.v1.ModelRouteService.GetRouteJudgeDefaults:input_type -> chalk.router.v1.GetRouteJudgeDefaultsRequest
-	29, // 35: chalk.router.v1.ModelRouteService.ValidateRouteJudgeBackend:input_type -> chalk.router.v1.ValidateRouteJudgeBackendRequest
-	17, // 36: chalk.router.v1.ModelRouteService.ListModelRoutes:input_type -> chalk.router.v1.ListModelRoutesRequest
-	19, // 37: chalk.router.v1.ModelRouteService.CreateModelRoute:input_type -> chalk.router.v1.CreateModelRouteRequest
-	22, // 38: chalk.router.v1.ModelRouteService.UpdateModelRoute:input_type -> chalk.router.v1.UpdateModelRouteRequest
-	24, // 39: chalk.router.v1.ModelRouteService.DeleteModelRoute:input_type -> chalk.router.v1.DeleteModelRouteRequest
-	15, // 40: chalk.router.v1.ModelRouteService.GetModelRoute:output_type -> chalk.router.v1.GetModelRouteResponse
-	28, // 41: chalk.router.v1.ModelRouteService.GetRouteJudgeDefaults:output_type -> chalk.router.v1.GetRouteJudgeDefaultsResponse
-	30, // 42: chalk.router.v1.ModelRouteService.ValidateRouteJudgeBackend:output_type -> chalk.router.v1.ValidateRouteJudgeBackendResponse
-	18, // 43: chalk.router.v1.ModelRouteService.ListModelRoutes:output_type -> chalk.router.v1.ListModelRoutesResponse
-	20, // 44: chalk.router.v1.ModelRouteService.CreateModelRoute:output_type -> chalk.router.v1.CreateModelRouteResponse
-	23, // 45: chalk.router.v1.ModelRouteService.UpdateModelRoute:output_type -> chalk.router.v1.UpdateModelRouteResponse
-	25, // 46: chalk.router.v1.ModelRouteService.DeleteModelRoute:output_type -> chalk.router.v1.DeleteModelRouteResponse
-	40, // [40:47] is the sub-list for method output_type
-	33, // [33:40] is the sub-list for method input_type
-	33, // [33:33] is the sub-list for extension type_name
-	33, // [33:33] is the sub-list for extension extendee
-	0,  // [0:33] is the sub-list for field type_name
+	34, // 0: chalk.router.v1.CompletionJudgeBackend.target:type_name -> chalk.router.v1.RouteTarget
+	34, // 1: chalk.router.v1.DecisionsJudgeBackend.target:type_name -> chalk.router.v1.RouteTarget
+	5,  // 2: chalk.router.v1.RouteJudgeBackend.heuristic:type_name -> chalk.router.v1.HeuristicJudgeBackend
+	6,  // 3: chalk.router.v1.RouteJudgeBackend.completion:type_name -> chalk.router.v1.CompletionJudgeBackend
+	7,  // 4: chalk.router.v1.RouteJudgeBackend.decisions:type_name -> chalk.router.v1.DecisionsJudgeBackend
+	8,  // 5: chalk.router.v1.RouteJudgeBackend.function:type_name -> chalk.router.v1.FunctionClassifierBackend
+	4,  // 6: chalk.router.v1.JudgeOutcomeConfig.fallbacks:type_name -> chalk.router.v1.RouteFallbacks
+	2,  // 7: chalk.router.v1.RouteJudge.mode:type_name -> chalk.router.v1.JudgeMode
+	3,  // 8: chalk.router.v1.RouteJudge.classification:type_name -> chalk.router.v1.Classification
+	9,  // 9: chalk.router.v1.RouteJudge.backend:type_name -> chalk.router.v1.RouteJudgeBackend
+	32, // 10: chalk.router.v1.RouteJudge.outcomes:type_name -> chalk.router.v1.RouteJudge.OutcomesEntry
+	1,  // 11: chalk.router.v1.RouteJudge.session_affinity:type_name -> chalk.router.v1.JudgeSessionAffinity
+	33, // 12: chalk.router.v1.RouteGrid.fallbacks:type_name -> chalk.router.v1.RouteGrid.FallbacksEntry
+	11, // 13: chalk.router.v1.RouteGrid.judge:type_name -> chalk.router.v1.RouteJudge
+	34, // 14: chalk.router.v1.RouteGrid.default_target:type_name -> chalk.router.v1.RouteTarget
+	0,  // 15: chalk.router.v1.ModelRoute.diagnostic:type_name -> chalk.router.v1.RouteDiagnostic
+	35, // 16: chalk.router.v1.ModelRoute.created_at:type_name -> google.protobuf.Timestamp
+	35, // 17: chalk.router.v1.ModelRoute.updated_at:type_name -> google.protobuf.Timestamp
+	12, // 18: chalk.router.v1.ModelRoute.routing:type_name -> chalk.router.v1.RouteGrid
+	35, // 19: chalk.router.v1.ModelRoute.archived_at:type_name -> google.protobuf.Timestamp
+	13, // 20: chalk.router.v1.GetModelRouteResponse.route:type_name -> chalk.router.v1.ModelRoute
+	16, // 21: chalk.router.v1.ListModelRoutesRequest.filters:type_name -> chalk.router.v1.ListModelRoutesFilters
+	13, // 22: chalk.router.v1.ListModelRoutesResponse.routes:type_name -> chalk.router.v1.ModelRoute
+	12, // 23: chalk.router.v1.CreateModelRouteRequest.routing:type_name -> chalk.router.v1.RouteGrid
+	36, // 24: chalk.router.v1.CreateModelRouteRequest.guardrail_policies:type_name -> chalk.router.v1.GuardrailPolicySpec
+	13, // 25: chalk.router.v1.CreateModelRouteResponse.route:type_name -> chalk.router.v1.ModelRoute
+	12, // 26: chalk.router.v1.UpdateModelRouteOperation.routing:type_name -> chalk.router.v1.RouteGrid
+	22, // 27: chalk.router.v1.UpdateModelRouteOperation.guardrail_policies:type_name -> chalk.router.v1.ModelRouteGuardrailPolicyInput
+	36, // 28: chalk.router.v1.ModelRouteGuardrailPolicyInput.spec:type_name -> chalk.router.v1.GuardrailPolicySpec
+	21, // 29: chalk.router.v1.UpdateModelRouteRequest.update:type_name -> chalk.router.v1.UpdateModelRouteOperation
+	37, // 30: chalk.router.v1.UpdateModelRouteRequest.update_mask:type_name -> google.protobuf.FieldMask
+	13, // 31: chalk.router.v1.UpdateModelRouteResponse.route:type_name -> chalk.router.v1.ModelRoute
+	27, // 32: chalk.router.v1.GetRouteJudgeDefaultsResponse.difficulty:type_name -> chalk.router.v1.JudgeOutcomeDefault
+	27, // 33: chalk.router.v1.GetRouteJudgeDefaultsResponse.task:type_name -> chalk.router.v1.JudgeOutcomeDefault
+	9,  // 34: chalk.router.v1.ValidateRouteJudgeBackendRequest.backend:type_name -> chalk.router.v1.RouteJudgeBackend
+	10, // 35: chalk.router.v1.RouteJudge.OutcomesEntry.value:type_name -> chalk.router.v1.JudgeOutcomeConfig
+	4,  // 36: chalk.router.v1.RouteGrid.FallbacksEntry.value:type_name -> chalk.router.v1.RouteFallbacks
+	14, // 37: chalk.router.v1.ModelRouteService.GetModelRoute:input_type -> chalk.router.v1.GetModelRouteRequest
+	28, // 38: chalk.router.v1.ModelRouteService.GetRouteJudgeDefaults:input_type -> chalk.router.v1.GetRouteJudgeDefaultsRequest
+	30, // 39: chalk.router.v1.ModelRouteService.ValidateRouteJudgeBackend:input_type -> chalk.router.v1.ValidateRouteJudgeBackendRequest
+	17, // 40: chalk.router.v1.ModelRouteService.ListModelRoutes:input_type -> chalk.router.v1.ListModelRoutesRequest
+	19, // 41: chalk.router.v1.ModelRouteService.CreateModelRoute:input_type -> chalk.router.v1.CreateModelRouteRequest
+	23, // 42: chalk.router.v1.ModelRouteService.UpdateModelRoute:input_type -> chalk.router.v1.UpdateModelRouteRequest
+	25, // 43: chalk.router.v1.ModelRouteService.DeleteModelRoute:input_type -> chalk.router.v1.DeleteModelRouteRequest
+	15, // 44: chalk.router.v1.ModelRouteService.GetModelRoute:output_type -> chalk.router.v1.GetModelRouteResponse
+	29, // 45: chalk.router.v1.ModelRouteService.GetRouteJudgeDefaults:output_type -> chalk.router.v1.GetRouteJudgeDefaultsResponse
+	31, // 46: chalk.router.v1.ModelRouteService.ValidateRouteJudgeBackend:output_type -> chalk.router.v1.ValidateRouteJudgeBackendResponse
+	18, // 47: chalk.router.v1.ModelRouteService.ListModelRoutes:output_type -> chalk.router.v1.ListModelRoutesResponse
+	20, // 48: chalk.router.v1.ModelRouteService.CreateModelRoute:output_type -> chalk.router.v1.CreateModelRouteResponse
+	24, // 49: chalk.router.v1.ModelRouteService.UpdateModelRoute:output_type -> chalk.router.v1.UpdateModelRouteResponse
+	26, // 50: chalk.router.v1.ModelRouteService.DeleteModelRoute:output_type -> chalk.router.v1.DeleteModelRouteResponse
+	44, // [44:51] is the sub-list for method output_type
+	37, // [37:44] is the sub-list for method input_type
+	37, // [37:37] is the sub-list for extension type_name
+	37, // [37:37] is the sub-list for extension extendee
+	0,  // [0:37] is the sub-list for field type_name
 }
 
 func init() { file_chalk_router_v1_model_route_proto_init() }
@@ -2133,6 +2241,8 @@ func file_chalk_router_v1_model_route_proto_init() {
 	if File_chalk_router_v1_model_route_proto != nil {
 		return
 	}
+	file_chalk_router_v1_guardrail_policy_proto_init()
+	file_chalk_router_v1_route_target_proto_init()
 	file_chalk_router_v1_model_route_proto_msgTypes[1].OneofWrappers = []any{}
 	file_chalk_router_v1_model_route_proto_msgTypes[5].OneofWrappers = []any{
 		(*RouteJudgeBackend_Heuristic)(nil),
@@ -2140,18 +2250,19 @@ func file_chalk_router_v1_model_route_proto_init() {
 		(*RouteJudgeBackend_Decisions)(nil),
 		(*RouteJudgeBackend_Function)(nil),
 	}
-	file_chalk_router_v1_model_route_proto_msgTypes[10].OneofWrappers = []any{}
+	file_chalk_router_v1_model_route_proto_msgTypes[9].OneofWrappers = []any{}
+	file_chalk_router_v1_model_route_proto_msgTypes[12].OneofWrappers = []any{}
 	file_chalk_router_v1_model_route_proto_msgTypes[13].OneofWrappers = []any{}
 	file_chalk_router_v1_model_route_proto_msgTypes[14].OneofWrappers = []any{}
 	file_chalk_router_v1_model_route_proto_msgTypes[15].OneofWrappers = []any{}
-	file_chalk_router_v1_model_route_proto_msgTypes[16].OneofWrappers = []any{}
+	file_chalk_router_v1_model_route_proto_msgTypes[17].OneofWrappers = []any{}
 	file_chalk_router_v1_model_route_proto_msgTypes[18].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_router_v1_model_route_proto_rawDesc), len(file_chalk_router_v1_model_route_proto_rawDesc)),
-			NumEnums:      3,
+			NumEnums:      4,
 			NumMessages:   30,
 			NumExtensions: 0,
 			NumServices:   1,

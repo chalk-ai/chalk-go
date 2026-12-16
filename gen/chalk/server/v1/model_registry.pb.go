@@ -452,17 +452,19 @@ func (x *ModelVersion) GetArchivedBy() string {
 }
 
 type Model struct {
-	state              protoimpl.MessageState     `protogen:"open.v1"`
-	Id                 string                     `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	ModelName          string                     `protobuf:"bytes,2,opt,name=model_name,json=modelName,proto3" json:"model_name,omitempty"`
-	Description        string                     `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	Metadata           map[string]*structpb.Value `protobuf:"bytes,4,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	CreatedBy          *string                    `protobuf:"bytes,5,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`
-	CreatedAt          *timestamppb.Timestamp     `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt          *timestamppb.Timestamp     `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3,oneof" json:"updated_at,omitempty"`
-	ArchivedAt         *timestamppb.Timestamp     `protobuf:"bytes,8,opt,name=archived_at,json=archivedAt,proto3,oneof" json:"archived_at,omitempty"`
-	LatestModelVersion *ModelVersion              `protobuf:"bytes,9,opt,name=latest_model_version,json=latestModelVersion,proto3,oneof" json:"latest_model_version,omitempty"`
-	ArchivedBy         *string                    `protobuf:"bytes,10,opt,name=archived_by,json=archivedBy,proto3,oneof" json:"archived_by,omitempty"`
+	state       protoimpl.MessageState     `protogen:"open.v1"`
+	Id          string                     `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	ModelName   string                     `protobuf:"bytes,2,opt,name=model_name,json=modelName,proto3" json:"model_name,omitempty"`
+	Description string                     `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Metadata    map[string]*structpb.Value `protobuf:"bytes,4,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	CreatedBy   *string                    `protobuf:"bytes,5,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`
+	CreatedAt   *timestamppb.Timestamp     `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt   *timestamppb.Timestamp     `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3,oneof" json:"updated_at,omitempty"`
+	ArchivedAt  *timestamppb.Timestamp     `protobuf:"bytes,8,opt,name=archived_at,json=archivedAt,proto3,oneof" json:"archived_at,omitempty"`
+	// The highest-numbered version that is not deleted. ListModels populates its
+	// model_artifact; other RPCs may leave it unset.
+	LatestModelVersion *ModelVersion `protobuf:"bytes,9,opt,name=latest_model_version,json=latestModelVersion,proto3,oneof" json:"latest_model_version,omitempty"`
+	ArchivedBy         *string       `protobuf:"bytes,10,opt,name=archived_by,json=archivedBy,proto3,oneof" json:"archived_by,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -3269,9 +3271,14 @@ func (x *GetModelArtifactResponse) GetModelArtifact() *ModelArtifact {
 }
 
 type ListModelsFilters struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Statuses      []ListModelsStatus     `protobuf:"varint,1,rep,packed,name=statuses,proto3,enum=chalk.server.v1.ListModelsStatus" json:"statuses,omitempty"`
-	CreatedBy     []string               `protobuf:"bytes,2,rep,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Statuses  []ListModelsStatus     `protobuf:"varint,1,rep,packed,name=statuses,proto3,enum=chalk.server.v1.ListModelsStatus" json:"statuses,omitempty"`
+	CreatedBy []string               `protobuf:"bytes,2,rep,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	// Matches models whose latest non-deleted version's artifact has one of these types.
+	ModelTypes []v1.ModelType `protobuf:"varint,3,rep,packed,name=model_types,json=modelTypes,proto3,enum=chalk.models.v1.ModelType" json:"model_types,omitempty"`
+	// Matches models whose latest non-deleted version's artifact has one of these classes
+	// (e.g. "classification"), compared case-insensitively.
+	ModelClasses  []string `protobuf:"bytes,4,rep,name=model_classes,json=modelClasses,proto3" json:"model_classes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3320,11 +3327,25 @@ func (x *ListModelsFilters) GetCreatedBy() []string {
 	return nil
 }
 
+func (x *ListModelsFilters) GetModelTypes() []v1.ModelType {
+	if x != nil {
+		return x.ModelTypes
+	}
+	return nil
+}
+
+func (x *ListModelsFilters) GetModelClasses() []string {
+	if x != nil {
+		return x.ModelClasses
+	}
+	return nil
+}
+
 var File_chalk_server_v1_model_registry_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_model_registry_proto_rawDesc = "" +
 	"\n" +
-	"$chalk/server/v1/model_registry.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a*chalk/graph/v1/source_file_reference.proto\x1a$chalk/models/v1/model_artifact.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe6\x04\n" +
+	"$chalk/server/v1/model_registry.proto\x12\x0fchalk.server.v1\x1a\x19chalk/auth/v1/audit.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a*chalk/graph/v1/source_file_reference.proto\x1a$chalk/models/v1/model_artifact.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe6\x04\n" +
 	"\rModelArtifact\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x126\n" +
@@ -3552,10 +3573,10 @@ const file_chalk_server_v1_model_registry_proto_rawDesc = "" +
 	"\x1cDownloadModelArtifactRequest\x12L\n" +
 	"\x11model_version_key\x18\x01 \x01(\v2 .chalk.server.v1.ModelVersionKeyR\x0fmodelVersionKey\x12/\n" +
 	"\x11model_artifact_id\x18\x02 \x01(\tH\x00R\x0fmodelArtifactId\x88\x01\x01B\x14\n" +
-	"\x12_model_artifact_id\"\xdd\x01\n" +
+	"\x12_model_artifact_id\"\xe3\x01\n" +
 	"\x1dDownloadModelArtifactResponse\x12\x18\n" +
-	"\x03uri\x18\x01 \x01(\tB\x06ء'\x01\x18\x01R\x03uri\x12E\n" +
-	"\x0emodel_artifact\x18\x02 \x01(\v2\x1e.chalk.server.v1.ModelArtifactR\rmodelArtifact\x12#\n" +
+	"\x03uri\x18\x01 \x01(\tB\x06ء'\x01\x18\x01R\x03uri\x12K\n" +
+	"\x0emodel_artifact\x18\x02 \x01(\v2\x1e.chalk.server.v1.ModelArtifactB\x04ء'\x01R\rmodelArtifact\x12#\n" +
 	"\n" +
 	"model_urls\x18\x03 \x03(\tB\x04ء'\x01R\tmodelUrls\x126\n" +
 	"\x14additional_file_urls\x18\x04 \x03(\tB\x04ء'\x01R\x12additionalFileUrls\"\xfc\x01\n" +
@@ -3643,11 +3664,14 @@ const file_chalk_server_v1_model_registry_proto_rawDesc = "" +
 	"\x11model_artifact_id\x18\x01 \x01(\tR\x0fmodelArtifactId\"y\n" +
 	"\x18GetModelArtifactResponse\x12J\n" +
 	"\x0emodel_artifact\x18\x01 \x01(\v2\x1e.chalk.server.v1.ModelArtifactH\x00R\rmodelArtifact\x88\x01\x01B\x11\n" +
-	"\x0f_model_artifact\"q\n" +
+	"\x0f_model_artifact\"\xd3\x01\n" +
 	"\x11ListModelsFilters\x12=\n" +
 	"\bstatuses\x18\x01 \x03(\x0e2!.chalk.server.v1.ListModelsStatusR\bstatuses\x12\x1d\n" +
 	"\n" +
-	"created_by\x18\x02 \x03(\tR\tcreatedBy*\x82\x01\n" +
+	"created_by\x18\x02 \x03(\tR\tcreatedBy\x12;\n" +
+	"\vmodel_types\x18\x03 \x03(\x0e2\x1a.chalk.models.v1.ModelTypeR\n" +
+	"modelTypes\x12#\n" +
+	"\rmodel_classes\x18\x04 \x03(\tR\fmodelClasses*\x82\x01\n" +
 	"\x15RunCriterionDirection\x12'\n" +
 	"#RUN_CRITERION_DIRECTION_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bRUN_CRITERION_DIRECTION_MAX\x10\x01\x12\x1f\n" +
@@ -3664,38 +3688,27 @@ const file_chalk_server_v1_model_registry_proto_rawDesc = "" +
 	"\x10ListModelsStatus\x12\"\n" +
 	"\x1eLIST_MODELS_STATUS_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19LIST_MODELS_STATUS_ACTIVE\x10\x01\x12\x1e\n" +
-	"\x1aLIST_MODELS_STATUS_DELETED\x10\x022\xe8\x10\n" +
-	"\x14ModelRegistryService\x12a\n" +
+	"\x1aLIST_MODELS_STATUS_DELETED\x10\x022\xd1\x10\n" +
+	"\x14ModelRegistryService\x12]\n" +
 	"\n" +
-	"ListModels\x12\".chalk.server.v1.ListModelsRequest\x1a#.chalk.server.v1.ListModelsResponse\"\n" +
-	"\x80}2\x92}\x01\v\x90\x02\x01\x12[\n" +
-	"\bGetModel\x12 .chalk.server.v1.GetModelRequest\x1a!.chalk.server.v1.GetModelResponse\"\n" +
-	"\x80}2\x92}\x01\v\x90\x02\x01\x12a\n" +
-	"\vCreateModel\x12#.chalk.server.v1.CreateModelRequest\x1a$.chalk.server.v1.CreateModelResponse\"\a\x80}3\x92}\x01\f\x12a\n" +
-	"\vUpdateModel\x12#.chalk.server.v1.UpdateModelRequest\x1a$.chalk.server.v1.UpdateModelResponse\"\a\x80}3\x92}\x01\f\x12d\n" +
-	"\vDeleteModel\x12#.chalk.server.v1.DeleteModelRequest\x1a$.chalk.server.v1.DeleteModelResponse\"\n" +
-	"\x80}3\x92}\x01\f\x90\x02\x02\x12v\n" +
-	"\x11ListModelVersions\x12).chalk.server.v1.ListModelVersionsRequest\x1a*.chalk.server.v1.ListModelVersionsResponse\"\n" +
-	"\x80}2\x92}\x01\v\x90\x02\x01\x12p\n" +
-	"\x0fGetModelVersion\x12'.chalk.server.v1.GetModelVersionRequest\x1a(.chalk.server.v1.GetModelVersionResponse\"\n" +
-	"\x80}2\x92}\x01\v\x90\x02\x01\x12v\n" +
-	"\x12CreateModelVersion\x12*.chalk.server.v1.CreateModelVersionRequest\x1a+.chalk.server.v1.CreateModelVersionResponse\"\a\x80}3\x92}\x01\f\x12y\n" +
-	"\x13CreateModelArtifact\x12+.chalk.server.v1.CreateModelArtifactRequest\x1a,.chalk.server.v1.CreateModelArtifactResponse\"\a\x80}3\x92}\x01\f\x12\x9a\x01\n" +
-	"\x1eCreateModelVersionFromArtifact\x126.chalk.server.v1.CreateModelVersionFromArtifactRequest\x1a7.chalk.server.v1.CreateModelVersionFromArtifactResponse\"\a\x80}3\x92}\x01\f\x12v\n" +
-	"\x12UpdateModelVersion\x12*.chalk.server.v1.UpdateModelVersionRequest\x1a+.chalk.server.v1.UpdateModelVersionResponse\"\a\x80}3\x92}\x01\f\x12y\n" +
-	"\x12DeleteModelVersion\x12*.chalk.server.v1.DeleteModelVersionRequest\x1a+.chalk.server.v1.DeleteModelVersionResponse\"\n" +
-	"\x80}3\x92}\x01\f\x90\x02\x02\x12\x82\x01\n" +
-	"\x15DownloadModelArtifact\x12-.chalk.server.v1.DownloadModelArtifactRequest\x1a..chalk.server.v1.DownloadModelArtifactResponse\"\n" +
-	"\x80}2\x92}\x01\v\x90\x02\x01\x12y\n" +
-	"\x12GetModelReferences\x12*.chalk.server.v1.GetModelReferencesRequest\x1a+.chalk.server.v1.GetModelReferencesResponse\"\n" +
-	"\x80}2\x92}\x01\v\x90\x02\x01\x12v\n" +
-	"\x11GetModelReference\x12).chalk.server.v1.GetModelReferenceRequest\x1a*.chalk.server.v1.GetModelReferenceResponse\"\n" +
-	"\x80}2\x92}\x01\v\x90\x02\x01\x12\x8e\x01\n" +
-	"\x1aGetModelArtifactUploadUrls\x122.chalk.server.v1.GetModelArtifactUploadUrlsRequest\x1a3.chalk.server.v1.GetModelArtifactUploadUrlsResponse\"\a\x80}3\x92}\x01\f\x12y\n" +
-	"\x12ListModelArtifacts\x12*.chalk.server.v1.ListModelArtifactsRequest\x1a+.chalk.server.v1.ListModelArtifactsResponse\"\n" +
-	"\x80}2\x92}\x01\v\x90\x02\x01\x12s\n" +
-	"\x10GetModelArtifact\x12(.chalk.server.v1.GetModelArtifactRequest\x1a).chalk.server.v1.GetModelArtifactResponse\"\n" +
-	"\x80}2\x92}\x01\v\x90\x02\x01B\xc2\x01\n" +
+	"ListModels\x12\".chalk.server.v1.ListModelsRequest\x1a#.chalk.server.v1.ListModelsResponse\"\x06\x80}2\x90\x02\x01\x12W\n" +
+	"\bGetModel\x12 .chalk.server.v1.GetModelRequest\x1a!.chalk.server.v1.GetModelResponse\"\x06\x80}2\x90\x02\x01\x12]\n" +
+	"\vCreateModel\x12#.chalk.server.v1.CreateModelRequest\x1a$.chalk.server.v1.CreateModelResponse\"\x03\x80}3\x12]\n" +
+	"\vUpdateModel\x12#.chalk.server.v1.UpdateModelRequest\x1a$.chalk.server.v1.UpdateModelResponse\"\x03\x80}3\x12`\n" +
+	"\vDeleteModel\x12#.chalk.server.v1.DeleteModelRequest\x1a$.chalk.server.v1.DeleteModelResponse\"\x06\x80}3\x90\x02\x02\x12r\n" +
+	"\x11ListModelVersions\x12).chalk.server.v1.ListModelVersionsRequest\x1a*.chalk.server.v1.ListModelVersionsResponse\"\x06\x80}2\x90\x02\x01\x12l\n" +
+	"\x0fGetModelVersion\x12'.chalk.server.v1.GetModelVersionRequest\x1a(.chalk.server.v1.GetModelVersionResponse\"\x06\x80}2\x90\x02\x01\x12r\n" +
+	"\x12CreateModelVersion\x12*.chalk.server.v1.CreateModelVersionRequest\x1a+.chalk.server.v1.CreateModelVersionResponse\"\x03\x80}3\x12u\n" +
+	"\x13CreateModelArtifact\x12+.chalk.server.v1.CreateModelArtifactRequest\x1a,.chalk.server.v1.CreateModelArtifactResponse\"\x03\x80}3\x12\x96\x01\n" +
+	"\x1eCreateModelVersionFromArtifact\x126.chalk.server.v1.CreateModelVersionFromArtifactRequest\x1a7.chalk.server.v1.CreateModelVersionFromArtifactResponse\"\x03\x80}3\x12r\n" +
+	"\x12UpdateModelVersion\x12*.chalk.server.v1.UpdateModelVersionRequest\x1a+.chalk.server.v1.UpdateModelVersionResponse\"\x03\x80}3\x12u\n" +
+	"\x12DeleteModelVersion\x12*.chalk.server.v1.DeleteModelVersionRequest\x1a+.chalk.server.v1.DeleteModelVersionResponse\"\x06\x80}3\x90\x02\x02\x12\xaf\x01\n" +
+	"\x15DownloadModelArtifact\x12-.chalk.server.v1.DownloadModelArtifactRequest\x1a..chalk.server.v1.DownloadModelArtifactResponse\"7\x80}2\x8a\xd3\x0e-\b\x02\x12'Requested model artifact download links\x18\x01\x90\x02\x01\x12u\n" +
+	"\x12GetModelReferences\x12*.chalk.server.v1.GetModelReferencesRequest\x1a+.chalk.server.v1.GetModelReferencesResponse\"\x06\x80}2\x90\x02\x01\x12r\n" +
+	"\x11GetModelReference\x12).chalk.server.v1.GetModelReferenceRequest\x1a*.chalk.server.v1.GetModelReferenceResponse\"\x06\x80}2\x90\x02\x01\x12\x8a\x01\n" +
+	"\x1aGetModelArtifactUploadUrls\x122.chalk.server.v1.GetModelArtifactUploadUrlsRequest\x1a3.chalk.server.v1.GetModelArtifactUploadUrlsResponse\"\x03\x80}3\x12u\n" +
+	"\x12ListModelArtifacts\x12*.chalk.server.v1.ListModelArtifactsRequest\x1a+.chalk.server.v1.ListModelArtifactsResponse\"\x06\x80}2\x90\x02\x01\x12o\n" +
+	"\x10GetModelArtifact\x12(.chalk.server.v1.GetModelArtifactRequest\x1a).chalk.server.v1.GetModelArtifactResponse\"\x06\x80}2\x90\x02\x01B\xc2\x01\n" +
 	"\x13com.chalk.server.v1B\x12ModelRegistryProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/server/v1;serverv1\xa2\x02\x03CSX\xaa\x02\x0fChalk.Server.V1\xca\x02\x0fChalk\\Server\\V1\xe2\x02\x1bChalk\\Server\\V1\\GPBMetadata\xea\x02\x11Chalk::Server::V1b\x06proto3"
 
 var (
@@ -3779,7 +3792,8 @@ var file_chalk_server_v1_model_registry_proto_goTypes = []any{
 	(*timestamppb.Timestamp)(nil),                  // 63: google.protobuf.Timestamp
 	(*fieldmaskpb.FieldMask)(nil),                  // 64: google.protobuf.FieldMask
 	(*v11.SourceFileReference)(nil),                // 65: chalk.graph.v1.SourceFileReference
-	(*structpb.Value)(nil),                         // 66: google.protobuf.Value
+	(v1.ModelType)(0),                              // 66: chalk.models.v1.ModelType
+	(*structpb.Value)(nil),                         // 67: google.protobuf.Value
 }
 var file_chalk_server_v1_model_registry_proto_depIdxs = []int32{
 	62, // 0: chalk.server.v1.ModelArtifact.spec:type_name -> chalk.models.v1.ModelArtifactSpec
@@ -3843,55 +3857,56 @@ var file_chalk_server_v1_model_registry_proto_depIdxs = []int32{
 	4,  // 58: chalk.server.v1.ListModelArtifactsResponse.model_artifacts:type_name -> chalk.server.v1.ModelArtifact
 	4,  // 59: chalk.server.v1.GetModelArtifactResponse.model_artifact:type_name -> chalk.server.v1.ModelArtifact
 	3,  // 60: chalk.server.v1.ListModelsFilters.statuses:type_name -> chalk.server.v1.ListModelsStatus
-	66, // 61: chalk.server.v1.ModelArtifact.MetadataEntry.value:type_name -> google.protobuf.Value
-	66, // 62: chalk.server.v1.ModelVersion.MetadataEntry.value:type_name -> google.protobuf.Value
-	66, // 63: chalk.server.v1.Model.MetadataEntry.value:type_name -> google.protobuf.Value
-	66, // 64: chalk.server.v1.CreateModelRequest.MetadataEntry.value:type_name -> google.protobuf.Value
-	66, // 65: chalk.server.v1.UpdateModelOperation.MetadataEntry.value:type_name -> google.protobuf.Value
-	66, // 66: chalk.server.v1.CreateModelArtifactRequest.MetadataEntry.value:type_name -> google.protobuf.Value
-	66, // 67: chalk.server.v1.CreateModelVersionRequest.MetadataEntry.value:type_name -> google.protobuf.Value
-	66, // 68: chalk.server.v1.UpdateModelVersionOperation.MetadataEntry.value:type_name -> google.protobuf.Value
-	7,  // 69: chalk.server.v1.ModelRegistryService.ListModels:input_type -> chalk.server.v1.ListModelsRequest
-	9,  // 70: chalk.server.v1.ModelRegistryService.GetModel:input_type -> chalk.server.v1.GetModelRequest
-	11, // 71: chalk.server.v1.ModelRegistryService.CreateModel:input_type -> chalk.server.v1.CreateModelRequest
-	14, // 72: chalk.server.v1.ModelRegistryService.UpdateModel:input_type -> chalk.server.v1.UpdateModelRequest
-	16, // 73: chalk.server.v1.ModelRegistryService.DeleteModel:input_type -> chalk.server.v1.DeleteModelRequest
-	19, // 74: chalk.server.v1.ModelRegistryService.ListModelVersions:input_type -> chalk.server.v1.ListModelVersionsRequest
-	21, // 75: chalk.server.v1.ModelRegistryService.GetModelVersion:input_type -> chalk.server.v1.GetModelVersionRequest
-	25, // 76: chalk.server.v1.ModelRegistryService.CreateModelVersion:input_type -> chalk.server.v1.CreateModelVersionRequest
-	23, // 77: chalk.server.v1.ModelRegistryService.CreateModelArtifact:input_type -> chalk.server.v1.CreateModelArtifactRequest
-	45, // 78: chalk.server.v1.ModelRegistryService.CreateModelVersionFromArtifact:input_type -> chalk.server.v1.CreateModelVersionFromArtifactRequest
-	29, // 79: chalk.server.v1.ModelRegistryService.UpdateModelVersion:input_type -> chalk.server.v1.UpdateModelVersionRequest
-	31, // 80: chalk.server.v1.ModelRegistryService.DeleteModelVersion:input_type -> chalk.server.v1.DeleteModelVersionRequest
-	35, // 81: chalk.server.v1.ModelRegistryService.DownloadModelArtifact:input_type -> chalk.server.v1.DownloadModelArtifactRequest
-	37, // 82: chalk.server.v1.ModelRegistryService.GetModelReferences:input_type -> chalk.server.v1.GetModelReferencesRequest
-	41, // 83: chalk.server.v1.ModelRegistryService.GetModelReference:input_type -> chalk.server.v1.GetModelReferenceRequest
-	33, // 84: chalk.server.v1.ModelRegistryService.GetModelArtifactUploadUrls:input_type -> chalk.server.v1.GetModelArtifactUploadUrlsRequest
-	47, // 85: chalk.server.v1.ModelRegistryService.ListModelArtifacts:input_type -> chalk.server.v1.ListModelArtifactsRequest
-	50, // 86: chalk.server.v1.ModelRegistryService.GetModelArtifact:input_type -> chalk.server.v1.GetModelArtifactRequest
-	8,  // 87: chalk.server.v1.ModelRegistryService.ListModels:output_type -> chalk.server.v1.ListModelsResponse
-	10, // 88: chalk.server.v1.ModelRegistryService.GetModel:output_type -> chalk.server.v1.GetModelResponse
-	12, // 89: chalk.server.v1.ModelRegistryService.CreateModel:output_type -> chalk.server.v1.CreateModelResponse
-	15, // 90: chalk.server.v1.ModelRegistryService.UpdateModel:output_type -> chalk.server.v1.UpdateModelResponse
-	17, // 91: chalk.server.v1.ModelRegistryService.DeleteModel:output_type -> chalk.server.v1.DeleteModelResponse
-	20, // 92: chalk.server.v1.ModelRegistryService.ListModelVersions:output_type -> chalk.server.v1.ListModelVersionsResponse
-	22, // 93: chalk.server.v1.ModelRegistryService.GetModelVersion:output_type -> chalk.server.v1.GetModelVersionResponse
-	26, // 94: chalk.server.v1.ModelRegistryService.CreateModelVersion:output_type -> chalk.server.v1.CreateModelVersionResponse
-	24, // 95: chalk.server.v1.ModelRegistryService.CreateModelArtifact:output_type -> chalk.server.v1.CreateModelArtifactResponse
-	46, // 96: chalk.server.v1.ModelRegistryService.CreateModelVersionFromArtifact:output_type -> chalk.server.v1.CreateModelVersionFromArtifactResponse
-	30, // 97: chalk.server.v1.ModelRegistryService.UpdateModelVersion:output_type -> chalk.server.v1.UpdateModelVersionResponse
-	32, // 98: chalk.server.v1.ModelRegistryService.DeleteModelVersion:output_type -> chalk.server.v1.DeleteModelVersionResponse
-	36, // 99: chalk.server.v1.ModelRegistryService.DownloadModelArtifact:output_type -> chalk.server.v1.DownloadModelArtifactResponse
-	40, // 100: chalk.server.v1.ModelRegistryService.GetModelReferences:output_type -> chalk.server.v1.GetModelReferencesResponse
-	42, // 101: chalk.server.v1.ModelRegistryService.GetModelReference:output_type -> chalk.server.v1.GetModelReferenceResponse
-	34, // 102: chalk.server.v1.ModelRegistryService.GetModelArtifactUploadUrls:output_type -> chalk.server.v1.GetModelArtifactUploadUrlsResponse
-	49, // 103: chalk.server.v1.ModelRegistryService.ListModelArtifacts:output_type -> chalk.server.v1.ListModelArtifactsResponse
-	51, // 104: chalk.server.v1.ModelRegistryService.GetModelArtifact:output_type -> chalk.server.v1.GetModelArtifactResponse
-	87, // [87:105] is the sub-list for method output_type
-	69, // [69:87] is the sub-list for method input_type
-	69, // [69:69] is the sub-list for extension type_name
-	69, // [69:69] is the sub-list for extension extendee
-	0,  // [0:69] is the sub-list for field type_name
+	66, // 61: chalk.server.v1.ListModelsFilters.model_types:type_name -> chalk.models.v1.ModelType
+	67, // 62: chalk.server.v1.ModelArtifact.MetadataEntry.value:type_name -> google.protobuf.Value
+	67, // 63: chalk.server.v1.ModelVersion.MetadataEntry.value:type_name -> google.protobuf.Value
+	67, // 64: chalk.server.v1.Model.MetadataEntry.value:type_name -> google.protobuf.Value
+	67, // 65: chalk.server.v1.CreateModelRequest.MetadataEntry.value:type_name -> google.protobuf.Value
+	67, // 66: chalk.server.v1.UpdateModelOperation.MetadataEntry.value:type_name -> google.protobuf.Value
+	67, // 67: chalk.server.v1.CreateModelArtifactRequest.MetadataEntry.value:type_name -> google.protobuf.Value
+	67, // 68: chalk.server.v1.CreateModelVersionRequest.MetadataEntry.value:type_name -> google.protobuf.Value
+	67, // 69: chalk.server.v1.UpdateModelVersionOperation.MetadataEntry.value:type_name -> google.protobuf.Value
+	7,  // 70: chalk.server.v1.ModelRegistryService.ListModels:input_type -> chalk.server.v1.ListModelsRequest
+	9,  // 71: chalk.server.v1.ModelRegistryService.GetModel:input_type -> chalk.server.v1.GetModelRequest
+	11, // 72: chalk.server.v1.ModelRegistryService.CreateModel:input_type -> chalk.server.v1.CreateModelRequest
+	14, // 73: chalk.server.v1.ModelRegistryService.UpdateModel:input_type -> chalk.server.v1.UpdateModelRequest
+	16, // 74: chalk.server.v1.ModelRegistryService.DeleteModel:input_type -> chalk.server.v1.DeleteModelRequest
+	19, // 75: chalk.server.v1.ModelRegistryService.ListModelVersions:input_type -> chalk.server.v1.ListModelVersionsRequest
+	21, // 76: chalk.server.v1.ModelRegistryService.GetModelVersion:input_type -> chalk.server.v1.GetModelVersionRequest
+	25, // 77: chalk.server.v1.ModelRegistryService.CreateModelVersion:input_type -> chalk.server.v1.CreateModelVersionRequest
+	23, // 78: chalk.server.v1.ModelRegistryService.CreateModelArtifact:input_type -> chalk.server.v1.CreateModelArtifactRequest
+	45, // 79: chalk.server.v1.ModelRegistryService.CreateModelVersionFromArtifact:input_type -> chalk.server.v1.CreateModelVersionFromArtifactRequest
+	29, // 80: chalk.server.v1.ModelRegistryService.UpdateModelVersion:input_type -> chalk.server.v1.UpdateModelVersionRequest
+	31, // 81: chalk.server.v1.ModelRegistryService.DeleteModelVersion:input_type -> chalk.server.v1.DeleteModelVersionRequest
+	35, // 82: chalk.server.v1.ModelRegistryService.DownloadModelArtifact:input_type -> chalk.server.v1.DownloadModelArtifactRequest
+	37, // 83: chalk.server.v1.ModelRegistryService.GetModelReferences:input_type -> chalk.server.v1.GetModelReferencesRequest
+	41, // 84: chalk.server.v1.ModelRegistryService.GetModelReference:input_type -> chalk.server.v1.GetModelReferenceRequest
+	33, // 85: chalk.server.v1.ModelRegistryService.GetModelArtifactUploadUrls:input_type -> chalk.server.v1.GetModelArtifactUploadUrlsRequest
+	47, // 86: chalk.server.v1.ModelRegistryService.ListModelArtifacts:input_type -> chalk.server.v1.ListModelArtifactsRequest
+	50, // 87: chalk.server.v1.ModelRegistryService.GetModelArtifact:input_type -> chalk.server.v1.GetModelArtifactRequest
+	8,  // 88: chalk.server.v1.ModelRegistryService.ListModels:output_type -> chalk.server.v1.ListModelsResponse
+	10, // 89: chalk.server.v1.ModelRegistryService.GetModel:output_type -> chalk.server.v1.GetModelResponse
+	12, // 90: chalk.server.v1.ModelRegistryService.CreateModel:output_type -> chalk.server.v1.CreateModelResponse
+	15, // 91: chalk.server.v1.ModelRegistryService.UpdateModel:output_type -> chalk.server.v1.UpdateModelResponse
+	17, // 92: chalk.server.v1.ModelRegistryService.DeleteModel:output_type -> chalk.server.v1.DeleteModelResponse
+	20, // 93: chalk.server.v1.ModelRegistryService.ListModelVersions:output_type -> chalk.server.v1.ListModelVersionsResponse
+	22, // 94: chalk.server.v1.ModelRegistryService.GetModelVersion:output_type -> chalk.server.v1.GetModelVersionResponse
+	26, // 95: chalk.server.v1.ModelRegistryService.CreateModelVersion:output_type -> chalk.server.v1.CreateModelVersionResponse
+	24, // 96: chalk.server.v1.ModelRegistryService.CreateModelArtifact:output_type -> chalk.server.v1.CreateModelArtifactResponse
+	46, // 97: chalk.server.v1.ModelRegistryService.CreateModelVersionFromArtifact:output_type -> chalk.server.v1.CreateModelVersionFromArtifactResponse
+	30, // 98: chalk.server.v1.ModelRegistryService.UpdateModelVersion:output_type -> chalk.server.v1.UpdateModelVersionResponse
+	32, // 99: chalk.server.v1.ModelRegistryService.DeleteModelVersion:output_type -> chalk.server.v1.DeleteModelVersionResponse
+	36, // 100: chalk.server.v1.ModelRegistryService.DownloadModelArtifact:output_type -> chalk.server.v1.DownloadModelArtifactResponse
+	40, // 101: chalk.server.v1.ModelRegistryService.GetModelReferences:output_type -> chalk.server.v1.GetModelReferencesResponse
+	42, // 102: chalk.server.v1.ModelRegistryService.GetModelReference:output_type -> chalk.server.v1.GetModelReferenceResponse
+	34, // 103: chalk.server.v1.ModelRegistryService.GetModelArtifactUploadUrls:output_type -> chalk.server.v1.GetModelArtifactUploadUrlsResponse
+	49, // 104: chalk.server.v1.ModelRegistryService.ListModelArtifacts:output_type -> chalk.server.v1.ListModelArtifactsResponse
+	51, // 105: chalk.server.v1.ModelRegistryService.GetModelArtifact:output_type -> chalk.server.v1.GetModelArtifactResponse
+	88, // [88:106] is the sub-list for method output_type
+	70, // [70:88] is the sub-list for method input_type
+	70, // [70:70] is the sub-list for extension type_name
+	70, // [70:70] is the sub-list for extension extendee
+	0,  // [0:70] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_model_registry_proto_init() }

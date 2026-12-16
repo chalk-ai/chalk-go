@@ -110,6 +110,8 @@ type SsoEmailDomain struct {
 	EmailDomain   string                 `protobuf:"bytes,3,opt,name=email_domain,json=emailDomain,proto3" json:"email_domain,omitempty"`
 	ChalkApproved bool                   `protobuf:"varint,4,opt,name=chalk_approved,json=chalkApproved,proto3" json:"chalk_approved,omitempty"`
 	ProviderIds   []string               `protobuf:"bytes,5,rep,name=provider_ids,json=providerIds,proto3" json:"provider_ids,omitempty"`
+	// Returned only when a new DNS challenge is issued.
+	TxtChallenge  string `protobuf:"bytes,6,opt,name=txt_challenge,json=txtChallenge,proto3" json:"txt_challenge,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -177,6 +179,13 @@ func (x *SsoEmailDomain) GetProviderIds() []string {
 		return x.ProviderIds
 	}
 	return nil
+}
+
+func (x *SsoEmailDomain) GetTxtChallenge() string {
+	if x != nil {
+		return x.TxtChallenge
+	}
+	return ""
 }
 
 type ListSsoEmailDomainsRequest struct {
@@ -1284,13 +1293,14 @@ const file_chalk_server_v1_sso_proto_rawDesc = "" +
 	"\x19chalk/server/v1/sso.proto\x12\x0fchalk.server.v1\x1a\x19chalk/auth/v1/audit.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1echalk/utils/v1/sensitive.proto\"\x18\n" +
 	"\x16CreateScimTokenRequest\"5\n" +
 	"\x17CreateScimTokenResponse\x12\x1a\n" +
-	"\x05token\x18\x01 \x01(\tB\x04ء'\x01R\x05token\"\xa6\x01\n" +
+	"\x05token\x18\x01 \x01(\tB\x04ء'\x01R\x05token\"\xd1\x01\n" +
 	"\x0eSsoEmailDomain\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\ateam_id\x18\x02 \x01(\tR\x06teamId\x12!\n" +
 	"\femail_domain\x18\x03 \x01(\tR\vemailDomain\x12%\n" +
 	"\x0echalk_approved\x18\x04 \x01(\bR\rchalkApproved\x12!\n" +
-	"\fprovider_ids\x18\x05 \x03(\tR\vproviderIds\"\x1c\n" +
+	"\fprovider_ids\x18\x05 \x03(\tR\vproviderIds\x12)\n" +
+	"\rtxt_challenge\x18\x06 \x01(\tB\x04ء'\x01R\ftxtChallenge\"\x1c\n" +
 	"\x1aListSsoEmailDomainsRequest\"c\n" +
 	"\x1bListSsoEmailDomainsResponse\x12D\n" +
 	"\remail_domains\x18\x01 \x03(\v2\x1f.chalk.server.v1.SsoEmailDomainR\femailDomains\"a\n" +
@@ -1348,10 +1358,11 @@ const file_chalk_server_v1_sso_proto_rawDesc = "" +
 	"\x06issuer\x18\x01 \x01(\tR\x06issuer\"\x90\x01\n" +
 	"$GetSamlConfigurationByIssuerResponse\x12O\n" +
 	"\rconfiguration\x18\x01 \x01(\v2).chalk.server.v1.SignOnProviderSamlConfigR\rconfiguration\x12\x17\n" +
-	"\ateam_id\x18\x02 \x01(\tR\x06teamId2\xa1\x0e\n" +
+	"\ateam_id\x18\x02 \x01(\tR\x06teamId2\xc9\x0e\n" +
 	"\n" +
-	"SsoService\x12l\n" +
-	"\x0fCreateScimToken\x12'.chalk.server.v1.CreateScimTokenRequest\x1a(.chalk.server.v1.CreateScimTokenResponse\"\x06\x88}\a\x90\x02\x02\x12x\n" +
+	"SsoService\x12\x93\x01\n" +
+	"\x0fCreateScimToken\x12'.chalk.server.v1.CreateScimTokenRequest\x1a(.chalk.server.v1.CreateScimTokenResponse\"-\x88}\n" +
+	"\x8a\xd3\x0e#\b\x02\x12\x1fCreated a SCIM token for a team\x90\x02\x02\x12x\n" +
 	"\x13ListSsoEmailDomains\x12+.chalk.server.v1.ListSsoEmailDomainsRequest\x1a,.chalk.server.v1.ListSsoEmailDomainsResponse\"\x06\x88}\n" +
 	"\x90\x02\x01\x12\x9e\x01\n" +
 	"\x14CreateSsoEmailDomain\x12,.chalk.server.v1.CreateSsoEmailDomainRequest\x1a-.chalk.server.v1.CreateSsoEmailDomainResponse\")\x88}\n" +

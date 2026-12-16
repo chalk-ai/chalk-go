@@ -10,6 +10,7 @@ import (
 	_ "github.com/chalk-ai/chalk-go/gen/chalk/auth/v1"
 	v1 "github.com/chalk-ai/chalk-go/gen/chalk/chart/v1"
 	v11 "github.com/chalk-ai/chalk-go/gen/chalk/searchaggregates/v1"
+	_ "github.com/chalk-ai/chalk-go/gen/chalk/utils/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -1904,6 +1905,7 @@ type SearchTraceSummariesRequest struct {
 	// Filter by root span operation names. A trace matches if any root span name is listed here.
 	RootSpanNames []string `protobuf:"bytes,15,rep,name=root_span_names,json=rootSpanNames,proto3" json:"root_span_names,omitempty"`
 	// Faceted-search query string, AND-combined with the structured filters above.
+	// Other keys match attributes of the representative span or its resource.
 	Query *string `protobuf:"bytes,16,opt,name=query,proto3,oneof" json:"query,omitempty"`
 	// Filter by agent session ids. A trace matches if its session id is listed here.
 	SessionIds []string `protobuf:"bytes,17,rep,name=session_ids,json=sessionIds,proto3" json:"session_ids,omitempty"`
@@ -2801,6 +2803,7 @@ type GetTraceCallGraphRequest struct {
 	// Opaque cursor returned by a previous GetTraceCallGraph call.
 	Cursor *string `protobuf:"bytes,7,opt,name=cursor,proto3,oneof" json:"cursor,omitempty"`
 	// Faceted-search query string, AND-combined with the structured filters above.
+	// Other keys match span or resource attributes.
 	Query         *string `protobuf:"bytes,8,opt,name=query,proto3,oneof" json:"query,omitempty"`
 	ClusterId     *string `protobuf:"bytes,9,opt,name=cluster_id,json=clusterId,proto3,oneof" json:"cluster_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -3153,6 +3156,7 @@ type ListSpanRequest struct {
 	// Spans must match ALL specified resource attribute filters
 	ResourceAttributeFilters []*AttributeFilter `protobuf:"bytes,14,rep,name=resource_attribute_filters,json=resourceAttributeFilters,proto3" json:"resource_attribute_filters,omitempty"`
 	// Faceted-search query string, AND-combined with the structured filters above.
+	// Other keys match span or resource attributes.
 	Query         *string `protobuf:"bytes,15,opt,name=query,proto3,oneof" json:"query,omitempty"`
 	ClusterId     *string `protobuf:"bytes,16,opt,name=cluster_id,json=clusterId,proto3,oneof" json:"cluster_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -4859,7 +4863,7 @@ var File_chalk_server_v1_trace_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\n" +
-	"\x1bchalk/server/v1/trace.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a)chalk/chart/v1/densetimeserieschart.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe1\x06\n" +
+	"\x1bchalk/server/v1/trace.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a)chalk/chart/v1/densetimeserieschart.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a\x1bchalk/utils/v1/filter.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe1\x06\n" +
 	"\tChalkSpan\x12\x17\n" +
 	"\aspan_id\x18\x01 \x01(\tR\x06spanId\x12\x19\n" +
 	"\btrace_id\x18\x02 \x01(\tR\atraceId\x12)\n" +
@@ -5049,7 +5053,7 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\x11ListTraceResponse\x123\n" +
 	"\x06traces\x18\x01 \x03(\v2\x1b.chalk.server.v1.ChalkTraceR\x06traces\x12+\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tH\x00R\rnextPageToken\x88\x01\x01B\x12\n" +
-	"\x10_next_page_token\"\xd4\b\n" +
+	"\x10_next_page_token\"\xd2\x11\n" +
 	"\x1bSearchTraceSummariesRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
@@ -5068,8 +5072,35 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"#root_span_resource_attribute_values\x18\f \x03(\tR\x1frootSpanResourceAttributeValues\x12)\n" +
 	"\x0emin_span_count\x18\r \x01(\x03H\x06R\fminSpanCount\x88\x01\x01\x12)\n" +
 	"\x0emax_span_count\x18\x0e \x01(\x03H\aR\fmaxSpanCount\x88\x01\x01\x12&\n" +
-	"\x0froot_span_names\x18\x0f \x03(\tR\rrootSpanNames\x12\x19\n" +
-	"\x05query\x18\x10 \x01(\tH\bR\x05query\x88\x01\x01\x12\x1f\n" +
+	"\x0froot_span_names\x18\x0f \x03(\tR\rrootSpanNames\x12\x96\t\n" +
+	"\x05query\x18\x10 \x01(\tB\xfa\b\xf2\xa1'\xf5\b\n" +
+	"+\n" +
+	"\btrace_id\x12\x1dTrace ID. Also accepts trace.\x18\x01\n" +
+	"S\n" +
+	"\froot_span_id\x12ARepresentative span ID. Also accepts root_span, span_id, or span.\x18\x01\n" +
+	"y\n" +
+	"\x0eroot_span_name\x12eRepresentative span name. Also accepts root_operation, root_name, operation_name, operation, or name.\x18\x01\n" +
+	"1\n" +
+	"\n" +
+	"session_id\x12!Session ID. Also accepts session.\x18\x01\n" +
+	"?\n" +
+	"\fprincipal_id\x12-Principal ID. Also accepts principal or user.\x18\x01\n" +
+	"^\n" +
+	"\fmin_duration\x12LInclusive minimum duration, such as 100ms. Unitless values are microseconds.\x18\x01\n" +
+	"[\n" +
+	"\fmax_duration\x12IInclusive maximum duration, such as 5s. Unitless values are microseconds.\x18\x01\n" +
+	"I\n" +
+	"\x0emin_span_count\x125Inclusive minimum span count. Also accepts min_spans.\x18\x03\n" +
+	"I\n" +
+	"\x0emax_span_count\x125Inclusive maximum span count. Also accepts max_spans.\x18\x03\n" +
+	"f\n" +
+	"\troot_attr\x12WRepresentative span attribute name or key=value pair. Also accepts attr and bare terms.\x18\x01\n" +
+	"m\n" +
+	"\x12root_resource_attr\x12URepresentative resource attribute name or key=value pair. Also accepts resource_attr.\x18\x01\n" +
+	"`\n" +
+	"\x0froot_attr_value\x12KRepresentative span attribute value without a key. Also accepts attr_value.\x18\x01\n" +
+	"v\n" +
+	"\x18root_resource_attr_value\x12XRepresentative resource attribute value without a key. Also accepts resource_attr_value.\x18\x01H\bR\x05query\x88\x01\x01\x12\x1f\n" +
 	"\vsession_ids\x18\x11 \x03(\tR\n" +
 	"sessionIds\x12(\n" +
 	"\rarchived_only\x18\x12 \x01(\bH\tR\farchivedOnly\x88\x01\x01B\r\n" +
@@ -5086,7 +5117,7 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\x1cSearchTraceSummariesResponse\x12K\n" +
 	"\x0ftrace_summaries\x18\x01 \x03(\v2\".chalk.server.v1.ChalkTraceSummaryR\x0etraceSummaries\x12+\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tH\x00R\rnextPageToken\x88\x01\x01B\x12\n" +
-	"\x10_next_page_token\"\x92\b\n" +
+	"\x10_next_page_token\"\xcb\b\n" +
 	"\x15SearchSessionsRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
@@ -5105,8 +5136,8 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"#root_span_resource_attribute_values\x18\f \x03(\tR\x1frootSpanResourceAttributeValues\x12)\n" +
 	"\x0emin_span_count\x18\r \x01(\x03H\x06R\fminSpanCount\x88\x01\x01\x12)\n" +
 	"\x0emax_span_count\x18\x0e \x01(\x03H\aR\fmaxSpanCount\x88\x01\x01\x12&\n" +
-	"\x0froot_span_names\x18\x0f \x03(\tR\rrootSpanNames\x12\x19\n" +
-	"\x05query\x18\x10 \x01(\tH\bR\x05query\x88\x01\x01\x12\x1f\n" +
+	"\x0froot_span_names\x18\x0f \x03(\tR\rrootSpanNames\x12R\n" +
+	"\x05query\x18\x10 \x01(\tB7\xf2\xa1'3\x121chalk.server.v1.SearchTraceSummariesRequest.queryH\bR\x05query\x88\x01\x01\x12\x1f\n" +
 	"\vsession_ids\x18\x11 \x03(\tR\n" +
 	"sessionIdsB\r\n" +
 	"\v_start_timeB\v\n" +
@@ -5121,7 +5152,7 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\x16SearchSessionsResponse\x12@\n" +
 	"\bsessions\x18\x01 \x03(\v2$.chalk.server.v1.ChalkSessionSummaryR\bsessions\x12+\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tH\x00R\rnextPageToken\x88\x01\x01B\x12\n" +
-	"\x10_next_page_token\"\x81\b\n" +
+	"\x10_next_page_token\"\xba\b\n" +
 	"\x1cListSessionAggregatedRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
@@ -5138,8 +5169,8 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"#root_span_resource_attribute_values\x18\v \x03(\tR\x1frootSpanResourceAttributeValues\x12)\n" +
 	"\x0emin_span_count\x18\f \x01(\x03H\x04R\fminSpanCount\x88\x01\x01\x12)\n" +
 	"\x0emax_span_count\x18\r \x01(\x03H\x05R\fmaxSpanCount\x88\x01\x01\x12&\n" +
-	"\x0froot_span_names\x18\x0e \x03(\tR\rrootSpanNames\x12\x19\n" +
-	"\x05query\x18\x0f \x01(\tH\x06R\x05query\x88\x01\x01\x12\x1f\n" +
+	"\x0froot_span_names\x18\x0e \x03(\tR\rrootSpanNames\x12R\n" +
+	"\x05query\x18\x0f \x01(\tB7\xf2\xa1'3\x121chalk.server.v1.SearchTraceSummariesRequest.queryH\x06R\x05query\x88\x01\x01\x12\x1f\n" +
 	"\vsession_ids\x18\x10 \x03(\tR\n" +
 	"sessionIdsB\r\n" +
 	"\v_start_timeB\v\n" +
@@ -5150,7 +5181,7 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\x0f_max_span_countB\b\n" +
 	"\x06_query\"[\n" +
 	"\x1dListSessionAggregatedResponse\x12:\n" +
-	"\x05chart\x18\x01 \x01(\v2$.chalk.chart.v1.DenseTimeSeriesChartR\x05chart\"\xff\a\n" +
+	"\x05chart\x18\x01 \x01(\v2$.chalk.chart.v1.DenseTimeSeriesChartR\x05chart\"\xb8\b\n" +
 	"\x1aListTraceAggregatedRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
@@ -5167,8 +5198,8 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"#root_span_resource_attribute_values\x18\v \x03(\tR\x1frootSpanResourceAttributeValues\x12)\n" +
 	"\x0emin_span_count\x18\f \x01(\x03H\x04R\fminSpanCount\x88\x01\x01\x12)\n" +
 	"\x0emax_span_count\x18\r \x01(\x03H\x05R\fmaxSpanCount\x88\x01\x01\x12&\n" +
-	"\x0froot_span_names\x18\x0e \x03(\tR\rrootSpanNames\x12\x19\n" +
-	"\x05query\x18\x0f \x01(\tH\x06R\x05query\x88\x01\x01\x12\x1f\n" +
+	"\x0froot_span_names\x18\x0e \x03(\tR\rrootSpanNames\x12R\n" +
+	"\x05query\x18\x0f \x01(\tB7\xf2\xa1'3\x121chalk.server.v1.SearchTraceSummariesRequest.queryH\x06R\x05query\x88\x01\x01\x12\x1f\n" +
 	"\vsession_ids\x18\x10 \x03(\tR\n" +
 	"sessionIdsB\r\n" +
 	"\v_start_timeB\v\n" +
@@ -5179,7 +5210,7 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\x0f_max_span_countB\b\n" +
 	"\x06_query\"Y\n" +
 	"\x1bListTraceAggregatedResponse\x12:\n" +
-	"\x05chart\x18\x01 \x01(\v2$.chalk.chart.v1.DenseTimeSeriesChartR\x05chart\"\xc2\x04\n" +
+	"\x05chart\x18\x01 \x01(\v2$.chalk.chart.v1.DenseTimeSeriesChartR\x05chart\"\x98\x05\n" +
 	"\x18GetTraceCallGraphRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
@@ -5188,8 +5219,10 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\rfunction_name\x18\x04 \x01(\tH\x03R\ffunctionName\x88\x01\x01\x12M\n" +
 	"\x11attribute_filters\x18\x05 \x03(\v2 .chalk.server.v1.AttributeFilterR\x10attributeFilters\x12^\n" +
 	"\x1aresource_attribute_filters\x18\x06 \x03(\v2 .chalk.server.v1.AttributeFilterR\x18resourceAttributeFilters\x12\x1b\n" +
-	"\x06cursor\x18\a \x01(\tH\x04R\x06cursor\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\b \x01(\tH\x05R\x05query\x88\x01\x01\x12\"\n" +
+	"\x06cursor\x18\a \x01(\tH\x04R\x06cursor\x88\x01\x01\x12o\n" +
+	"\x05query\x18\b \x01(\tBT\xf2\xa1'P\n" +
+	"N\n" +
+	"\rfunction_name\x12;Remote function name. Also accepts function or a bare term.\x18\x01H\x05R\x05query\x88\x01\x01\x12\"\n" +
 	"\n" +
 	"cluster_id\x18\t \x01(\tH\x06R\tclusterId\x88\x01\x01B\r\n" +
 	"\v_start_timeB\v\n" +
@@ -5214,7 +5247,7 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\x0fAttributeFilter\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x19\n" +
 	"\x05value\x18\x02 \x01(\tH\x00R\x05value\x88\x01\x01B\b\n" +
-	"\x06_value\"\x95\b\n" +
+	"\x06_value\"\xc0\x0f\n" +
 	"\x0fListSpanRequest\x12\x1e\n" +
 	"\btrace_id\x18\x01 \x01(\tH\x00R\atraceId\x88\x01\x01\x12>\n" +
 	"\n" +
@@ -5234,8 +5267,35 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"R\rmaxDurationUs\x88\x01\x01\x12M\n" +
 	"\x11attribute_filters\x18\f \x03(\v2 .chalk.server.v1.AttributeFilterR\x10attributeFilters\x12@\n" +
 	"\tspan_kind\x18\r \x01(\x0e2\x1e.chalk.server.v1.ChalkSpanKindH\vR\bspanKind\x88\x01\x01\x12^\n" +
-	"\x1aresource_attribute_filters\x18\x0e \x03(\v2 .chalk.server.v1.AttributeFilterR\x18resourceAttributeFilters\x12\x19\n" +
-	"\x05query\x18\x0f \x01(\tH\fR\x05query\x88\x01\x01\x12\"\n" +
+	"\x1aresource_attribute_filters\x18\x0e \x03(\v2 .chalk.server.v1.AttributeFilterR\x18resourceAttributeFilters\x12\xc3\a\n" +
+	"\x05query\x18\x0f \x01(\tB\xa7\a\xf2\xa1'\xa2\a\n" +
+	"+\n" +
+	"\btrace_id\x12\x1dTrace ID. Also accepts trace.\x18\x01\n" +
+	"(\n" +
+	"\aspan_id\x12\x1bSpan ID. Also accepts span.\x18\x01\n" +
+	"n\n" +
+	"\x0eoperation_name\x12ZSpan operation name. Also accepts operation or name. Bare terms search the operation name.\x18\x01\n" +
+	"5\n" +
+	"\fservice_name\x12#Service name. Also accepts service.\x18\x01\n" +
+	"1\n" +
+	"\n" +
+	"session_id\x12!Session ID. Also accepts session.\x18\x01\n" +
+	"?\n" +
+	"\fprincipal_id\x12-Principal ID. Also accepts principal or user.\x18\x01\n" +
+	"O\n" +
+	"\x06status\x12CSpan status, such as OK, ERROR, or UNSET. Also accepts status_code.\x18\x01\n" +
+	"Q\n" +
+	"\x04kind\x12GSpan kind, such as SERVER, CLIENT, or INTERNAL. Also accepts span_kind.\x18\x01\n" +
+	"\\\n" +
+	"\aai_kind\x12OOpenInference span kind, such as LLM or CHAIN. Also accepts openinference_kind.\x18\x01\n" +
+	"^\n" +
+	"\fmin_duration\x12LInclusive minimum duration, such as 100ms. Unitless values are microseconds.\x18\x01\n" +
+	"[\n" +
+	"\fmax_duration\x12IInclusive maximum duration, such as 5s. Unitless values are microseconds.\x18\x01\n" +
+	"0\n" +
+	"\x04attr\x12&Span attribute name or key=value pair.\x18\x01\n" +
+	"=\n" +
+	"\rresource_attr\x12*Resource attribute name or key=value pair.\x18\x01H\fR\x05query\x88\x01\x01\x12\"\n" +
 	"\n" +
 	"cluster_id\x18\x10 \x01(\tH\rR\tclusterId\x88\x01\x01B\v\n" +
 	"\t_trace_idB\r\n" +
@@ -5297,14 +5357,14 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\x16supported_aggregations\x18\x05 \x03(\x0e2..chalk.searchaggregates.v1.AggregationFunctionR\x15supportedAggregations\"\x16\n" +
 	"\x14GetSpanFacetsRequest\"K\n" +
 	"\x15GetSpanFacetsResponse\x122\n" +
-	"\x06facets\x18\x01 \x03(\v2\x1a.chalk.server.v1.SpanFacetR\x06facets\"\xff\x02\n" +
+	"\x06facets\x18\x01 \x03(\v2\x1a.chalk.server.v1.SpanFacetR\x06facets\"\xac\x03\n" +
 	"\x19GetSpanFacetValuesRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12>\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
 	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12\x19\n" +
-	"\x05limit\x18\x04 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x05 \x01(\tH\x03R\x05query\x88\x01\x01\x129\n" +
+	"\x05limit\x18\x04 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12F\n" +
+	"\x05query\x18\x05 \x01(\tB+\xf2\xa1''\x12%chalk.server.v1.ListSpanRequest.queryH\x03R\x05query\x88\x01\x01\x129\n" +
 	"\x16include_synthetic_rows\x18\x06 \x01(\bH\x04R\x14includeSyntheticRows\x88\x01\x01\x12\x16\n" +
 	"\x06facets\x18\a \x03(\tR\x06facetsB\r\n" +
 	"\v_start_timeB\v\n" +
@@ -5318,15 +5378,15 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\x06values\x18\x03 \x03(\tR\x06values\x12#\n" +
 	"\rdisplay_value\x18\x04 \x01(\tR\fdisplayValue\"U\n" +
 	"\x1aGetSpanFacetValuesResponse\x127\n" +
-	"\x06values\x18\x01 \x03(\v2\x1f.chalk.server.v1.SpanFacetValueR\x06values\"\x9c\x04\n" +
+	"\x06values\x18\x01 \x03(\v2\x1f.chalk.server.v1.SpanFacetValueR\x06values\"\xc9\x04\n" +
 	"\x19ListSpanAggregatedRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
 	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12>\n" +
 	"\rwindow_period\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\fwindowPeriod\x12*\n" +
 	"\x0eoperation_name\x18\x04 \x01(\tH\x02R\roperationName\x88\x01\x01\x12&\n" +
-	"\fservice_name\x18\x05 \x01(\tH\x03R\vserviceName\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x06 \x01(\tH\x04R\x05query\x88\x01\x01\x12\x1a\n" +
+	"\fservice_name\x18\x05 \x01(\tH\x03R\vserviceName\x88\x01\x01\x12F\n" +
+	"\x05query\x18\x06 \x01(\tB+\xf2\xa1''\x12%chalk.server.v1.ListSpanRequest.queryH\x04R\x05query\x88\x01\x01\x12\x1a\n" +
 	"\x06facets\x18\a \x03(\tB\x02\x18\x01R\x06facets\x12\x1d\n" +
 	"\x05limit\x18\b \x01(\x05B\x02\x18\x01H\x05R\x05limit\x88\x01\x01\x12E\n" +
 	"\aoptions\x18\t \x01(\v2+.chalk.searchaggregates.v1.AggregateOptionsR\aoptionsB\r\n" +
@@ -5355,12 +5415,12 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\x1fGetSpanSourceAggregatesResponse\x12D\n" +
 	"\n" +
 	"aggregates\x18\x01 \x03(\v2$.chalk.server.v1.SpanSourceAggregateR\n" +
-	"aggregates\"\x96\x03\n" +
+	"aggregates\"\xc3\x03\n" +
 	"\x18GetSpanAggregatesRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
-	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x03 \x01(\tH\x02R\x05query\x88\x01\x01\x12E\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12F\n" +
+	"\x05query\x18\x03 \x01(\tB+\xf2\xa1''\x12%chalk.server.v1.ListSpanRequest.queryH\x02R\x05query\x88\x01\x01\x12E\n" +
 	"\aoptions\x18\x04 \x01(\v2+.chalk.searchaggregates.v1.AggregateOptionsR\aoptions\x12*\n" +
 	"\x0eoperation_name\x18\n" +
 	" \x01(\tH\x03R\roperationName\x88\x01\x01\x12&\n" +
@@ -5375,13 +5435,13 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\n" +
 	"TraceFacet\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"\xf9\x01\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\xb2\x02\n" +
 	"\x15GetTraceFacetsRequest\x12>\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
 	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12\x19\n" +
-	"\x05limit\x18\x03 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x04 \x01(\tH\x03R\x05query\x88\x01\x01B\r\n" +
+	"\x05limit\x18\x03 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12R\n" +
+	"\x05query\x18\x04 \x01(\tB7\xf2\xa1'3\x121chalk.server.v1.SearchTraceSummariesRequest.queryH\x03R\x05query\x88\x01\x01B\r\n" +
 	"\v_start_timeB\v\n" +
 	"\t_end_timeB\b\n" +
 	"\x06_limitB\b\n" +
@@ -5390,14 +5450,14 @@ const file_chalk_server_v1_trace_proto_rawDesc = "" +
 	"\x06facets\x18\x01 \x03(\v2\x1b.chalk.server.v1.TraceFacetR\x06facets\"=\n" +
 	"\x0fTraceFacetValue\x12\x14\n" +
 	"\x05value\x18\x01 \x01(\tR\x05value\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\x03R\x05count\"\x92\x02\n" +
+	"\x05count\x18\x02 \x01(\x03R\x05count\"\xcb\x02\n" +
 	"\x1aGetTraceFacetValuesRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12>\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01\x12:\n" +
 	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendTime\x88\x01\x01\x12\x19\n" +
-	"\x05limit\x18\x04 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12\x19\n" +
-	"\x05query\x18\x05 \x01(\tH\x03R\x05query\x88\x01\x01B\r\n" +
+	"\x05limit\x18\x04 \x01(\x05H\x02R\x05limit\x88\x01\x01\x12R\n" +
+	"\x05query\x18\x05 \x01(\tB7\xf2\xa1'3\x121chalk.server.v1.SearchTraceSummariesRequest.queryH\x03R\x05query\x88\x01\x01B\r\n" +
 	"\v_start_timeB\v\n" +
 	"\t_end_timeB\b\n" +
 	"\x06_limitB\b\n" +

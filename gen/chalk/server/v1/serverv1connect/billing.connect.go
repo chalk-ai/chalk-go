@@ -111,8 +111,14 @@ type BillingServiceClient interface {
 	// the request object.
 	GetNodesAndPods(context.Context, *connect.Request[v1.GetNodesAndPodsRequest]) (*connect.Response[v1.GetNodesAndPodsResponse], error)
 	// PublishNodeUsage republishes node usage messages to the billing Pub/Sub topic.
+	// Only a self-hosted license key may call it. Records naming another team are
+	// rejected (skipped; the request still succeeds), and records with no team get
+	// the key's team.
 	PublishNodeUsage(context.Context, *connect.Request[v1.PublishNodeUsageRequest]) (*connect.Response[v1.PublishNodeUsageResponse], error)
 	// PublishPodUsage republishes pod usage messages to the billing Pub/Sub topic.
+	// Only a self-hosted license key may call it. Records naming another team are
+	// rejected (skipped; the request still succeeds), and records with no team get
+	// the key's team.
 	PublishPodUsage(context.Context, *connect.Request[v1.PublishPodUsageRequest]) (*connect.Response[v1.PublishPodUsageResponse], error)
 	// PublishProductAnalyticsEvents republishes a self-hosted deployment's
 	// product analytics events to the product analytics Pub/Sub topic. Only a
@@ -461,8 +467,14 @@ type BillingServiceHandler interface {
 	// the request object.
 	GetNodesAndPods(context.Context, *connect.Request[v1.GetNodesAndPodsRequest]) (*connect.Response[v1.GetNodesAndPodsResponse], error)
 	// PublishNodeUsage republishes node usage messages to the billing Pub/Sub topic.
+	// Only a self-hosted license key may call it. Records naming another team are
+	// rejected (skipped; the request still succeeds), and records with no team get
+	// the key's team.
 	PublishNodeUsage(context.Context, *connect.Request[v1.PublishNodeUsageRequest]) (*connect.Response[v1.PublishNodeUsageResponse], error)
 	// PublishPodUsage republishes pod usage messages to the billing Pub/Sub topic.
+	// Only a self-hosted license key may call it. Records naming another team are
+	// rejected (skipped; the request still succeeds), and records with no team get
+	// the key's team.
 	PublishPodUsage(context.Context, *connect.Request[v1.PublishPodUsageRequest]) (*connect.Response[v1.PublishPodUsageResponse], error)
 	// PublishProductAnalyticsEvents republishes a self-hosted deployment's
 	// product analytics events to the product analytics Pub/Sub topic. Only a

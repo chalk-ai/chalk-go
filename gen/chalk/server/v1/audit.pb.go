@@ -590,8 +590,31 @@ type AuditedEndpoint struct {
 	RequestFields []*AuditedEndpointField `protobuf:"bytes,6,rep,name=request_fields,json=requestFields,proto3" json:"request_fields,omitempty"`
 	// Fields on the response message
 	ResponseFields []*AuditedEndpointField `protobuf:"bytes,7,rep,name=response_fields,json=responseFields,proto3" json:"response_fields,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	LogOnly        bool                    `protobuf:"varint,8,opt,name=log_only,json=logOnly,proto3" json:"log_only,omitempty"`
+	// Boolean CEL expression copied from the RPC's AuditOptions.condition.
+	// An empty string means the audit level alone selects events. Otherwise,
+	// the logger evaluates the expression after the level check, before redaction.
+	//
+	// The expression has three variables.
+	//
+	//	request  - the request_type message, available even on failure.
+	//	response - the response_type message on success, null on failure.
+	//	failed   - a boolean that is true when the RPC returned an error.
+	//
+	// Use the snake_case names in request_fields and response_fields with
+	// standard CEL operators, functions and macros such as has(), exists() and
+	// all(). Headers, caller identity, error details and status are unavailable.
+	//
+	// For GetToken, "!failed && has(response.impersonated_team_id)" selects
+	// successful impersonations. "failed || has(response.impersonated_team_id)"
+	// also keeps failures. Both guard access to response.
+	//
+	// False skips the event. True keeps it subject to log_only. Invalid expressions
+	// prevent startup. Evaluation errors emit a diagnostic and keep the event.
+	// Sensitive fields are removed from logged bodies in all cases.
+	Condition     string `protobuf:"bytes,9,opt,name=condition,proto3" json:"condition,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AuditedEndpoint) Reset() {
@@ -671,6 +694,20 @@ func (x *AuditedEndpoint) GetResponseFields() []*AuditedEndpointField {
 		return x.ResponseFields
 	}
 	return nil
+}
+
+func (x *AuditedEndpoint) GetLogOnly() bool {
+	if x != nil {
+		return x.LogOnly
+	}
+	return false
+}
+
+func (x *AuditedEndpoint) GetCondition() string {
+	if x != nil {
+		return x.Condition
+	}
+	return ""
 }
 
 type GetAuditedEndpointsRequest struct {
@@ -909,7 +946,7 @@ const file_chalk_server_v1_audit_proto_rawDesc = "" +
 	"\f_next_cursor\">\n" +
 	"\x14AuditedEndpointField\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04type\x18\x02 \x01(\tR\x04type\"\xe6\x02\n" +
+	"\x04type\x18\x02 \x01(\tR\x04type\"\x9f\x03\n" +
 	"\x0fAuditedEndpoint\x12\x1a\n" +
 	"\bendpoint\x18\x01 \x01(\tR\bendpoint\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12/\n" +
@@ -917,7 +954,9 @@ const file_chalk_server_v1_audit_proto_rawDesc = "" +
 	"\frequest_type\x18\x04 \x01(\tR\vrequestType\x12#\n" +
 	"\rresponse_type\x18\x05 \x01(\tR\fresponseType\x12L\n" +
 	"\x0erequest_fields\x18\x06 \x03(\v2%.chalk.server.v1.AuditedEndpointFieldR\rrequestFields\x12N\n" +
-	"\x0fresponse_fields\x18\a \x03(\v2%.chalk.server.v1.AuditedEndpointFieldR\x0eresponseFields\"\x1c\n" +
+	"\x0fresponse_fields\x18\a \x03(\v2%.chalk.server.v1.AuditedEndpointFieldR\x0eresponseFields\x12\x19\n" +
+	"\blog_only\x18\b \x01(\bR\alogOnly\x12\x1c\n" +
+	"\tcondition\x18\t \x01(\tR\tcondition\"\x1c\n" +
 	"\x1aGetAuditedEndpointsRequest\"]\n" +
 	"\x1bGetAuditedEndpointsResponse\x12>\n" +
 	"\tendpoints\x18\x01 \x03(\v2 .chalk.server.v1.AuditedEndpointR\tendpoints\" \n" +

@@ -4459,7 +4459,7 @@ var File_chalk_server_v1_datasets_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_datasets_proto_rawDesc = "" +
 	"\n" +
-	"\x1echalk/server/v1/datasets.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a)chalk/chart/v1/densetimeserieschart.proto\x1a$chalk/common/v1/column_profile.proto\x1a#chalk/protosql/v1/sql_service.proto\x1a2chalk/server/v1/materialized_aggregate_tiles.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1cchalk/volume/v1/volume.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb9\f\n" +
+	"\x1echalk/server/v1/datasets.proto\x12\x0fchalk.server.v1\x1a\x19chalk/auth/v1/audit.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a)chalk/chart/v1/densetimeserieschart.proto\x1a$chalk/common/v1/column_profile.proto\x1a#chalk/protosql/v1/sql_service.proto\x1a2chalk/server/v1/materialized_aggregate_tiles.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1cchalk/volume/v1/volume.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb9\f\n" +
 	"\x13DatasetRevisionMeta\x12\x1d\n" +
 	"\n" +
 	"numeric_id\x18\x01 \x01(\x03R\tnumericId\x12(\n" +
@@ -4618,7 +4618,7 @@ const file_chalk_server_v1_datasets_proto_rawDesc = "" +
 	"\bshard_id\x18\x01 \x01(\x05R\ashardId\x12\x1b\n" +
 	"\x03url\x18\x02 \x01(\tB\x04ء'\x01H\x00R\x03url\x88\x01\x01\x12\x16\n" +
 	"\x06exists\x18\x03 \x01(\bR\x06existsB\x06\n" +
-	"\x04_url\"\xeb\x04\n" +
+	"\x04_url\"\xf1\x04\n" +
 	"'GetDatasetRevisionDownloadLinksResponse\x12%\n" +
 	"\voutput_urls\x18\x01 \x03(\tB\x04ء'\x01R\n" +
 	"outputUrls\x12%\n" +
@@ -4627,8 +4627,8 @@ const file_chalk_server_v1_datasets_proto_rawDesc = "" +
 	"\x18performance_summary_urls\x18\x03 \x03(\tB\x06ء'\x01\x18\x01R\x16performanceSummaryUrls\x123\n" +
 	"\x10request_body_url\x18\x04 \x01(\tB\x04ء'\x01H\x00R\x0erequestBodyUrl\x88\x01\x01\x12#\n" +
 	"\n" +
-	"trace_urls\x18\x05 \x03(\tB\x04ء'\x01R\ttraceUrls\x12\x19\n" +
-	"\x05error\x18\x06 \x01(\tH\x01R\x05error\x88\x01\x01\x12?\n" +
+	"trace_urls\x18\x05 \x03(\tB\x04ء'\x01R\ttraceUrls\x12\x1f\n" +
+	"\x05error\x18\x06 \x01(\tB\x04ء'\x01H\x01R\x05error\x88\x01\x01\x12?\n" +
 	"\n" +
 	"expiration\x18\a \x01(\v2\x1a.google.protobuf.TimestampH\x02R\n" +
 	"expiration\x88\x01\x01\x12l\n" +
@@ -4915,7 +4915,7 @@ const file_chalk_server_v1_datasets_proto_rawDesc = "" +
 	"\x1dDATASET_PROFILE_STATUS_QUEUED\x10\x01\x12\"\n" +
 	"\x1eDATASET_PROFILE_STATUS_RUNNING\x10\x02\x12$\n" +
 	" DATASET_PROFILE_STATUS_COMPLETED\x10\x03\x12!\n" +
-	"\x1dDATASET_PROFILE_STATUS_FAILED\x10\x042\xc2!\n" +
+	"\x1dDATASET_PROFILE_STATUS_FAILED\x10\x042\xf5!\n" +
 	"\x16DatasetMetadataService\x12g\n" +
 	"\fListDatasets\x12$.chalk.server.v1.ListDatasetsRequest\x1a%.chalk.server.v1.ListDatasetsResponse\"\n" +
 	"\x80}\x04\x92}\x01$\x90\x02\x01\x12a\n" +
@@ -4925,8 +4925,8 @@ const file_chalk_server_v1_datasets_proto_rawDesc = "" +
 	"\x14ListDatasetRevisions\x12,.chalk.server.v1.ListDatasetRevisionsRequest\x1a-.chalk.server.v1.ListDatasetRevisionsResponse\"\n" +
 	"\x80}\x04\x92}\x01$\x90\x02\x01\x12y\n" +
 	"\x12GetDatasetRevision\x12*.chalk.server.v1.GetDatasetRevisionRequest\x1a+.chalk.server.v1.GetDatasetRevisionResponse\"\n" +
-	"\x80}\x04\x92}\x01$\x90\x02\x01\x12\x9c\x01\n" +
-	"\x1fGetDatasetRevisionDownloadLinks\x127.chalk.server.v1.GetDatasetRevisionDownloadLinksRequest\x1a8.chalk.server.v1.GetDatasetRevisionDownloadLinksResponse\"\x06\x80}\x04\x90\x02\x01\x12\xa5\x01\n" +
+	"\x80}\x04\x92}\x01$\x90\x02\x01\x12\xcf\x01\n" +
+	"\x1fGetDatasetRevisionDownloadLinks\x127.chalk.server.v1.GetDatasetRevisionDownloadLinksRequest\x1a8.chalk.server.v1.GetDatasetRevisionDownloadLinksResponse\"9\x80}\x04\x8a\xd3\x0e/\b\x02\x12)Requested dataset revision download links\x18\x01\x90\x02\x01\x12\xa5\x01\n" +
 	"\"GetDatasetRevisionPerformanceLinks\x12:.chalk.server.v1.GetDatasetRevisionPerformanceLinksRequest\x1a;.chalk.server.v1.GetDatasetRevisionPerformanceLinksResponse\"\x06\x80}$\x90\x02\x01\x12\xa7\x01\n" +
 	"\"StreamDatasetRevisionDownloadLinks\x12:.chalk.server.v1.StreamDatasetRevisionDownloadLinksRequest\x1a;.chalk.server.v1.StreamDatasetRevisionDownloadLinksResponse\"\x06\x80}\x04\x90\x02\x010\x01\x12f\n" +
 	"\rRenameDataset\x12%.chalk.server.v1.RenameDatasetRequest\x1a&.chalk.server.v1.RenameDatasetResponse\"\x06\x80}\x04\x90\x02\x02\x12\x84\x01\n" +

@@ -92,6 +92,9 @@ const (
 	// OfflineQueryMetadataServiceListOfflineQueryNamesProcedure is the fully-qualified name of the
 	// OfflineQueryMetadataService's ListOfflineQueryNames RPC.
 	OfflineQueryMetadataServiceListOfflineQueryNamesProcedure = "/chalk.server.v1.OfflineQueryMetadataService/ListOfflineQueryNames"
+	// OfflineQueryMetadataServiceGetOfflineQueryUtilizationOverviewProcedure is the fully-qualified
+	// name of the OfflineQueryMetadataService's GetOfflineQueryUtilizationOverview RPC.
+	OfflineQueryMetadataServiceGetOfflineQueryUtilizationOverviewProcedure = "/chalk.server.v1.OfflineQueryMetadataService/GetOfflineQueryUtilizationOverview"
 )
 
 // OfflineQueryMetadataServiceClient is a client for the chalk.server.v1.OfflineQueryMetadataService
@@ -117,6 +120,8 @@ type OfflineQueryMetadataServiceClient interface {
 	CancelAsyncOfflineQuery(context.Context, *connect.Request[v1.CancelAsyncOfflineQueryRequest]) (*connect.Response[v1.CancelAsyncOfflineQueryResponse], error)
 	GetBatchReport(context.Context, *connect.Request[v1.GetBatchReportRequest]) (*connect.Response[v1.GetBatchReportResponse], error)
 	ListOfflineQueryNames(context.Context, *connect.Request[v1.ListOfflineQueryNamesRequest]) (*connect.Response[v1.ListOfflineQueryNamesResponse], error)
+	// CPU and memory utilization of the offline queries created in a window, rolled up by resource group, query name and day.
+	GetOfflineQueryUtilizationOverview(context.Context, *connect.Request[v1.GetOfflineQueryUtilizationOverviewRequest]) (*connect.Response[v1.GetOfflineQueryUtilizationOverviewResponse], error)
 }
 
 // NewOfflineQueryMetadataServiceClient constructs a client for the
@@ -259,6 +264,13 @@ func NewOfflineQueryMetadataServiceClient(httpClient connect.HTTPClient, baseURL
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		getOfflineQueryUtilizationOverview: connect.NewClient[v1.GetOfflineQueryUtilizationOverviewRequest, v1.GetOfflineQueryUtilizationOverviewResponse](
+			httpClient,
+			baseURL+OfflineQueryMetadataServiceGetOfflineQueryUtilizationOverviewProcedure,
+			connect.WithSchema(offlineQueryMetadataServiceMethods.ByName("GetOfflineQueryUtilizationOverview")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -283,6 +295,7 @@ type offlineQueryMetadataServiceClient struct {
 	cancelAsyncOfflineQuery                   *connect.Client[v1.CancelAsyncOfflineQueryRequest, v1.CancelAsyncOfflineQueryResponse]
 	getBatchReport                            *connect.Client[v1.GetBatchReportRequest, v1.GetBatchReportResponse]
 	listOfflineQueryNames                     *connect.Client[v1.ListOfflineQueryNamesRequest, v1.ListOfflineQueryNamesResponse]
+	getOfflineQueryUtilizationOverview        *connect.Client[v1.GetOfflineQueryUtilizationOverviewRequest, v1.GetOfflineQueryUtilizationOverviewResponse]
 }
 
 // ListOfflineQueries calls chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueries.
@@ -392,6 +405,12 @@ func (c *offlineQueryMetadataServiceClient) ListOfflineQueryNames(ctx context.Co
 	return c.listOfflineQueryNames.CallUnary(ctx, req)
 }
 
+// GetOfflineQueryUtilizationOverview calls
+// chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryUtilizationOverview.
+func (c *offlineQueryMetadataServiceClient) GetOfflineQueryUtilizationOverview(ctx context.Context, req *connect.Request[v1.GetOfflineQueryUtilizationOverviewRequest]) (*connect.Response[v1.GetOfflineQueryUtilizationOverviewResponse], error) {
+	return c.getOfflineQueryUtilizationOverview.CallUnary(ctx, req)
+}
+
 // OfflineQueryMetadataServiceHandler is an implementation of the
 // chalk.server.v1.OfflineQueryMetadataService service.
 type OfflineQueryMetadataServiceHandler interface {
@@ -415,6 +434,8 @@ type OfflineQueryMetadataServiceHandler interface {
 	CancelAsyncOfflineQuery(context.Context, *connect.Request[v1.CancelAsyncOfflineQueryRequest]) (*connect.Response[v1.CancelAsyncOfflineQueryResponse], error)
 	GetBatchReport(context.Context, *connect.Request[v1.GetBatchReportRequest]) (*connect.Response[v1.GetBatchReportResponse], error)
 	ListOfflineQueryNames(context.Context, *connect.Request[v1.ListOfflineQueryNamesRequest]) (*connect.Response[v1.ListOfflineQueryNamesResponse], error)
+	// CPU and memory utilization of the offline queries created in a window, rolled up by resource group, query name and day.
+	GetOfflineQueryUtilizationOverview(context.Context, *connect.Request[v1.GetOfflineQueryUtilizationOverviewRequest]) (*connect.Response[v1.GetOfflineQueryUtilizationOverviewResponse], error)
 }
 
 // NewOfflineQueryMetadataServiceHandler builds an HTTP handler from the service implementation. It
@@ -552,6 +573,13 @@ func NewOfflineQueryMetadataServiceHandler(svc OfflineQueryMetadataServiceHandle
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	offlineQueryMetadataServiceGetOfflineQueryUtilizationOverviewHandler := connect.NewUnaryHandler(
+		OfflineQueryMetadataServiceGetOfflineQueryUtilizationOverviewProcedure,
+		svc.GetOfflineQueryUtilizationOverview,
+		connect.WithSchema(offlineQueryMetadataServiceMethods.ByName("GetOfflineQueryUtilizationOverview")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/chalk.server.v1.OfflineQueryMetadataService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case OfflineQueryMetadataServiceListOfflineQueriesProcedure:
@@ -592,6 +620,8 @@ func NewOfflineQueryMetadataServiceHandler(svc OfflineQueryMetadataServiceHandle
 			offlineQueryMetadataServiceGetBatchReportHandler.ServeHTTP(w, r)
 		case OfflineQueryMetadataServiceListOfflineQueryNamesProcedure:
 			offlineQueryMetadataServiceListOfflineQueryNamesHandler.ServeHTTP(w, r)
+		case OfflineQueryMetadataServiceGetOfflineQueryUtilizationOverviewProcedure:
+			offlineQueryMetadataServiceGetOfflineQueryUtilizationOverviewHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -675,4 +705,8 @@ func (UnimplementedOfflineQueryMetadataServiceHandler) GetBatchReport(context.Co
 
 func (UnimplementedOfflineQueryMetadataServiceHandler) ListOfflineQueryNames(context.Context, *connect.Request[v1.ListOfflineQueryNamesRequest]) (*connect.Response[v1.ListOfflineQueryNamesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryNames is not implemented"))
+}
+
+func (UnimplementedOfflineQueryMetadataServiceHandler) GetOfflineQueryUtilizationOverview(context.Context, *connect.Request[v1.GetOfflineQueryUtilizationOverviewRequest]) (*connect.Response[v1.GetOfflineQueryUtilizationOverviewResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryUtilizationOverview is not implemented"))
 }

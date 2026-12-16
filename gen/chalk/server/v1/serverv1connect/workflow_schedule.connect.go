@@ -51,6 +51,9 @@ const (
 	// WorkflowScheduleServiceTriggerWorkflowScheduleProcedure is the fully-qualified name of the
 	// WorkflowScheduleService's TriggerWorkflowSchedule RPC.
 	WorkflowScheduleServiceTriggerWorkflowScheduleProcedure = "/chalk.server.v1.WorkflowScheduleService/TriggerWorkflowSchedule"
+	// WorkflowScheduleServiceGetWorkflowScheduleRunProcedure is the fully-qualified name of the
+	// WorkflowScheduleService's GetWorkflowScheduleRun RPC.
+	WorkflowScheduleServiceGetWorkflowScheduleRunProcedure = "/chalk.server.v1.WorkflowScheduleService/GetWorkflowScheduleRun"
 	// WorkflowScheduleServiceListWorkflowScheduleRunsProcedure is the fully-qualified name of the
 	// WorkflowScheduleService's ListWorkflowScheduleRuns RPC.
 	WorkflowScheduleServiceListWorkflowScheduleRunsProcedure = "/chalk.server.v1.WorkflowScheduleService/ListWorkflowScheduleRuns"
@@ -66,6 +69,7 @@ type WorkflowScheduleServiceClient interface {
 	DeleteWorkflowSchedule(context.Context, *connect.Request[v1.DeleteWorkflowScheduleRequest]) (*connect.Response[v1.DeleteWorkflowScheduleResponse], error)
 	// Starts one run now, outside the cadence. Ignores the overlap policy and PAUSE control status.
 	TriggerWorkflowSchedule(context.Context, *connect.Request[v1.TriggerWorkflowScheduleRequest]) (*connect.Response[v1.TriggerWorkflowScheduleResponse], error)
+	GetWorkflowScheduleRun(context.Context, *connect.Request[v1.GetWorkflowScheduleRunRequest]) (*connect.Response[v1.GetWorkflowScheduleRunResponse], error)
 	ListWorkflowScheduleRuns(context.Context, *connect.Request[v1.ListWorkflowScheduleRunsRequest]) (*connect.Response[v1.ListWorkflowScheduleRunsResponse], error)
 }
 
@@ -120,6 +124,13 @@ func NewWorkflowScheduleServiceClient(httpClient connect.HTTPClient, baseURL str
 			connect.WithSchema(workflowScheduleServiceMethods.ByName("TriggerWorkflowSchedule")),
 			connect.WithClientOptions(opts...),
 		),
+		getWorkflowScheduleRun: connect.NewClient[v1.GetWorkflowScheduleRunRequest, v1.GetWorkflowScheduleRunResponse](
+			httpClient,
+			baseURL+WorkflowScheduleServiceGetWorkflowScheduleRunProcedure,
+			connect.WithSchema(workflowScheduleServiceMethods.ByName("GetWorkflowScheduleRun")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		listWorkflowScheduleRuns: connect.NewClient[v1.ListWorkflowScheduleRunsRequest, v1.ListWorkflowScheduleRunsResponse](
 			httpClient,
 			baseURL+WorkflowScheduleServiceListWorkflowScheduleRunsProcedure,
@@ -138,6 +149,7 @@ type workflowScheduleServiceClient struct {
 	updateWorkflowSchedule   *connect.Client[v1.UpdateWorkflowScheduleRequest, v1.UpdateWorkflowScheduleResponse]
 	deleteWorkflowSchedule   *connect.Client[v1.DeleteWorkflowScheduleRequest, v1.DeleteWorkflowScheduleResponse]
 	triggerWorkflowSchedule  *connect.Client[v1.TriggerWorkflowScheduleRequest, v1.TriggerWorkflowScheduleResponse]
+	getWorkflowScheduleRun   *connect.Client[v1.GetWorkflowScheduleRunRequest, v1.GetWorkflowScheduleRunResponse]
 	listWorkflowScheduleRuns *connect.Client[v1.ListWorkflowScheduleRunsRequest, v1.ListWorkflowScheduleRunsResponse]
 }
 
@@ -171,6 +183,11 @@ func (c *workflowScheduleServiceClient) TriggerWorkflowSchedule(ctx context.Cont
 	return c.triggerWorkflowSchedule.CallUnary(ctx, req)
 }
 
+// GetWorkflowScheduleRun calls chalk.server.v1.WorkflowScheduleService.GetWorkflowScheduleRun.
+func (c *workflowScheduleServiceClient) GetWorkflowScheduleRun(ctx context.Context, req *connect.Request[v1.GetWorkflowScheduleRunRequest]) (*connect.Response[v1.GetWorkflowScheduleRunResponse], error) {
+	return c.getWorkflowScheduleRun.CallUnary(ctx, req)
+}
+
 // ListWorkflowScheduleRuns calls chalk.server.v1.WorkflowScheduleService.ListWorkflowScheduleRuns.
 func (c *workflowScheduleServiceClient) ListWorkflowScheduleRuns(ctx context.Context, req *connect.Request[v1.ListWorkflowScheduleRunsRequest]) (*connect.Response[v1.ListWorkflowScheduleRunsResponse], error) {
 	return c.listWorkflowScheduleRuns.CallUnary(ctx, req)
@@ -186,6 +203,7 @@ type WorkflowScheduleServiceHandler interface {
 	DeleteWorkflowSchedule(context.Context, *connect.Request[v1.DeleteWorkflowScheduleRequest]) (*connect.Response[v1.DeleteWorkflowScheduleResponse], error)
 	// Starts one run now, outside the cadence. Ignores the overlap policy and PAUSE control status.
 	TriggerWorkflowSchedule(context.Context, *connect.Request[v1.TriggerWorkflowScheduleRequest]) (*connect.Response[v1.TriggerWorkflowScheduleResponse], error)
+	GetWorkflowScheduleRun(context.Context, *connect.Request[v1.GetWorkflowScheduleRunRequest]) (*connect.Response[v1.GetWorkflowScheduleRunResponse], error)
 	ListWorkflowScheduleRuns(context.Context, *connect.Request[v1.ListWorkflowScheduleRunsRequest]) (*connect.Response[v1.ListWorkflowScheduleRunsResponse], error)
 }
 
@@ -236,6 +254,13 @@ func NewWorkflowScheduleServiceHandler(svc WorkflowScheduleServiceHandler, opts 
 		connect.WithSchema(workflowScheduleServiceMethods.ByName("TriggerWorkflowSchedule")),
 		connect.WithHandlerOptions(opts...),
 	)
+	workflowScheduleServiceGetWorkflowScheduleRunHandler := connect.NewUnaryHandler(
+		WorkflowScheduleServiceGetWorkflowScheduleRunProcedure,
+		svc.GetWorkflowScheduleRun,
+		connect.WithSchema(workflowScheduleServiceMethods.ByName("GetWorkflowScheduleRun")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	workflowScheduleServiceListWorkflowScheduleRunsHandler := connect.NewUnaryHandler(
 		WorkflowScheduleServiceListWorkflowScheduleRunsProcedure,
 		svc.ListWorkflowScheduleRuns,
@@ -257,6 +282,8 @@ func NewWorkflowScheduleServiceHandler(svc WorkflowScheduleServiceHandler, opts 
 			workflowScheduleServiceDeleteWorkflowScheduleHandler.ServeHTTP(w, r)
 		case WorkflowScheduleServiceTriggerWorkflowScheduleProcedure:
 			workflowScheduleServiceTriggerWorkflowScheduleHandler.ServeHTTP(w, r)
+		case WorkflowScheduleServiceGetWorkflowScheduleRunProcedure:
+			workflowScheduleServiceGetWorkflowScheduleRunHandler.ServeHTTP(w, r)
 		case WorkflowScheduleServiceListWorkflowScheduleRunsProcedure:
 			workflowScheduleServiceListWorkflowScheduleRunsHandler.ServeHTTP(w, r)
 		default:
@@ -290,6 +317,10 @@ func (UnimplementedWorkflowScheduleServiceHandler) DeleteWorkflowSchedule(contex
 
 func (UnimplementedWorkflowScheduleServiceHandler) TriggerWorkflowSchedule(context.Context, *connect.Request[v1.TriggerWorkflowScheduleRequest]) (*connect.Response[v1.TriggerWorkflowScheduleResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.WorkflowScheduleService.TriggerWorkflowSchedule is not implemented"))
+}
+
+func (UnimplementedWorkflowScheduleServiceHandler) GetWorkflowScheduleRun(context.Context, *connect.Request[v1.GetWorkflowScheduleRunRequest]) (*connect.Response[v1.GetWorkflowScheduleRunResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.WorkflowScheduleService.GetWorkflowScheduleRun is not implemented"))
 }
 
 func (UnimplementedWorkflowScheduleServiceHandler) ListWorkflowScheduleRuns(context.Context, *connect.Request[v1.ListWorkflowScheduleRunsRequest]) (*connect.Response[v1.ListWorkflowScheduleRunsResponse], error) {

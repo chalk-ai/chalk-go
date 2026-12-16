@@ -8,8 +8,10 @@ package agentv1
 
 import (
 	_ "github.com/chalk-ai/chalk-go/gen/chalk/auth/v1"
+	v1 "github.com/chalk-ai/chalk-go/gen/chalk/searchaggregates/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -45,6 +47,8 @@ const (
 	// before they touch the buffer. Notebook edits have no UI here and persist
 	// directly, as on any other non-notebook surface.
 	PageContext_PAGE_CONTEXT_SQL_EXPLORER PageContext = 3
+	// A Logs, Access Logs, Kubernetes events, or Spans explorer is attached; see TelemetryExplorerContext.
+	PageContext_PAGE_CONTEXT_TELEMETRY_EXPLORER PageContext = 4
 )
 
 // Enum value maps for PageContext.
@@ -54,12 +58,14 @@ var (
 		1: "PAGE_CONTEXT_NOTEBOOK",
 		2: "PAGE_CONTEXT_AGENT_CONVERSATION",
 		3: "PAGE_CONTEXT_SQL_EXPLORER",
+		4: "PAGE_CONTEXT_TELEMETRY_EXPLORER",
 	}
 	PageContext_value = map[string]int32{
 		"PAGE_CONTEXT_UNSPECIFIED":        0,
 		"PAGE_CONTEXT_NOTEBOOK":           1,
 		"PAGE_CONTEXT_AGENT_CONVERSATION": 2,
 		"PAGE_CONTEXT_SQL_EXPLORER":       3,
+		"PAGE_CONTEXT_TELEMETRY_EXPLORER": 4,
 	}
 )
 
@@ -147,6 +153,94 @@ func (SqlDiagnosticSeverity) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{1}
 }
 
+// The explorer view a turn was submitted from, sent on every PAGE_CONTEXT_TELEMETRY_EXPLORER turn.
+type TelemetryExplorerContext struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// logs, access_logs, kube_events, or spans.
+	Source string `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
+	Query  string `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
+	// Unset in the List view.
+	Aggregation *v1.AggregateOptions `protobuf:"bytes,3,opt,name=aggregation,proto3" json:"aggregation,omitempty"`
+	// top-list, treemap, or pie; empty in the List view.
+	Visualization string                 `protobuf:"bytes,4,opt,name=visualization,proto3" json:"visualization,omitempty"`
+	StartTime     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	EndTime       *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TelemetryExplorerContext) Reset() {
+	*x = TelemetryExplorerContext{}
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TelemetryExplorerContext) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TelemetryExplorerContext) ProtoMessage() {}
+
+func (x *TelemetryExplorerContext) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TelemetryExplorerContext.ProtoReflect.Descriptor instead.
+func (*TelemetryExplorerContext) Descriptor() ([]byte, []int) {
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *TelemetryExplorerContext) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *TelemetryExplorerContext) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *TelemetryExplorerContext) GetAggregation() *v1.AggregateOptions {
+	if x != nil {
+		return x.Aggregation
+	}
+	return nil
+}
+
+func (x *TelemetryExplorerContext) GetVisualization() string {
+	if x != nil {
+		return x.Visualization
+	}
+	return ""
+}
+
+func (x *TelemetryExplorerContext) GetStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartTime
+	}
+	return nil
+}
+
+func (x *TelemetryExplorerContext) GetEndTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndTime
+	}
+	return nil
+}
+
 // SqlDiagnostic is one structured diagnostic the chalk-sql-lsp produced for
 // the worksheet's current text. Positions are 0-based, matching the LSP wire
 // format the module emits; renderers add 1 to show editor line numbers.
@@ -166,7 +260,7 @@ type SqlDiagnostic struct {
 
 func (x *SqlDiagnostic) Reset() {
 	*x = SqlDiagnostic{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[0]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -178,7 +272,7 @@ func (x *SqlDiagnostic) String() string {
 func (*SqlDiagnostic) ProtoMessage() {}
 
 func (x *SqlDiagnostic) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[0]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -191,7 +285,7 @@ func (x *SqlDiagnostic) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SqlDiagnostic.ProtoReflect.Descriptor instead.
 func (*SqlDiagnostic) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{0}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *SqlDiagnostic) GetStartLine() uint32 {
@@ -271,7 +365,7 @@ type SqlWorksheetContext struct {
 
 func (x *SqlWorksheetContext) Reset() {
 	*x = SqlWorksheetContext{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[1]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -283,7 +377,7 @@ func (x *SqlWorksheetContext) String() string {
 func (*SqlWorksheetContext) ProtoMessage() {}
 
 func (x *SqlWorksheetContext) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[1]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -296,7 +390,7 @@ func (x *SqlWorksheetContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SqlWorksheetContext.ProtoReflect.Descriptor instead.
 func (*SqlWorksheetContext) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{1}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *SqlWorksheetContext) GetWorksheetId() string {
@@ -374,13 +468,15 @@ type RunTurnRequest struct {
 	// Clients that present approvals set this on every interactive turn. Unset
 	// permits uninterrupted tool execution for unattended and non-UI clients.
 	RequireToolApproval bool `protobuf:"varint,8,opt,name=require_tool_approval,json=requireToolApproval,proto3" json:"require_tool_approval,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// The explorer view on PAGE_CONTEXT_TELEMETRY_EXPLORER turns; absent on other surfaces.
+	TelemetryExplorerContext *TelemetryExplorerContext `protobuf:"bytes,9,opt,name=telemetry_explorer_context,json=telemetryExplorerContext,proto3" json:"telemetry_explorer_context,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *RunTurnRequest) Reset() {
 	*x = RunTurnRequest{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[2]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -392,7 +488,7 @@ func (x *RunTurnRequest) String() string {
 func (*RunTurnRequest) ProtoMessage() {}
 
 func (x *RunTurnRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[2]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -405,7 +501,7 @@ func (x *RunTurnRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunTurnRequest.ProtoReflect.Descriptor instead.
 func (*RunTurnRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{2}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *RunTurnRequest) GetConversationId() string {
@@ -464,6 +560,13 @@ func (x *RunTurnRequest) GetRequireToolApproval() bool {
 	return false
 }
 
+func (x *RunTurnRequest) GetTelemetryExplorerContext() *TelemetryExplorerContext {
+	if x != nil {
+		return x.TelemetryExplorerContext
+	}
+	return nil
+}
+
 // AssistantTextDelta is emitted as the model streams tokens for the active
 // assistant message. Concatenating all deltas with the same message_id in
 // order reconstructs the final content.
@@ -477,7 +580,7 @@ type AssistantTextDelta struct {
 
 func (x *AssistantTextDelta) Reset() {
 	*x = AssistantTextDelta{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[3]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -489,7 +592,7 @@ func (x *AssistantTextDelta) String() string {
 func (*AssistantTextDelta) ProtoMessage() {}
 
 func (x *AssistantTextDelta) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[3]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -502,7 +605,7 @@ func (x *AssistantTextDelta) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssistantTextDelta.ProtoReflect.Descriptor instead.
 func (*AssistantTextDelta) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{3}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *AssistantTextDelta) GetMessageId() string {
@@ -513,6 +616,59 @@ func (x *AssistantTextDelta) GetMessageId() string {
 }
 
 func (x *AssistantTextDelta) GetDelta() string {
+	if x != nil {
+		return x.Delta
+	}
+	return ""
+}
+
+// AssistantReasoningDelta carries provider-supplied display text for an assistant message.
+type AssistantReasoningDelta struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	MessageId     string                 `protobuf:"bytes,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	Delta         string                 `protobuf:"bytes,2,opt,name=delta,proto3" json:"delta,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssistantReasoningDelta) Reset() {
+	*x = AssistantReasoningDelta{}
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssistantReasoningDelta) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssistantReasoningDelta) ProtoMessage() {}
+
+func (x *AssistantReasoningDelta) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssistantReasoningDelta.ProtoReflect.Descriptor instead.
+func (*AssistantReasoningDelta) Descriptor() ([]byte, []int) {
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *AssistantReasoningDelta) GetMessageId() string {
+	if x != nil {
+		return x.MessageId
+	}
+	return ""
+}
+
+func (x *AssistantReasoningDelta) GetDelta() string {
 	if x != nil {
 		return x.Delta
 	}
@@ -531,7 +687,7 @@ type MessageFinalized struct {
 
 func (x *MessageFinalized) Reset() {
 	*x = MessageFinalized{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[4]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -543,7 +699,7 @@ func (x *MessageFinalized) String() string {
 func (*MessageFinalized) ProtoMessage() {}
 
 func (x *MessageFinalized) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[4]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -556,7 +712,7 @@ func (x *MessageFinalized) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MessageFinalized.ProtoReflect.Descriptor instead.
 func (*MessageFinalized) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{4}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *MessageFinalized) GetMessage() *AgentMessage {
@@ -578,7 +734,7 @@ type ToolCallStarted struct {
 
 func (x *ToolCallStarted) Reset() {
 	*x = ToolCallStarted{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[5]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -590,7 +746,7 @@ func (x *ToolCallStarted) String() string {
 func (*ToolCallStarted) ProtoMessage() {}
 
 func (x *ToolCallStarted) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[5]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -603,7 +759,7 @@ func (x *ToolCallStarted) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCallStarted.ProtoReflect.Descriptor instead.
 func (*ToolCallStarted) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{5}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ToolCallStarted) GetToolCall() *AgentToolCall {
@@ -624,7 +780,7 @@ type ToolResultPosted struct {
 
 func (x *ToolResultPosted) Reset() {
 	*x = ToolResultPosted{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[6]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -636,7 +792,7 @@ func (x *ToolResultPosted) String() string {
 func (*ToolResultPosted) ProtoMessage() {}
 
 func (x *ToolResultPosted) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[6]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -649,7 +805,7 @@ func (x *ToolResultPosted) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolResultPosted.ProtoReflect.Descriptor instead.
 func (*ToolResultPosted) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{6}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ToolResultPosted) GetToolResult() *AgentToolResult {
@@ -669,7 +825,7 @@ type ToolApprovalRequired struct {
 
 func (x *ToolApprovalRequired) Reset() {
 	*x = ToolApprovalRequired{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[7]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -681,7 +837,7 @@ func (x *ToolApprovalRequired) String() string {
 func (*ToolApprovalRequired) ProtoMessage() {}
 
 func (x *ToolApprovalRequired) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[7]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -694,7 +850,7 @@ func (x *ToolApprovalRequired) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolApprovalRequired.ProtoReflect.Descriptor instead.
 func (*ToolApprovalRequired) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{7}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ToolApprovalRequired) GetToolCall() *AgentToolCall {
@@ -715,7 +871,7 @@ type DecideToolCallRequest struct {
 
 func (x *DecideToolCallRequest) Reset() {
 	*x = DecideToolCallRequest{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[8]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -727,7 +883,7 @@ func (x *DecideToolCallRequest) String() string {
 func (*DecideToolCallRequest) ProtoMessage() {}
 
 func (x *DecideToolCallRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[8]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -740,7 +896,7 @@ func (x *DecideToolCallRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecideToolCallRequest.ProtoReflect.Descriptor instead.
 func (*DecideToolCallRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{8}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DecideToolCallRequest) GetConversationId() string {
@@ -773,7 +929,7 @@ type DecideToolCallResponse struct {
 
 func (x *DecideToolCallResponse) Reset() {
 	*x = DecideToolCallResponse{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[9]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -785,7 +941,7 @@ func (x *DecideToolCallResponse) String() string {
 func (*DecideToolCallResponse) ProtoMessage() {}
 
 func (x *DecideToolCallResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[9]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -798,7 +954,7 @@ func (x *DecideToolCallResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecideToolCallResponse.ProtoReflect.Descriptor instead.
 func (*DecideToolCallResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{9}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *DecideToolCallResponse) GetToolCall() *AgentToolCall {
@@ -820,7 +976,7 @@ type RunCompleted struct {
 
 func (x *RunCompleted) Reset() {
 	*x = RunCompleted{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[10]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -832,7 +988,7 @@ func (x *RunCompleted) String() string {
 func (*RunCompleted) ProtoMessage() {}
 
 func (x *RunCompleted) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[10]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -845,7 +1001,7 @@ func (x *RunCompleted) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunCompleted.ProtoReflect.Descriptor instead.
 func (*RunCompleted) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{10}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *RunCompleted) GetIterations() int32 {
@@ -867,7 +1023,7 @@ type RunFailed struct {
 
 func (x *RunFailed) Reset() {
 	*x = RunFailed{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[11]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -879,7 +1035,7 @@ func (x *RunFailed) String() string {
 func (*RunFailed) ProtoMessage() {}
 
 func (x *RunFailed) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[11]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -892,7 +1048,7 @@ func (x *RunFailed) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunFailed.ProtoReflect.Descriptor instead.
 func (*RunFailed) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{11}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RunFailed) GetMessage() string {
@@ -916,6 +1072,7 @@ type RunTurnResponse struct {
 	//	*RunTurnResponse_Completed
 	//	*RunTurnResponse_Failed
 	//	*RunTurnResponse_ToolApprovalRequired
+	//	*RunTurnResponse_ReasoningDelta
 	Event         isRunTurnResponse_Event `protobuf_oneof:"event"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -923,7 +1080,7 @@ type RunTurnResponse struct {
 
 func (x *RunTurnResponse) Reset() {
 	*x = RunTurnResponse{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[12]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -935,7 +1092,7 @@ func (x *RunTurnResponse) String() string {
 func (*RunTurnResponse) ProtoMessage() {}
 
 func (x *RunTurnResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[12]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -948,7 +1105,7 @@ func (x *RunTurnResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunTurnResponse.ProtoReflect.Descriptor instead.
 func (*RunTurnResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{12}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RunTurnResponse) GetEvent() isRunTurnResponse_Event {
@@ -1021,6 +1178,15 @@ func (x *RunTurnResponse) GetToolApprovalRequired() *ToolApprovalRequired {
 	return nil
 }
 
+func (x *RunTurnResponse) GetReasoningDelta() *AssistantReasoningDelta {
+	if x != nil {
+		if x, ok := x.Event.(*RunTurnResponse_ReasoningDelta); ok {
+			return x.ReasoningDelta
+		}
+	}
+	return nil
+}
+
 type isRunTurnResponse_Event interface {
 	isRunTurnResponse_Event()
 }
@@ -1053,6 +1219,10 @@ type RunTurnResponse_ToolApprovalRequired struct {
 	ToolApprovalRequired *ToolApprovalRequired `protobuf:"bytes,7,opt,name=tool_approval_required,json=toolApprovalRequired,proto3,oneof"`
 }
 
+type RunTurnResponse_ReasoningDelta struct {
+	ReasoningDelta *AssistantReasoningDelta `protobuf:"bytes,8,opt,name=reasoning_delta,json=reasoningDelta,proto3,oneof"`
+}
+
 func (*RunTurnResponse_TextDelta) isRunTurnResponse_Event() {}
 
 func (*RunTurnResponse_MessageFinalized) isRunTurnResponse_Event() {}
@@ -1067,6 +1237,8 @@ func (*RunTurnResponse_Failed) isRunTurnResponse_Event() {}
 
 func (*RunTurnResponse_ToolApprovalRequired) isRunTurnResponse_Event() {}
 
+func (*RunTurnResponse_ReasoningDelta) isRunTurnResponse_Event() {}
+
 // StopTurnRequest asks the server to stop the in-flight turn on a
 // conversation where it currently stands: the model stream and any running
 // tool dispatch are cancelled, work persisted so far stays, and the
@@ -1080,7 +1252,7 @@ type StopTurnRequest struct {
 
 func (x *StopTurnRequest) Reset() {
 	*x = StopTurnRequest{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[13]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1092,7 +1264,7 @@ func (x *StopTurnRequest) String() string {
 func (*StopTurnRequest) ProtoMessage() {}
 
 func (x *StopTurnRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[13]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1105,7 +1277,7 @@ func (x *StopTurnRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopTurnRequest.ProtoReflect.Descriptor instead.
 func (*StopTurnRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{13}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *StopTurnRequest) GetConversationId() string {
@@ -1129,7 +1301,7 @@ type StopTurnResponse struct {
 
 func (x *StopTurnResponse) Reset() {
 	*x = StopTurnResponse{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[14]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1141,7 +1313,7 @@ func (x *StopTurnResponse) String() string {
 func (*StopTurnResponse) ProtoMessage() {}
 
 func (x *StopTurnResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[14]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1154,7 +1326,7 @@ func (x *StopTurnResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopTurnResponse.ProtoReflect.Descriptor instead.
 func (*StopTurnResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{14}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *StopTurnResponse) GetStopped() bool {
@@ -1194,7 +1366,7 @@ type GenerateInlineCompletionRequest struct {
 
 func (x *GenerateInlineCompletionRequest) Reset() {
 	*x = GenerateInlineCompletionRequest{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[15]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1206,7 +1378,7 @@ func (x *GenerateInlineCompletionRequest) String() string {
 func (*GenerateInlineCompletionRequest) ProtoMessage() {}
 
 func (x *GenerateInlineCompletionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[15]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1219,7 +1391,7 @@ func (x *GenerateInlineCompletionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateInlineCompletionRequest.ProtoReflect.Descriptor instead.
 func (*GenerateInlineCompletionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{15}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GenerateInlineCompletionRequest) GetNotebookId() string {
@@ -1282,7 +1454,7 @@ type GenerateInlineCompletionResponse struct {
 
 func (x *GenerateInlineCompletionResponse) Reset() {
 	*x = GenerateInlineCompletionResponse{}
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[16]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1294,7 +1466,7 @@ func (x *GenerateInlineCompletionResponse) String() string {
 func (*GenerateInlineCompletionResponse) ProtoMessage() {}
 
 func (x *GenerateInlineCompletionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_agent_v1_runner_proto_msgTypes[16]
+	mi := &file_chalk_agent_v1_runner_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1307,7 +1479,7 @@ func (x *GenerateInlineCompletionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateInlineCompletionResponse.ProtoReflect.Descriptor instead.
 func (*GenerateInlineCompletionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{16}
+	return file_chalk_agent_v1_runner_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GenerateInlineCompletionResponse) GetCompletion() string {
@@ -1321,7 +1493,15 @@ var File_chalk_agent_v1_runner_proto protoreflect.FileDescriptor
 
 const file_chalk_agent_v1_runner_proto_rawDesc = "" +
 	"\n" +
-	"\x1bchalk/agent/v1/runner.proto\x12\x0echalk.agent.v1\x1a!chalk/agent/v1/conversation.proto\x1a\x1fchalk/auth/v1/permissions.proto\"\x8c\x02\n" +
+	"\x1bchalk/agent/v1/runner.proto\x12\x0echalk.agent.v1\x1a!chalk/agent/v1/conversation.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x02\n" +
+	"\x18TelemetryExplorerContext\x12\x16\n" +
+	"\x06source\x18\x01 \x01(\tR\x06source\x12\x14\n" +
+	"\x05query\x18\x02 \x01(\tR\x05query\x12M\n" +
+	"\vaggregation\x18\x03 \x01(\v2+.chalk.searchaggregates.v1.AggregateOptionsR\vaggregation\x12$\n" +
+	"\rvisualization\x18\x04 \x01(\tR\rvisualization\x129\n" +
+	"\n" +
+	"start_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
+	"\bend_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\"\x8c\x02\n" +
 	"\rSqlDiagnostic\x12\x1d\n" +
 	"\n" +
 	"start_line\x18\x01 \x01(\rR\tstartLine\x12'\n" +
@@ -1336,7 +1516,7 @@ const file_chalk_agent_v1_runner_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
 	"\x06source\x18\x03 \x01(\tR\x06source\x12?\n" +
 	"\vdiagnostics\x18\x04 \x03(\v2\x1d.chalk.agent.v1.SqlDiagnosticR\vdiagnostics\x12'\n" +
-	"\x0fdatasource_name\x18\x05 \x01(\tR\x0edatasourceName\"\xd0\x03\n" +
+	"\x0fdatasource_name\x18\x05 \x01(\tR\x0edatasourceName\"\xb8\x04\n" +
 	"\x0eRunTurnRequest\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x14\n" +
 	"\x05model\x18\x02 \x01(\tR\x05model\x12%\n" +
@@ -1345,9 +1525,14 @@ const file_chalk_agent_v1_runner_proto_rawDesc = "" +
 	"\x15sql_worksheet_context\x18\x05 \x01(\v2#.chalk.agent.v1.SqlWorksheetContextR\x13sqlWorksheetContext\x126\n" +
 	"\x15restart_at_message_id\x18\x06 \x01(\tH\x00R\x12restartAtMessageId\x88\x01\x01\x129\n" +
 	"\x19resume_pending_tool_calls\x18\a \x01(\bR\x16resumePendingToolCalls\x122\n" +
-	"\x15require_tool_approval\x18\b \x01(\bR\x13requireToolApprovalB\x18\n" +
+	"\x15require_tool_approval\x18\b \x01(\bR\x13requireToolApproval\x12f\n" +
+	"\x1atelemetry_explorer_context\x18\t \x01(\v2(.chalk.agent.v1.TelemetryExplorerContextR\x18telemetryExplorerContextB\x18\n" +
 	"\x16_restart_at_message_id\"I\n" +
 	"\x12AssistantTextDelta\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x01 \x01(\tR\tmessageId\x12\x14\n" +
+	"\x05delta\x18\x02 \x01(\tR\x05delta\"N\n" +
+	"\x17AssistantReasoningDelta\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tR\tmessageId\x12\x14\n" +
 	"\x05delta\x18\x02 \x01(\tR\x05delta\"J\n" +
@@ -1372,7 +1557,7 @@ const file_chalk_agent_v1_runner_proto_rawDesc = "" +
 	"iterations\x18\x01 \x01(\x05R\n" +
 	"iterations\"%\n" +
 	"\tRunFailed\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage\"\xa2\x04\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\"\xf6\x04\n" +
 	"\x0fRunTurnResponse\x12C\n" +
 	"\n" +
 	"text_delta\x18\x01 \x01(\v2\".chalk.agent.v1.AssistantTextDeltaH\x00R\ttextDelta\x12O\n" +
@@ -1381,7 +1566,8 @@ const file_chalk_agent_v1_runner_proto_rawDesc = "" +
 	"\x12tool_result_posted\x18\x04 \x01(\v2 .chalk.agent.v1.ToolResultPostedH\x00R\x10toolResultPosted\x12<\n" +
 	"\tcompleted\x18\x05 \x01(\v2\x1c.chalk.agent.v1.RunCompletedH\x00R\tcompleted\x123\n" +
 	"\x06failed\x18\x06 \x01(\v2\x19.chalk.agent.v1.RunFailedH\x00R\x06failed\x12\\\n" +
-	"\x16tool_approval_required\x18\a \x01(\v2$.chalk.agent.v1.ToolApprovalRequiredH\x00R\x14toolApprovalRequiredB\a\n" +
+	"\x16tool_approval_required\x18\a \x01(\v2$.chalk.agent.v1.ToolApprovalRequiredH\x00R\x14toolApprovalRequired\x12R\n" +
+	"\x0freasoning_delta\x18\b \x01(\v2'.chalk.agent.v1.AssistantReasoningDeltaH\x00R\x0ereasoningDeltaB\a\n" +
 	"\x05event\":\n" +
 	"\x0fStopTurnRequest\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\",\n" +
@@ -1399,12 +1585,13 @@ const file_chalk_agent_v1_runner_proto_rawDesc = "" +
 	" GenerateInlineCompletionResponse\x12\x1e\n" +
 	"\n" +
 	"completion\x18\x01 \x01(\tR\n" +
-	"completion*\x8a\x01\n" +
+	"completion*\xaf\x01\n" +
 	"\vPageContext\x12\x1c\n" +
 	"\x18PAGE_CONTEXT_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15PAGE_CONTEXT_NOTEBOOK\x10\x01\x12#\n" +
 	"\x1fPAGE_CONTEXT_AGENT_CONVERSATION\x10\x02\x12\x1d\n" +
-	"\x19PAGE_CONTEXT_SQL_EXPLORER\x10\x03*\xd3\x01\n" +
+	"\x19PAGE_CONTEXT_SQL_EXPLORER\x10\x03\x12#\n" +
+	"\x1fPAGE_CONTEXT_TELEMETRY_EXPLORER\x10\x04*\xd3\x01\n" +
 	"\x15SqlDiagnosticSeverity\x12'\n" +
 	"#SQL_DIAGNOSTIC_SEVERITY_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dSQL_DIAGNOSTIC_SEVERITY_ERROR\x10\x01\x12#\n" +
@@ -1431,61 +1618,70 @@ func file_chalk_agent_v1_runner_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_agent_v1_runner_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_chalk_agent_v1_runner_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_chalk_agent_v1_runner_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_chalk_agent_v1_runner_proto_goTypes = []any{
 	(PageContext)(0),                         // 0: chalk.agent.v1.PageContext
 	(SqlDiagnosticSeverity)(0),               // 1: chalk.agent.v1.SqlDiagnosticSeverity
-	(*SqlDiagnostic)(nil),                    // 2: chalk.agent.v1.SqlDiagnostic
-	(*SqlWorksheetContext)(nil),              // 3: chalk.agent.v1.SqlWorksheetContext
-	(*RunTurnRequest)(nil),                   // 4: chalk.agent.v1.RunTurnRequest
-	(*AssistantTextDelta)(nil),               // 5: chalk.agent.v1.AssistantTextDelta
-	(*MessageFinalized)(nil),                 // 6: chalk.agent.v1.MessageFinalized
-	(*ToolCallStarted)(nil),                  // 7: chalk.agent.v1.ToolCallStarted
-	(*ToolResultPosted)(nil),                 // 8: chalk.agent.v1.ToolResultPosted
-	(*ToolApprovalRequired)(nil),             // 9: chalk.agent.v1.ToolApprovalRequired
-	(*DecideToolCallRequest)(nil),            // 10: chalk.agent.v1.DecideToolCallRequest
-	(*DecideToolCallResponse)(nil),           // 11: chalk.agent.v1.DecideToolCallResponse
-	(*RunCompleted)(nil),                     // 12: chalk.agent.v1.RunCompleted
-	(*RunFailed)(nil),                        // 13: chalk.agent.v1.RunFailed
-	(*RunTurnResponse)(nil),                  // 14: chalk.agent.v1.RunTurnResponse
-	(*StopTurnRequest)(nil),                  // 15: chalk.agent.v1.StopTurnRequest
-	(*StopTurnResponse)(nil),                 // 16: chalk.agent.v1.StopTurnResponse
-	(*GenerateInlineCompletionRequest)(nil),  // 17: chalk.agent.v1.GenerateInlineCompletionRequest
-	(*GenerateInlineCompletionResponse)(nil), // 18: chalk.agent.v1.GenerateInlineCompletionResponse
-	(*AgentMessage)(nil),                     // 19: chalk.agent.v1.AgentMessage
-	(*AgentToolCall)(nil),                    // 20: chalk.agent.v1.AgentToolCall
-	(*AgentToolResult)(nil),                  // 21: chalk.agent.v1.AgentToolResult
+	(*TelemetryExplorerContext)(nil),         // 2: chalk.agent.v1.TelemetryExplorerContext
+	(*SqlDiagnostic)(nil),                    // 3: chalk.agent.v1.SqlDiagnostic
+	(*SqlWorksheetContext)(nil),              // 4: chalk.agent.v1.SqlWorksheetContext
+	(*RunTurnRequest)(nil),                   // 5: chalk.agent.v1.RunTurnRequest
+	(*AssistantTextDelta)(nil),               // 6: chalk.agent.v1.AssistantTextDelta
+	(*AssistantReasoningDelta)(nil),          // 7: chalk.agent.v1.AssistantReasoningDelta
+	(*MessageFinalized)(nil),                 // 8: chalk.agent.v1.MessageFinalized
+	(*ToolCallStarted)(nil),                  // 9: chalk.agent.v1.ToolCallStarted
+	(*ToolResultPosted)(nil),                 // 10: chalk.agent.v1.ToolResultPosted
+	(*ToolApprovalRequired)(nil),             // 11: chalk.agent.v1.ToolApprovalRequired
+	(*DecideToolCallRequest)(nil),            // 12: chalk.agent.v1.DecideToolCallRequest
+	(*DecideToolCallResponse)(nil),           // 13: chalk.agent.v1.DecideToolCallResponse
+	(*RunCompleted)(nil),                     // 14: chalk.agent.v1.RunCompleted
+	(*RunFailed)(nil),                        // 15: chalk.agent.v1.RunFailed
+	(*RunTurnResponse)(nil),                  // 16: chalk.agent.v1.RunTurnResponse
+	(*StopTurnRequest)(nil),                  // 17: chalk.agent.v1.StopTurnRequest
+	(*StopTurnResponse)(nil),                 // 18: chalk.agent.v1.StopTurnResponse
+	(*GenerateInlineCompletionRequest)(nil),  // 19: chalk.agent.v1.GenerateInlineCompletionRequest
+	(*GenerateInlineCompletionResponse)(nil), // 20: chalk.agent.v1.GenerateInlineCompletionResponse
+	(*v1.AggregateOptions)(nil),              // 21: chalk.searchaggregates.v1.AggregateOptions
+	(*timestamppb.Timestamp)(nil),            // 22: google.protobuf.Timestamp
+	(*AgentMessage)(nil),                     // 23: chalk.agent.v1.AgentMessage
+	(*AgentToolCall)(nil),                    // 24: chalk.agent.v1.AgentToolCall
+	(*AgentToolResult)(nil),                  // 25: chalk.agent.v1.AgentToolResult
 }
 var file_chalk_agent_v1_runner_proto_depIdxs = []int32{
-	1,  // 0: chalk.agent.v1.SqlDiagnostic.severity:type_name -> chalk.agent.v1.SqlDiagnosticSeverity
-	2,  // 1: chalk.agent.v1.SqlWorksheetContext.diagnostics:type_name -> chalk.agent.v1.SqlDiagnostic
-	0,  // 2: chalk.agent.v1.RunTurnRequest.page_context:type_name -> chalk.agent.v1.PageContext
-	3,  // 3: chalk.agent.v1.RunTurnRequest.sql_worksheet_context:type_name -> chalk.agent.v1.SqlWorksheetContext
-	19, // 4: chalk.agent.v1.MessageFinalized.message:type_name -> chalk.agent.v1.AgentMessage
-	20, // 5: chalk.agent.v1.ToolCallStarted.tool_call:type_name -> chalk.agent.v1.AgentToolCall
-	21, // 6: chalk.agent.v1.ToolResultPosted.tool_result:type_name -> chalk.agent.v1.AgentToolResult
-	20, // 7: chalk.agent.v1.ToolApprovalRequired.tool_call:type_name -> chalk.agent.v1.AgentToolCall
-	20, // 8: chalk.agent.v1.DecideToolCallResponse.tool_call:type_name -> chalk.agent.v1.AgentToolCall
-	5,  // 9: chalk.agent.v1.RunTurnResponse.text_delta:type_name -> chalk.agent.v1.AssistantTextDelta
-	6,  // 10: chalk.agent.v1.RunTurnResponse.message_finalized:type_name -> chalk.agent.v1.MessageFinalized
-	7,  // 11: chalk.agent.v1.RunTurnResponse.tool_call_started:type_name -> chalk.agent.v1.ToolCallStarted
-	8,  // 12: chalk.agent.v1.RunTurnResponse.tool_result_posted:type_name -> chalk.agent.v1.ToolResultPosted
-	12, // 13: chalk.agent.v1.RunTurnResponse.completed:type_name -> chalk.agent.v1.RunCompleted
-	13, // 14: chalk.agent.v1.RunTurnResponse.failed:type_name -> chalk.agent.v1.RunFailed
-	9,  // 15: chalk.agent.v1.RunTurnResponse.tool_approval_required:type_name -> chalk.agent.v1.ToolApprovalRequired
-	4,  // 16: chalk.agent.v1.AgentRunnerService.RunTurn:input_type -> chalk.agent.v1.RunTurnRequest
-	10, // 17: chalk.agent.v1.AgentRunnerService.DecideToolCall:input_type -> chalk.agent.v1.DecideToolCallRequest
-	15, // 18: chalk.agent.v1.AgentRunnerService.StopTurn:input_type -> chalk.agent.v1.StopTurnRequest
-	17, // 19: chalk.agent.v1.AgentRunnerService.GenerateInlineCompletion:input_type -> chalk.agent.v1.GenerateInlineCompletionRequest
-	14, // 20: chalk.agent.v1.AgentRunnerService.RunTurn:output_type -> chalk.agent.v1.RunTurnResponse
-	11, // 21: chalk.agent.v1.AgentRunnerService.DecideToolCall:output_type -> chalk.agent.v1.DecideToolCallResponse
-	16, // 22: chalk.agent.v1.AgentRunnerService.StopTurn:output_type -> chalk.agent.v1.StopTurnResponse
-	18, // 23: chalk.agent.v1.AgentRunnerService.GenerateInlineCompletion:output_type -> chalk.agent.v1.GenerateInlineCompletionResponse
-	20, // [20:24] is the sub-list for method output_type
-	16, // [16:20] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	21, // 0: chalk.agent.v1.TelemetryExplorerContext.aggregation:type_name -> chalk.searchaggregates.v1.AggregateOptions
+	22, // 1: chalk.agent.v1.TelemetryExplorerContext.start_time:type_name -> google.protobuf.Timestamp
+	22, // 2: chalk.agent.v1.TelemetryExplorerContext.end_time:type_name -> google.protobuf.Timestamp
+	1,  // 3: chalk.agent.v1.SqlDiagnostic.severity:type_name -> chalk.agent.v1.SqlDiagnosticSeverity
+	3,  // 4: chalk.agent.v1.SqlWorksheetContext.diagnostics:type_name -> chalk.agent.v1.SqlDiagnostic
+	0,  // 5: chalk.agent.v1.RunTurnRequest.page_context:type_name -> chalk.agent.v1.PageContext
+	4,  // 6: chalk.agent.v1.RunTurnRequest.sql_worksheet_context:type_name -> chalk.agent.v1.SqlWorksheetContext
+	2,  // 7: chalk.agent.v1.RunTurnRequest.telemetry_explorer_context:type_name -> chalk.agent.v1.TelemetryExplorerContext
+	23, // 8: chalk.agent.v1.MessageFinalized.message:type_name -> chalk.agent.v1.AgentMessage
+	24, // 9: chalk.agent.v1.ToolCallStarted.tool_call:type_name -> chalk.agent.v1.AgentToolCall
+	25, // 10: chalk.agent.v1.ToolResultPosted.tool_result:type_name -> chalk.agent.v1.AgentToolResult
+	24, // 11: chalk.agent.v1.ToolApprovalRequired.tool_call:type_name -> chalk.agent.v1.AgentToolCall
+	24, // 12: chalk.agent.v1.DecideToolCallResponse.tool_call:type_name -> chalk.agent.v1.AgentToolCall
+	6,  // 13: chalk.agent.v1.RunTurnResponse.text_delta:type_name -> chalk.agent.v1.AssistantTextDelta
+	8,  // 14: chalk.agent.v1.RunTurnResponse.message_finalized:type_name -> chalk.agent.v1.MessageFinalized
+	9,  // 15: chalk.agent.v1.RunTurnResponse.tool_call_started:type_name -> chalk.agent.v1.ToolCallStarted
+	10, // 16: chalk.agent.v1.RunTurnResponse.tool_result_posted:type_name -> chalk.agent.v1.ToolResultPosted
+	14, // 17: chalk.agent.v1.RunTurnResponse.completed:type_name -> chalk.agent.v1.RunCompleted
+	15, // 18: chalk.agent.v1.RunTurnResponse.failed:type_name -> chalk.agent.v1.RunFailed
+	11, // 19: chalk.agent.v1.RunTurnResponse.tool_approval_required:type_name -> chalk.agent.v1.ToolApprovalRequired
+	7,  // 20: chalk.agent.v1.RunTurnResponse.reasoning_delta:type_name -> chalk.agent.v1.AssistantReasoningDelta
+	5,  // 21: chalk.agent.v1.AgentRunnerService.RunTurn:input_type -> chalk.agent.v1.RunTurnRequest
+	12, // 22: chalk.agent.v1.AgentRunnerService.DecideToolCall:input_type -> chalk.agent.v1.DecideToolCallRequest
+	17, // 23: chalk.agent.v1.AgentRunnerService.StopTurn:input_type -> chalk.agent.v1.StopTurnRequest
+	19, // 24: chalk.agent.v1.AgentRunnerService.GenerateInlineCompletion:input_type -> chalk.agent.v1.GenerateInlineCompletionRequest
+	16, // 25: chalk.agent.v1.AgentRunnerService.RunTurn:output_type -> chalk.agent.v1.RunTurnResponse
+	13, // 26: chalk.agent.v1.AgentRunnerService.DecideToolCall:output_type -> chalk.agent.v1.DecideToolCallResponse
+	18, // 27: chalk.agent.v1.AgentRunnerService.StopTurn:output_type -> chalk.agent.v1.StopTurnResponse
+	20, // 28: chalk.agent.v1.AgentRunnerService.GenerateInlineCompletion:output_type -> chalk.agent.v1.GenerateInlineCompletionResponse
+	25, // [25:29] is the sub-list for method output_type
+	21, // [21:25] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_chalk_agent_v1_runner_proto_init() }
@@ -1494,8 +1690,8 @@ func file_chalk_agent_v1_runner_proto_init() {
 		return
 	}
 	file_chalk_agent_v1_conversation_proto_init()
-	file_chalk_agent_v1_runner_proto_msgTypes[2].OneofWrappers = []any{}
-	file_chalk_agent_v1_runner_proto_msgTypes[12].OneofWrappers = []any{
+	file_chalk_agent_v1_runner_proto_msgTypes[3].OneofWrappers = []any{}
+	file_chalk_agent_v1_runner_proto_msgTypes[14].OneofWrappers = []any{
 		(*RunTurnResponse_TextDelta)(nil),
 		(*RunTurnResponse_MessageFinalized)(nil),
 		(*RunTurnResponse_ToolCallStarted)(nil),
@@ -1503,6 +1699,7 @@ func file_chalk_agent_v1_runner_proto_init() {
 		(*RunTurnResponse_Completed)(nil),
 		(*RunTurnResponse_Failed)(nil),
 		(*RunTurnResponse_ToolApprovalRequired)(nil),
+		(*RunTurnResponse_ReasoningDelta)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1510,7 +1707,7 @@ func file_chalk_agent_v1_runner_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_agent_v1_runner_proto_rawDesc), len(file_chalk_agent_v1_runner_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   17,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

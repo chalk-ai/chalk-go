@@ -250,6 +250,80 @@ const (
 	MetricKind_METRIC_KIND_FUNCTION_CALL_QUEUE_DURATION MetricKind = 170
 	// Messages successfully published to a DLQ, attributed to the source stream resolver.
 	MetricKind_METRIC_KIND_STREAM_DLQ_MESSAGES_SENT MetricKind = 171
+	// Kubernetes scaling-group CPU cores consumed / CPU limits, weighted across containers.
+	MetricKind_METRIC_KIND_SCALING_GROUP_CPU_UTILIZATION MetricKind = 175
+	// Kubernetes scaling-group working-set bytes / memory limits, weighted across containers.
+	MetricKind_METRIC_KIND_SCALING_GROUP_MEMORY_UTILIZATION MetricKind = 176
+	// Model router HTTP request duration, in milliseconds. Streamed responses end at the
+	// last body byte or client cancellation.
+	MetricKind_METRIC_KIND_MODEL_ROUTER_REQUEST_DURATION MetricKind = 177
+	// MCP gateway `tools/call` duration, in milliseconds, from request receipt to the
+	// call's terminal audit record.
+	MetricKind_METRIC_KIND_MCP_GATEWAY_REQUEST_DURATION MetricKind = 178
+	// Bytes occupied by data stored in an ElastiCache Serverless cache.
+	MetricKind_METRIC_KIND_ONLINE_STORE_CACHE_DATA_USED MetricKind = 179
+	// Online queries an engine gRPC pod is executing concurrently, sampled when each query
+	// acquires or releases the engine's rate limiter (`chalk.engine.grpc.query.num_concurrent`).
+	MetricKind_METRIC_KIND_QUERY_CONCURRENCY MetricKind = 180
+	// Online-query admission decisions made by the engine's query rate limiter, one per
+	// query, counted per aggregation window. Tagged `accepted` or `rejected`.
+	MetricKind_METRIC_KIND_ONLINE_QUERY_RATE_LIMIT_ADMISSIONS MetricKind = 181
+	// vLLM and SGLang serving metrics the hypervisor scrapes from HOST workloads tagged
+	// `inference-metrics-port`, renamed to the engine-neutral `chalk_inference_*` set.
+	// Latencies are in milliseconds.
+	// Time from request arrival to the first output token.
+	MetricKind_METRIC_KIND_INFERENCE_TIME_TO_FIRST_TOKEN MetricKind = 182
+	// Time between consecutive output tokens of a request.
+	MetricKind_METRIC_KIND_INFERENCE_INTER_TOKEN_LATENCY MetricKind = 183
+	// Time from request arrival to the last output token.
+	MetricKind_METRIC_KIND_INFERENCE_E2E_REQUEST_LATENCY MetricKind = 184
+	// Time a request waits in the engine's queue before it is scheduled.
+	MetricKind_METRIC_KIND_INFERENCE_QUEUE_TIME MetricKind = 185
+	// Requests the engine is currently decoding.
+	MetricKind_METRIC_KIND_INFERENCE_REQUESTS_RUNNING MetricKind = 186
+	// Requests queued behind the engine's batch limit.
+	MetricKind_METRIC_KIND_INFERENCE_REQUESTS_WAITING MetricKind = 187
+	// Percent of the engine's KV cache in use.
+	MetricKind_METRIC_KIND_INFERENCE_KV_CACHE_USAGE MetricKind = 188
+	// Prompt tokens the engine processed.
+	MetricKind_METRIC_KIND_INFERENCE_PROMPT_TOKENS MetricKind = 189
+	// Output tokens the engine generated.
+	MetricKind_METRIC_KIND_INFERENCE_GENERATION_TOKENS MetricKind = 190
+	// Kubernetes pod resources in the environment's namespace, from cAdvisor and kube-state-metrics.
+	MetricKind_METRIC_KIND_POD_CPU_USAGE_CORES                   MetricKind = 191
+	MetricKind_METRIC_KIND_POD_NETWORK_RECEIVE_BYTES_PER_SECOND  MetricKind = 192
+	MetricKind_METRIC_KIND_POD_NETWORK_TRANSMIT_BYTES_PER_SECOND MetricKind = 193
+	MetricKind_METRIC_KIND_POD_DISK_READ_BYTES_PER_SECOND        MetricKind = 194
+	MetricKind_METRIC_KIND_POD_DISK_WRITE_BYTES_PER_SECOND       MetricKind = 195
+	MetricKind_METRIC_KIND_POD_CONTAINER_RESTARTS                MetricKind = 196
+	// Pods as kube-state-metrics reports them, by POD_STATE_COUNT's states and by phase.
+	MetricKind_METRIC_KIND_POD_COUNT                MetricKind = 197
+	MetricKind_METRIC_KIND_POD_CPU_REQUEST_CORES    MetricKind = 198
+	MetricKind_METRIC_KIND_POD_MEMORY_REQUEST_BYTES MetricKind = 199
+	// Kubernetes node resources across the whole cluster; refused on multi-tenant clusters.
+	MetricKind_METRIC_KIND_NODE_CPU_USAGE_CORES                   MetricKind = 200
+	MetricKind_METRIC_KIND_NODE_MEMORY_WORKING_SET_BYTES          MetricKind = 201
+	MetricKind_METRIC_KIND_NODE_NETWORK_RECEIVE_BYTES_PER_SECOND  MetricKind = 202
+	MetricKind_METRIC_KIND_NODE_NETWORK_TRANSMIT_BYTES_PER_SECOND MetricKind = 203
+	MetricKind_METRIC_KIND_NODE_DISK_READ_BYTES_PER_SECOND        MetricKind = 204
+	MetricKind_METRIC_KIND_NODE_DISK_WRITE_BYTES_PER_SECOND       MetricKind = 205
+	MetricKind_METRIC_KIND_NODE_CPU_CAPACITY_CORES                MetricKind = 206
+	MetricKind_METRIC_KIND_NODE_MEMORY_CAPACITY_BYTES             MetricKind = 207
+	MetricKind_METRIC_KIND_NODE_CPU_REQUEST_CORES                 MetricKind = 208
+	MetricKind_METRIC_KIND_NODE_MEMORY_REQUEST_BYTES              MetricKind = 209
+	// Working-set memory summed over a pod's containers, in the environment's namespace.
+	MetricKind_METRIC_KIND_POD_MEMORY_WORKING_SET_BYTES MetricKind = 210
+	// A node's or the cluster's usage and pod requests as a percentage of its capacity.
+	MetricKind_METRIC_KIND_NODE_CPU_UTILIZATION_PERCENT    MetricKind = 211
+	MetricKind_METRIC_KIND_NODE_MEMORY_UTILIZATION_PERCENT MetricKind = 212
+	MetricKind_METRIC_KIND_NODE_CPU_REQUEST_PERCENT        MetricKind = 213
+	MetricKind_METRIC_KIND_NODE_MEMORY_REQUEST_PERCENT     MetricKind = 214
+	// Online multi-query requests per second. Each multi-query request counts once, however
+	// many sub-queries it carries (`chalk.engine.online_query.duration` with `query_kind:multi`).
+	MetricKind_METRIC_KIND_MULTI_QUERY_RATE MetricKind = 215
+	// Online multi-query request duration in milliseconds, from receipt until every sub-query
+	// finishes; one observation per multi-query request.
+	MetricKind_METRIC_KIND_MULTI_QUERY_LATENCY MetricKind = 216
 )
 
 // Enum value maps for MetricKind.
@@ -430,6 +504,48 @@ var (
 		168: "METRIC_KIND_STREAM_MESSAGE_RATE",
 		170: "METRIC_KIND_FUNCTION_CALL_QUEUE_DURATION",
 		171: "METRIC_KIND_STREAM_DLQ_MESSAGES_SENT",
+		175: "METRIC_KIND_SCALING_GROUP_CPU_UTILIZATION",
+		176: "METRIC_KIND_SCALING_GROUP_MEMORY_UTILIZATION",
+		177: "METRIC_KIND_MODEL_ROUTER_REQUEST_DURATION",
+		178: "METRIC_KIND_MCP_GATEWAY_REQUEST_DURATION",
+		179: "METRIC_KIND_ONLINE_STORE_CACHE_DATA_USED",
+		180: "METRIC_KIND_QUERY_CONCURRENCY",
+		181: "METRIC_KIND_ONLINE_QUERY_RATE_LIMIT_ADMISSIONS",
+		182: "METRIC_KIND_INFERENCE_TIME_TO_FIRST_TOKEN",
+		183: "METRIC_KIND_INFERENCE_INTER_TOKEN_LATENCY",
+		184: "METRIC_KIND_INFERENCE_E2E_REQUEST_LATENCY",
+		185: "METRIC_KIND_INFERENCE_QUEUE_TIME",
+		186: "METRIC_KIND_INFERENCE_REQUESTS_RUNNING",
+		187: "METRIC_KIND_INFERENCE_REQUESTS_WAITING",
+		188: "METRIC_KIND_INFERENCE_KV_CACHE_USAGE",
+		189: "METRIC_KIND_INFERENCE_PROMPT_TOKENS",
+		190: "METRIC_KIND_INFERENCE_GENERATION_TOKENS",
+		191: "METRIC_KIND_POD_CPU_USAGE_CORES",
+		192: "METRIC_KIND_POD_NETWORK_RECEIVE_BYTES_PER_SECOND",
+		193: "METRIC_KIND_POD_NETWORK_TRANSMIT_BYTES_PER_SECOND",
+		194: "METRIC_KIND_POD_DISK_READ_BYTES_PER_SECOND",
+		195: "METRIC_KIND_POD_DISK_WRITE_BYTES_PER_SECOND",
+		196: "METRIC_KIND_POD_CONTAINER_RESTARTS",
+		197: "METRIC_KIND_POD_COUNT",
+		198: "METRIC_KIND_POD_CPU_REQUEST_CORES",
+		199: "METRIC_KIND_POD_MEMORY_REQUEST_BYTES",
+		200: "METRIC_KIND_NODE_CPU_USAGE_CORES",
+		201: "METRIC_KIND_NODE_MEMORY_WORKING_SET_BYTES",
+		202: "METRIC_KIND_NODE_NETWORK_RECEIVE_BYTES_PER_SECOND",
+		203: "METRIC_KIND_NODE_NETWORK_TRANSMIT_BYTES_PER_SECOND",
+		204: "METRIC_KIND_NODE_DISK_READ_BYTES_PER_SECOND",
+		205: "METRIC_KIND_NODE_DISK_WRITE_BYTES_PER_SECOND",
+		206: "METRIC_KIND_NODE_CPU_CAPACITY_CORES",
+		207: "METRIC_KIND_NODE_MEMORY_CAPACITY_BYTES",
+		208: "METRIC_KIND_NODE_CPU_REQUEST_CORES",
+		209: "METRIC_KIND_NODE_MEMORY_REQUEST_BYTES",
+		210: "METRIC_KIND_POD_MEMORY_WORKING_SET_BYTES",
+		211: "METRIC_KIND_NODE_CPU_UTILIZATION_PERCENT",
+		212: "METRIC_KIND_NODE_MEMORY_UTILIZATION_PERCENT",
+		213: "METRIC_KIND_NODE_CPU_REQUEST_PERCENT",
+		214: "METRIC_KIND_NODE_MEMORY_REQUEST_PERCENT",
+		215: "METRIC_KIND_MULTI_QUERY_RATE",
+		216: "METRIC_KIND_MULTI_QUERY_LATENCY",
 	}
 	MetricKind_value = map[string]int32{
 		"METRIC_KIND_UNSPECIFIED":                             0,
@@ -607,6 +723,48 @@ var (
 		"METRIC_KIND_STREAM_MESSAGE_RATE":                     168,
 		"METRIC_KIND_FUNCTION_CALL_QUEUE_DURATION":            170,
 		"METRIC_KIND_STREAM_DLQ_MESSAGES_SENT":                171,
+		"METRIC_KIND_SCALING_GROUP_CPU_UTILIZATION":           175,
+		"METRIC_KIND_SCALING_GROUP_MEMORY_UTILIZATION":        176,
+		"METRIC_KIND_MODEL_ROUTER_REQUEST_DURATION":           177,
+		"METRIC_KIND_MCP_GATEWAY_REQUEST_DURATION":            178,
+		"METRIC_KIND_ONLINE_STORE_CACHE_DATA_USED":            179,
+		"METRIC_KIND_QUERY_CONCURRENCY":                       180,
+		"METRIC_KIND_ONLINE_QUERY_RATE_LIMIT_ADMISSIONS":      181,
+		"METRIC_KIND_INFERENCE_TIME_TO_FIRST_TOKEN":           182,
+		"METRIC_KIND_INFERENCE_INTER_TOKEN_LATENCY":           183,
+		"METRIC_KIND_INFERENCE_E2E_REQUEST_LATENCY":           184,
+		"METRIC_KIND_INFERENCE_QUEUE_TIME":                    185,
+		"METRIC_KIND_INFERENCE_REQUESTS_RUNNING":              186,
+		"METRIC_KIND_INFERENCE_REQUESTS_WAITING":              187,
+		"METRIC_KIND_INFERENCE_KV_CACHE_USAGE":                188,
+		"METRIC_KIND_INFERENCE_PROMPT_TOKENS":                 189,
+		"METRIC_KIND_INFERENCE_GENERATION_TOKENS":             190,
+		"METRIC_KIND_POD_CPU_USAGE_CORES":                     191,
+		"METRIC_KIND_POD_NETWORK_RECEIVE_BYTES_PER_SECOND":    192,
+		"METRIC_KIND_POD_NETWORK_TRANSMIT_BYTES_PER_SECOND":   193,
+		"METRIC_KIND_POD_DISK_READ_BYTES_PER_SECOND":          194,
+		"METRIC_KIND_POD_DISK_WRITE_BYTES_PER_SECOND":         195,
+		"METRIC_KIND_POD_CONTAINER_RESTARTS":                  196,
+		"METRIC_KIND_POD_COUNT":                               197,
+		"METRIC_KIND_POD_CPU_REQUEST_CORES":                   198,
+		"METRIC_KIND_POD_MEMORY_REQUEST_BYTES":                199,
+		"METRIC_KIND_NODE_CPU_USAGE_CORES":                    200,
+		"METRIC_KIND_NODE_MEMORY_WORKING_SET_BYTES":           201,
+		"METRIC_KIND_NODE_NETWORK_RECEIVE_BYTES_PER_SECOND":   202,
+		"METRIC_KIND_NODE_NETWORK_TRANSMIT_BYTES_PER_SECOND":  203,
+		"METRIC_KIND_NODE_DISK_READ_BYTES_PER_SECOND":         204,
+		"METRIC_KIND_NODE_DISK_WRITE_BYTES_PER_SECOND":        205,
+		"METRIC_KIND_NODE_CPU_CAPACITY_CORES":                 206,
+		"METRIC_KIND_NODE_MEMORY_CAPACITY_BYTES":              207,
+		"METRIC_KIND_NODE_CPU_REQUEST_CORES":                  208,
+		"METRIC_KIND_NODE_MEMORY_REQUEST_BYTES":               209,
+		"METRIC_KIND_POD_MEMORY_WORKING_SET_BYTES":            210,
+		"METRIC_KIND_NODE_CPU_UTILIZATION_PERCENT":            211,
+		"METRIC_KIND_NODE_MEMORY_UTILIZATION_PERCENT":         212,
+		"METRIC_KIND_NODE_CPU_REQUEST_PERCENT":                213,
+		"METRIC_KIND_NODE_MEMORY_REQUEST_PERCENT":             214,
+		"METRIC_KIND_MULTI_QUERY_RATE":                        215,
+		"METRIC_KIND_MULTI_QUERY_LATENCY":                     216,
 	}
 )
 
@@ -711,6 +869,22 @@ const (
 	FilterKind_FILTER_KIND_WORKLOAD_ID FilterKind = 52
 	// Named-query version the engine tags query counters with (`query_name_version`).
 	FilterKind_FILTER_KIND_QUERY_NAME_VERSION FilterKind = 53
+	// The model router API a request hit, such as `chat` or `embeddings`.
+	FilterKind_FILTER_KIND_MODEL_ROUTER_OPERATION FilterKind = 54
+	// How a model router request ended: `success`, `error`, or `cancelled`.
+	FilterKind_FILTER_KIND_MODEL_ROUTER_OUTCOME FilterKind = 55
+	// Whether a model router response streamed server-sent events: `true`, `false`, or `unknown`.
+	FilterKind_FILTER_KIND_MODEL_ROUTER_STREAMING FilterKind = 56
+	// The MCP server (gateway backend) a tool call was routed to; `unknown` when unregistered.
+	FilterKind_FILTER_KIND_MCP_GATEWAY_SERVER FilterKind = 57
+	// The MCP tool a gateway call invoked; `unknown` when the server does not list it.
+	FilterKind_FILTER_KIND_MCP_GATEWAY_TOOL FilterKind = 58
+	// How the MCP gateway decided a tool call: `allow`, `deny`, or `error`.
+	FilterKind_FILTER_KIND_MCP_GATEWAY_DECISION FilterKind = 59
+	// How the engine's online-query rate limiter decided a query: `accepted` or `rejected`.
+	FilterKind_FILTER_KIND_RATE_LIMIT_ADMISSION FilterKind = 60
+	// The Kubernetes pod phase (Pending, Running, ...); see GROUP_BY_KIND_POD_PHASE.
+	FilterKind_FILTER_KIND_POD_PHASE FilterKind = 61
 )
 
 // Enum value maps for FilterKind.
@@ -769,6 +943,14 @@ var (
 		51: "FILTER_KIND_TRAINING_TASK",
 		52: "FILTER_KIND_WORKLOAD_ID",
 		53: "FILTER_KIND_QUERY_NAME_VERSION",
+		54: "FILTER_KIND_MODEL_ROUTER_OPERATION",
+		55: "FILTER_KIND_MODEL_ROUTER_OUTCOME",
+		56: "FILTER_KIND_MODEL_ROUTER_STREAMING",
+		57: "FILTER_KIND_MCP_GATEWAY_SERVER",
+		58: "FILTER_KIND_MCP_GATEWAY_TOOL",
+		59: "FILTER_KIND_MCP_GATEWAY_DECISION",
+		60: "FILTER_KIND_RATE_LIMIT_ADMISSION",
+		61: "FILTER_KIND_POD_PHASE",
 	}
 	FilterKind_value = map[string]int32{
 		"FILTER_KIND_UNSPECIFIED":                0,
@@ -824,6 +1006,14 @@ var (
 		"FILTER_KIND_TRAINING_TASK":              51,
 		"FILTER_KIND_WORKLOAD_ID":                52,
 		"FILTER_KIND_QUERY_NAME_VERSION":         53,
+		"FILTER_KIND_MODEL_ROUTER_OPERATION":     54,
+		"FILTER_KIND_MODEL_ROUTER_OUTCOME":       55,
+		"FILTER_KIND_MODEL_ROUTER_STREAMING":     56,
+		"FILTER_KIND_MCP_GATEWAY_SERVER":         57,
+		"FILTER_KIND_MCP_GATEWAY_TOOL":           58,
+		"FILTER_KIND_MCP_GATEWAY_DECISION":       59,
+		"FILTER_KIND_RATE_LIMIT_ADMISSION":       60,
+		"FILTER_KIND_POD_PHASE":                  61,
 	}
 )
 
@@ -861,6 +1051,10 @@ const (
 	ComparatorKind_COMPARATOR_KIND_EQ          ComparatorKind = 1
 	ComparatorKind_COMPARATOR_KIND_NEQ         ComparatorKind = 2
 	ComparatorKind_COMPARATOR_KIND_ONE_OF      ComparatorKind = 3
+	// Values are '*' wildcard patterns over the whole value; matches any of them.
+	ComparatorKind_COMPARATOR_KIND_MATCHES ComparatorKind = 4
+	// Matches none of the '*' wildcard patterns.
+	ComparatorKind_COMPARATOR_KIND_NOT_MATCHES ComparatorKind = 5
 )
 
 // Enum value maps for ComparatorKind.
@@ -870,12 +1064,16 @@ var (
 		1: "COMPARATOR_KIND_EQ",
 		2: "COMPARATOR_KIND_NEQ",
 		3: "COMPARATOR_KIND_ONE_OF",
+		4: "COMPARATOR_KIND_MATCHES",
+		5: "COMPARATOR_KIND_NOT_MATCHES",
 	}
 	ComparatorKind_value = map[string]int32{
 		"COMPARATOR_KIND_UNSPECIFIED": 0,
 		"COMPARATOR_KIND_EQ":          1,
 		"COMPARATOR_KIND_NEQ":         2,
 		"COMPARATOR_KIND_ONE_OF":      3,
+		"COMPARATOR_KIND_MATCHES":     4,
+		"COMPARATOR_KIND_NOT_MATCHES": 5,
 	}
 )
 
@@ -1044,6 +1242,27 @@ const (
 	GroupByKind_GROUP_BY_KIND_TRAINING_TASK          GroupByKind = 47
 	// See FILTER_KIND_QUERY_NAME_VERSION.
 	GroupByKind_GROUP_BY_KIND_QUERY_NAME_VERSION GroupByKind = 48
+	GroupByKind_GROUP_BY_KIND_SCALING_GROUP      GroupByKind = 49
+	// See FILTER_KIND_MODEL_ROUTER_OPERATION.
+	GroupByKind_GROUP_BY_KIND_MODEL_ROUTER_OPERATION GroupByKind = 50
+	// See FILTER_KIND_MODEL_ROUTER_OUTCOME.
+	GroupByKind_GROUP_BY_KIND_MODEL_ROUTER_OUTCOME GroupByKind = 51
+	// See FILTER_KIND_MODEL_ROUTER_STREAMING.
+	GroupByKind_GROUP_BY_KIND_MODEL_ROUTER_STREAMING GroupByKind = 52
+	// See FILTER_KIND_MCP_GATEWAY_SERVER.
+	GroupByKind_GROUP_BY_KIND_MCP_GATEWAY_SERVER GroupByKind = 53
+	// See FILTER_KIND_MCP_GATEWAY_TOOL.
+	GroupByKind_GROUP_BY_KIND_MCP_GATEWAY_TOOL GroupByKind = 54
+	// See FILTER_KIND_MCP_GATEWAY_DECISION.
+	GroupByKind_GROUP_BY_KIND_MCP_GATEWAY_DECISION GroupByKind = 55
+	// See FILTER_KIND_RATE_LIMIT_ADMISSION.
+	GroupByKind_GROUP_BY_KIND_RATE_LIMIT_ADMISSION GroupByKind = 56
+	// The Kubernetes node a series was measured on; see FILTER_KIND_NODE_NAME.
+	GroupByKind_GROUP_BY_KIND_NODE_NAME GroupByKind = 57
+	// The Kubernetes pod phase (Pending, Running, ...); distinct from the cluster manager's POD_STATE.
+	GroupByKind_GROUP_BY_KIND_POD_PHASE GroupByKind = 58
+	// One series per physical GPU, keyed by its NVML UUID (`gpu_uuid`).
+	GroupByKind_GROUP_BY_KIND_GPU GroupByKind = 59
 )
 
 // Enum value maps for GroupByKind.
@@ -1096,6 +1315,17 @@ var (
 		46: "GROUP_BY_KIND_TRAINING_RUBRIC",
 		47: "GROUP_BY_KIND_TRAINING_TASK",
 		48: "GROUP_BY_KIND_QUERY_NAME_VERSION",
+		49: "GROUP_BY_KIND_SCALING_GROUP",
+		50: "GROUP_BY_KIND_MODEL_ROUTER_OPERATION",
+		51: "GROUP_BY_KIND_MODEL_ROUTER_OUTCOME",
+		52: "GROUP_BY_KIND_MODEL_ROUTER_STREAMING",
+		53: "GROUP_BY_KIND_MCP_GATEWAY_SERVER",
+		54: "GROUP_BY_KIND_MCP_GATEWAY_TOOL",
+		55: "GROUP_BY_KIND_MCP_GATEWAY_DECISION",
+		56: "GROUP_BY_KIND_RATE_LIMIT_ADMISSION",
+		57: "GROUP_BY_KIND_NODE_NAME",
+		58: "GROUP_BY_KIND_POD_PHASE",
+		59: "GROUP_BY_KIND_GPU",
 	}
 	GroupByKind_value = map[string]int32{
 		"GROUP_BY_KIND_UNSPECIFIED":                   0,
@@ -1145,6 +1375,17 @@ var (
 		"GROUP_BY_KIND_TRAINING_RUBRIC":               46,
 		"GROUP_BY_KIND_TRAINING_TASK":                 47,
 		"GROUP_BY_KIND_QUERY_NAME_VERSION":            48,
+		"GROUP_BY_KIND_SCALING_GROUP":                 49,
+		"GROUP_BY_KIND_MODEL_ROUTER_OPERATION":        50,
+		"GROUP_BY_KIND_MODEL_ROUTER_OUTCOME":          51,
+		"GROUP_BY_KIND_MODEL_ROUTER_STREAMING":        52,
+		"GROUP_BY_KIND_MCP_GATEWAY_SERVER":            53,
+		"GROUP_BY_KIND_MCP_GATEWAY_TOOL":              54,
+		"GROUP_BY_KIND_MCP_GATEWAY_DECISION":          55,
+		"GROUP_BY_KIND_RATE_LIMIT_ADMISSION":          56,
+		"GROUP_BY_KIND_NODE_NAME":                     57,
+		"GROUP_BY_KIND_POD_PHASE":                     58,
+		"GROUP_BY_KIND_GPU":                           59,
 	}
 )
 
@@ -2459,7 +2700,7 @@ const file_chalk_artifacts_v1_chart_proto_rawDesc = "" +
 	"\n" +
 	"is_virtual\x18\x06 \x01(\bR\tisVirtualB\f\n" +
 	"\n" +
-	"_entity_id*\xf79\n" +
+	"_entity_id*\xf0H\n" +
 	"\n" +
 	"MetricKind\x12\x1b\n" +
 	"\x17METRIC_KIND_UNSPECIFIED\x10\x00\x12%\n" +
@@ -2637,7 +2878,49 @@ const file_chalk_artifacts_v1_chart_proto_rawDesc = "" +
 	"\x16METRIC_KIND_QUERY_RATE\x10\xa7\x01\x12$\n" +
 	"\x1fMETRIC_KIND_STREAM_MESSAGE_RATE\x10\xa8\x01\x12-\n" +
 	"(METRIC_KIND_FUNCTION_CALL_QUEUE_DURATION\x10\xaa\x01\x12)\n" +
-	"$METRIC_KIND_STREAM_DLQ_MESSAGES_SENT\x10\xab\x01*\xb8\r\n" +
+	"$METRIC_KIND_STREAM_DLQ_MESSAGES_SENT\x10\xab\x01\x12.\n" +
+	")METRIC_KIND_SCALING_GROUP_CPU_UTILIZATION\x10\xaf\x01\x121\n" +
+	",METRIC_KIND_SCALING_GROUP_MEMORY_UTILIZATION\x10\xb0\x01\x12.\n" +
+	")METRIC_KIND_MODEL_ROUTER_REQUEST_DURATION\x10\xb1\x01\x12-\n" +
+	"(METRIC_KIND_MCP_GATEWAY_REQUEST_DURATION\x10\xb2\x01\x12-\n" +
+	"(METRIC_KIND_ONLINE_STORE_CACHE_DATA_USED\x10\xb3\x01\x12\"\n" +
+	"\x1dMETRIC_KIND_QUERY_CONCURRENCY\x10\xb4\x01\x123\n" +
+	".METRIC_KIND_ONLINE_QUERY_RATE_LIMIT_ADMISSIONS\x10\xb5\x01\x12.\n" +
+	")METRIC_KIND_INFERENCE_TIME_TO_FIRST_TOKEN\x10\xb6\x01\x12.\n" +
+	")METRIC_KIND_INFERENCE_INTER_TOKEN_LATENCY\x10\xb7\x01\x12.\n" +
+	")METRIC_KIND_INFERENCE_E2E_REQUEST_LATENCY\x10\xb8\x01\x12%\n" +
+	" METRIC_KIND_INFERENCE_QUEUE_TIME\x10\xb9\x01\x12+\n" +
+	"&METRIC_KIND_INFERENCE_REQUESTS_RUNNING\x10\xba\x01\x12+\n" +
+	"&METRIC_KIND_INFERENCE_REQUESTS_WAITING\x10\xbb\x01\x12)\n" +
+	"$METRIC_KIND_INFERENCE_KV_CACHE_USAGE\x10\xbc\x01\x12(\n" +
+	"#METRIC_KIND_INFERENCE_PROMPT_TOKENS\x10\xbd\x01\x12,\n" +
+	"'METRIC_KIND_INFERENCE_GENERATION_TOKENS\x10\xbe\x01\x12$\n" +
+	"\x1fMETRIC_KIND_POD_CPU_USAGE_CORES\x10\xbf\x01\x125\n" +
+	"0METRIC_KIND_POD_NETWORK_RECEIVE_BYTES_PER_SECOND\x10\xc0\x01\x126\n" +
+	"1METRIC_KIND_POD_NETWORK_TRANSMIT_BYTES_PER_SECOND\x10\xc1\x01\x12/\n" +
+	"*METRIC_KIND_POD_DISK_READ_BYTES_PER_SECOND\x10\xc2\x01\x120\n" +
+	"+METRIC_KIND_POD_DISK_WRITE_BYTES_PER_SECOND\x10\xc3\x01\x12'\n" +
+	"\"METRIC_KIND_POD_CONTAINER_RESTARTS\x10\xc4\x01\x12\x1a\n" +
+	"\x15METRIC_KIND_POD_COUNT\x10\xc5\x01\x12&\n" +
+	"!METRIC_KIND_POD_CPU_REQUEST_CORES\x10\xc6\x01\x12)\n" +
+	"$METRIC_KIND_POD_MEMORY_REQUEST_BYTES\x10\xc7\x01\x12%\n" +
+	" METRIC_KIND_NODE_CPU_USAGE_CORES\x10\xc8\x01\x12.\n" +
+	")METRIC_KIND_NODE_MEMORY_WORKING_SET_BYTES\x10\xc9\x01\x126\n" +
+	"1METRIC_KIND_NODE_NETWORK_RECEIVE_BYTES_PER_SECOND\x10\xca\x01\x127\n" +
+	"2METRIC_KIND_NODE_NETWORK_TRANSMIT_BYTES_PER_SECOND\x10\xcb\x01\x120\n" +
+	"+METRIC_KIND_NODE_DISK_READ_BYTES_PER_SECOND\x10\xcc\x01\x121\n" +
+	",METRIC_KIND_NODE_DISK_WRITE_BYTES_PER_SECOND\x10\xcd\x01\x12(\n" +
+	"#METRIC_KIND_NODE_CPU_CAPACITY_CORES\x10\xce\x01\x12+\n" +
+	"&METRIC_KIND_NODE_MEMORY_CAPACITY_BYTES\x10\xcf\x01\x12'\n" +
+	"\"METRIC_KIND_NODE_CPU_REQUEST_CORES\x10\xd0\x01\x12*\n" +
+	"%METRIC_KIND_NODE_MEMORY_REQUEST_BYTES\x10\xd1\x01\x12-\n" +
+	"(METRIC_KIND_POD_MEMORY_WORKING_SET_BYTES\x10\xd2\x01\x12-\n" +
+	"(METRIC_KIND_NODE_CPU_UTILIZATION_PERCENT\x10\xd3\x01\x120\n" +
+	"+METRIC_KIND_NODE_MEMORY_UTILIZATION_PERCENT\x10\xd4\x01\x12)\n" +
+	"$METRIC_KIND_NODE_CPU_REQUEST_PERCENT\x10\xd5\x01\x12,\n" +
+	"'METRIC_KIND_NODE_MEMORY_REQUEST_PERCENT\x10\xd6\x01\x12!\n" +
+	"\x1cMETRIC_KIND_MULTI_QUERY_RATE\x10\xd7\x01\x12$\n" +
+	"\x1fMETRIC_KIND_MULTI_QUERY_LATENCY\x10\xd8\x01*\xdb\x0f\n" +
 	"\n" +
 	"FilterKind\x12\x1b\n" +
 	"\x17FILTER_KIND_UNSPECIFIED\x10\x00\x12\x1e\n" +
@@ -2693,12 +2976,22 @@ const file_chalk_artifacts_v1_chart_proto_rawDesc = "" +
 	"\x1bFILTER_KIND_TRAINING_RUBRIC\x102\x12\x1d\n" +
 	"\x19FILTER_KIND_TRAINING_TASK\x103\x12\x1b\n" +
 	"\x17FILTER_KIND_WORKLOAD_ID\x104\x12\"\n" +
-	"\x1eFILTER_KIND_QUERY_NAME_VERSION\x105\"\x04\b/\x10/*~\n" +
+	"\x1eFILTER_KIND_QUERY_NAME_VERSION\x105\x12&\n" +
+	"\"FILTER_KIND_MODEL_ROUTER_OPERATION\x106\x12$\n" +
+	" FILTER_KIND_MODEL_ROUTER_OUTCOME\x107\x12&\n" +
+	"\"FILTER_KIND_MODEL_ROUTER_STREAMING\x108\x12\"\n" +
+	"\x1eFILTER_KIND_MCP_GATEWAY_SERVER\x109\x12 \n" +
+	"\x1cFILTER_KIND_MCP_GATEWAY_TOOL\x10:\x12$\n" +
+	" FILTER_KIND_MCP_GATEWAY_DECISION\x10;\x12$\n" +
+	" FILTER_KIND_RATE_LIMIT_ADMISSION\x10<\x12\x19\n" +
+	"\x15FILTER_KIND_POD_PHASE\x10=\"\x04\b/\x10/*\xbc\x01\n" +
 	"\x0eComparatorKind\x12\x1f\n" +
 	"\x1bCOMPARATOR_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12COMPARATOR_KIND_EQ\x10\x01\x12\x17\n" +
 	"\x13COMPARATOR_KIND_NEQ\x10\x02\x12\x1a\n" +
-	"\x16COMPARATOR_KIND_ONE_OF\x10\x03*\xec\x03\n" +
+	"\x16COMPARATOR_KIND_ONE_OF\x10\x03\x12\x1b\n" +
+	"\x17COMPARATOR_KIND_MATCHES\x10\x04\x12\x1f\n" +
+	"\x1bCOMPARATOR_KIND_NOT_MATCHES\x10\x05*\xec\x03\n" +
 	"\x12WindowFunctionKind\x12$\n" +
 	" WINDOW_FUNCTION_KIND_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aWINDOW_FUNCTION_KIND_COUNT\x10\x01\x12\x1d\n" +
@@ -2713,7 +3006,7 @@ const file_chalk_artifacts_v1_chart_proto_rawDesc = "" +
 	"\"WINDOW_FUNCTION_KIND_PERCENTILE_25\x10\n" +
 	"\x12%\n" +
 	"!WINDOW_FUNCTION_KIND_PERCENTILE_5\x10\v\x12(\n" +
-	"$WINDOW_FUNCTION_KIND_ALL_PERCENTILES\x10\f*\x84\r\n" +
+	"$WINDOW_FUNCTION_KIND_ALL_PERCENTILES\x10\f*\x8c\x10\n" +
 	"\vGroupByKind\x12\x1d\n" +
 	"\x19GROUP_BY_KIND_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cGROUP_BY_KIND_FEATURE_STATUS\x10\x01\x12\x1e\n" +
@@ -2762,7 +3055,18 @@ const file_chalk_artifacts_v1_chart_proto_rawDesc = "" +
 	"\x1eGROUP_BY_KIND_WORKLOAD_RUNTIME\x10,\x12!\n" +
 	"\x1dGROUP_BY_KIND_TRAINING_RUBRIC\x10.\x12\x1f\n" +
 	"\x1bGROUP_BY_KIND_TRAINING_TASK\x10/\x12$\n" +
-	" GROUP_BY_KIND_QUERY_NAME_VERSION\x100\"\x04\b+\x10+\"\x04\b-\x10-*\x81\x03\n" +
+	" GROUP_BY_KIND_QUERY_NAME_VERSION\x100\x12\x1f\n" +
+	"\x1bGROUP_BY_KIND_SCALING_GROUP\x101\x12(\n" +
+	"$GROUP_BY_KIND_MODEL_ROUTER_OPERATION\x102\x12&\n" +
+	"\"GROUP_BY_KIND_MODEL_ROUTER_OUTCOME\x103\x12(\n" +
+	"$GROUP_BY_KIND_MODEL_ROUTER_STREAMING\x104\x12$\n" +
+	" GROUP_BY_KIND_MCP_GATEWAY_SERVER\x105\x12\"\n" +
+	"\x1eGROUP_BY_KIND_MCP_GATEWAY_TOOL\x106\x12&\n" +
+	"\"GROUP_BY_KIND_MCP_GATEWAY_DECISION\x107\x12&\n" +
+	"\"GROUP_BY_KIND_RATE_LIMIT_ADMISSION\x108\x12\x1b\n" +
+	"\x17GROUP_BY_KIND_NODE_NAME\x109\x12\x1b\n" +
+	"\x17GROUP_BY_KIND_POD_PHASE\x10:\x12\x15\n" +
+	"\x11GROUP_BY_KIND_GPU\x10;\"\x04\b+\x10+\"\x04\b-\x10-*\x81\x03\n" +
 	"\x11MetricFormulaKind\x12#\n" +
 	"\x1fMETRIC_FORMULA_KIND_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17METRIC_FORMULA_KIND_SUM\x10\x01\x12#\n" +

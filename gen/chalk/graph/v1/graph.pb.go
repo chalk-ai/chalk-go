@@ -662,6 +662,7 @@ type Graph struct {
 	// symbolic_value_ref marker) into this table.
 	SymbolicValueExplicits   []*v1.SymbolicValue        `protobuf:"bytes,14,rep,name=symbolic_value_explicits,json=symbolicValueExplicits,proto3" json:"symbolic_value_explicits,omitempty"`
 	MaterializedFeatureViews []*MaterializedFeatureView `protobuf:"bytes,15,rep,name=materialized_feature_views,json=materializedFeatureViews,proto3" json:"materialized_feature_views,omitempty"`
+	BloomFilterConfigs       []*BloomFilterConfig       `protobuf:"bytes,16,rep,name=bloom_filter_configs,json=bloomFilterConfigs,proto3" json:"bloom_filter_configs,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -799,6 +800,13 @@ func (x *Graph) GetSymbolicValueExplicits() []*v1.SymbolicValue {
 func (x *Graph) GetMaterializedFeatureViews() []*MaterializedFeatureView {
 	if x != nil {
 		return x.MaterializedFeatureViews
+	}
+	return nil
+}
+
+func (x *Graph) GetBloomFilterConfigs() []*BloomFilterConfig {
+	if x != nil {
+		return x.BloomFilterConfigs
 	}
 	return nil
 }
@@ -2122,8 +2130,11 @@ type ScalarFeatureType struct {
 	// When the feature was contributed by an auxiliary class — `@features(part_of=...)`
 	// or `add_features(...)` — this is the snake_cased name of the contributing class.
 	AuxiliaryNamespace *string `protobuf:"bytes,32,opt,name=auxiliary_namespace,json=auxiliaryNamespace,proto3,oneof" json:"auxiliary_namespace,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// When true, a value is invariant across all versions of the same entity.
+	// Planners may use it to push predicates on this feature before version selection.
+	Immutable     bool `protobuf:"varint,33,opt,name=immutable,proto3" json:"immutable,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ScalarFeatureType) Reset() {
@@ -2373,6 +2384,13 @@ func (x *ScalarFeatureType) GetAuxiliaryNamespace() string {
 	return ""
 }
 
+func (x *ScalarFeatureType) GetImmutable() bool {
+	if x != nil {
+		return x.Immutable
+	}
+	return false
+}
+
 type HasOneFeatureType struct {
 	state                    protoimpl.MessageState `protogen:"open.v1"`
 	Name                     string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -2389,6 +2407,11 @@ type HasOneFeatureType struct {
 	// When the feature was contributed by an auxiliary class — `@features(part_of=...)`
 	// or `add_features(...)` — this is the snake_cased name of the contributing class.
 	AuxiliaryNamespace *string `protobuf:"bytes,12,opt,name=auxiliary_namespace,json=auxiliaryNamespace,proto3,oneof" json:"auxiliary_namespace,omitempty"`
+	// `has_one(..., related_may_not_exist=...)`. When true, a non-null local join key is only a
+	// candidate: the joined row exists only if a resolver for the foreign namespace returns it.
+	// When false or unset, a join matching the foreign primary key assumes that the joined row
+	// exists for every non-null local join key. Unset means the user did not choose.
+	RelatedMayNotExist *bool `protobuf:"varint,13,opt,name=related_may_not_exist,json=relatedMayNotExist,proto3,oneof" json:"related_may_not_exist,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -2505,6 +2528,13 @@ func (x *HasOneFeatureType) GetAuxiliaryNamespace() string {
 		return *x.AuxiliaryNamespace
 	}
 	return ""
+}
+
+func (x *HasOneFeatureType) GetRelatedMayNotExist() bool {
+	if x != nil && x.RelatedMayNotExist != nil {
+		return *x.RelatedMayNotExist
+	}
+	return false
 }
 
 type HasManyFeatureType struct {
@@ -2932,8 +2962,11 @@ type WindowAggregation struct {
 	// queries use `continuous_buffer_duration`, which is the behavior of every aggregation
 	// that does not set this. Online queries and aggregate backfills always ignore it.
 	OfflineContinuousBufferDuration *durationpb.Duration `protobuf:"bytes,25,opt,name=offline_continuous_buffer_duration,json=offlineContinuousBufferDuration,proto3,oneof" json:"offline_continuous_buffer_duration,omitempty"`
-	unknownFields                   protoimpl.UnknownFields
-	sizeCache                       protoimpl.SizeCache
+	// A source timestamp distinct from the event-time bucket column. A row first
+	// contributes when this timestamp is at or before query time.
+	VisibilityFeature *FeatureReference `protobuf:"bytes,26,opt,name=visibility_feature,json=visibilityFeature,proto3,oneof" json:"visibility_feature,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *WindowAggregation) Reset() {
@@ -3138,6 +3171,13 @@ func (x *WindowAggregation) GetCachedValuesOnly() bool {
 func (x *WindowAggregation) GetOfflineContinuousBufferDuration() *durationpb.Duration {
 	if x != nil {
 		return x.OfflineContinuousBufferDuration
+	}
+	return nil
+}
+
+func (x *WindowAggregation) GetVisibilityFeature() *FeatureReference {
+	if x != nil {
+		return x.VisibilityFeature
 	}
 	return nil
 }
@@ -4663,6 +4703,7 @@ type StreamResolver struct {
 	// when present instead of resolving source_v2 against the shared stream_sources_v2 list. Unset on
 	// graphs from older clients -- fall back to source_v2 then.
 	SourceFull    *v2.StreamSource `protobuf:"bytes,30,opt,name=source_full,json=sourceFull,proto3" json:"source_full,omitempty"`
+	ExactlyOnce   bool             `protobuf:"varint,31,opt,name=exactly_once,json=exactlyOnce,proto3" json:"exactly_once,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4899,6 +4940,13 @@ func (x *StreamResolver) GetSourceFull() *v2.StreamSource {
 		return x.SourceFull
 	}
 	return nil
+}
+
+func (x *StreamResolver) GetExactlyOnce() bool {
+	if x != nil {
+		return x.ExactlyOnce
+	}
+	return false
 }
 
 // Represents a filter `headers[key] == value`
@@ -7793,7 +7841,7 @@ var File_chalk_graph_v1_graph_proto protoreflect.FileDescriptor
 
 const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"\n" +
-	"\x1achalk/graph/v1/graph.proto\x12\x0echalk.graph.v1\x1a\x1achalk/arrow/v1/arrow.proto\x1a\"chalk/dataframe/v1/dataframe.proto\x1a$chalk/expression/v1/expression.proto\x1a*chalk/graph/v1/source_file_reference.proto\x1a\x1cchalk/graph/v1/sources.proto\x1a.chalk/graph/v1/sql_resolver_retry_policy.proto\x1a\x1cchalk/graph/v2/sources.proto\x1a\x16chalk/lsp/v1/lsp.proto\x1a,chalk/symbolic_value/v1/symbolic_value.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa0\t\n" +
+	"\x1achalk/graph/v1/graph.proto\x12\x0echalk.graph.v1\x1a\x1achalk/arrow/v1/arrow.proto\x1a\"chalk/dataframe/v1/dataframe.proto\x1a$chalk/expression/v1/expression.proto\x1a\"chalk/graph/v1/bloom_filters.proto\x1a*chalk/graph/v1/source_file_reference.proto\x1a\x1cchalk/graph/v1/sources.proto\x1a.chalk/graph/v1/sql_resolver_retry_policy.proto\x1a\x1cchalk/graph/v2/sources.proto\x1a\x16chalk/lsp/v1/lsp.proto\x1a,chalk/symbolic_value/v1/symbolic_value.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf5\t\n" +
 	"\x05Graph\x12=\n" +
 	"\ffeature_sets\x18\x01 \x03(\v2\x1a.chalk.graph.v1.FeatureSetR\vfeatureSets\x126\n" +
 	"\tresolvers\x18\x02 \x03(\v2\x18.chalk.graph.v1.ResolverR\tresolvers\x12I\n" +
@@ -7810,7 +7858,8 @@ const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"\x14online_store_configs\x18\f \x03(\v2!.chalk.graph.v1.OnlineStoreConfigR\x12onlineStoreConfigs\x12Y\n" +
 	"\x16captured_global_values\x18\r \x03(\v2#.chalk.graph.v1.CapturedGlobalValueR\x14capturedGlobalValues\x12`\n" +
 	"\x18symbolic_value_explicits\x18\x0e \x03(\v2&.chalk.symbolic_value.v1.SymbolicValueR\x16symbolicValueExplicits\x12e\n" +
-	"\x1amaterialized_feature_views\x18\x0f \x03(\v2'.chalk.graph.v1.MaterializedFeatureViewR\x18materializedFeatureViews\"\xb9\x06\n" +
+	"\x1amaterialized_feature_views\x18\x0f \x03(\v2'.chalk.graph.v1.MaterializedFeatureViewR\x18materializedFeatureViews\x12S\n" +
+	"\x14bloom_filter_configs\x18\x10 \x03(\v2!.chalk.graph.v1.BloomFilterConfigR\x12bloomFilterConfigs\"\xb9\x06\n" +
 	"\x17MaterializedFeatureView\x12\x1e\n" +
 	"\n" +
 	"namespaces\x18\x01 \x03(\tR\n" +
@@ -7962,7 +8011,7 @@ const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"\x1aunversioned_attribute_name\x18\x0f \x01(\tR\x18unversionedAttributeNameB\x13\n" +
 	"\x11_internal_versionB\x0e\n" +
 	"\f_descriptionB\b\n" +
-	"\x06_owner\"\xd5\x0e\n" +
+	"\x06_owner\"\xf3\x0e\n" +
 	"\x11ScalarFeatureType\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1c\n" +
 	"\tnamespace\x18\x02 \x01(\tR\tnamespace\x12)\n" +
@@ -8002,7 +8051,8 @@ const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"\x0erich_type_info\x18\x1d \x01(\v2#.chalk.graph.v1.FeatureRichTypeInfoH\x06R\frichTypeInfo\x88\x01\x01\x12a\n" +
 	"\x1eexpression_definition_location\x18\x1e \x01(\v2\x16.chalk.lsp.v1.LocationH\aR\x1cexpressionDefinitionLocation\x88\x01\x01\x12X\n" +
 	"\x12offline_expression\x18\x1f \x01(\v2$.chalk.expression.v1.LogicalExprNodeH\bR\x11offlineExpression\x88\x01\x01\x124\n" +
-	"\x13auxiliary_namespace\x18  \x01(\tH\tR\x12auxiliaryNamespace\x88\x01\x01B\x13\n" +
+	"\x13auxiliary_namespace\x18  \x01(\tH\tR\x12auxiliaryNamespace\x88\x01\x01\x12\x1c\n" +
+	"\timmutable\x18! \x01(\bR\timmutableB\x13\n" +
 	"\x11_internal_versionB\x0e\n" +
 	"\f_descriptionB\b\n" +
 	"\x06_ownerB\x18\n" +
@@ -8012,7 +8062,7 @@ const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"\x0f_rich_type_infoB!\n" +
 	"\x1f_expression_definition_locationB\x15\n" +
 	"\x13_offline_expressionB\x16\n" +
-	"\x14_auxiliary_namespace\"\x9b\x04\n" +
+	"\x14_auxiliary_namespace\"\xed\x04\n" +
 	"\x11HasOneFeatureType\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1c\n" +
 	"\tnamespace\x18\x02 \x01(\tR\tnamespace\x12+\n" +
@@ -8027,10 +8077,12 @@ const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"\x0eattribute_name\x18\n" +
 	" \x01(\tR\rattributeName\x12<\n" +
 	"\x1aunversioned_attribute_name\x18\v \x01(\tR\x18unversionedAttributeName\x124\n" +
-	"\x13auxiliary_namespace\x18\f \x01(\tH\x02R\x12auxiliaryNamespace\x88\x01\x01B\x0e\n" +
+	"\x13auxiliary_namespace\x18\f \x01(\tH\x02R\x12auxiliaryNamespace\x88\x01\x01\x126\n" +
+	"\x15related_may_not_exist\x18\r \x01(\bH\x03R\x12relatedMayNotExist\x88\x01\x01B\x0e\n" +
 	"\f_descriptionB\b\n" +
 	"\x06_ownerB\x16\n" +
-	"\x14_auxiliary_namespace\"\xa1\x05\n" +
+	"\x14_auxiliary_namespaceB\x18\n" +
+	"\x16_related_may_not_exist\"\xa1\x05\n" +
 	"\x12HasManyFeatureType\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1c\n" +
 	"\tnamespace\x18\x02 \x01(\tR\tnamespace\x12+\n" +
@@ -8071,7 +8123,7 @@ const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"\n" +
 	"no_display\x18\b \x01(\bR\tnoDisplay\x125\n" +
 	"\aversion\x18\t \x01(\v2\x1b.chalk.graph.v1.VersionInfoR\aversionB\x16\n" +
-	"\x14_auxiliary_namespace\"\x87\x10\n" +
+	"\x14_auxiliary_namespace\"\xf4\x10\n" +
 	"\x11WindowAggregation\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12;\n" +
 	"\bgroup_by\x18\x02 \x03(\v2 .chalk.graph.v1.FeatureReferenceR\agroupBy\x12B\n" +
@@ -8100,7 +8152,8 @@ const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"R\x10foldInitialValue\x88\x01\x01\x12=\n" +
 	"\x19approx_top_k_arg_counters\x18\x17 \x01(\x03H\vR\x15approxTopKArgCounters\x88\x01\x01\x121\n" +
 	"\x12cached_values_only\x18\x18 \x01(\bH\fR\x10cachedValuesOnly\x88\x01\x01\x12k\n" +
-	"\"offline_continuous_buffer_duration\x18\x19 \x01(\v2\x19.google.protobuf.DurationH\rR\x1fofflineContinuousBufferDuration\x88\x01\x01B\x0f\n" +
+	"\"offline_continuous_buffer_duration\x18\x19 \x01(\v2\x19.google.protobuf.DurationH\rR\x1fofflineContinuousBufferDuration\x88\x01\x01\x12T\n" +
+	"\x12visibility_feature\x18\x1a \x01(\v2 .chalk.graph.v1.FeatureReferenceH\x0eR\x11visibilityFeature\x88\x01\x01B\x0f\n" +
 	"\r_aggregate_onB\x14\n" +
 	"\x12_backfill_resolverB\x1d\n" +
 	"\x1b_backfill_lookback_durationB\x16\n" +
@@ -8115,7 +8168,8 @@ const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"\x13_fold_initial_valueB\x1c\n" +
 	"\x1a_approx_top_k_arg_countersB\x15\n" +
 	"\x13_cached_values_onlyB%\n" +
-	"#_offline_continuous_buffer_duration\"$\n" +
+	"#_offline_continuous_buffer_durationB\x15\n" +
+	"\x13_visibility_feature\"$\n" +
 	"\x0eBackfillTagSet\x12\x12\n" +
 	"\x04tags\x18\x01 \x03(\tR\x04tags\"\x9d\x01\n" +
 	"\n" +
@@ -8255,7 +8309,7 @@ const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"\x10parse_expression\"l\n" +
 	"\x11FeatureExpression\x12O\n" +
 	"\x0funderscore_expr\x18\x01 \x01(\v2$.chalk.expression.v1.LogicalExprNodeH\x00R\x0eunderscoreExprB\x06\n" +
-	"\x04expr\"\x8c\x0f\n" +
+	"\x04expr\"\xaf\x0f\n" +
 	"\x0eStreamResolver\x12\x10\n" +
 	"\x03fqn\x18\x01 \x01(\tR\x03fqn\x12;\n" +
 	"\x06params\x18\x02 \x03(\v2#.chalk.graph.v1.StreamResolverParamR\x06params\x128\n" +
@@ -8289,7 +8343,8 @@ const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"\x15customer_metrics_tags\x18\x1c \x03(\tR\x13customerMetricsTags\x12:\n" +
 	"\x19excluded_aggregation_fqns\x18\x1d \x03(\tR\x17excludedAggregationFqns\x12=\n" +
 	"\vsource_full\x18\x1e \x01(\v2\x1c.chalk.graph.v2.StreamSourceR\n" +
-	"sourceFull\x1ah\n" +
+	"sourceFull\x12!\n" +
+	"\fexactly_once\x18\x1f \x01(\bR\vexactlyOnce\x1ah\n" +
 	"\x17FeatureExpressionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x127\n" +
 	"\x05value\x18\x02 \x01(\v2!.chalk.graph.v1.FeatureExpressionR\x05value:\x028\x01B\x1b\n" +
@@ -8623,7 +8678,7 @@ const file_chalk_graph_v1_graph_proto_rawDesc = "" +
 	"\x14WINDOW_MODE_TUMBLING\x10\x02\x12\x13\n" +
 	"\x0fWINDOW_MODE_CDC\x10\x03B\xb3\x01\n" +
 	"\x12com.chalk.graph.v1B\n" +
-	"GraphProtoP\x01Z7github.com/chalk-ai/chalk-go/gen/chalk/graph/v1;graphv1\xa2\x02\x03CGX\xaa\x02\x0eChalk.Graph.V1\xca\x02\x0eChalk\\Graph\\V1\xe2\x02\x1aChalk\\Graph\\V1\\GPBMetadata\xea\x02\x10Chalk::Graph::V1P\x03P\x05b\x06proto3"
+	"GraphProtoP\x01Z7github.com/chalk-ai/chalk-go/gen/chalk/graph/v1;graphv1\xa2\x02\x03CGX\xaa\x02\x0eChalk.Graph.V1\xca\x02\x0eChalk\\Graph\\V1\xe2\x02\x1aChalk\\Graph\\V1\\GPBMetadata\xea\x02\x10Chalk::Graph::V1P\x03P\x04P\x06b\x06proto3"
 
 var (
 	file_chalk_graph_v1_graph_proto_rawDescOnce sync.Once
@@ -8739,20 +8794,21 @@ var file_chalk_graph_v1_graph_proto_goTypes = []any{
 	(*v2.DatabaseSourceGroup)(nil),              // 96: chalk.graph.v2.DatabaseSourceGroup
 	(*v2.StreamSource)(nil),                     // 97: chalk.graph.v2.StreamSource
 	(*v1.SymbolicValue)(nil),                    // 98: chalk.symbolic_value.v1.SymbolicValue
-	(*durationpb.Duration)(nil),                 // 99: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),               // 100: google.protobuf.Timestamp
-	(*SourceFileReference)(nil),                 // 101: chalk.graph.v1.SourceFileReference
-	(*v11.LogicalExprNode)(nil),                 // 102: chalk.expression.v1.LogicalExprNode
-	(*v12.ArrowType)(nil),                       // 103: chalk.arrow.v1.ArrowType
-	(*v12.ScalarValue)(nil),                     // 104: chalk.arrow.v1.ScalarValue
-	(*v13.Location)(nil),                        // 105: chalk.lsp.v1.Location
-	(*DatabaseSourceReference)(nil),             // 106: chalk.graph.v1.DatabaseSourceReference
-	(*v2.DatabaseSourceReference)(nil),          // 107: chalk.graph.v2.DatabaseSourceReference
-	(*v14.DataFramePlan)(nil),                   // 108: chalk.dataframe.v1.DataFramePlan
-	(*StreamSourceReference)(nil),               // 109: chalk.graph.v1.StreamSourceReference
-	(*v2.StreamSourceReference)(nil),            // 110: chalk.graph.v2.StreamSourceReference
-	(*emptypb.Empty)(nil),                       // 111: google.protobuf.Empty
-	(*SQLResolverRetryPolicy)(nil),              // 112: chalk.graph.v1.SQLResolverRetryPolicy
+	(*BloomFilterConfig)(nil),                   // 99: chalk.graph.v1.BloomFilterConfig
+	(*durationpb.Duration)(nil),                 // 100: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),               // 101: google.protobuf.Timestamp
+	(*SourceFileReference)(nil),                 // 102: chalk.graph.v1.SourceFileReference
+	(*v11.LogicalExprNode)(nil),                 // 103: chalk.expression.v1.LogicalExprNode
+	(*v12.ArrowType)(nil),                       // 104: chalk.arrow.v1.ArrowType
+	(*v12.ScalarValue)(nil),                     // 105: chalk.arrow.v1.ScalarValue
+	(*v13.Location)(nil),                        // 106: chalk.lsp.v1.Location
+	(*DatabaseSourceReference)(nil),             // 107: chalk.graph.v1.DatabaseSourceReference
+	(*v2.DatabaseSourceReference)(nil),          // 108: chalk.graph.v2.DatabaseSourceReference
+	(*v14.DataFramePlan)(nil),                   // 109: chalk.dataframe.v1.DataFramePlan
+	(*StreamSourceReference)(nil),               // 110: chalk.graph.v1.StreamSourceReference
+	(*v2.StreamSourceReference)(nil),            // 111: chalk.graph.v2.StreamSourceReference
+	(*emptypb.Empty)(nil),                       // 112: google.protobuf.Empty
+	(*SQLResolverRetryPolicy)(nil),              // 113: chalk.graph.v1.SQLResolverRetryPolicy
 }
 var file_chalk_graph_v1_graph_proto_depIdxs = []int32{
 	19,  // 0: chalk.graph.v1.Graph.feature_sets:type_name -> chalk.graph.v1.FeatureSet
@@ -8770,226 +8826,228 @@ var file_chalk_graph_v1_graph_proto_depIdxs = []int32{
 	63,  // 12: chalk.graph.v1.Graph.captured_global_values:type_name -> chalk.graph.v1.CapturedGlobalValue
 	98,  // 13: chalk.graph.v1.Graph.symbolic_value_explicits:type_name -> chalk.symbolic_value.v1.SymbolicValue
 	12,  // 14: chalk.graph.v1.Graph.materialized_feature_views:type_name -> chalk.graph.v1.MaterializedFeatureView
-	99,  // 15: chalk.graph.v1.MaterializedFeatureView.time_resolution:type_name -> google.protobuf.Duration
-	100, // 16: chalk.graph.v1.MaterializedFeatureView.lower_bound:type_name -> google.protobuf.Timestamp
-	99,  // 17: chalk.graph.v1.MaterializedFeatureView.lookback_retention_period:type_name -> google.protobuf.Duration
-	101, // 18: chalk.graph.v1.MaterializedFeatureView.source_file_reference:type_name -> chalk.graph.v1.SourceFileReference
-	0,   // 19: chalk.graph.v1.MaterializedFeatureView.observation_sampling_strategy:type_name -> chalk.graph.v1.MaterializedFeatureViewObservationSamplingStrategy
-	19,  // 20: chalk.graph.v1.OverlayGraph.feature_sets:type_name -> chalk.graph.v1.FeatureSet
-	20,  // 21: chalk.graph.v1.OverlayGraph.feature_fields:type_name -> chalk.graph.v1.FeatureType
-	39,  // 22: chalk.graph.v1.OverlayGraph.resolvers:type_name -> chalk.graph.v1.Resolver
-	69,  // 23: chalk.graph.v1.OverlayGraph.generated_sql_resolvers:type_name -> chalk.graph.v1.SQLResolverInfo
-	63,  // 24: chalk.graph.v1.OverlayGraph.captured_global_values:type_name -> chalk.graph.v1.CapturedGlobalValue
-	100, // 25: chalk.graph.v1.ModelReference.as_of:type_name -> google.protobuf.Timestamp
-	101, // 26: chalk.graph.v1.ModelReference.source_file_reference:type_name -> chalk.graph.v1.SourceFileReference
-	15,  // 27: chalk.graph.v1.ModelReference.relations:type_name -> chalk.graph.v1.ModelRelation
-	82,  // 28: chalk.graph.v1.NamedQuery.meta:type_name -> chalk.graph.v1.NamedQuery.MetaEntry
-	83,  // 29: chalk.graph.v1.NamedQuery.staleness:type_name -> chalk.graph.v1.NamedQuery.StalenessEntry
-	84,  // 30: chalk.graph.v1.NamedQuery.planner_options:type_name -> chalk.graph.v1.NamedQuery.PlannerOptionsEntry
-	101, // 31: chalk.graph.v1.NamedQuery.source_file_reference:type_name -> chalk.graph.v1.SourceFileReference
-	85,  // 32: chalk.graph.v1.NamedQuery.resource_groups:type_name -> chalk.graph.v1.NamedQuery.ResourceGroupsEntry
-	17,  // 33: chalk.graph.v1.NamedQuery.output_expressions:type_name -> chalk.graph.v1.NamedQueryOutputExpression
-	102, // 34: chalk.graph.v1.NamedQueryOutputExpression.expr:type_name -> chalk.expression.v1.LogicalExprNode
-	20,  // 35: chalk.graph.v1.FeatureSet.features:type_name -> chalk.graph.v1.FeatureType
-	99,  // 36: chalk.graph.v1.FeatureSet.max_staleness_duration:type_name -> google.protobuf.Duration
-	101, // 37: chalk.graph.v1.FeatureSet.source_file_reference:type_name -> chalk.graph.v1.SourceFileReference
-	24,  // 38: chalk.graph.v1.FeatureType.scalar:type_name -> chalk.graph.v1.ScalarFeatureType
-	25,  // 39: chalk.graph.v1.FeatureType.has_one:type_name -> chalk.graph.v1.HasOneFeatureType
-	26,  // 40: chalk.graph.v1.FeatureType.has_many:type_name -> chalk.graph.v1.HasManyFeatureType
-	27,  // 41: chalk.graph.v1.FeatureType.feature_time:type_name -> chalk.graph.v1.FeatureTimeFeatureType
-	28,  // 42: chalk.graph.v1.FeatureType.windowed:type_name -> chalk.graph.v1.WindowedFeatureType
-	23,  // 43: chalk.graph.v1.FeatureType.group_by:type_name -> chalk.graph.v1.GroupByFeatureType
-	21,  // 44: chalk.graph.v1.FeatureReference.path:type_name -> chalk.graph.v1.FeatureReference
-	22,  // 45: chalk.graph.v1.FeatureReference.df:type_name -> chalk.graph.v1.DataFrameType
-	21,  // 46: chalk.graph.v1.DataFrameType.required_columns:type_name -> chalk.graph.v1.FeatureReference
-	21,  // 47: chalk.graph.v1.DataFrameType.optional_columns:type_name -> chalk.graph.v1.FeatureReference
-	102, // 48: chalk.graph.v1.DataFrameType.filter:type_name -> chalk.expression.v1.LogicalExprNode
-	103, // 49: chalk.graph.v1.GroupByFeatureType.arrow_type:type_name -> chalk.arrow.v1.ArrowType
-	29,  // 50: chalk.graph.v1.GroupByFeatureType.aggregation:type_name -> chalk.graph.v1.WindowAggregation
-	99,  // 51: chalk.graph.v1.GroupByFeatureType.window_durations:type_name -> google.protobuf.Duration
-	102, // 52: chalk.graph.v1.GroupByFeatureType.expression:type_name -> chalk.expression.v1.LogicalExprNode
-	104, // 53: chalk.graph.v1.GroupByFeatureType.default_value:type_name -> chalk.arrow.v1.ScalarValue
-	72,  // 54: chalk.graph.v1.GroupByFeatureType.validations:type_name -> chalk.graph.v1.FeatureValidation
-	99,  // 55: chalk.graph.v1.ScalarFeatureType.max_staleness_duration:type_name -> google.protobuf.Duration
-	99,  // 56: chalk.graph.v1.ScalarFeatureType.offline_ttl_duration:type_name -> google.protobuf.Duration
-	103, // 57: chalk.graph.v1.ScalarFeatureType.arrow_type:type_name -> chalk.arrow.v1.ArrowType
-	73,  // 58: chalk.graph.v1.ScalarFeatureType.version:type_name -> chalk.graph.v1.VersionInfo
-	31,  // 59: chalk.graph.v1.ScalarFeatureType.window_info:type_name -> chalk.graph.v1.WindowInfo
-	104, // 60: chalk.graph.v1.ScalarFeatureType.default_value:type_name -> chalk.arrow.v1.ScalarValue
-	102, // 61: chalk.graph.v1.ScalarFeatureType.expression:type_name -> chalk.expression.v1.LogicalExprNode
-	72,  // 62: chalk.graph.v1.ScalarFeatureType.validations:type_name -> chalk.graph.v1.FeatureValidation
-	21,  // 63: chalk.graph.v1.ScalarFeatureType.last_for:type_name -> chalk.graph.v1.FeatureReference
-	1,   // 64: chalk.graph.v1.ScalarFeatureType.cache_strategy:type_name -> chalk.graph.v1.CacheStrategy
-	79,  // 65: chalk.graph.v1.ScalarFeatureType.rich_type_info:type_name -> chalk.graph.v1.FeatureRichTypeInfo
-	105, // 66: chalk.graph.v1.ScalarFeatureType.expression_definition_location:type_name -> chalk.lsp.v1.Location
-	102, // 67: chalk.graph.v1.ScalarFeatureType.offline_expression:type_name -> chalk.expression.v1.LogicalExprNode
-	102, // 68: chalk.graph.v1.HasOneFeatureType.join:type_name -> chalk.expression.v1.LogicalExprNode
-	102, // 69: chalk.graph.v1.HasManyFeatureType.join:type_name -> chalk.expression.v1.LogicalExprNode
-	99,  // 70: chalk.graph.v1.HasManyFeatureType.max_staleness_duration:type_name -> google.protobuf.Duration
-	99,  // 71: chalk.graph.v1.WindowedFeatureType.window_durations:type_name -> google.protobuf.Duration
-	73,  // 72: chalk.graph.v1.WindowedFeatureType.version:type_name -> chalk.graph.v1.VersionInfo
-	21,  // 73: chalk.graph.v1.WindowAggregation.group_by:type_name -> chalk.graph.v1.FeatureReference
-	99,  // 74: chalk.graph.v1.WindowAggregation.bucket_duration:type_name -> google.protobuf.Duration
-	21,  // 75: chalk.graph.v1.WindowAggregation.aggregate_on:type_name -> chalk.graph.v1.FeatureReference
-	103, // 76: chalk.graph.v1.WindowAggregation.arrow_type:type_name -> chalk.arrow.v1.ArrowType
-	102, // 77: chalk.graph.v1.WindowAggregation.filters:type_name -> chalk.expression.v1.LogicalExprNode
-	99,  // 78: chalk.graph.v1.WindowAggregation.backfill_lookback_duration:type_name -> google.protobuf.Duration
-	100, // 79: chalk.graph.v1.WindowAggregation.backfill_start_time:type_name -> google.protobuf.Timestamp
-	99,  // 80: chalk.graph.v1.WindowAggregation.continuous_buffer_duration:type_name -> google.protobuf.Duration
-	100, // 81: chalk.graph.v1.WindowAggregation.bucket_start:type_name -> google.protobuf.Timestamp
-	30,  // 82: chalk.graph.v1.WindowAggregation.backfill_tag_sets:type_name -> chalk.graph.v1.BackfillTagSet
-	21,  // 83: chalk.graph.v1.WindowAggregation.aggregate_on_features:type_name -> chalk.graph.v1.FeatureReference
-	102, // 84: chalk.graph.v1.WindowAggregation.aggregate_on_expressions:type_name -> chalk.expression.v1.LogicalExprNode
-	102, // 85: chalk.graph.v1.WindowAggregation.fold_step:type_name -> chalk.expression.v1.LogicalExprNode
-	102, // 86: chalk.graph.v1.WindowAggregation.fold_initial_value:type_name -> chalk.expression.v1.LogicalExprNode
-	99,  // 87: chalk.graph.v1.WindowAggregation.offline_continuous_buffer_duration:type_name -> google.protobuf.Duration
-	99,  // 88: chalk.graph.v1.WindowInfo.duration:type_name -> google.protobuf.Duration
-	29,  // 89: chalk.graph.v1.WindowInfo.aggregation:type_name -> chalk.graph.v1.WindowAggregation
-	21,  // 90: chalk.graph.v1.FeatureInput.feature:type_name -> chalk.graph.v1.FeatureReference
-	104, // 91: chalk.graph.v1.FeatureInput.default_value:type_name -> chalk.arrow.v1.ScalarValue
-	32,  // 92: chalk.graph.v1.ResolverInput.feature:type_name -> chalk.graph.v1.FeatureInput
-	22,  // 93: chalk.graph.v1.ResolverInput.df:type_name -> chalk.graph.v1.DataFrameType
-	48,  // 94: chalk.graph.v1.ResolverInput.state:type_name -> chalk.graph.v1.ResolverState
-	21,  // 95: chalk.graph.v1.ResolverOutput.feature:type_name -> chalk.graph.v1.FeatureReference
-	22,  // 96: chalk.graph.v1.ResolverOutput.df:type_name -> chalk.graph.v1.DataFrameType
-	21,  // 97: chalk.graph.v1.ResolverOutput.relationship:type_name -> chalk.graph.v1.FeatureReference
-	36,  // 98: chalk.graph.v1.ResolverAsSymbolicValue.success:type_name -> chalk.graph.v1.ResolverSymbolicValueOutputs
-	38,  // 99: chalk.graph.v1.ResolverAsSymbolicValue.failure:type_name -> chalk.graph.v1.ConversionError
-	37,  // 100: chalk.graph.v1.ResolverSymbolicValueOutputs.outputs:type_name -> chalk.graph.v1.ResolverOutputSymbolicValue
-	98,  // 101: chalk.graph.v1.ResolverOutputSymbolicValue.root_ref:type_name -> chalk.symbolic_value.v1.SymbolicValue
-	5,   // 102: chalk.graph.v1.Resolver.kind:type_name -> chalk.graph.v1.ResolverKind
-	33,  // 103: chalk.graph.v1.Resolver.inputs:type_name -> chalk.graph.v1.ResolverInput
-	34,  // 104: chalk.graph.v1.Resolver.outputs:type_name -> chalk.graph.v1.ResolverOutput
-	106, // 105: chalk.graph.v1.Resolver.data_sources:type_name -> chalk.graph.v1.DatabaseSourceReference
-	99,  // 106: chalk.graph.v1.Resolver.timeout_duration:type_name -> google.protobuf.Duration
-	71,  // 107: chalk.graph.v1.Resolver.schedule:type_name -> chalk.graph.v1.Schedule
-	102, // 108: chalk.graph.v1.Resolver.when:type_name -> chalk.expression.v1.LogicalExprNode
-	70,  // 109: chalk.graph.v1.Resolver.cron_filter:type_name -> chalk.graph.v1.CronFilterWithFeatureArgs
-	52,  // 110: chalk.graph.v1.Resolver.function:type_name -> chalk.graph.v1.FunctionReference
-	6,   // 111: chalk.graph.v1.Resolver.resource_hint:type_name -> chalk.graph.v1.ResourceHint
-	2,   // 112: chalk.graph.v1.Resolver.accelerate_python:type_name -> chalk.graph.v1.AcceleratePython
-	35,  // 113: chalk.graph.v1.Resolver.converted:type_name -> chalk.graph.v1.ResolverAsSymbolicValue
-	107, // 114: chalk.graph.v1.Resolver.data_sources_v2:type_name -> chalk.graph.v2.DatabaseSourceReference
-	102, // 115: chalk.graph.v1.Resolver.static_operation:type_name -> chalk.expression.v1.LogicalExprNode
-	108, // 116: chalk.graph.v1.Resolver.static_operation_dataframe:type_name -> chalk.dataframe.v1.DataFramePlan
-	66,  // 117: chalk.graph.v1.Resolver.sql_settings:type_name -> chalk.graph.v1.SQLResolverSettings
-	67,  // 118: chalk.graph.v1.Resolver.incremental_settings:type_name -> chalk.graph.v1.IncrementalSettings
-	102, // 119: chalk.graph.v1.Resolver.underscore_expr:type_name -> chalk.expression.v1.LogicalExprNode
-	102, // 120: chalk.graph.v1.Resolver.lazyframe_expr:type_name -> chalk.expression.v1.LogicalExprNode
-	33,  // 121: chalk.graph.v1.SinkResolver.inputs:type_name -> chalk.graph.v1.ResolverInput
-	99,  // 122: chalk.graph.v1.SinkResolver.debounce_duration:type_name -> google.protobuf.Duration
-	99,  // 123: chalk.graph.v1.SinkResolver.max_delay_duration:type_name -> google.protobuf.Duration
-	109, // 124: chalk.graph.v1.SinkResolver.stream_source:type_name -> chalk.graph.v1.StreamSourceReference
-	106, // 125: chalk.graph.v1.SinkResolver.database_source:type_name -> chalk.graph.v1.DatabaseSourceReference
-	110, // 126: chalk.graph.v1.SinkResolver.stream_source_v2:type_name -> chalk.graph.v2.StreamSourceReference
-	107, // 127: chalk.graph.v1.SinkResolver.database_source_v2:type_name -> chalk.graph.v2.DatabaseSourceReference
-	99,  // 128: chalk.graph.v1.SinkResolver.timeout_duration:type_name -> google.protobuf.Duration
-	52,  // 129: chalk.graph.v1.SinkResolver.function:type_name -> chalk.graph.v1.FunctionReference
-	102, // 130: chalk.graph.v1.DeduplicationStrategy.underscore_expr:type_name -> chalk.expression.v1.LogicalExprNode
-	99,  // 131: chalk.graph.v1.DeduplicationStrategy.window:type_name -> google.protobuf.Duration
-	3,   // 132: chalk.graph.v1.DeduplicationStrategy.deduplication_stage:type_name -> chalk.graph.v1.StreamingDeduplicationStage
-	52,  // 133: chalk.graph.v1.ParseInfo.parse_function:type_name -> chalk.graph.v1.FunctionReference
-	103, // 134: chalk.graph.v1.ParseInfo.parse_function_input_type:type_name -> chalk.arrow.v1.ArrowType
-	103, // 135: chalk.graph.v1.ParseInfo.parse_function_output_type:type_name -> chalk.arrow.v1.ArrowType
-	102, // 136: chalk.graph.v1.ParseInfo.underscore_expr:type_name -> chalk.expression.v1.LogicalExprNode
-	102, // 137: chalk.graph.v1.FeatureExpression.underscore_expr:type_name -> chalk.expression.v1.LogicalExprNode
-	49,  // 138: chalk.graph.v1.StreamResolver.params:type_name -> chalk.graph.v1.StreamResolverParam
-	34,  // 139: chalk.graph.v1.StreamResolver.outputs:type_name -> chalk.graph.v1.ResolverOutput
-	103, // 140: chalk.graph.v1.StreamResolver.explicit_schema:type_name -> chalk.arrow.v1.ArrowType
-	65,  // 141: chalk.graph.v1.StreamResolver.keys:type_name -> chalk.graph.v1.StreamKey
-	109, // 142: chalk.graph.v1.StreamResolver.source:type_name -> chalk.graph.v1.StreamSourceReference
-	42,  // 143: chalk.graph.v1.StreamResolver.parse_info:type_name -> chalk.graph.v1.ParseInfo
-	10,  // 144: chalk.graph.v1.StreamResolver.mode:type_name -> chalk.graph.v1.WindowMode
-	99,  // 145: chalk.graph.v1.StreamResolver.timeout_duration:type_name -> google.protobuf.Duration
-	52,  // 146: chalk.graph.v1.StreamResolver.function:type_name -> chalk.graph.v1.FunctionReference
-	110, // 147: chalk.graph.v1.StreamResolver.source_v2:type_name -> chalk.graph.v2.StreamSourceReference
-	86,  // 148: chalk.graph.v1.StreamResolver.feature_expressions:type_name -> chalk.graph.v1.StreamResolver.FeatureExpressionsEntry
-	47,  // 149: chalk.graph.v1.StreamResolver.message_producer:type_name -> chalk.graph.v1.StreamResolverMessageProducerParsed
-	4,   // 150: chalk.graph.v1.StreamResolver.message_format:type_name -> chalk.graph.v1.StreamMessageFormat
-	46,  // 151: chalk.graph.v1.StreamResolver.header_filters:type_name -> chalk.graph.v1.StreamHeaderFilter
-	41,  // 152: chalk.graph.v1.StreamResolver.deduplication_strategy:type_name -> chalk.graph.v1.DeduplicationStrategy
-	97,  // 153: chalk.graph.v1.StreamResolver.source_full:type_name -> chalk.graph.v2.StreamSource
-	45,  // 154: chalk.graph.v1.StreamHeaderFilter.equality_check:type_name -> chalk.graph.v1.StreamMessageHeaderEqualityCheck
-	110, // 155: chalk.graph.v1.StreamResolverMessageProducerParsed.send_to:type_name -> chalk.graph.v2.StreamSourceReference
-	87,  // 156: chalk.graph.v1.StreamResolverMessageProducerParsed.transformations:type_name -> chalk.graph.v1.StreamResolverMessageProducerParsed.TransformationsEntry
-	97,  // 157: chalk.graph.v1.StreamResolverMessageProducerParsed.send_to_full:type_name -> chalk.graph.v2.StreamSource
-	104, // 158: chalk.graph.v1.ResolverState.initial:type_name -> chalk.arrow.v1.ScalarValue
-	103, // 159: chalk.graph.v1.ResolverState.arrow_type:type_name -> chalk.arrow.v1.ArrowType
-	51,  // 160: chalk.graph.v1.StreamResolverParam.message:type_name -> chalk.graph.v1.StreamResolverParamMessage
-	50,  // 161: chalk.graph.v1.StreamResolverParam.message_window:type_name -> chalk.graph.v1.StreamResolverParamMessageWindow
-	48,  // 162: chalk.graph.v1.StreamResolverParam.state:type_name -> chalk.graph.v1.ResolverState
-	103, // 163: chalk.graph.v1.StreamResolverParamMessageWindow.arrow_type:type_name -> chalk.arrow.v1.ArrowType
-	103, // 164: chalk.graph.v1.StreamResolverParamMessage.arrow_type:type_name -> chalk.arrow.v1.ArrowType
-	111, // 165: chalk.graph.v1.StreamResolverParamMessage.empty:type_name -> google.protobuf.Empty
-	56,  // 166: chalk.graph.v1.StreamResolverParamMessage.struct:type_name -> chalk.graph.v1.FunctionGlobalCapturedStruct
-	64,  // 167: chalk.graph.v1.StreamResolverParamMessage.proto:type_name -> chalk.graph.v1.FunctionGlobalCapturedProto
-	53,  // 168: chalk.graph.v1.FunctionReference.captured_globals:type_name -> chalk.graph.v1.FunctionReferenceCapturedGlobal
-	54,  // 169: chalk.graph.v1.FunctionReferenceCapturedGlobal.builtin:type_name -> chalk.graph.v1.FunctionGlobalCapturedBuiltin
-	58,  // 170: chalk.graph.v1.FunctionReferenceCapturedGlobal.feature_class:type_name -> chalk.graph.v1.FunctionGlobalCapturedFeatureClass
-	57,  // 171: chalk.graph.v1.FunctionReferenceCapturedGlobal.enum:type_name -> chalk.graph.v1.FunctionGlobalCapturedEnum
-	59,  // 172: chalk.graph.v1.FunctionReferenceCapturedGlobal.module:type_name -> chalk.graph.v1.FunctionGlobalCapturedModule
-	60,  // 173: chalk.graph.v1.FunctionReferenceCapturedGlobal.module_member:type_name -> chalk.graph.v1.FunctionGlobalCapturedModuleMember
-	61,  // 174: chalk.graph.v1.FunctionReferenceCapturedGlobal.function:type_name -> chalk.graph.v1.FunctionGlobalCapturedFunction
-	56,  // 175: chalk.graph.v1.FunctionReferenceCapturedGlobal.struct:type_name -> chalk.graph.v1.FunctionGlobalCapturedStruct
-	55,  // 176: chalk.graph.v1.FunctionReferenceCapturedGlobal.variable:type_name -> chalk.graph.v1.FunctionGlobalCapturedVariable
-	64,  // 177: chalk.graph.v1.FunctionReferenceCapturedGlobal.proto:type_name -> chalk.graph.v1.FunctionGlobalCapturedProto
-	62,  // 178: chalk.graph.v1.FunctionReferenceCapturedGlobal.value_ref:type_name -> chalk.graph.v1.FunctionGlobalCapturedValueRef
-	101, // 179: chalk.graph.v1.FunctionReferenceCapturedGlobal.source_reference:type_name -> chalk.graph.v1.SourceFileReference
-	103, // 180: chalk.graph.v1.FunctionGlobalCapturedStruct.pa_dtype:type_name -> chalk.arrow.v1.ArrowType
-	88,  // 181: chalk.graph.v1.FunctionGlobalCapturedEnum.member_map:type_name -> chalk.graph.v1.FunctionGlobalCapturedEnum.MemberMapEntry
-	103, // 182: chalk.graph.v1.FunctionGlobalCapturedEnum.bases:type_name -> chalk.arrow.v1.ArrowType
-	53,  // 183: chalk.graph.v1.FunctionGlobalCapturedFunction.captured_globals:type_name -> chalk.graph.v1.FunctionReferenceCapturedGlobal
-	53,  // 184: chalk.graph.v1.CapturedGlobalValue.value:type_name -> chalk.graph.v1.FunctionReferenceCapturedGlobal
-	103, // 185: chalk.graph.v1.FunctionGlobalCapturedProto.pa_dtype:type_name -> chalk.arrow.v1.ArrowType
-	21,  // 186: chalk.graph.v1.StreamKey.feature:type_name -> chalk.graph.v1.FeatureReference
-	7,   // 187: chalk.graph.v1.SQLResolverSettings.finalizer:type_name -> chalk.graph.v1.Finalizer
-	67,  // 188: chalk.graph.v1.SQLResolverSettings.incremental_settings:type_name -> chalk.graph.v1.IncrementalSettings
-	89,  // 189: chalk.graph.v1.SQLResolverSettings.fields_root_fqn:type_name -> chalk.graph.v1.SQLResolverSettings.FieldsRootFqnEntry
-	90,  // 190: chalk.graph.v1.SQLResolverSettings.escaped_param_name_to_fqn:type_name -> chalk.graph.v1.SQLResolverSettings.EscapedParamNameToFqnEntry
-	91,  // 191: chalk.graph.v1.SQLResolverSettings.field_types:type_name -> chalk.graph.v1.SQLResolverSettings.FieldTypesEntry
-	112, // 192: chalk.graph.v1.SQLResolverSettings.retry_policy:type_name -> chalk.graph.v1.SQLResolverRetryPolicy
-	99,  // 193: chalk.graph.v1.SQLResolverSettings.max_row_version_lookback:type_name -> google.protobuf.Duration
-	8,   // 194: chalk.graph.v1.IncrementalSettings.mode:type_name -> chalk.graph.v1.IncrementalMode
-	99,  // 195: chalk.graph.v1.IncrementalSettings.lookback_period:type_name -> google.protobuf.Duration
-	9,   // 196: chalk.graph.v1.IncrementalSettings.timestamp_mode:type_name -> chalk.graph.v1.IncrementalTimestampMode
-	67,  // 197: chalk.graph.v1.SQLResolverCommentDict.incremental:type_name -> chalk.graph.v1.IncrementalSettings
-	7,   // 198: chalk.graph.v1.SQLResolverCommentDict.count:type_name -> chalk.graph.v1.Finalizer
-	71,  // 199: chalk.graph.v1.SQLResolverCommentDict.cron:type_name -> chalk.graph.v1.Schedule
-	92,  // 200: chalk.graph.v1.SQLResolverCommentDict.fields:type_name -> chalk.graph.v1.SQLResolverCommentDict.FieldsEntry
-	112, // 201: chalk.graph.v1.SQLResolverCommentDict.retry_policy:type_name -> chalk.graph.v1.SQLResolverRetryPolicy
-	68,  // 202: chalk.graph.v1.SQLResolverInfo.override_comment_dict:type_name -> chalk.graph.v1.SQLResolverCommentDict
-	52,  // 203: chalk.graph.v1.CronFilterWithFeatureArgs.filter:type_name -> chalk.graph.v1.FunctionReference
-	21,  // 204: chalk.graph.v1.CronFilterWithFeatureArgs.args:type_name -> chalk.graph.v1.FeatureReference
-	99,  // 205: chalk.graph.v1.Schedule.duration:type_name -> google.protobuf.Duration
-	52,  // 206: chalk.graph.v1.Schedule.filter:type_name -> chalk.graph.v1.FunctionReference
-	52,  // 207: chalk.graph.v1.Schedule.sample:type_name -> chalk.graph.v1.FunctionReference
-	104, // 208: chalk.graph.v1.FeatureValidation.min_arrow:type_name -> chalk.arrow.v1.ScalarValue
-	104, // 209: chalk.graph.v1.FeatureValidation.max_arrow:type_name -> chalk.arrow.v1.ScalarValue
-	104, // 210: chalk.graph.v1.FeatureValidation.min_length_arrow:type_name -> chalk.arrow.v1.ScalarValue
-	104, // 211: chalk.graph.v1.FeatureValidation.max_length_arrow:type_name -> chalk.arrow.v1.ScalarValue
-	104, // 212: chalk.graph.v1.FeatureValidation.contains:type_name -> chalk.arrow.v1.ScalarValue
-	21,  // 213: chalk.graph.v1.StrictValidation.feature:type_name -> chalk.graph.v1.FeatureReference
-	72,  // 214: chalk.graph.v1.StrictValidation.validations:type_name -> chalk.graph.v1.FeatureValidation
-	61,  // 215: chalk.graph.v1.FeatureEncoder.global_function_reference:type_name -> chalk.graph.v1.FunctionGlobalCapturedFunction
-	61,  // 216: chalk.graph.v1.FeatureDecoder.global_function_reference:type_name -> chalk.graph.v1.FunctionGlobalCapturedFunction
-	77,  // 217: chalk.graph.v1.RichClassType.params:type_name -> chalk.graph.v1.RichClassType
-	77,  // 218: chalk.graph.v1.FeatureRichType.class_type:type_name -> chalk.graph.v1.RichClassType
-	75,  // 219: chalk.graph.v1.FeatureRichTypeInfo.encoder:type_name -> chalk.graph.v1.FeatureEncoder
-	76,  // 220: chalk.graph.v1.FeatureRichTypeInfo.decoder:type_name -> chalk.graph.v1.FeatureDecoder
-	78,  // 221: chalk.graph.v1.FeatureRichTypeInfo.rich_type:type_name -> chalk.graph.v1.FeatureRichType
-	99,  // 222: chalk.graph.v1.LRUCacheConfig.ttl:type_name -> google.protobuf.Duration
-	80,  // 223: chalk.graph.v1.OnlineStoreConfig.lru_cache:type_name -> chalk.graph.v1.LRUCacheConfig
-	101, // 224: chalk.graph.v1.OnlineStoreConfig.source_file_reference:type_name -> chalk.graph.v1.SourceFileReference
-	99,  // 225: chalk.graph.v1.NamedQuery.StalenessEntry.value:type_name -> google.protobuf.Duration
-	18,  // 226: chalk.graph.v1.NamedQuery.ResourceGroupsEntry.value:type_name -> chalk.graph.v1.NamedQueryResourceGroups
-	43,  // 227: chalk.graph.v1.StreamResolver.FeatureExpressionsEntry.value:type_name -> chalk.graph.v1.FeatureExpression
-	43,  // 228: chalk.graph.v1.StreamResolverMessageProducerParsed.TransformationsEntry.value:type_name -> chalk.graph.v1.FeatureExpression
-	104, // 229: chalk.graph.v1.FunctionGlobalCapturedEnum.MemberMapEntry.value:type_name -> chalk.arrow.v1.ScalarValue
-	230, // [230:230] is the sub-list for method output_type
-	230, // [230:230] is the sub-list for method input_type
-	230, // [230:230] is the sub-list for extension type_name
-	230, // [230:230] is the sub-list for extension extendee
-	0,   // [0:230] is the sub-list for field type_name
+	99,  // 15: chalk.graph.v1.Graph.bloom_filter_configs:type_name -> chalk.graph.v1.BloomFilterConfig
+	100, // 16: chalk.graph.v1.MaterializedFeatureView.time_resolution:type_name -> google.protobuf.Duration
+	101, // 17: chalk.graph.v1.MaterializedFeatureView.lower_bound:type_name -> google.protobuf.Timestamp
+	100, // 18: chalk.graph.v1.MaterializedFeatureView.lookback_retention_period:type_name -> google.protobuf.Duration
+	102, // 19: chalk.graph.v1.MaterializedFeatureView.source_file_reference:type_name -> chalk.graph.v1.SourceFileReference
+	0,   // 20: chalk.graph.v1.MaterializedFeatureView.observation_sampling_strategy:type_name -> chalk.graph.v1.MaterializedFeatureViewObservationSamplingStrategy
+	19,  // 21: chalk.graph.v1.OverlayGraph.feature_sets:type_name -> chalk.graph.v1.FeatureSet
+	20,  // 22: chalk.graph.v1.OverlayGraph.feature_fields:type_name -> chalk.graph.v1.FeatureType
+	39,  // 23: chalk.graph.v1.OverlayGraph.resolvers:type_name -> chalk.graph.v1.Resolver
+	69,  // 24: chalk.graph.v1.OverlayGraph.generated_sql_resolvers:type_name -> chalk.graph.v1.SQLResolverInfo
+	63,  // 25: chalk.graph.v1.OverlayGraph.captured_global_values:type_name -> chalk.graph.v1.CapturedGlobalValue
+	101, // 26: chalk.graph.v1.ModelReference.as_of:type_name -> google.protobuf.Timestamp
+	102, // 27: chalk.graph.v1.ModelReference.source_file_reference:type_name -> chalk.graph.v1.SourceFileReference
+	15,  // 28: chalk.graph.v1.ModelReference.relations:type_name -> chalk.graph.v1.ModelRelation
+	82,  // 29: chalk.graph.v1.NamedQuery.meta:type_name -> chalk.graph.v1.NamedQuery.MetaEntry
+	83,  // 30: chalk.graph.v1.NamedQuery.staleness:type_name -> chalk.graph.v1.NamedQuery.StalenessEntry
+	84,  // 31: chalk.graph.v1.NamedQuery.planner_options:type_name -> chalk.graph.v1.NamedQuery.PlannerOptionsEntry
+	102, // 32: chalk.graph.v1.NamedQuery.source_file_reference:type_name -> chalk.graph.v1.SourceFileReference
+	85,  // 33: chalk.graph.v1.NamedQuery.resource_groups:type_name -> chalk.graph.v1.NamedQuery.ResourceGroupsEntry
+	17,  // 34: chalk.graph.v1.NamedQuery.output_expressions:type_name -> chalk.graph.v1.NamedQueryOutputExpression
+	103, // 35: chalk.graph.v1.NamedQueryOutputExpression.expr:type_name -> chalk.expression.v1.LogicalExprNode
+	20,  // 36: chalk.graph.v1.FeatureSet.features:type_name -> chalk.graph.v1.FeatureType
+	100, // 37: chalk.graph.v1.FeatureSet.max_staleness_duration:type_name -> google.protobuf.Duration
+	102, // 38: chalk.graph.v1.FeatureSet.source_file_reference:type_name -> chalk.graph.v1.SourceFileReference
+	24,  // 39: chalk.graph.v1.FeatureType.scalar:type_name -> chalk.graph.v1.ScalarFeatureType
+	25,  // 40: chalk.graph.v1.FeatureType.has_one:type_name -> chalk.graph.v1.HasOneFeatureType
+	26,  // 41: chalk.graph.v1.FeatureType.has_many:type_name -> chalk.graph.v1.HasManyFeatureType
+	27,  // 42: chalk.graph.v1.FeatureType.feature_time:type_name -> chalk.graph.v1.FeatureTimeFeatureType
+	28,  // 43: chalk.graph.v1.FeatureType.windowed:type_name -> chalk.graph.v1.WindowedFeatureType
+	23,  // 44: chalk.graph.v1.FeatureType.group_by:type_name -> chalk.graph.v1.GroupByFeatureType
+	21,  // 45: chalk.graph.v1.FeatureReference.path:type_name -> chalk.graph.v1.FeatureReference
+	22,  // 46: chalk.graph.v1.FeatureReference.df:type_name -> chalk.graph.v1.DataFrameType
+	21,  // 47: chalk.graph.v1.DataFrameType.required_columns:type_name -> chalk.graph.v1.FeatureReference
+	21,  // 48: chalk.graph.v1.DataFrameType.optional_columns:type_name -> chalk.graph.v1.FeatureReference
+	103, // 49: chalk.graph.v1.DataFrameType.filter:type_name -> chalk.expression.v1.LogicalExprNode
+	104, // 50: chalk.graph.v1.GroupByFeatureType.arrow_type:type_name -> chalk.arrow.v1.ArrowType
+	29,  // 51: chalk.graph.v1.GroupByFeatureType.aggregation:type_name -> chalk.graph.v1.WindowAggregation
+	100, // 52: chalk.graph.v1.GroupByFeatureType.window_durations:type_name -> google.protobuf.Duration
+	103, // 53: chalk.graph.v1.GroupByFeatureType.expression:type_name -> chalk.expression.v1.LogicalExprNode
+	105, // 54: chalk.graph.v1.GroupByFeatureType.default_value:type_name -> chalk.arrow.v1.ScalarValue
+	72,  // 55: chalk.graph.v1.GroupByFeatureType.validations:type_name -> chalk.graph.v1.FeatureValidation
+	100, // 56: chalk.graph.v1.ScalarFeatureType.max_staleness_duration:type_name -> google.protobuf.Duration
+	100, // 57: chalk.graph.v1.ScalarFeatureType.offline_ttl_duration:type_name -> google.protobuf.Duration
+	104, // 58: chalk.graph.v1.ScalarFeatureType.arrow_type:type_name -> chalk.arrow.v1.ArrowType
+	73,  // 59: chalk.graph.v1.ScalarFeatureType.version:type_name -> chalk.graph.v1.VersionInfo
+	31,  // 60: chalk.graph.v1.ScalarFeatureType.window_info:type_name -> chalk.graph.v1.WindowInfo
+	105, // 61: chalk.graph.v1.ScalarFeatureType.default_value:type_name -> chalk.arrow.v1.ScalarValue
+	103, // 62: chalk.graph.v1.ScalarFeatureType.expression:type_name -> chalk.expression.v1.LogicalExprNode
+	72,  // 63: chalk.graph.v1.ScalarFeatureType.validations:type_name -> chalk.graph.v1.FeatureValidation
+	21,  // 64: chalk.graph.v1.ScalarFeatureType.last_for:type_name -> chalk.graph.v1.FeatureReference
+	1,   // 65: chalk.graph.v1.ScalarFeatureType.cache_strategy:type_name -> chalk.graph.v1.CacheStrategy
+	79,  // 66: chalk.graph.v1.ScalarFeatureType.rich_type_info:type_name -> chalk.graph.v1.FeatureRichTypeInfo
+	106, // 67: chalk.graph.v1.ScalarFeatureType.expression_definition_location:type_name -> chalk.lsp.v1.Location
+	103, // 68: chalk.graph.v1.ScalarFeatureType.offline_expression:type_name -> chalk.expression.v1.LogicalExprNode
+	103, // 69: chalk.graph.v1.HasOneFeatureType.join:type_name -> chalk.expression.v1.LogicalExprNode
+	103, // 70: chalk.graph.v1.HasManyFeatureType.join:type_name -> chalk.expression.v1.LogicalExprNode
+	100, // 71: chalk.graph.v1.HasManyFeatureType.max_staleness_duration:type_name -> google.protobuf.Duration
+	100, // 72: chalk.graph.v1.WindowedFeatureType.window_durations:type_name -> google.protobuf.Duration
+	73,  // 73: chalk.graph.v1.WindowedFeatureType.version:type_name -> chalk.graph.v1.VersionInfo
+	21,  // 74: chalk.graph.v1.WindowAggregation.group_by:type_name -> chalk.graph.v1.FeatureReference
+	100, // 75: chalk.graph.v1.WindowAggregation.bucket_duration:type_name -> google.protobuf.Duration
+	21,  // 76: chalk.graph.v1.WindowAggregation.aggregate_on:type_name -> chalk.graph.v1.FeatureReference
+	104, // 77: chalk.graph.v1.WindowAggregation.arrow_type:type_name -> chalk.arrow.v1.ArrowType
+	103, // 78: chalk.graph.v1.WindowAggregation.filters:type_name -> chalk.expression.v1.LogicalExprNode
+	100, // 79: chalk.graph.v1.WindowAggregation.backfill_lookback_duration:type_name -> google.protobuf.Duration
+	101, // 80: chalk.graph.v1.WindowAggregation.backfill_start_time:type_name -> google.protobuf.Timestamp
+	100, // 81: chalk.graph.v1.WindowAggregation.continuous_buffer_duration:type_name -> google.protobuf.Duration
+	101, // 82: chalk.graph.v1.WindowAggregation.bucket_start:type_name -> google.protobuf.Timestamp
+	30,  // 83: chalk.graph.v1.WindowAggregation.backfill_tag_sets:type_name -> chalk.graph.v1.BackfillTagSet
+	21,  // 84: chalk.graph.v1.WindowAggregation.aggregate_on_features:type_name -> chalk.graph.v1.FeatureReference
+	103, // 85: chalk.graph.v1.WindowAggregation.aggregate_on_expressions:type_name -> chalk.expression.v1.LogicalExprNode
+	103, // 86: chalk.graph.v1.WindowAggregation.fold_step:type_name -> chalk.expression.v1.LogicalExprNode
+	103, // 87: chalk.graph.v1.WindowAggregation.fold_initial_value:type_name -> chalk.expression.v1.LogicalExprNode
+	100, // 88: chalk.graph.v1.WindowAggregation.offline_continuous_buffer_duration:type_name -> google.protobuf.Duration
+	21,  // 89: chalk.graph.v1.WindowAggregation.visibility_feature:type_name -> chalk.graph.v1.FeatureReference
+	100, // 90: chalk.graph.v1.WindowInfo.duration:type_name -> google.protobuf.Duration
+	29,  // 91: chalk.graph.v1.WindowInfo.aggregation:type_name -> chalk.graph.v1.WindowAggregation
+	21,  // 92: chalk.graph.v1.FeatureInput.feature:type_name -> chalk.graph.v1.FeatureReference
+	105, // 93: chalk.graph.v1.FeatureInput.default_value:type_name -> chalk.arrow.v1.ScalarValue
+	32,  // 94: chalk.graph.v1.ResolverInput.feature:type_name -> chalk.graph.v1.FeatureInput
+	22,  // 95: chalk.graph.v1.ResolverInput.df:type_name -> chalk.graph.v1.DataFrameType
+	48,  // 96: chalk.graph.v1.ResolverInput.state:type_name -> chalk.graph.v1.ResolverState
+	21,  // 97: chalk.graph.v1.ResolverOutput.feature:type_name -> chalk.graph.v1.FeatureReference
+	22,  // 98: chalk.graph.v1.ResolverOutput.df:type_name -> chalk.graph.v1.DataFrameType
+	21,  // 99: chalk.graph.v1.ResolverOutput.relationship:type_name -> chalk.graph.v1.FeatureReference
+	36,  // 100: chalk.graph.v1.ResolverAsSymbolicValue.success:type_name -> chalk.graph.v1.ResolverSymbolicValueOutputs
+	38,  // 101: chalk.graph.v1.ResolverAsSymbolicValue.failure:type_name -> chalk.graph.v1.ConversionError
+	37,  // 102: chalk.graph.v1.ResolverSymbolicValueOutputs.outputs:type_name -> chalk.graph.v1.ResolverOutputSymbolicValue
+	98,  // 103: chalk.graph.v1.ResolverOutputSymbolicValue.root_ref:type_name -> chalk.symbolic_value.v1.SymbolicValue
+	5,   // 104: chalk.graph.v1.Resolver.kind:type_name -> chalk.graph.v1.ResolverKind
+	33,  // 105: chalk.graph.v1.Resolver.inputs:type_name -> chalk.graph.v1.ResolverInput
+	34,  // 106: chalk.graph.v1.Resolver.outputs:type_name -> chalk.graph.v1.ResolverOutput
+	107, // 107: chalk.graph.v1.Resolver.data_sources:type_name -> chalk.graph.v1.DatabaseSourceReference
+	100, // 108: chalk.graph.v1.Resolver.timeout_duration:type_name -> google.protobuf.Duration
+	71,  // 109: chalk.graph.v1.Resolver.schedule:type_name -> chalk.graph.v1.Schedule
+	103, // 110: chalk.graph.v1.Resolver.when:type_name -> chalk.expression.v1.LogicalExprNode
+	70,  // 111: chalk.graph.v1.Resolver.cron_filter:type_name -> chalk.graph.v1.CronFilterWithFeatureArgs
+	52,  // 112: chalk.graph.v1.Resolver.function:type_name -> chalk.graph.v1.FunctionReference
+	6,   // 113: chalk.graph.v1.Resolver.resource_hint:type_name -> chalk.graph.v1.ResourceHint
+	2,   // 114: chalk.graph.v1.Resolver.accelerate_python:type_name -> chalk.graph.v1.AcceleratePython
+	35,  // 115: chalk.graph.v1.Resolver.converted:type_name -> chalk.graph.v1.ResolverAsSymbolicValue
+	108, // 116: chalk.graph.v1.Resolver.data_sources_v2:type_name -> chalk.graph.v2.DatabaseSourceReference
+	103, // 117: chalk.graph.v1.Resolver.static_operation:type_name -> chalk.expression.v1.LogicalExprNode
+	109, // 118: chalk.graph.v1.Resolver.static_operation_dataframe:type_name -> chalk.dataframe.v1.DataFramePlan
+	66,  // 119: chalk.graph.v1.Resolver.sql_settings:type_name -> chalk.graph.v1.SQLResolverSettings
+	67,  // 120: chalk.graph.v1.Resolver.incremental_settings:type_name -> chalk.graph.v1.IncrementalSettings
+	103, // 121: chalk.graph.v1.Resolver.underscore_expr:type_name -> chalk.expression.v1.LogicalExprNode
+	103, // 122: chalk.graph.v1.Resolver.lazyframe_expr:type_name -> chalk.expression.v1.LogicalExprNode
+	33,  // 123: chalk.graph.v1.SinkResolver.inputs:type_name -> chalk.graph.v1.ResolverInput
+	100, // 124: chalk.graph.v1.SinkResolver.debounce_duration:type_name -> google.protobuf.Duration
+	100, // 125: chalk.graph.v1.SinkResolver.max_delay_duration:type_name -> google.protobuf.Duration
+	110, // 126: chalk.graph.v1.SinkResolver.stream_source:type_name -> chalk.graph.v1.StreamSourceReference
+	107, // 127: chalk.graph.v1.SinkResolver.database_source:type_name -> chalk.graph.v1.DatabaseSourceReference
+	111, // 128: chalk.graph.v1.SinkResolver.stream_source_v2:type_name -> chalk.graph.v2.StreamSourceReference
+	108, // 129: chalk.graph.v1.SinkResolver.database_source_v2:type_name -> chalk.graph.v2.DatabaseSourceReference
+	100, // 130: chalk.graph.v1.SinkResolver.timeout_duration:type_name -> google.protobuf.Duration
+	52,  // 131: chalk.graph.v1.SinkResolver.function:type_name -> chalk.graph.v1.FunctionReference
+	103, // 132: chalk.graph.v1.DeduplicationStrategy.underscore_expr:type_name -> chalk.expression.v1.LogicalExprNode
+	100, // 133: chalk.graph.v1.DeduplicationStrategy.window:type_name -> google.protobuf.Duration
+	3,   // 134: chalk.graph.v1.DeduplicationStrategy.deduplication_stage:type_name -> chalk.graph.v1.StreamingDeduplicationStage
+	52,  // 135: chalk.graph.v1.ParseInfo.parse_function:type_name -> chalk.graph.v1.FunctionReference
+	104, // 136: chalk.graph.v1.ParseInfo.parse_function_input_type:type_name -> chalk.arrow.v1.ArrowType
+	104, // 137: chalk.graph.v1.ParseInfo.parse_function_output_type:type_name -> chalk.arrow.v1.ArrowType
+	103, // 138: chalk.graph.v1.ParseInfo.underscore_expr:type_name -> chalk.expression.v1.LogicalExprNode
+	103, // 139: chalk.graph.v1.FeatureExpression.underscore_expr:type_name -> chalk.expression.v1.LogicalExprNode
+	49,  // 140: chalk.graph.v1.StreamResolver.params:type_name -> chalk.graph.v1.StreamResolverParam
+	34,  // 141: chalk.graph.v1.StreamResolver.outputs:type_name -> chalk.graph.v1.ResolverOutput
+	104, // 142: chalk.graph.v1.StreamResolver.explicit_schema:type_name -> chalk.arrow.v1.ArrowType
+	65,  // 143: chalk.graph.v1.StreamResolver.keys:type_name -> chalk.graph.v1.StreamKey
+	110, // 144: chalk.graph.v1.StreamResolver.source:type_name -> chalk.graph.v1.StreamSourceReference
+	42,  // 145: chalk.graph.v1.StreamResolver.parse_info:type_name -> chalk.graph.v1.ParseInfo
+	10,  // 146: chalk.graph.v1.StreamResolver.mode:type_name -> chalk.graph.v1.WindowMode
+	100, // 147: chalk.graph.v1.StreamResolver.timeout_duration:type_name -> google.protobuf.Duration
+	52,  // 148: chalk.graph.v1.StreamResolver.function:type_name -> chalk.graph.v1.FunctionReference
+	111, // 149: chalk.graph.v1.StreamResolver.source_v2:type_name -> chalk.graph.v2.StreamSourceReference
+	86,  // 150: chalk.graph.v1.StreamResolver.feature_expressions:type_name -> chalk.graph.v1.StreamResolver.FeatureExpressionsEntry
+	47,  // 151: chalk.graph.v1.StreamResolver.message_producer:type_name -> chalk.graph.v1.StreamResolverMessageProducerParsed
+	4,   // 152: chalk.graph.v1.StreamResolver.message_format:type_name -> chalk.graph.v1.StreamMessageFormat
+	46,  // 153: chalk.graph.v1.StreamResolver.header_filters:type_name -> chalk.graph.v1.StreamHeaderFilter
+	41,  // 154: chalk.graph.v1.StreamResolver.deduplication_strategy:type_name -> chalk.graph.v1.DeduplicationStrategy
+	97,  // 155: chalk.graph.v1.StreamResolver.source_full:type_name -> chalk.graph.v2.StreamSource
+	45,  // 156: chalk.graph.v1.StreamHeaderFilter.equality_check:type_name -> chalk.graph.v1.StreamMessageHeaderEqualityCheck
+	111, // 157: chalk.graph.v1.StreamResolverMessageProducerParsed.send_to:type_name -> chalk.graph.v2.StreamSourceReference
+	87,  // 158: chalk.graph.v1.StreamResolverMessageProducerParsed.transformations:type_name -> chalk.graph.v1.StreamResolverMessageProducerParsed.TransformationsEntry
+	97,  // 159: chalk.graph.v1.StreamResolverMessageProducerParsed.send_to_full:type_name -> chalk.graph.v2.StreamSource
+	105, // 160: chalk.graph.v1.ResolverState.initial:type_name -> chalk.arrow.v1.ScalarValue
+	104, // 161: chalk.graph.v1.ResolverState.arrow_type:type_name -> chalk.arrow.v1.ArrowType
+	51,  // 162: chalk.graph.v1.StreamResolverParam.message:type_name -> chalk.graph.v1.StreamResolverParamMessage
+	50,  // 163: chalk.graph.v1.StreamResolverParam.message_window:type_name -> chalk.graph.v1.StreamResolverParamMessageWindow
+	48,  // 164: chalk.graph.v1.StreamResolverParam.state:type_name -> chalk.graph.v1.ResolverState
+	104, // 165: chalk.graph.v1.StreamResolverParamMessageWindow.arrow_type:type_name -> chalk.arrow.v1.ArrowType
+	104, // 166: chalk.graph.v1.StreamResolverParamMessage.arrow_type:type_name -> chalk.arrow.v1.ArrowType
+	112, // 167: chalk.graph.v1.StreamResolverParamMessage.empty:type_name -> google.protobuf.Empty
+	56,  // 168: chalk.graph.v1.StreamResolverParamMessage.struct:type_name -> chalk.graph.v1.FunctionGlobalCapturedStruct
+	64,  // 169: chalk.graph.v1.StreamResolverParamMessage.proto:type_name -> chalk.graph.v1.FunctionGlobalCapturedProto
+	53,  // 170: chalk.graph.v1.FunctionReference.captured_globals:type_name -> chalk.graph.v1.FunctionReferenceCapturedGlobal
+	54,  // 171: chalk.graph.v1.FunctionReferenceCapturedGlobal.builtin:type_name -> chalk.graph.v1.FunctionGlobalCapturedBuiltin
+	58,  // 172: chalk.graph.v1.FunctionReferenceCapturedGlobal.feature_class:type_name -> chalk.graph.v1.FunctionGlobalCapturedFeatureClass
+	57,  // 173: chalk.graph.v1.FunctionReferenceCapturedGlobal.enum:type_name -> chalk.graph.v1.FunctionGlobalCapturedEnum
+	59,  // 174: chalk.graph.v1.FunctionReferenceCapturedGlobal.module:type_name -> chalk.graph.v1.FunctionGlobalCapturedModule
+	60,  // 175: chalk.graph.v1.FunctionReferenceCapturedGlobal.module_member:type_name -> chalk.graph.v1.FunctionGlobalCapturedModuleMember
+	61,  // 176: chalk.graph.v1.FunctionReferenceCapturedGlobal.function:type_name -> chalk.graph.v1.FunctionGlobalCapturedFunction
+	56,  // 177: chalk.graph.v1.FunctionReferenceCapturedGlobal.struct:type_name -> chalk.graph.v1.FunctionGlobalCapturedStruct
+	55,  // 178: chalk.graph.v1.FunctionReferenceCapturedGlobal.variable:type_name -> chalk.graph.v1.FunctionGlobalCapturedVariable
+	64,  // 179: chalk.graph.v1.FunctionReferenceCapturedGlobal.proto:type_name -> chalk.graph.v1.FunctionGlobalCapturedProto
+	62,  // 180: chalk.graph.v1.FunctionReferenceCapturedGlobal.value_ref:type_name -> chalk.graph.v1.FunctionGlobalCapturedValueRef
+	102, // 181: chalk.graph.v1.FunctionReferenceCapturedGlobal.source_reference:type_name -> chalk.graph.v1.SourceFileReference
+	104, // 182: chalk.graph.v1.FunctionGlobalCapturedStruct.pa_dtype:type_name -> chalk.arrow.v1.ArrowType
+	88,  // 183: chalk.graph.v1.FunctionGlobalCapturedEnum.member_map:type_name -> chalk.graph.v1.FunctionGlobalCapturedEnum.MemberMapEntry
+	104, // 184: chalk.graph.v1.FunctionGlobalCapturedEnum.bases:type_name -> chalk.arrow.v1.ArrowType
+	53,  // 185: chalk.graph.v1.FunctionGlobalCapturedFunction.captured_globals:type_name -> chalk.graph.v1.FunctionReferenceCapturedGlobal
+	53,  // 186: chalk.graph.v1.CapturedGlobalValue.value:type_name -> chalk.graph.v1.FunctionReferenceCapturedGlobal
+	104, // 187: chalk.graph.v1.FunctionGlobalCapturedProto.pa_dtype:type_name -> chalk.arrow.v1.ArrowType
+	21,  // 188: chalk.graph.v1.StreamKey.feature:type_name -> chalk.graph.v1.FeatureReference
+	7,   // 189: chalk.graph.v1.SQLResolverSettings.finalizer:type_name -> chalk.graph.v1.Finalizer
+	67,  // 190: chalk.graph.v1.SQLResolverSettings.incremental_settings:type_name -> chalk.graph.v1.IncrementalSettings
+	89,  // 191: chalk.graph.v1.SQLResolverSettings.fields_root_fqn:type_name -> chalk.graph.v1.SQLResolverSettings.FieldsRootFqnEntry
+	90,  // 192: chalk.graph.v1.SQLResolverSettings.escaped_param_name_to_fqn:type_name -> chalk.graph.v1.SQLResolverSettings.EscapedParamNameToFqnEntry
+	91,  // 193: chalk.graph.v1.SQLResolverSettings.field_types:type_name -> chalk.graph.v1.SQLResolverSettings.FieldTypesEntry
+	113, // 194: chalk.graph.v1.SQLResolverSettings.retry_policy:type_name -> chalk.graph.v1.SQLResolverRetryPolicy
+	100, // 195: chalk.graph.v1.SQLResolverSettings.max_row_version_lookback:type_name -> google.protobuf.Duration
+	8,   // 196: chalk.graph.v1.IncrementalSettings.mode:type_name -> chalk.graph.v1.IncrementalMode
+	100, // 197: chalk.graph.v1.IncrementalSettings.lookback_period:type_name -> google.protobuf.Duration
+	9,   // 198: chalk.graph.v1.IncrementalSettings.timestamp_mode:type_name -> chalk.graph.v1.IncrementalTimestampMode
+	67,  // 199: chalk.graph.v1.SQLResolverCommentDict.incremental:type_name -> chalk.graph.v1.IncrementalSettings
+	7,   // 200: chalk.graph.v1.SQLResolverCommentDict.count:type_name -> chalk.graph.v1.Finalizer
+	71,  // 201: chalk.graph.v1.SQLResolverCommentDict.cron:type_name -> chalk.graph.v1.Schedule
+	92,  // 202: chalk.graph.v1.SQLResolverCommentDict.fields:type_name -> chalk.graph.v1.SQLResolverCommentDict.FieldsEntry
+	113, // 203: chalk.graph.v1.SQLResolverCommentDict.retry_policy:type_name -> chalk.graph.v1.SQLResolverRetryPolicy
+	68,  // 204: chalk.graph.v1.SQLResolverInfo.override_comment_dict:type_name -> chalk.graph.v1.SQLResolverCommentDict
+	52,  // 205: chalk.graph.v1.CronFilterWithFeatureArgs.filter:type_name -> chalk.graph.v1.FunctionReference
+	21,  // 206: chalk.graph.v1.CronFilterWithFeatureArgs.args:type_name -> chalk.graph.v1.FeatureReference
+	100, // 207: chalk.graph.v1.Schedule.duration:type_name -> google.protobuf.Duration
+	52,  // 208: chalk.graph.v1.Schedule.filter:type_name -> chalk.graph.v1.FunctionReference
+	52,  // 209: chalk.graph.v1.Schedule.sample:type_name -> chalk.graph.v1.FunctionReference
+	105, // 210: chalk.graph.v1.FeatureValidation.min_arrow:type_name -> chalk.arrow.v1.ScalarValue
+	105, // 211: chalk.graph.v1.FeatureValidation.max_arrow:type_name -> chalk.arrow.v1.ScalarValue
+	105, // 212: chalk.graph.v1.FeatureValidation.min_length_arrow:type_name -> chalk.arrow.v1.ScalarValue
+	105, // 213: chalk.graph.v1.FeatureValidation.max_length_arrow:type_name -> chalk.arrow.v1.ScalarValue
+	105, // 214: chalk.graph.v1.FeatureValidation.contains:type_name -> chalk.arrow.v1.ScalarValue
+	21,  // 215: chalk.graph.v1.StrictValidation.feature:type_name -> chalk.graph.v1.FeatureReference
+	72,  // 216: chalk.graph.v1.StrictValidation.validations:type_name -> chalk.graph.v1.FeatureValidation
+	61,  // 217: chalk.graph.v1.FeatureEncoder.global_function_reference:type_name -> chalk.graph.v1.FunctionGlobalCapturedFunction
+	61,  // 218: chalk.graph.v1.FeatureDecoder.global_function_reference:type_name -> chalk.graph.v1.FunctionGlobalCapturedFunction
+	77,  // 219: chalk.graph.v1.RichClassType.params:type_name -> chalk.graph.v1.RichClassType
+	77,  // 220: chalk.graph.v1.FeatureRichType.class_type:type_name -> chalk.graph.v1.RichClassType
+	75,  // 221: chalk.graph.v1.FeatureRichTypeInfo.encoder:type_name -> chalk.graph.v1.FeatureEncoder
+	76,  // 222: chalk.graph.v1.FeatureRichTypeInfo.decoder:type_name -> chalk.graph.v1.FeatureDecoder
+	78,  // 223: chalk.graph.v1.FeatureRichTypeInfo.rich_type:type_name -> chalk.graph.v1.FeatureRichType
+	100, // 224: chalk.graph.v1.LRUCacheConfig.ttl:type_name -> google.protobuf.Duration
+	80,  // 225: chalk.graph.v1.OnlineStoreConfig.lru_cache:type_name -> chalk.graph.v1.LRUCacheConfig
+	102, // 226: chalk.graph.v1.OnlineStoreConfig.source_file_reference:type_name -> chalk.graph.v1.SourceFileReference
+	100, // 227: chalk.graph.v1.NamedQuery.StalenessEntry.value:type_name -> google.protobuf.Duration
+	18,  // 228: chalk.graph.v1.NamedQuery.ResourceGroupsEntry.value:type_name -> chalk.graph.v1.NamedQueryResourceGroups
+	43,  // 229: chalk.graph.v1.StreamResolver.FeatureExpressionsEntry.value:type_name -> chalk.graph.v1.FeatureExpression
+	43,  // 230: chalk.graph.v1.StreamResolverMessageProducerParsed.TransformationsEntry.value:type_name -> chalk.graph.v1.FeatureExpression
+	105, // 231: chalk.graph.v1.FunctionGlobalCapturedEnum.MemberMapEntry.value:type_name -> chalk.arrow.v1.ScalarValue
+	232, // [232:232] is the sub-list for method output_type
+	232, // [232:232] is the sub-list for method input_type
+	232, // [232:232] is the sub-list for extension type_name
+	232, // [232:232] is the sub-list for extension extendee
+	0,   // [0:232] is the sub-list for field type_name
 }
 
 func init() { file_chalk_graph_v1_graph_proto_init() }
@@ -8997,6 +9055,7 @@ func file_chalk_graph_v1_graph_proto_init() {
 	if File_chalk_graph_v1_graph_proto != nil {
 		return
 	}
+	file_chalk_graph_v1_bloom_filters_proto_init()
 	file_chalk_graph_v1_source_file_reference_proto_init()
 	file_chalk_graph_v1_sources_proto_init()
 	file_chalk_graph_v1_sql_resolver_retry_policy_proto_init()

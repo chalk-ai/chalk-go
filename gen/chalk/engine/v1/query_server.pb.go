@@ -299,7 +299,7 @@ const file_chalk_engine_v1_query_server_proto_rawDesc = "" +
 	"\x10OnlineQueryMulti\x12(.chalk.common.v1.OnlineQueryMultiRequest\x1a).chalk.common.v1.OnlineQueryMultiResponse\"\x03\x80}\x03\x12r\n" +
 	"\x12UploadFeaturesBulk\x12*.chalk.common.v1.UploadFeaturesBulkRequest\x1a+.chalk.common.v1.UploadFeaturesBulkResponse\"\x03\x80}\x03\x12f\n" +
 	"\x0eUploadFeatures\x12&.chalk.common.v1.UploadFeaturesRequest\x1a'.chalk.common.v1.UploadFeaturesResponse\"\x03\x80}\x03\x12\x84\x01\n" +
-	"\x15PlanAggregateBackfill\x120.chalk.aggregate.v1.PlanAggregateBackfillRequest\x1a1.chalk.aggregate.v1.PlanAggregateBackfillResponse\"\x06\x80}\f\x90\x02\x01\x12l\n" +
+	"\x15PlanAggregateBackfill\x120.chalk.aggregate.v1.PlanAggregateBackfillRequest\x1a1.chalk.aggregate.v1.PlanAggregateBackfillResponse\"\x06\x80}\x04\x90\x02\x01\x12l\n" +
 	"\rGetAggregates\x12(.chalk.aggregate.v1.GetAggregatesRequest\x1a).chalk.aggregate.v1.GetAggregatesResponse\"\x06\x80}\v\x90\x02\x01\x12u\n" +
 	"\x12GetPullQueryResult\x12*.chalk.engine.v1.GetPullQueryResultRequest\x1a+.chalk.engine.v1.GetPullQueryResultResponse\"\x06\x80}\x03\x90\x02\x01\x12x\n" +
 	"\x13InspectBloomFilters\x12+.chalk.engine.v1.InspectBloomFiltersRequest\x1a,.chalk.engine.v1.InspectBloomFiltersResponse\"\x06\x80}\x03\x90\x02\x01B\xc0\x01\n" +

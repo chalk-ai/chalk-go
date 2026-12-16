@@ -143,8 +143,10 @@ func (x *SqlQueryInfo) GetFinishedAt() *timestamppb.Timestamp {
 type ExecuteSqlSyncQueryRequestOptions struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ResourceGroup *string                `protobuf:"bytes,1,opt,name=resource_group,json=resourceGroup,proto3,oneof" json:"resource_group,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Return unpersisted rows as an uncompressed Arrow IPC stream. Defaults to Parquet.
+	ReturnArrowIpc bool `protobuf:"varint,2,opt,name=return_arrow_ipc,json=returnArrowIpc,proto3" json:"return_arrow_ipc,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ExecuteSqlSyncQueryRequestOptions) Reset() {
@@ -182,6 +184,13 @@ func (x *ExecuteSqlSyncQueryRequestOptions) GetResourceGroup() string {
 		return *x.ResourceGroup
 	}
 	return ""
+}
+
+func (x *ExecuteSqlSyncQueryRequestOptions) GetReturnArrowIpc() bool {
+	if x != nil {
+		return x.ReturnArrowIpc
+	}
+	return false
 }
 
 type ExecuteSqlAsyncQueryRequestOptions struct {
@@ -281,9 +290,11 @@ type ExecuteSqlResultPersistenceSettings struct {
 	// Whether to persist results to storage instead of returning inline
 	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	// Publish committed partitions during execution. Requires enabled=true.
-	Incremental   bool `protobuf:"varint,2,opt,name=incremental,proto3" json:"incremental,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Incremental bool `protobuf:"varint,2,opt,name=incremental,proto3" json:"incremental,omitempty"`
+	// Execute the query and discard its result rows. Requires enabled=false.
+	DiscardResults bool `protobuf:"varint,3,opt,name=discard_results,json=discardResults,proto3" json:"discard_results,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ExecuteSqlResultPersistenceSettings) Reset() {
@@ -326,6 +337,13 @@ func (x *ExecuteSqlResultPersistenceSettings) GetEnabled() bool {
 func (x *ExecuteSqlResultPersistenceSettings) GetIncremental() bool {
 	if x != nil {
 		return x.Incremental
+	}
+	return false
+}
+
+func (x *ExecuteSqlResultPersistenceSettings) GetDiscardResults() bool {
+	if x != nil {
+		return x.DiscardResults
 	}
 	return false
 }
@@ -1076,6 +1094,7 @@ type ExecuteSqlSyncQueryResponsePayload struct {
 	// Types that are valid to be assigned to Payload:
 	//
 	//	*ExecuteSqlSyncQueryResponsePayload_ParquetResponse
+	//	*ExecuteSqlSyncQueryResponsePayload_ArrowIpc
 	//	*ExecuteSqlSyncQueryResponsePayload_SignedOutputUris
 	Payload       isExecuteSqlSyncQueryResponsePayload_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
@@ -1128,6 +1147,15 @@ func (x *ExecuteSqlSyncQueryResponsePayload) GetParquetResponse() []byte {
 	return nil
 }
 
+func (x *ExecuteSqlSyncQueryResponsePayload) GetArrowIpc() []byte {
+	if x != nil {
+		if x, ok := x.Payload.(*ExecuteSqlSyncQueryResponsePayload_ArrowIpc); ok {
+			return x.ArrowIpc
+		}
+	}
+	return nil
+}
+
 func (x *ExecuteSqlSyncQueryResponsePayload) GetSignedOutputUris() *SignedOutputUris {
 	if x != nil {
 		if x, ok := x.Payload.(*ExecuteSqlSyncQueryResponsePayload_SignedOutputUris); ok {
@@ -1145,12 +1173,18 @@ type ExecuteSqlSyncQueryResponsePayload_ParquetResponse struct {
 	ParquetResponse []byte `protobuf:"bytes,1,opt,name=parquet_response,json=parquetResponse,proto3,oneof"`
 }
 
+type ExecuteSqlSyncQueryResponsePayload_ArrowIpc struct {
+	ArrowIpc []byte `protobuf:"bytes,2,opt,name=arrow_ipc,json=arrowIpc,proto3,oneof"`
+}
+
 type ExecuteSqlSyncQueryResponsePayload_SignedOutputUris struct {
 	SignedOutputUris *SignedOutputUris `protobuf:"bytes,10,opt,name=signed_output_uris,json=signedOutputUris,proto3,oneof"`
 }
 
 func (*ExecuteSqlSyncQueryResponsePayload_ParquetResponse) isExecuteSqlSyncQueryResponsePayload_Payload() {
 }
+
+func (*ExecuteSqlSyncQueryResponsePayload_ArrowIpc) isExecuteSqlSyncQueryResponsePayload_Payload() {}
 
 func (*ExecuteSqlSyncQueryResponsePayload_SignedOutputUris) isExecuteSqlSyncQueryResponsePayload_Payload() {
 }
@@ -1710,11 +1744,14 @@ func (x *SqlQueryStreamCompleted) GetColumnProfiles() []*v1.ColumnProfile {
 // Availability is independent of the reader's current page. A changed attempt invalidates
 // every cursor from the previous execution; clients must never concatenate attempts.
 type SqlQueryResultProgress struct {
-	state         protoimpl.MessageState   `protogen:"open.v1"`
-	AttemptId     string                   `protobuf:"bytes,1,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
-	Partitions    int64                    `protobuf:"varint,2,opt,name=partitions,proto3" json:"partitions,omitempty"`
-	Rows          int64                    `protobuf:"varint,3,opt,name=rows,proto3" json:"rows,omitempty"`
-	Completed     *SqlQueryStreamCompleted `protobuf:"bytes,4,opt,name=completed,proto3" json:"completed,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	AttemptId  string                 `protobuf:"bytes,1,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
+	Partitions int64                  `protobuf:"varint,2,opt,name=partitions,proto3" json:"partitions,omitempty"`
+	// Rows available to read from committed partitions.
+	Rows      int64                    `protobuf:"varint,3,opt,name=rows,proto3" json:"rows,omitempty"`
+	Completed *SqlQueryStreamCompleted `protobuf:"bytes,4,opt,name=completed,proto3" json:"completed,omitempty"`
+	// Cumulative output rows emitted by this attempt, including rows still buffered for persistence.
+	RowsProduced  *int64 `protobuf:"varint,5,opt,name=rows_produced,json=rowsProduced,proto3,oneof" json:"rows_produced,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1775,6 +1812,13 @@ func (x *SqlQueryResultProgress) GetCompleted() *SqlQueryStreamCompleted {
 		return x.Completed
 	}
 	return nil
+}
+
+func (x *SqlQueryResultProgress) GetRowsProduced() int64 {
+	if x != nil && x.RowsProduced != nil {
+		return *x.RowsProduced
+	}
+	return 0
 }
 
 type ReadSqlQueryResultsRequest struct {
@@ -2940,9 +2984,10 @@ const file_chalk_protosql_v1_sql_service_proto_rawDesc = "" +
 	"\vfinished_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\n" +
 	"finishedAt\x88\x01\x01B\r\n" +
 	"\v_created_atB\x0e\n" +
-	"\f_finished_at\"b\n" +
+	"\f_finished_at\"\x8c\x01\n" +
 	"!ExecuteSqlSyncQueryRequestOptions\x12*\n" +
-	"\x0eresource_group\x18\x01 \x01(\tH\x00R\rresourceGroup\x88\x01\x01B\x11\n" +
+	"\x0eresource_group\x18\x01 \x01(\tH\x00R\rresourceGroup\x88\x01\x01\x12(\n" +
+	"\x10return_arrow_ipc\x18\x02 \x01(\bR\x0ereturnArrowIpcB\x11\n" +
 	"\x0f_resource_group\"\xaf\x04\n" +
 	"\"ExecuteSqlAsyncQueryRequestOptions\x12V\n" +
 	"\x0eexecution_mode\x18\x01 \x01(\x0e2/.chalk.protosql.v1.ExecuteSqlAsyncExecutionModeR\rexecutionMode\x12.\n" +
@@ -2958,10 +3003,11 @@ const file_chalk_protosql_v1_sql_service_proto_rawDesc = "" +
 	"\n" +
 	"_resourcesB\x13\n" +
 	"\x11_enable_profilingB\t\n" +
-	"\a_branch\"a\n" +
+	"\a_branch\"\x8a\x01\n" +
 	"#ExecuteSqlResultPersistenceSettings\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12 \n" +
-	"\vincremental\x18\x02 \x01(\bR\vincremental\"\xbe\x01\n" +
+	"\vincremental\x18\x02 \x01(\bR\vincremental\x12'\n" +
+	"\x0fdiscard_results\x18\x03 \x01(\bR\x0ediscardResults\"\xbe\x01\n" +
 	"\x1cGetOfflineQueryInputsRequest\x12!\n" +
 	"\vrevision_id\x18\x01 \x01(\tH\x00R\n" +
 	"revisionId\x12*\n" +
@@ -3027,9 +3073,10 @@ const file_chalk_protosql_v1_sql_service_proto_rawDesc = "" +
 	"\foperation_id\x18\x01 \x01(\tR\voperationId\"\x18\n" +
 	"\x16CancelSqlQueryResponse\",\n" +
 	"\x10SignedOutputUris\x12\x18\n" +
-	"\x04uris\x18\x01 \x03(\tB\x04ء'\x01R\x04uris\"\xb1\x01\n" +
+	"\x04uris\x18\x01 \x03(\tB\x04ء'\x01R\x04uris\"\xd0\x01\n" +
 	"\"ExecuteSqlSyncQueryResponsePayload\x12+\n" +
-	"\x10parquet_response\x18\x01 \x01(\fH\x00R\x0fparquetResponse\x12S\n" +
+	"\x10parquet_response\x18\x01 \x01(\fH\x00R\x0fparquetResponse\x12\x1d\n" +
+	"\tarrow_ipc\x18\x02 \x01(\fH\x00R\barrowIpc\x12S\n" +
 	"\x12signed_output_uris\x18\n" +
 	" \x01(\v2#.chalk.protosql.v1.SignedOutputUrisH\x00R\x10signedOutputUrisB\t\n" +
 	"\apayload\"\xa0\x01\n" +
@@ -3070,7 +3117,7 @@ const file_chalk_protosql_v1_sql_service_proto_rawDesc = "" +
 	"\n" +
 	"total_rows\x18\x03 \x01(\x03R\ttotalRows\x12G\n" +
 	"\x0fcolumn_profiles\x18\x04 \x03(\v2\x1e.chalk.common.v1.ColumnProfileR\x0ecolumnProfilesB\x16\n" +
-	"\x14_performance_summary\"\xb5\x01\n" +
+	"\x14_performance_summary\"\xf1\x01\n" +
 	"\x16SqlQueryResultProgress\x12\x1d\n" +
 	"\n" +
 	"attempt_id\x18\x01 \x01(\tR\tattemptId\x12\x1e\n" +
@@ -3078,7 +3125,9 @@ const file_chalk_protosql_v1_sql_service_proto_rawDesc = "" +
 	"partitions\x18\x02 \x01(\x03R\n" +
 	"partitions\x12\x12\n" +
 	"\x04rows\x18\x03 \x01(\x03R\x04rows\x12H\n" +
-	"\tcompleted\x18\x04 \x01(\v2*.chalk.protosql.v1.SqlQueryStreamCompletedR\tcompleted\"\xae\x02\n" +
+	"\tcompleted\x18\x04 \x01(\v2*.chalk.protosql.v1.SqlQueryStreamCompletedR\tcompleted\x12(\n" +
+	"\rrows_produced\x18\x05 \x01(\x03H\x00R\frowsProduced\x88\x01\x01B\x10\n" +
+	"\x0e_rows_produced\"\xae\x02\n" +
 	"\x1aReadSqlQueryResultsRequest\x12!\n" +
 	"\foperation_id\x18\x01 \x01(\tR\voperationId\x12\x1d\n" +
 	"\n" +
@@ -3367,6 +3416,7 @@ func file_chalk_protosql_v1_sql_service_proto_init() {
 	}
 	file_chalk_protosql_v1_sql_service_proto_msgTypes[14].OneofWrappers = []any{
 		(*ExecuteSqlSyncQueryResponsePayload_ParquetResponse)(nil),
+		(*ExecuteSqlSyncQueryResponsePayload_ArrowIpc)(nil),
 		(*ExecuteSqlSyncQueryResponsePayload_SignedOutputUris)(nil),
 	}
 	file_chalk_protosql_v1_sql_service_proto_msgTypes[16].OneofWrappers = []any{
@@ -3381,6 +3431,7 @@ func file_chalk_protosql_v1_sql_service_proto_init() {
 		(*ExecuteSqlQueryStreamResponse_Progress)(nil),
 	}
 	file_chalk_protosql_v1_sql_service_proto_msgTypes[21].OneofWrappers = []any{}
+	file_chalk_protosql_v1_sql_service_proto_msgTypes[22].OneofWrappers = []any{}
 	file_chalk_protosql_v1_sql_service_proto_msgTypes[26].OneofWrappers = []any{}
 	file_chalk_protosql_v1_sql_service_proto_msgTypes[27].OneofWrappers = []any{}
 	file_chalk_protosql_v1_sql_service_proto_msgTypes[29].OneofWrappers = []any{}

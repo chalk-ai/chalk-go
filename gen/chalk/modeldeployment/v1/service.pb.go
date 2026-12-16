@@ -163,8 +163,14 @@ type ModelContainerSpec struct {
 	// Cluster placement for this deployment. Omitted or ENVIRONMENT uses the
 	// environment's cluster; SERVERLESS selects serverless compute.
 	ExecutionTarget *v1.ExecutionTarget `protobuf:"bytes,12,opt,name=execution_target,json=executionTarget,proto3,oneof" json:"execution_target,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Container runtime for each replica, copied to ChalkContainerSpec.runtime.
+	// Unspecified uses gVisor. RUNTIME_RUNC bypasses gVisor: replicas run on the
+	// host kernel with direct access to their GPUs. It requires compute_class
+	// HOST and a host with runc enabled, and for now only Chalk employees may
+	// set it. Model deployments accept no other runtime.
+	Runtime       v1.Runtime `protobuf:"varint,13,opt,name=runtime,proto3,enum=chalk.container.v1.Runtime" json:"runtime,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ModelContainerSpec) Reset() {
@@ -279,6 +285,13 @@ func (x *ModelContainerSpec) GetExecutionTarget() *v1.ExecutionTarget {
 		return x.ExecutionTarget
 	}
 	return nil
+}
+
+func (x *ModelContainerSpec) GetRuntime() v1.Runtime {
+	if x != nil {
+		return x.Runtime
+	}
+	return v1.Runtime(0)
 }
 
 // Creating an existing deployment name redeploys the same model by appending
@@ -539,6 +552,19 @@ type ModelScalingGroupSpec struct {
 	// Immutable engine configuration for live weight updates. Required with a
 	// weight stream and absent otherwise. Changing it creates a revision.
 	ServingConfig *ModelServingBootstrapConfig `protobuf:"bytes,9,opt,name=serving_config,json=servingConfig,proto3" json:"serving_config,omitempty"`
+	// Descriptive metadata copied to the scaling group's spec.metadata, under the
+	// same rules: never rendered as Kubernetes labels, and keys under chalk.ai/
+	// limited to the well-known ones. Deployments from a curated model recipe
+	// carry chalk.ai/recipe-* keys:
+	//
+	//	chalk.ai/recipe-id:      catalog id, e.g. qwen3-8b
+	//	chalk.ai/recipe-name:    catalog display name
+	//	chalk.ai/recipe-family:  model family, e.g. qwen3
+	//	chalk.ai/recipe-task:    catalog task, e.g. text-generation
+	//	chalk.ai/recipe-variant: image variant, cpu or gpu
+	//	chalk.ai/recipe-version: curated image tag the recipe resolved
+	//	chalk.ai/recipe-digest:  image digest pinned at deploy time, when resolved
+	Metadata      map[string]string `protobuf:"bytes,10,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -632,6 +658,13 @@ func (x *ModelScalingGroupSpec) GetWeightStreamId() string {
 func (x *ModelScalingGroupSpec) GetServingConfig() *ModelServingBootstrapConfig {
 	if x != nil {
 		return x.ServingConfig
+	}
+	return nil
+}
+
+func (x *ModelScalingGroupSpec) GetMetadata() map[string]string {
+	if x != nil {
+		return x.Metadata
 	}
 	return nil
 }
@@ -739,7 +772,11 @@ type ModelScalingGroup struct {
 	WebUrl            *string                `protobuf:"bytes,15,opt,name=web_url,json=webUrl,proto3,oneof" json:"web_url,omitempty"`
 	// Explicit deployment target, separate from immutable revision spec. Its revision
 	// can be stale after a traffic change; this is never an applied/readiness proof.
-	WeightTarget  *ModelScalingGroupWeightTarget `protobuf:"bytes,16,opt,name=weight_target,json=weightTarget,proto3" json:"weight_target,omitempty"`
+	WeightTarget *ModelScalingGroupWeightTarget `protobuf:"bytes,16,opt,name=weight_target,json=weightTarget,proto3" json:"weight_target,omitempty"`
+	// Output only. Weighted split across live revisions, with every target resolved to a
+	// revision ID. Absent when revision_id receives all traffic; otherwise revision_id is
+	// one of its targets and the only revision weight_target applies to.
+	Traffic       *ModelScalingGroupTraffic `protobuf:"bytes,17,opt,name=traffic,proto3,oneof" json:"traffic,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -882,6 +919,13 @@ func (x *ModelScalingGroup) GetWebUrl() string {
 func (x *ModelScalingGroup) GetWeightTarget() *ModelScalingGroupWeightTarget {
 	if x != nil {
 		return x.WeightTarget
+	}
+	return nil
+}
+
+func (x *ModelScalingGroup) GetTraffic() *ModelScalingGroupTraffic {
+	if x != nil {
+		return x.Traffic
 	}
 	return nil
 }
@@ -1222,8 +1266,11 @@ func (x *ModelScalingGroupRevision) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-// A single-target serving policy. This release accepts one target at 100%; the
-// repeated shape permits future traffic splitting without replacing Update.
+// A serving policy: 1 to 14 targets whose percents sum to 100. More than one target
+// splits traffic across revisions. Each revision must expose a port and use the same
+// protocol and resources. A request carrying the
+// x-chalk-scaling-group-revision header reaches that revision regardless of percent, so
+// a 0% challenger can be exercised before it takes live traffic.
 type ModelScalingGroupTraffic struct {
 	state         protoimpl.MessageState            `protogen:"open.v1"`
 	Targets       []*ModelScalingGroupTrafficTarget `protobuf:"bytes,1,rep,name=targets,proto3" json:"targets,omitempty"`
@@ -1360,9 +1407,9 @@ func (*ModelScalingGroupTrafficTarget_ModelScalingGroupRevisionId) isModelScalin
 func (*ModelScalingGroupTrafficTarget_LatestRevision) isModelScalingGroupTrafficTarget_RevisionTarget() {
 }
 
-// Changes a model scaling group's whole immutable spec, selected traffic
-// target, or both. A spec change appends a revision; traffic-only updates do
-// not.
+// Changes a model scaling group's whole immutable spec, traffic policy, or both.
+// A spec change appends a revision; traffic-only updates do not. A spec change
+// without traffic sends all traffic to the new revision, ending any split.
 type UpdateModelScalingGroupRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to ModelScalingGroupKey:
@@ -2775,7 +2822,7 @@ var File_chalk_modeldeployment_v1_service_proto protoreflect.FileDescriptor
 
 const file_chalk_modeldeployment_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"&chalk/modeldeployment/v1/service.proto\x12\x18chalk.modeldeployment.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a chalk/common/v1/tag_filter.proto\x1a chalk/container/v1/service.proto\x1a.chalk/externalfunctioncatalog/v1/service.proto\x1a-chalk/modeldeployment/v1/curated_models.proto\x1a$chalk/models/v1/model_artifact.proto\x1a#chalk/models/v1/model_version.proto\x1a)chalk/runtime/v1/remote_python_call.proto\x1a#chalk/scalinggroup/v1/service.proto\x1a\x1cchalk/volume/v2/volume.proto\x1a#chalk/weightstream/v1/service.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf6\b\n" +
+	"&chalk/modeldeployment/v1/service.proto\x12\x18chalk.modeldeployment.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a chalk/common/v1/tag_filter.proto\x1a chalk/container/v1/service.proto\x1a.chalk/externalfunctioncatalog/v1/service.proto\x1a-chalk/modeldeployment/v1/curated_models.proto\x1a$chalk/models/v1/model_artifact.proto\x1a#chalk/models/v1/model_version.proto\x1a)chalk/runtime/v1/remote_python_call.proto\x1a#chalk/scalinggroup/v1/service.proto\x1a\x1cchalk/volume/v2/volume.proto\x1a#chalk/weightstream/v1/service.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xad\t\n" +
 	"\x12ModelContainerSpec\x12J\n" +
 	"\x04tags\x18\x01 \x03(\v26.chalk.modeldeployment.v1.ModelContainerSpec.TagsEntryR\x04tags\x12E\n" +
 	"\tresources\x18\x02 \x01(\v2\".chalk.container.v1.ResourceLimitsH\x00R\tresources\x88\x01\x01\x12T\n" +
@@ -2790,7 +2837,8 @@ const file_chalk_modeldeployment_v1_service_proto_rawDesc = "" +
 	"\x17chalk_workload_identity\x18\n" +
 	" \x01(\v2).chalk.container.v1.ChalkWorkloadIdentityH\x05R\x15chalkWorkloadIdentity\x88\x01\x01\x12J\n" +
 	"\rcompute_class\x18\v \x01(\x0e2 .chalk.container.v1.ComputeClassH\x06R\fcomputeClass\x88\x01\x01\x12S\n" +
-	"\x10execution_target\x18\f \x01(\v2#.chalk.container.v1.ExecutionTargetH\aR\x0fexecutionTarget\x88\x01\x01\x1a7\n" +
+	"\x10execution_target\x18\f \x01(\v2#.chalk.container.v1.ExecutionTargetH\aR\x0fexecutionTarget\x88\x01\x01\x125\n" +
+	"\aruntime\x18\r \x01(\x0e2\x1b.chalk.container.v1.RuntimeR\aruntime\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a:\n" +
@@ -2831,7 +2879,7 @@ const file_chalk_modeldeployment_v1_service_proto_rawDesc = "" +
 	"model_name\x18\x01 \x01(\tR\tmodelName\x12G\n" +
 	"\n" +
 	"identifier\x18\x02 \x01(\v2'.chalk.models.v1.ModelVersionIdentifierR\n" +
-	"identifier\"\x9e\x05\n" +
+	"identifier\"\xb6\x06\n" +
 	"\x15ModelScalingGroupSpec\x12S\n" +
 	"\rmodel_version\x18\x01 \x01(\v2..chalk.modeldeployment.v1.ModelVersionSelectorR\fmodelVersion\x12S\n" +
 	"\x0econtainer_spec\x18\x02 \x01(\v2,.chalk.modeldeployment.v1.ModelContainerSpecR\rcontainerSpec\x12E\n" +
@@ -2841,7 +2889,12 @@ const file_chalk_modeldeployment_v1_service_proto_rawDesc = "" +
 	"\fretry_policy\x18\x06 \x01(\v2-.chalk.externalfunctioncatalog.v1.RetryPolicyR\vretryPolicy\x12P\n" +
 	"\fqueue_policy\x18\a \x01(\v2-.chalk.externalfunctioncatalog.v1.QueuePolicyR\vqueuePolicy\x12-\n" +
 	"\x10weight_stream_id\x18\b \x01(\tH\x02R\x0eweightStreamId\x88\x01\x01\x12\\\n" +
-	"\x0eserving_config\x18\t \x01(\v25.chalk.modeldeployment.v1.ModelServingBootstrapConfigR\rservingConfigB\n" +
+	"\x0eserving_config\x18\t \x01(\v25.chalk.modeldeployment.v1.ModelServingBootstrapConfigR\rservingConfig\x12Y\n" +
+	"\bmetadata\x18\n" +
+	" \x03(\v2=.chalk.modeldeployment.v1.ModelScalingGroupSpec.MetadataEntryR\bmetadata\x1a;\n" +
+	"\rMetadataEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\n" +
 	"\n" +
 	"\b_handlerB\b\n" +
 	"\x06_imageB\x13\n" +
@@ -2853,7 +2906,7 @@ const file_chalk_modeldeployment_v1_service_proto_rawDesc = "" +
 	"\rweight_layout\x18\x03 \x01(\v2\x1a.chalk.models.v1.ModelFileR\fweightLayout\x12B\n" +
 	"\x0fstartup_timeout\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x0estartupTimeout\x12/\n" +
 	"\x11initial_model_dir\x18\x05 \x01(\tH\x00R\x0finitialModelDir\x88\x01\x01B\x14\n" +
-	"\x12_initial_model_dir\"\x90\x06\n" +
+	"\x12_initial_model_dir\"\xef\x06\n" +
 	"\x11ModelScalingGroup\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
@@ -2877,14 +2930,17 @@ const file_chalk_modeldeployment_v1_service_proto_rawDesc = "" +
 	"\n" +
 	"deleted_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampH\x04R\tdeletedAt\x88\x01\x01\x12\x1c\n" +
 	"\aweb_url\x18\x0f \x01(\tH\x05R\x06webUrl\x88\x01\x01\x12\\\n" +
-	"\rweight_target\x18\x10 \x01(\v27.chalk.modeldeployment.v1.ModelScalingGroupWeightTargetR\fweightTargetB\v\n" +
+	"\rweight_target\x18\x10 \x01(\v27.chalk.modeldeployment.v1.ModelScalingGroupWeightTargetR\fweightTarget\x12Q\n" +
+	"\atraffic\x18\x11 \x01(\v22.chalk.modeldeployment.v1.ModelScalingGroupTrafficH\x06R\atraffic\x88\x01\x01B\v\n" +
 	"\t_model_idB\r\n" +
 	"\v_created_byB\x11\n" +
 	"\x0f_status_messageB\x11\n" +
 	"\x0f_status_detailsB\r\n" +
 	"\v_deleted_atB\n" +
 	"\n" +
-	"\b_web_url\"\xa2\x03\n" +
+	"\b_web_urlB\n" +
+	"\n" +
+	"\b_traffic\"\xa2\x03\n" +
 	"\x1dModelScalingGroupWeightTarget\x123\n" +
 	"\x16model_scaling_group_id\x18\x01 \x01(\tR\x13modelScalingGroupId\x12D\n" +
 	"\x1fmodel_scaling_group_revision_id\x18\x02 \x01(\tR\x1bmodelScalingGroupRevisionId\x12\x1e\n" +
@@ -3045,17 +3101,18 @@ const file_chalk_modeldeployment_v1_service_proto_rawDesc = "" +
 	"\x1aModelScalingGroupSortOrder\x12.\n" +
 	"*MODEL_SCALING_GROUP_SORT_ORDER_UNSPECIFIED\x10\x00\x12'\n" +
 	"#MODEL_SCALING_GROUP_SORT_ORDER_DESC\x10\x01\x12&\n" +
-	"\"MODEL_SCALING_GROUP_SORT_ORDER_ASC\x10\x022\x8a\v\n" +
-	"\x16ModelDeploymentService\x12\x97\x01\n" +
-	"\x17CreateModelScalingGroup\x128.chalk.modeldeployment.v1.CreateModelScalingGroupRequest\x1a9.chalk.modeldeployment.v1.CreateModelScalingGroupResponse\"\a\x80}5\x92}\x01\f\x12\x97\x01\n" +
-	"\x17UpdateModelScalingGroup\x128.chalk.modeldeployment.v1.UpdateModelScalingGroupRequest\x1a9.chalk.modeldeployment.v1.UpdateModelScalingGroupResponse\"\a\x80}5\x92}\x01\x0e\x12\xb2\x01\n" +
-	" SetModelScalingGroupWeightTarget\x12A.chalk.modeldeployment.v1.SetModelScalingGroupWeightTargetRequest\x1aB.chalk.modeldeployment.v1.SetModelScalingGroupWeightTargetResponse\"\a\x80}5\x92}\x01\x0e\x12\x8e\x01\n" +
-	"\x14GetModelScalingGroup\x125.chalk.modeldeployment.v1.GetModelScalingGroupRequest\x1a6.chalk.modeldeployment.v1.GetModelScalingGroupResponse\"\a\x80}4\x92}\x01\v\x12\x94\x01\n" +
-	"\x16ListModelScalingGroups\x127.chalk.modeldeployment.v1.ListModelScalingGroupsRequest\x1a8.chalk.modeldeployment.v1.ListModelScalingGroupsResponse\"\a\x80}4\x92}\x01\v\x12\x97\x01\n" +
-	"\x17DeleteModelScalingGroup\x128.chalk.modeldeployment.v1.DeleteModelScalingGroupRequest\x1a9.chalk.modeldeployment.v1.DeleteModelScalingGroupResponse\"\a\x80}5\x92}\x01\x0e\x12\xa6\x01\n" +
-	"\x1cGetModelScalingGroupRevision\x12=.chalk.modeldeployment.v1.GetModelScalingGroupRevisionRequest\x1a>.chalk.modeldeployment.v1.GetModelScalingGroupRevisionResponse\"\a\x80}4\x92}\x01\v\x12\xac\x01\n" +
-	"\x1eListModelScalingGroupRevisions\x12?.chalk.modeldeployment.v1.ListModelScalingGroupRevisionsRequest\x1a@.chalk.modeldeployment.v1.ListModelScalingGroupRevisionsResponse\"\a\x80}4\x92}\x01\v\x12m\n" +
-	"\tCallModel\x12*.chalk.modeldeployment.v1.CallModelRequest\x1a+.chalk.modeldeployment.v1.CallModelResponse\"\a\x80}6\x92}\x01\x0eB\xfb\x01\n" +
+	"\"MODEL_SCALING_GROUP_SORT_ORDER_ASC\x10\x022\xe6\n" +
+	"\n" +
+	"\x16ModelDeploymentService\x12\x93\x01\n" +
+	"\x17CreateModelScalingGroup\x128.chalk.modeldeployment.v1.CreateModelScalingGroupRequest\x1a9.chalk.modeldeployment.v1.CreateModelScalingGroupResponse\"\x03\x80}5\x12\x93\x01\n" +
+	"\x17UpdateModelScalingGroup\x128.chalk.modeldeployment.v1.UpdateModelScalingGroupRequest\x1a9.chalk.modeldeployment.v1.UpdateModelScalingGroupResponse\"\x03\x80}5\x12\xae\x01\n" +
+	" SetModelScalingGroupWeightTarget\x12A.chalk.modeldeployment.v1.SetModelScalingGroupWeightTargetRequest\x1aB.chalk.modeldeployment.v1.SetModelScalingGroupWeightTargetResponse\"\x03\x80}5\x12\x8a\x01\n" +
+	"\x14GetModelScalingGroup\x125.chalk.modeldeployment.v1.GetModelScalingGroupRequest\x1a6.chalk.modeldeployment.v1.GetModelScalingGroupResponse\"\x03\x80}4\x12\x90\x01\n" +
+	"\x16ListModelScalingGroups\x127.chalk.modeldeployment.v1.ListModelScalingGroupsRequest\x1a8.chalk.modeldeployment.v1.ListModelScalingGroupsResponse\"\x03\x80}4\x12\x93\x01\n" +
+	"\x17DeleteModelScalingGroup\x128.chalk.modeldeployment.v1.DeleteModelScalingGroupRequest\x1a9.chalk.modeldeployment.v1.DeleteModelScalingGroupResponse\"\x03\x80}5\x12\xa2\x01\n" +
+	"\x1cGetModelScalingGroupRevision\x12=.chalk.modeldeployment.v1.GetModelScalingGroupRevisionRequest\x1a>.chalk.modeldeployment.v1.GetModelScalingGroupRevisionResponse\"\x03\x80}4\x12\xa8\x01\n" +
+	"\x1eListModelScalingGroupRevisions\x12?.chalk.modeldeployment.v1.ListModelScalingGroupRevisionsRequest\x1a@.chalk.modeldeployment.v1.ListModelScalingGroupRevisionsResponse\"\x03\x80}4\x12i\n" +
+	"\tCallModel\x12*.chalk.modeldeployment.v1.CallModelRequest\x1a+.chalk.modeldeployment.v1.CallModelResponse\"\x03\x80}6B\xfb\x01\n" +
 	"\x1ccom.chalk.modeldeployment.v1B\fServiceProtoP\x01ZKgithub.com/chalk-ai/chalk-go/gen/chalk/modeldeployment/v1;modeldeploymentv1\xa2\x02\x03CMX\xaa\x02\x18Chalk.Modeldeployment.V1\xca\x02\x18Chalk\\Modeldeployment\\V1\xe2\x02$Chalk\\Modeldeployment\\V1\\GPBMetadata\xea\x02\x1aChalk::Modeldeployment::V1b\x06proto3"
 
 var (
@@ -3071,7 +3128,7 @@ func file_chalk_modeldeployment_v1_service_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_modeldeployment_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_chalk_modeldeployment_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
+var file_chalk_modeldeployment_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_chalk_modeldeployment_v1_service_proto_goTypes = []any{
 	(ModelScalingGroupSortColumn)(0),                 // 0: chalk.modeldeployment.v1.ModelScalingGroupSortColumn
 	(ModelScalingGroupSortOrder)(0),                  // 1: chalk.modeldeployment.v1.ModelScalingGroupSortOrder
@@ -3107,131 +3164,136 @@ var file_chalk_modeldeployment_v1_service_proto_goTypes = []any{
 	(*CallModelResponse)(nil),                        // 31: chalk.modeldeployment.v1.CallModelResponse
 	nil,                                              // 32: chalk.modeldeployment.v1.ModelContainerSpec.TagsEntry
 	nil,                                              // 33: chalk.modeldeployment.v1.ModelContainerSpec.EnvVarsEntry
-	nil,                                              // 34: chalk.modeldeployment.v1.ListModelScalingGroupsFilters.TagsEntry
-	(*v1.ResourceLimits)(nil),                        // 35: chalk.container.v1.ResourceLimits
-	(*v1.VolumeMount)(nil),                           // 36: chalk.container.v1.VolumeMount
-	(*v1.SecretRef)(nil),                             // 37: chalk.container.v1.SecretRef
-	(*v1.ReadinessProbe)(nil),                        // 38: chalk.container.v1.ReadinessProbe
-	(*v1.StartupProbe)(nil),                          // 39: chalk.container.v1.StartupProbe
-	(*v1.ChalkWorkloadIdentity)(nil),                 // 40: chalk.container.v1.ChalkWorkloadIdentity
-	(v1.ComputeClass)(0),                             // 41: chalk.container.v1.ComputeClass
-	(*v1.ExecutionTarget)(nil),                       // 42: chalk.container.v1.ExecutionTarget
-	(*v11.ModelVersionIdentifier)(nil),               // 43: chalk.models.v1.ModelVersionIdentifier
-	(*v12.ScalingSpec)(nil),                          // 44: chalk.scalinggroup.v1.ScalingSpec
-	(*v12.ScalingGroupResponse)(nil),                 // 45: chalk.scalinggroup.v1.ScalingGroupResponse
-	(*v13.RetryPolicy)(nil),                          // 46: chalk.externalfunctioncatalog.v1.RetryPolicy
-	(*v13.QueuePolicy)(nil),                          // 47: chalk.externalfunctioncatalog.v1.QueuePolicy
-	(ServingEngine)(0),                               // 48: chalk.modeldeployment.v1.ServingEngine
-	(*v11.ModelFile)(nil),                            // 49: chalk.models.v1.ModelFile
-	(*durationpb.Duration)(nil),                      // 50: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),                    // 51: google.protobuf.Timestamp
-	(*v14.WeightStreamVersion)(nil),                  // 52: chalk.weightstream.v1.WeightStreamVersion
-	(*v2.VolumeRef)(nil),                             // 53: chalk.volume.v2.VolumeRef
-	(*emptypb.Empty)(nil),                            // 54: google.protobuf.Empty
-	(*fieldmaskpb.FieldMask)(nil),                    // 55: google.protobuf.FieldMask
-	(*v12.ScalingGroupReplica)(nil),                  // 56: chalk.scalinggroup.v1.ScalingGroupReplica
-	(*v15.TagFilter)(nil),                            // 57: chalk.common.v1.TagFilter
-	(*v12.ScalingGroupRevisionResponse)(nil),         // 58: chalk.scalinggroup.v1.ScalingGroupRevisionResponse
-	(*v16.CallFunctionRequest)(nil),                  // 59: chalk.runtime.v1.CallFunctionRequest
-	(*v16.EnqueueRemoteCallRequest)(nil),             // 60: chalk.runtime.v1.EnqueueRemoteCallRequest
-	(*v16.CallFunctionResponse)(nil),                 // 61: chalk.runtime.v1.CallFunctionResponse
-	(*v16.EnqueueRemoteCallResponse)(nil),            // 62: chalk.runtime.v1.EnqueueRemoteCallResponse
+	nil,                                              // 34: chalk.modeldeployment.v1.ModelScalingGroupSpec.MetadataEntry
+	nil,                                              // 35: chalk.modeldeployment.v1.ListModelScalingGroupsFilters.TagsEntry
+	(*v1.ResourceLimits)(nil),                        // 36: chalk.container.v1.ResourceLimits
+	(*v1.VolumeMount)(nil),                           // 37: chalk.container.v1.VolumeMount
+	(*v1.SecretRef)(nil),                             // 38: chalk.container.v1.SecretRef
+	(*v1.ReadinessProbe)(nil),                        // 39: chalk.container.v1.ReadinessProbe
+	(*v1.StartupProbe)(nil),                          // 40: chalk.container.v1.StartupProbe
+	(*v1.ChalkWorkloadIdentity)(nil),                 // 41: chalk.container.v1.ChalkWorkloadIdentity
+	(v1.ComputeClass)(0),                             // 42: chalk.container.v1.ComputeClass
+	(*v1.ExecutionTarget)(nil),                       // 43: chalk.container.v1.ExecutionTarget
+	(v1.Runtime)(0),                                  // 44: chalk.container.v1.Runtime
+	(*v11.ModelVersionIdentifier)(nil),               // 45: chalk.models.v1.ModelVersionIdentifier
+	(*v12.ScalingSpec)(nil),                          // 46: chalk.scalinggroup.v1.ScalingSpec
+	(*v12.ScalingGroupResponse)(nil),                 // 47: chalk.scalinggroup.v1.ScalingGroupResponse
+	(*v13.RetryPolicy)(nil),                          // 48: chalk.externalfunctioncatalog.v1.RetryPolicy
+	(*v13.QueuePolicy)(nil),                          // 49: chalk.externalfunctioncatalog.v1.QueuePolicy
+	(ServingEngine)(0),                               // 50: chalk.modeldeployment.v1.ServingEngine
+	(*v11.ModelFile)(nil),                            // 51: chalk.models.v1.ModelFile
+	(*durationpb.Duration)(nil),                      // 52: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),                    // 53: google.protobuf.Timestamp
+	(*v14.WeightStreamVersion)(nil),                  // 54: chalk.weightstream.v1.WeightStreamVersion
+	(*v2.VolumeRef)(nil),                             // 55: chalk.volume.v2.VolumeRef
+	(*emptypb.Empty)(nil),                            // 56: google.protobuf.Empty
+	(*fieldmaskpb.FieldMask)(nil),                    // 57: google.protobuf.FieldMask
+	(*v12.ScalingGroupReplica)(nil),                  // 58: chalk.scalinggroup.v1.ScalingGroupReplica
+	(*v15.TagFilter)(nil),                            // 59: chalk.common.v1.TagFilter
+	(*v12.ScalingGroupRevisionResponse)(nil),         // 60: chalk.scalinggroup.v1.ScalingGroupRevisionResponse
+	(*v16.CallFunctionRequest)(nil),                  // 61: chalk.runtime.v1.CallFunctionRequest
+	(*v16.EnqueueRemoteCallRequest)(nil),             // 62: chalk.runtime.v1.EnqueueRemoteCallRequest
+	(*v16.CallFunctionResponse)(nil),                 // 63: chalk.runtime.v1.CallFunctionResponse
+	(*v16.EnqueueRemoteCallResponse)(nil),            // 64: chalk.runtime.v1.EnqueueRemoteCallResponse
 }
 var file_chalk_modeldeployment_v1_service_proto_depIdxs = []int32{
 	32, // 0: chalk.modeldeployment.v1.ModelContainerSpec.tags:type_name -> chalk.modeldeployment.v1.ModelContainerSpec.TagsEntry
-	35, // 1: chalk.modeldeployment.v1.ModelContainerSpec.resources:type_name -> chalk.container.v1.ResourceLimits
+	36, // 1: chalk.modeldeployment.v1.ModelContainerSpec.resources:type_name -> chalk.container.v1.ResourceLimits
 	33, // 2: chalk.modeldeployment.v1.ModelContainerSpec.env_vars:type_name -> chalk.modeldeployment.v1.ModelContainerSpec.EnvVarsEntry
-	36, // 3: chalk.modeldeployment.v1.ModelContainerSpec.volumes:type_name -> chalk.container.v1.VolumeMount
-	37, // 4: chalk.modeldeployment.v1.ModelContainerSpec.secret_refs:type_name -> chalk.container.v1.SecretRef
-	38, // 5: chalk.modeldeployment.v1.ModelContainerSpec.readiness_probe:type_name -> chalk.container.v1.ReadinessProbe
-	39, // 6: chalk.modeldeployment.v1.ModelContainerSpec.startup_probe:type_name -> chalk.container.v1.StartupProbe
-	40, // 7: chalk.modeldeployment.v1.ModelContainerSpec.chalk_workload_identity:type_name -> chalk.container.v1.ChalkWorkloadIdentity
-	41, // 8: chalk.modeldeployment.v1.ModelContainerSpec.compute_class:type_name -> chalk.container.v1.ComputeClass
-	42, // 9: chalk.modeldeployment.v1.ModelContainerSpec.execution_target:type_name -> chalk.container.v1.ExecutionTarget
-	6,  // 10: chalk.modeldeployment.v1.CreateModelScalingGroupRequest.spec:type_name -> chalk.modeldeployment.v1.ModelScalingGroupSpec
-	43, // 11: chalk.modeldeployment.v1.CreateModelScalingGroupRequest.identifier:type_name -> chalk.models.v1.ModelVersionIdentifier
-	2,  // 12: chalk.modeldeployment.v1.CreateModelScalingGroupRequest.container_spec:type_name -> chalk.modeldeployment.v1.ModelContainerSpec
-	44, // 13: chalk.modeldeployment.v1.CreateModelScalingGroupRequest.scaling_spec:type_name -> chalk.scalinggroup.v1.ScalingSpec
-	45, // 14: chalk.modeldeployment.v1.CreateModelScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
-	8,  // 15: chalk.modeldeployment.v1.CreateModelScalingGroupResponse.model_scaling_group:type_name -> chalk.modeldeployment.v1.ModelScalingGroup
-	12, // 16: chalk.modeldeployment.v1.CreateModelScalingGroupResponse.current_revision:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
-	43, // 17: chalk.modeldeployment.v1.ModelVersionSelector.identifier:type_name -> chalk.models.v1.ModelVersionIdentifier
-	5,  // 18: chalk.modeldeployment.v1.ModelScalingGroupSpec.model_version:type_name -> chalk.modeldeployment.v1.ModelVersionSelector
-	2,  // 19: chalk.modeldeployment.v1.ModelScalingGroupSpec.container_spec:type_name -> chalk.modeldeployment.v1.ModelContainerSpec
-	44, // 20: chalk.modeldeployment.v1.ModelScalingGroupSpec.scaling_spec:type_name -> chalk.scalinggroup.v1.ScalingSpec
-	46, // 21: chalk.modeldeployment.v1.ModelScalingGroupSpec.retry_policy:type_name -> chalk.externalfunctioncatalog.v1.RetryPolicy
-	47, // 22: chalk.modeldeployment.v1.ModelScalingGroupSpec.queue_policy:type_name -> chalk.externalfunctioncatalog.v1.QueuePolicy
-	7,  // 23: chalk.modeldeployment.v1.ModelScalingGroupSpec.serving_config:type_name -> chalk.modeldeployment.v1.ModelServingBootstrapConfig
-	48, // 24: chalk.modeldeployment.v1.ModelServingBootstrapConfig.engine:type_name -> chalk.modeldeployment.v1.ServingEngine
-	49, // 25: chalk.modeldeployment.v1.ModelServingBootstrapConfig.weight_layout:type_name -> chalk.models.v1.ModelFile
-	50, // 26: chalk.modeldeployment.v1.ModelServingBootstrapConfig.startup_timeout:type_name -> google.protobuf.Duration
-	51, // 27: chalk.modeldeployment.v1.ModelScalingGroup.created_at:type_name -> google.protobuf.Timestamp
-	51, // 28: chalk.modeldeployment.v1.ModelScalingGroup.updated_at:type_name -> google.protobuf.Timestamp
-	51, // 29: chalk.modeldeployment.v1.ModelScalingGroup.deleted_at:type_name -> google.protobuf.Timestamp
-	9,  // 30: chalk.modeldeployment.v1.ModelScalingGroup.weight_target:type_name -> chalk.modeldeployment.v1.ModelScalingGroupWeightTarget
-	52, // 31: chalk.modeldeployment.v1.ModelScalingGroupWeightTarget.version:type_name -> chalk.weightstream.v1.WeightStreamVersion
-	51, // 32: chalk.modeldeployment.v1.ModelScalingGroupWeightTarget.updated_at:type_name -> google.protobuf.Timestamp
-	53, // 33: chalk.modeldeployment.v1.ModelScalingGroupWeightTarget.volume:type_name -> chalk.volume.v2.VolumeRef
-	9,  // 34: chalk.modeldeployment.v1.SetModelScalingGroupWeightTargetResponse.target:type_name -> chalk.modeldeployment.v1.ModelScalingGroupWeightTarget
-	6,  // 35: chalk.modeldeployment.v1.ModelScalingGroupRevision.spec:type_name -> chalk.modeldeployment.v1.ModelScalingGroupSpec
-	51, // 36: chalk.modeldeployment.v1.ModelScalingGroupRevision.created_at:type_name -> google.protobuf.Timestamp
-	14, // 37: chalk.modeldeployment.v1.ModelScalingGroupTraffic.targets:type_name -> chalk.modeldeployment.v1.ModelScalingGroupTrafficTarget
-	54, // 38: chalk.modeldeployment.v1.ModelScalingGroupTrafficTarget.latest_revision:type_name -> google.protobuf.Empty
-	6,  // 39: chalk.modeldeployment.v1.UpdateModelScalingGroupRequest.spec:type_name -> chalk.modeldeployment.v1.ModelScalingGroupSpec
-	13, // 40: chalk.modeldeployment.v1.UpdateModelScalingGroupRequest.traffic:type_name -> chalk.modeldeployment.v1.ModelScalingGroupTraffic
-	55, // 41: chalk.modeldeployment.v1.UpdateModelScalingGroupRequest.update_mask:type_name -> google.protobuf.FieldMask
-	45, // 42: chalk.modeldeployment.v1.UpdateModelScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
-	8,  // 43: chalk.modeldeployment.v1.UpdateModelScalingGroupResponse.model_scaling_group:type_name -> chalk.modeldeployment.v1.ModelScalingGroup
-	12, // 44: chalk.modeldeployment.v1.UpdateModelScalingGroupResponse.current_revision:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
-	56, // 45: chalk.modeldeployment.v1.ModelScalingGroupReplica.replica:type_name -> chalk.scalinggroup.v1.ScalingGroupReplica
-	45, // 46: chalk.modeldeployment.v1.GetModelScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
-	8,  // 47: chalk.modeldeployment.v1.GetModelScalingGroupResponse.model_scaling_group:type_name -> chalk.modeldeployment.v1.ModelScalingGroup
-	12, // 48: chalk.modeldeployment.v1.GetModelScalingGroupResponse.current_revision:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
-	18, // 49: chalk.modeldeployment.v1.GetModelScalingGroupResponse.replicas:type_name -> chalk.modeldeployment.v1.ModelScalingGroupReplica
-	5,  // 50: chalk.modeldeployment.v1.ListModelScalingGroupsRequest.model_version:type_name -> chalk.modeldeployment.v1.ModelVersionSelector
-	21, // 51: chalk.modeldeployment.v1.ListModelScalingGroupsRequest.filters:type_name -> chalk.modeldeployment.v1.ListModelScalingGroupsFilters
-	0,  // 52: chalk.modeldeployment.v1.ListModelScalingGroupsRequest.sort_column:type_name -> chalk.modeldeployment.v1.ModelScalingGroupSortColumn
-	1,  // 53: chalk.modeldeployment.v1.ListModelScalingGroupsRequest.sort_order:type_name -> chalk.modeldeployment.v1.ModelScalingGroupSortOrder
-	34, // 54: chalk.modeldeployment.v1.ListModelScalingGroupsFilters.tags:type_name -> chalk.modeldeployment.v1.ListModelScalingGroupsFilters.TagsEntry
-	57, // 55: chalk.modeldeployment.v1.ListModelScalingGroupsFilters.tag_filter:type_name -> chalk.common.v1.TagFilter
-	45, // 56: chalk.modeldeployment.v1.ListModelScalingGroupsResponse.scaling_groups:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
-	8,  // 57: chalk.modeldeployment.v1.ListModelScalingGroupsResponse.model_scaling_groups:type_name -> chalk.modeldeployment.v1.ModelScalingGroup
-	12, // 58: chalk.modeldeployment.v1.ListModelScalingGroupsResponse.current_revisions:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
-	24, // 59: chalk.modeldeployment.v1.DeleteModelScalingGroupRequest.model_scaling_group_ids:type_name -> chalk.modeldeployment.v1.ModelScalingGroupIds
-	45, // 60: chalk.modeldeployment.v1.DeleteModelScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
-	8,  // 61: chalk.modeldeployment.v1.DeleteModelScalingGroupResponse.model_scaling_group:type_name -> chalk.modeldeployment.v1.ModelScalingGroup
-	58, // 62: chalk.modeldeployment.v1.GetModelScalingGroupRevisionResponse.revision:type_name -> chalk.scalinggroup.v1.ScalingGroupRevisionResponse
-	12, // 63: chalk.modeldeployment.v1.GetModelScalingGroupRevisionResponse.model_revision:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
-	58, // 64: chalk.modeldeployment.v1.ListModelScalingGroupRevisionsResponse.revisions:type_name -> chalk.scalinggroup.v1.ScalingGroupRevisionResponse
-	12, // 65: chalk.modeldeployment.v1.ListModelScalingGroupRevisionsResponse.model_revisions:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
-	5,  // 66: chalk.modeldeployment.v1.CallModelRequest.model_version:type_name -> chalk.modeldeployment.v1.ModelVersionSelector
-	59, // 67: chalk.modeldeployment.v1.CallModelRequest.remote_call_request:type_name -> chalk.runtime.v1.CallFunctionRequest
-	60, // 68: chalk.modeldeployment.v1.CallModelRequest.enqueue_remote_call_request:type_name -> chalk.runtime.v1.EnqueueRemoteCallRequest
-	61, // 69: chalk.modeldeployment.v1.CallModelResponse.remote_call_response:type_name -> chalk.runtime.v1.CallFunctionResponse
-	62, // 70: chalk.modeldeployment.v1.CallModelResponse.enqueue_remote_call_response:type_name -> chalk.runtime.v1.EnqueueRemoteCallResponse
-	3,  // 71: chalk.modeldeployment.v1.ModelDeploymentService.CreateModelScalingGroup:input_type -> chalk.modeldeployment.v1.CreateModelScalingGroupRequest
-	15, // 72: chalk.modeldeployment.v1.ModelDeploymentService.UpdateModelScalingGroup:input_type -> chalk.modeldeployment.v1.UpdateModelScalingGroupRequest
-	10, // 73: chalk.modeldeployment.v1.ModelDeploymentService.SetModelScalingGroupWeightTarget:input_type -> chalk.modeldeployment.v1.SetModelScalingGroupWeightTargetRequest
-	17, // 74: chalk.modeldeployment.v1.ModelDeploymentService.GetModelScalingGroup:input_type -> chalk.modeldeployment.v1.GetModelScalingGroupRequest
-	20, // 75: chalk.modeldeployment.v1.ModelDeploymentService.ListModelScalingGroups:input_type -> chalk.modeldeployment.v1.ListModelScalingGroupsRequest
-	23, // 76: chalk.modeldeployment.v1.ModelDeploymentService.DeleteModelScalingGroup:input_type -> chalk.modeldeployment.v1.DeleteModelScalingGroupRequest
-	26, // 77: chalk.modeldeployment.v1.ModelDeploymentService.GetModelScalingGroupRevision:input_type -> chalk.modeldeployment.v1.GetModelScalingGroupRevisionRequest
-	28, // 78: chalk.modeldeployment.v1.ModelDeploymentService.ListModelScalingGroupRevisions:input_type -> chalk.modeldeployment.v1.ListModelScalingGroupRevisionsRequest
-	30, // 79: chalk.modeldeployment.v1.ModelDeploymentService.CallModel:input_type -> chalk.modeldeployment.v1.CallModelRequest
-	4,  // 80: chalk.modeldeployment.v1.ModelDeploymentService.CreateModelScalingGroup:output_type -> chalk.modeldeployment.v1.CreateModelScalingGroupResponse
-	16, // 81: chalk.modeldeployment.v1.ModelDeploymentService.UpdateModelScalingGroup:output_type -> chalk.modeldeployment.v1.UpdateModelScalingGroupResponse
-	11, // 82: chalk.modeldeployment.v1.ModelDeploymentService.SetModelScalingGroupWeightTarget:output_type -> chalk.modeldeployment.v1.SetModelScalingGroupWeightTargetResponse
-	19, // 83: chalk.modeldeployment.v1.ModelDeploymentService.GetModelScalingGroup:output_type -> chalk.modeldeployment.v1.GetModelScalingGroupResponse
-	22, // 84: chalk.modeldeployment.v1.ModelDeploymentService.ListModelScalingGroups:output_type -> chalk.modeldeployment.v1.ListModelScalingGroupsResponse
-	25, // 85: chalk.modeldeployment.v1.ModelDeploymentService.DeleteModelScalingGroup:output_type -> chalk.modeldeployment.v1.DeleteModelScalingGroupResponse
-	27, // 86: chalk.modeldeployment.v1.ModelDeploymentService.GetModelScalingGroupRevision:output_type -> chalk.modeldeployment.v1.GetModelScalingGroupRevisionResponse
-	29, // 87: chalk.modeldeployment.v1.ModelDeploymentService.ListModelScalingGroupRevisions:output_type -> chalk.modeldeployment.v1.ListModelScalingGroupRevisionsResponse
-	31, // 88: chalk.modeldeployment.v1.ModelDeploymentService.CallModel:output_type -> chalk.modeldeployment.v1.CallModelResponse
-	80, // [80:89] is the sub-list for method output_type
-	71, // [71:80] is the sub-list for method input_type
-	71, // [71:71] is the sub-list for extension type_name
-	71, // [71:71] is the sub-list for extension extendee
-	0,  // [0:71] is the sub-list for field type_name
+	37, // 3: chalk.modeldeployment.v1.ModelContainerSpec.volumes:type_name -> chalk.container.v1.VolumeMount
+	38, // 4: chalk.modeldeployment.v1.ModelContainerSpec.secret_refs:type_name -> chalk.container.v1.SecretRef
+	39, // 5: chalk.modeldeployment.v1.ModelContainerSpec.readiness_probe:type_name -> chalk.container.v1.ReadinessProbe
+	40, // 6: chalk.modeldeployment.v1.ModelContainerSpec.startup_probe:type_name -> chalk.container.v1.StartupProbe
+	41, // 7: chalk.modeldeployment.v1.ModelContainerSpec.chalk_workload_identity:type_name -> chalk.container.v1.ChalkWorkloadIdentity
+	42, // 8: chalk.modeldeployment.v1.ModelContainerSpec.compute_class:type_name -> chalk.container.v1.ComputeClass
+	43, // 9: chalk.modeldeployment.v1.ModelContainerSpec.execution_target:type_name -> chalk.container.v1.ExecutionTarget
+	44, // 10: chalk.modeldeployment.v1.ModelContainerSpec.runtime:type_name -> chalk.container.v1.Runtime
+	6,  // 11: chalk.modeldeployment.v1.CreateModelScalingGroupRequest.spec:type_name -> chalk.modeldeployment.v1.ModelScalingGroupSpec
+	45, // 12: chalk.modeldeployment.v1.CreateModelScalingGroupRequest.identifier:type_name -> chalk.models.v1.ModelVersionIdentifier
+	2,  // 13: chalk.modeldeployment.v1.CreateModelScalingGroupRequest.container_spec:type_name -> chalk.modeldeployment.v1.ModelContainerSpec
+	46, // 14: chalk.modeldeployment.v1.CreateModelScalingGroupRequest.scaling_spec:type_name -> chalk.scalinggroup.v1.ScalingSpec
+	47, // 15: chalk.modeldeployment.v1.CreateModelScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
+	8,  // 16: chalk.modeldeployment.v1.CreateModelScalingGroupResponse.model_scaling_group:type_name -> chalk.modeldeployment.v1.ModelScalingGroup
+	12, // 17: chalk.modeldeployment.v1.CreateModelScalingGroupResponse.current_revision:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
+	45, // 18: chalk.modeldeployment.v1.ModelVersionSelector.identifier:type_name -> chalk.models.v1.ModelVersionIdentifier
+	5,  // 19: chalk.modeldeployment.v1.ModelScalingGroupSpec.model_version:type_name -> chalk.modeldeployment.v1.ModelVersionSelector
+	2,  // 20: chalk.modeldeployment.v1.ModelScalingGroupSpec.container_spec:type_name -> chalk.modeldeployment.v1.ModelContainerSpec
+	46, // 21: chalk.modeldeployment.v1.ModelScalingGroupSpec.scaling_spec:type_name -> chalk.scalinggroup.v1.ScalingSpec
+	48, // 22: chalk.modeldeployment.v1.ModelScalingGroupSpec.retry_policy:type_name -> chalk.externalfunctioncatalog.v1.RetryPolicy
+	49, // 23: chalk.modeldeployment.v1.ModelScalingGroupSpec.queue_policy:type_name -> chalk.externalfunctioncatalog.v1.QueuePolicy
+	7,  // 24: chalk.modeldeployment.v1.ModelScalingGroupSpec.serving_config:type_name -> chalk.modeldeployment.v1.ModelServingBootstrapConfig
+	34, // 25: chalk.modeldeployment.v1.ModelScalingGroupSpec.metadata:type_name -> chalk.modeldeployment.v1.ModelScalingGroupSpec.MetadataEntry
+	50, // 26: chalk.modeldeployment.v1.ModelServingBootstrapConfig.engine:type_name -> chalk.modeldeployment.v1.ServingEngine
+	51, // 27: chalk.modeldeployment.v1.ModelServingBootstrapConfig.weight_layout:type_name -> chalk.models.v1.ModelFile
+	52, // 28: chalk.modeldeployment.v1.ModelServingBootstrapConfig.startup_timeout:type_name -> google.protobuf.Duration
+	53, // 29: chalk.modeldeployment.v1.ModelScalingGroup.created_at:type_name -> google.protobuf.Timestamp
+	53, // 30: chalk.modeldeployment.v1.ModelScalingGroup.updated_at:type_name -> google.protobuf.Timestamp
+	53, // 31: chalk.modeldeployment.v1.ModelScalingGroup.deleted_at:type_name -> google.protobuf.Timestamp
+	9,  // 32: chalk.modeldeployment.v1.ModelScalingGroup.weight_target:type_name -> chalk.modeldeployment.v1.ModelScalingGroupWeightTarget
+	13, // 33: chalk.modeldeployment.v1.ModelScalingGroup.traffic:type_name -> chalk.modeldeployment.v1.ModelScalingGroupTraffic
+	54, // 34: chalk.modeldeployment.v1.ModelScalingGroupWeightTarget.version:type_name -> chalk.weightstream.v1.WeightStreamVersion
+	53, // 35: chalk.modeldeployment.v1.ModelScalingGroupWeightTarget.updated_at:type_name -> google.protobuf.Timestamp
+	55, // 36: chalk.modeldeployment.v1.ModelScalingGroupWeightTarget.volume:type_name -> chalk.volume.v2.VolumeRef
+	9,  // 37: chalk.modeldeployment.v1.SetModelScalingGroupWeightTargetResponse.target:type_name -> chalk.modeldeployment.v1.ModelScalingGroupWeightTarget
+	6,  // 38: chalk.modeldeployment.v1.ModelScalingGroupRevision.spec:type_name -> chalk.modeldeployment.v1.ModelScalingGroupSpec
+	53, // 39: chalk.modeldeployment.v1.ModelScalingGroupRevision.created_at:type_name -> google.protobuf.Timestamp
+	14, // 40: chalk.modeldeployment.v1.ModelScalingGroupTraffic.targets:type_name -> chalk.modeldeployment.v1.ModelScalingGroupTrafficTarget
+	56, // 41: chalk.modeldeployment.v1.ModelScalingGroupTrafficTarget.latest_revision:type_name -> google.protobuf.Empty
+	6,  // 42: chalk.modeldeployment.v1.UpdateModelScalingGroupRequest.spec:type_name -> chalk.modeldeployment.v1.ModelScalingGroupSpec
+	13, // 43: chalk.modeldeployment.v1.UpdateModelScalingGroupRequest.traffic:type_name -> chalk.modeldeployment.v1.ModelScalingGroupTraffic
+	57, // 44: chalk.modeldeployment.v1.UpdateModelScalingGroupRequest.update_mask:type_name -> google.protobuf.FieldMask
+	47, // 45: chalk.modeldeployment.v1.UpdateModelScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
+	8,  // 46: chalk.modeldeployment.v1.UpdateModelScalingGroupResponse.model_scaling_group:type_name -> chalk.modeldeployment.v1.ModelScalingGroup
+	12, // 47: chalk.modeldeployment.v1.UpdateModelScalingGroupResponse.current_revision:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
+	58, // 48: chalk.modeldeployment.v1.ModelScalingGroupReplica.replica:type_name -> chalk.scalinggroup.v1.ScalingGroupReplica
+	47, // 49: chalk.modeldeployment.v1.GetModelScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
+	8,  // 50: chalk.modeldeployment.v1.GetModelScalingGroupResponse.model_scaling_group:type_name -> chalk.modeldeployment.v1.ModelScalingGroup
+	12, // 51: chalk.modeldeployment.v1.GetModelScalingGroupResponse.current_revision:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
+	18, // 52: chalk.modeldeployment.v1.GetModelScalingGroupResponse.replicas:type_name -> chalk.modeldeployment.v1.ModelScalingGroupReplica
+	5,  // 53: chalk.modeldeployment.v1.ListModelScalingGroupsRequest.model_version:type_name -> chalk.modeldeployment.v1.ModelVersionSelector
+	21, // 54: chalk.modeldeployment.v1.ListModelScalingGroupsRequest.filters:type_name -> chalk.modeldeployment.v1.ListModelScalingGroupsFilters
+	0,  // 55: chalk.modeldeployment.v1.ListModelScalingGroupsRequest.sort_column:type_name -> chalk.modeldeployment.v1.ModelScalingGroupSortColumn
+	1,  // 56: chalk.modeldeployment.v1.ListModelScalingGroupsRequest.sort_order:type_name -> chalk.modeldeployment.v1.ModelScalingGroupSortOrder
+	35, // 57: chalk.modeldeployment.v1.ListModelScalingGroupsFilters.tags:type_name -> chalk.modeldeployment.v1.ListModelScalingGroupsFilters.TagsEntry
+	59, // 58: chalk.modeldeployment.v1.ListModelScalingGroupsFilters.tag_filter:type_name -> chalk.common.v1.TagFilter
+	47, // 59: chalk.modeldeployment.v1.ListModelScalingGroupsResponse.scaling_groups:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
+	8,  // 60: chalk.modeldeployment.v1.ListModelScalingGroupsResponse.model_scaling_groups:type_name -> chalk.modeldeployment.v1.ModelScalingGroup
+	12, // 61: chalk.modeldeployment.v1.ListModelScalingGroupsResponse.current_revisions:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
+	24, // 62: chalk.modeldeployment.v1.DeleteModelScalingGroupRequest.model_scaling_group_ids:type_name -> chalk.modeldeployment.v1.ModelScalingGroupIds
+	47, // 63: chalk.modeldeployment.v1.DeleteModelScalingGroupResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
+	8,  // 64: chalk.modeldeployment.v1.DeleteModelScalingGroupResponse.model_scaling_group:type_name -> chalk.modeldeployment.v1.ModelScalingGroup
+	60, // 65: chalk.modeldeployment.v1.GetModelScalingGroupRevisionResponse.revision:type_name -> chalk.scalinggroup.v1.ScalingGroupRevisionResponse
+	12, // 66: chalk.modeldeployment.v1.GetModelScalingGroupRevisionResponse.model_revision:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
+	60, // 67: chalk.modeldeployment.v1.ListModelScalingGroupRevisionsResponse.revisions:type_name -> chalk.scalinggroup.v1.ScalingGroupRevisionResponse
+	12, // 68: chalk.modeldeployment.v1.ListModelScalingGroupRevisionsResponse.model_revisions:type_name -> chalk.modeldeployment.v1.ModelScalingGroupRevision
+	5,  // 69: chalk.modeldeployment.v1.CallModelRequest.model_version:type_name -> chalk.modeldeployment.v1.ModelVersionSelector
+	61, // 70: chalk.modeldeployment.v1.CallModelRequest.remote_call_request:type_name -> chalk.runtime.v1.CallFunctionRequest
+	62, // 71: chalk.modeldeployment.v1.CallModelRequest.enqueue_remote_call_request:type_name -> chalk.runtime.v1.EnqueueRemoteCallRequest
+	63, // 72: chalk.modeldeployment.v1.CallModelResponse.remote_call_response:type_name -> chalk.runtime.v1.CallFunctionResponse
+	64, // 73: chalk.modeldeployment.v1.CallModelResponse.enqueue_remote_call_response:type_name -> chalk.runtime.v1.EnqueueRemoteCallResponse
+	3,  // 74: chalk.modeldeployment.v1.ModelDeploymentService.CreateModelScalingGroup:input_type -> chalk.modeldeployment.v1.CreateModelScalingGroupRequest
+	15, // 75: chalk.modeldeployment.v1.ModelDeploymentService.UpdateModelScalingGroup:input_type -> chalk.modeldeployment.v1.UpdateModelScalingGroupRequest
+	10, // 76: chalk.modeldeployment.v1.ModelDeploymentService.SetModelScalingGroupWeightTarget:input_type -> chalk.modeldeployment.v1.SetModelScalingGroupWeightTargetRequest
+	17, // 77: chalk.modeldeployment.v1.ModelDeploymentService.GetModelScalingGroup:input_type -> chalk.modeldeployment.v1.GetModelScalingGroupRequest
+	20, // 78: chalk.modeldeployment.v1.ModelDeploymentService.ListModelScalingGroups:input_type -> chalk.modeldeployment.v1.ListModelScalingGroupsRequest
+	23, // 79: chalk.modeldeployment.v1.ModelDeploymentService.DeleteModelScalingGroup:input_type -> chalk.modeldeployment.v1.DeleteModelScalingGroupRequest
+	26, // 80: chalk.modeldeployment.v1.ModelDeploymentService.GetModelScalingGroupRevision:input_type -> chalk.modeldeployment.v1.GetModelScalingGroupRevisionRequest
+	28, // 81: chalk.modeldeployment.v1.ModelDeploymentService.ListModelScalingGroupRevisions:input_type -> chalk.modeldeployment.v1.ListModelScalingGroupRevisionsRequest
+	30, // 82: chalk.modeldeployment.v1.ModelDeploymentService.CallModel:input_type -> chalk.modeldeployment.v1.CallModelRequest
+	4,  // 83: chalk.modeldeployment.v1.ModelDeploymentService.CreateModelScalingGroup:output_type -> chalk.modeldeployment.v1.CreateModelScalingGroupResponse
+	16, // 84: chalk.modeldeployment.v1.ModelDeploymentService.UpdateModelScalingGroup:output_type -> chalk.modeldeployment.v1.UpdateModelScalingGroupResponse
+	11, // 85: chalk.modeldeployment.v1.ModelDeploymentService.SetModelScalingGroupWeightTarget:output_type -> chalk.modeldeployment.v1.SetModelScalingGroupWeightTargetResponse
+	19, // 86: chalk.modeldeployment.v1.ModelDeploymentService.GetModelScalingGroup:output_type -> chalk.modeldeployment.v1.GetModelScalingGroupResponse
+	22, // 87: chalk.modeldeployment.v1.ModelDeploymentService.ListModelScalingGroups:output_type -> chalk.modeldeployment.v1.ListModelScalingGroupsResponse
+	25, // 88: chalk.modeldeployment.v1.ModelDeploymentService.DeleteModelScalingGroup:output_type -> chalk.modeldeployment.v1.DeleteModelScalingGroupResponse
+	27, // 89: chalk.modeldeployment.v1.ModelDeploymentService.GetModelScalingGroupRevision:output_type -> chalk.modeldeployment.v1.GetModelScalingGroupRevisionResponse
+	29, // 90: chalk.modeldeployment.v1.ModelDeploymentService.ListModelScalingGroupRevisions:output_type -> chalk.modeldeployment.v1.ListModelScalingGroupRevisionsResponse
+	31, // 91: chalk.modeldeployment.v1.ModelDeploymentService.CallModel:output_type -> chalk.modeldeployment.v1.CallModelResponse
+	83, // [83:92] is the sub-list for method output_type
+	74, // [74:83] is the sub-list for method input_type
+	74, // [74:74] is the sub-list for extension type_name
+	74, // [74:74] is the sub-list for extension extendee
+	0,  // [0:74] is the sub-list for field type_name
 }
 
 func init() { file_chalk_modeldeployment_v1_service_proto_init() }
@@ -3297,7 +3359,7 @@ func file_chalk_modeldeployment_v1_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_modeldeployment_v1_service_proto_rawDesc), len(file_chalk_modeldeployment_v1_service_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   33,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

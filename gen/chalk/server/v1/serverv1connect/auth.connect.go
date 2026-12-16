@@ -106,6 +106,18 @@ const (
 	// AuthServiceRenewInternalExchangeTokenProcedure is the fully-qualified name of the AuthService's
 	// RenewInternalExchangeToken RPC.
 	AuthServiceRenewInternalExchangeTokenProcedure = "/chalk.server.v1.AuthService/RenewInternalExchangeToken"
+	// AuthServiceListApiClientsProcedure is the fully-qualified name of the AuthService's
+	// ListApiClients RPC.
+	AuthServiceListApiClientsProcedure = "/chalk.server.v1.AuthService/ListApiClients"
+	// AuthServiceRevokeApiClientProcedure is the fully-qualified name of the AuthService's
+	// RevokeApiClient RPC.
+	AuthServiceRevokeApiClientProcedure = "/chalk.server.v1.AuthService/RevokeApiClient"
+	// AuthServiceListAgentDelegationsProcedure is the fully-qualified name of the AuthService's
+	// ListAgentDelegations RPC.
+	AuthServiceListAgentDelegationsProcedure = "/chalk.server.v1.AuthService/ListAgentDelegations"
+	// AuthServiceRevokeAgentDelegationsProcedure is the fully-qualified name of the AuthService's
+	// RevokeAgentDelegations RPC.
+	AuthServiceRevokeAgentDelegationsProcedure = "/chalk.server.v1.AuthService/RevokeAgentDelegations"
 	// AuthServiceGetWorkloadIdentityTokenProcedure is the fully-qualified name of the AuthService's
 	// GetWorkloadIdentityToken RPC.
 	AuthServiceGetWorkloadIdentityTokenProcedure = "/chalk.server.v1.AuthService/GetWorkloadIdentityToken"
@@ -149,6 +161,17 @@ type AuthServiceClient interface {
 	GetProjectInfo(context.Context, *connect.Request[v1.GetProjectInfoRequest]) (*connect.Response[v1.GetProjectInfoResponse], error)
 	GetInternalWorkingToken(context.Context, *connect.Request[v1.GetInternalWorkingTokenRequest]) (*connect.Response[v1.GetInternalWorkingTokenResponse], error)
 	RenewInternalExchangeToken(context.Context, *connect.Request[v1.RenewInternalExchangeTokenRequest]) (*connect.Response[v1.RenewInternalExchangeTokenResponse], error)
+	// Lists the caller's active API clients by default, newest first.
+	ListApiClients(context.Context, *connect.Request[v1.ListApiClientsRequest]) (*connect.Response[v1.ListApiClientsResponse], error)
+	// Stops future exchanges. Access tokens already issued retain their original expiry.
+	RevokeApiClient(context.Context, *connect.Request[v1.RevokeApiClientRequest]) (*connect.Response[v1.RevokeApiClientResponse], error)
+	// Lists the agent delegations in the request's environment. Callers see their own; a caller
+	// holding PERMISSION_TOKENS_LIST sees everyone's.
+	ListAgentDelegations(context.Context, *connect.Request[v1.ListAgentDelegationsRequest]) (*connect.Response[v1.ListAgentDelegationsResponse], error)
+	// Revokes active agent delegations in the request's environment, so the seeds and working
+	// tokens derived from them stop working at their next request. Callers revoke their own; a
+	// caller holding PERMISSION_TOKENS_WRITE may revoke anyone's.
+	RevokeAgentDelegations(context.Context, *connect.Request[v1.RevokeAgentDelegationsRequest]) (*connect.Response[v1.RevokeAgentDelegationsResponse], error)
 	// Issues a short-lived OIDC ID token that third parties supporting workload
 	// identity federation can validate against the JWKS published at <issuer>/.well-known/jwks.json.
 	GetWorkloadIdentityToken(context.Context, *connect.Request[v1.GetWorkloadIdentityTokenRequest]) (*connect.Response[v1.GetWorkloadIdentityTokenResponse], error)
@@ -326,6 +349,30 @@ func NewAuthServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(authServiceMethods.ByName("RenewInternalExchangeToken")),
 			connect.WithClientOptions(opts...),
 		),
+		listApiClients: connect.NewClient[v1.ListApiClientsRequest, v1.ListApiClientsResponse](
+			httpClient,
+			baseURL+AuthServiceListApiClientsProcedure,
+			connect.WithSchema(authServiceMethods.ByName("ListApiClients")),
+			connect.WithClientOptions(opts...),
+		),
+		revokeApiClient: connect.NewClient[v1.RevokeApiClientRequest, v1.RevokeApiClientResponse](
+			httpClient,
+			baseURL+AuthServiceRevokeApiClientProcedure,
+			connect.WithSchema(authServiceMethods.ByName("RevokeApiClient")),
+			connect.WithClientOptions(opts...),
+		),
+		listAgentDelegations: connect.NewClient[v1.ListAgentDelegationsRequest, v1.ListAgentDelegationsResponse](
+			httpClient,
+			baseURL+AuthServiceListAgentDelegationsProcedure,
+			connect.WithSchema(authServiceMethods.ByName("ListAgentDelegations")),
+			connect.WithClientOptions(opts...),
+		),
+		revokeAgentDelegations: connect.NewClient[v1.RevokeAgentDelegationsRequest, v1.RevokeAgentDelegationsResponse](
+			httpClient,
+			baseURL+AuthServiceRevokeAgentDelegationsProcedure,
+			connect.WithSchema(authServiceMethods.ByName("RevokeAgentDelegations")),
+			connect.WithClientOptions(opts...),
+		),
 		getWorkloadIdentityToken: connect.NewClient[v1.GetWorkloadIdentityTokenRequest, v1.GetWorkloadIdentityTokenResponse](
 			httpClient,
 			baseURL+AuthServiceGetWorkloadIdentityTokenProcedure,
@@ -382,6 +429,10 @@ type authServiceClient struct {
 	getProjectInfo               *connect.Client[v1.GetProjectInfoRequest, v1.GetProjectInfoResponse]
 	getInternalWorkingToken      *connect.Client[v1.GetInternalWorkingTokenRequest, v1.GetInternalWorkingTokenResponse]
 	renewInternalExchangeToken   *connect.Client[v1.RenewInternalExchangeTokenRequest, v1.RenewInternalExchangeTokenResponse]
+	listApiClients               *connect.Client[v1.ListApiClientsRequest, v1.ListApiClientsResponse]
+	revokeApiClient              *connect.Client[v1.RevokeApiClientRequest, v1.RevokeApiClientResponse]
+	listAgentDelegations         *connect.Client[v1.ListAgentDelegationsRequest, v1.ListAgentDelegationsResponse]
+	revokeAgentDelegations       *connect.Client[v1.RevokeAgentDelegationsRequest, v1.RevokeAgentDelegationsResponse]
 	getWorkloadIdentityToken     *connect.Client[v1.GetWorkloadIdentityTokenRequest, v1.GetWorkloadIdentityTokenResponse]
 	createSelfHostedLicenseKey   *connect.Client[v1.CreateSelfHostedLicenseKeyRequest, v1.CreateSelfHostedLicenseKeyResponse]
 	revokeSelfHostedLicenseKey   *connect.Client[v1.RevokeSelfHostedLicenseKeyRequest, v1.RevokeSelfHostedLicenseKeyResponse]
@@ -518,6 +569,26 @@ func (c *authServiceClient) RenewInternalExchangeToken(ctx context.Context, req 
 	return c.renewInternalExchangeToken.CallUnary(ctx, req)
 }
 
+// ListApiClients calls chalk.server.v1.AuthService.ListApiClients.
+func (c *authServiceClient) ListApiClients(ctx context.Context, req *connect.Request[v1.ListApiClientsRequest]) (*connect.Response[v1.ListApiClientsResponse], error) {
+	return c.listApiClients.CallUnary(ctx, req)
+}
+
+// RevokeApiClient calls chalk.server.v1.AuthService.RevokeApiClient.
+func (c *authServiceClient) RevokeApiClient(ctx context.Context, req *connect.Request[v1.RevokeApiClientRequest]) (*connect.Response[v1.RevokeApiClientResponse], error) {
+	return c.revokeApiClient.CallUnary(ctx, req)
+}
+
+// ListAgentDelegations calls chalk.server.v1.AuthService.ListAgentDelegations.
+func (c *authServiceClient) ListAgentDelegations(ctx context.Context, req *connect.Request[v1.ListAgentDelegationsRequest]) (*connect.Response[v1.ListAgentDelegationsResponse], error) {
+	return c.listAgentDelegations.CallUnary(ctx, req)
+}
+
+// RevokeAgentDelegations calls chalk.server.v1.AuthService.RevokeAgentDelegations.
+func (c *authServiceClient) RevokeAgentDelegations(ctx context.Context, req *connect.Request[v1.RevokeAgentDelegationsRequest]) (*connect.Response[v1.RevokeAgentDelegationsResponse], error) {
+	return c.revokeAgentDelegations.CallUnary(ctx, req)
+}
+
 // GetWorkloadIdentityToken calls chalk.server.v1.AuthService.GetWorkloadIdentityToken.
 func (c *authServiceClient) GetWorkloadIdentityToken(ctx context.Context, req *connect.Request[v1.GetWorkloadIdentityTokenRequest]) (*connect.Response[v1.GetWorkloadIdentityTokenResponse], error) {
 	return c.getWorkloadIdentityToken.CallUnary(ctx, req)
@@ -567,6 +638,17 @@ type AuthServiceHandler interface {
 	GetProjectInfo(context.Context, *connect.Request[v1.GetProjectInfoRequest]) (*connect.Response[v1.GetProjectInfoResponse], error)
 	GetInternalWorkingToken(context.Context, *connect.Request[v1.GetInternalWorkingTokenRequest]) (*connect.Response[v1.GetInternalWorkingTokenResponse], error)
 	RenewInternalExchangeToken(context.Context, *connect.Request[v1.RenewInternalExchangeTokenRequest]) (*connect.Response[v1.RenewInternalExchangeTokenResponse], error)
+	// Lists the caller's active API clients by default, newest first.
+	ListApiClients(context.Context, *connect.Request[v1.ListApiClientsRequest]) (*connect.Response[v1.ListApiClientsResponse], error)
+	// Stops future exchanges. Access tokens already issued retain their original expiry.
+	RevokeApiClient(context.Context, *connect.Request[v1.RevokeApiClientRequest]) (*connect.Response[v1.RevokeApiClientResponse], error)
+	// Lists the agent delegations in the request's environment. Callers see their own; a caller
+	// holding PERMISSION_TOKENS_LIST sees everyone's.
+	ListAgentDelegations(context.Context, *connect.Request[v1.ListAgentDelegationsRequest]) (*connect.Response[v1.ListAgentDelegationsResponse], error)
+	// Revokes active agent delegations in the request's environment, so the seeds and working
+	// tokens derived from them stop working at their next request. Callers revoke their own; a
+	// caller holding PERMISSION_TOKENS_WRITE may revoke anyone's.
+	RevokeAgentDelegations(context.Context, *connect.Request[v1.RevokeAgentDelegationsRequest]) (*connect.Response[v1.RevokeAgentDelegationsResponse], error)
 	// Issues a short-lived OIDC ID token that third parties supporting workload
 	// identity federation can validate against the JWKS published at <issuer>/.well-known/jwks.json.
 	GetWorkloadIdentityToken(context.Context, *connect.Request[v1.GetWorkloadIdentityTokenRequest]) (*connect.Response[v1.GetWorkloadIdentityTokenResponse], error)
@@ -740,6 +822,30 @@ func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(authServiceMethods.ByName("RenewInternalExchangeToken")),
 		connect.WithHandlerOptions(opts...),
 	)
+	authServiceListApiClientsHandler := connect.NewUnaryHandler(
+		AuthServiceListApiClientsProcedure,
+		svc.ListApiClients,
+		connect.WithSchema(authServiceMethods.ByName("ListApiClients")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServiceRevokeApiClientHandler := connect.NewUnaryHandler(
+		AuthServiceRevokeApiClientProcedure,
+		svc.RevokeApiClient,
+		connect.WithSchema(authServiceMethods.ByName("RevokeApiClient")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServiceListAgentDelegationsHandler := connect.NewUnaryHandler(
+		AuthServiceListAgentDelegationsProcedure,
+		svc.ListAgentDelegations,
+		connect.WithSchema(authServiceMethods.ByName("ListAgentDelegations")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServiceRevokeAgentDelegationsHandler := connect.NewUnaryHandler(
+		AuthServiceRevokeAgentDelegationsProcedure,
+		svc.RevokeAgentDelegations,
+		connect.WithSchema(authServiceMethods.ByName("RevokeAgentDelegations")),
+		connect.WithHandlerOptions(opts...),
+	)
 	authServiceGetWorkloadIdentityTokenHandler := connect.NewUnaryHandler(
 		AuthServiceGetWorkloadIdentityTokenProcedure,
 		svc.GetWorkloadIdentityToken,
@@ -819,6 +925,14 @@ func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption
 			authServiceGetInternalWorkingTokenHandler.ServeHTTP(w, r)
 		case AuthServiceRenewInternalExchangeTokenProcedure:
 			authServiceRenewInternalExchangeTokenHandler.ServeHTTP(w, r)
+		case AuthServiceListApiClientsProcedure:
+			authServiceListApiClientsHandler.ServeHTTP(w, r)
+		case AuthServiceRevokeApiClientProcedure:
+			authServiceRevokeApiClientHandler.ServeHTTP(w, r)
+		case AuthServiceListAgentDelegationsProcedure:
+			authServiceListAgentDelegationsHandler.ServeHTTP(w, r)
+		case AuthServiceRevokeAgentDelegationsProcedure:
+			authServiceRevokeAgentDelegationsHandler.ServeHTTP(w, r)
 		case AuthServiceGetWorkloadIdentityTokenProcedure:
 			authServiceGetWorkloadIdentityTokenHandler.ServeHTTP(w, r)
 		case AuthServiceCreateSelfHostedLicenseKeyProcedure:
@@ -938,6 +1052,22 @@ func (UnimplementedAuthServiceHandler) GetInternalWorkingToken(context.Context, 
 
 func (UnimplementedAuthServiceHandler) RenewInternalExchangeToken(context.Context, *connect.Request[v1.RenewInternalExchangeTokenRequest]) (*connect.Response[v1.RenewInternalExchangeTokenResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.AuthService.RenewInternalExchangeToken is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) ListApiClients(context.Context, *connect.Request[v1.ListApiClientsRequest]) (*connect.Response[v1.ListApiClientsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.AuthService.ListApiClients is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) RevokeApiClient(context.Context, *connect.Request[v1.RevokeApiClientRequest]) (*connect.Response[v1.RevokeApiClientResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.AuthService.RevokeApiClient is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) ListAgentDelegations(context.Context, *connect.Request[v1.ListAgentDelegationsRequest]) (*connect.Response[v1.ListAgentDelegationsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.AuthService.ListAgentDelegations is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) RevokeAgentDelegations(context.Context, *connect.Request[v1.RevokeAgentDelegationsRequest]) (*connect.Response[v1.RevokeAgentDelegationsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.AuthService.RevokeAgentDelegations is not implemented"))
 }
 
 func (UnimplementedAuthServiceHandler) GetWorkloadIdentityToken(context.Context, *connect.Request[v1.GetWorkloadIdentityTokenRequest]) (*connect.Response[v1.GetWorkloadIdentityTokenResponse], error) {

@@ -318,6 +318,9 @@ type ListSqlQueriesRequest struct {
 	CorrelationId *string                `protobuf:"bytes,8,opt,name=correlation_id,json=correlationId,proto3,oneof" json:"correlation_id,omitempty"`
 	Start         *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=start,proto3,oneof" json:"start,omitempty"`
 	End           *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=end,proto3,oneof" json:"end,omitempty"`
+	// Boolean expression of key:value terms with AND, OR, NOT, and parentheses.
+	// Combined with the existing request filters using AND.
+	Filter        *string `protobuf:"bytes,11,opt,name=filter,proto3,oneof" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -420,6 +423,13 @@ func (x *ListSqlQueriesRequest) GetEnd() *timestamppb.Timestamp {
 		return x.End
 	}
 	return nil
+}
+
+func (x *ListSqlQueriesRequest) GetFilter() string {
+	if x != nil && x.Filter != nil {
+		return *x.Filter
+	}
+	return ""
 }
 
 type ListSqlQueriesResponse struct {
@@ -918,7 +928,7 @@ var File_chalk_server_v1_sql_queries_proto protoreflect.FileDescriptor
 
 const file_chalk_server_v1_sql_queries_proto_rawDesc = "" +
 	"\n" +
-	"!chalk/server/v1/sql_queries.proto\x12\x0fchalk.server.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1echalk/server/v1/datasets.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfd\a\n" +
+	"!chalk/server/v1/sql_queries.proto\x12\x0fchalk.server.v1\x1a\x19chalk/auth/v1/audit.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1echalk/server/v1/datasets.proto\x1a\x1bchalk/utils/v1/filter.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfd\a\n" +
 	"\bSqlQuery\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1e\n" +
 	"\bagent_id\x18\x02 \x01(\tH\x00R\aagentId\x88\x01\x01\x12%\n" +
@@ -959,7 +969,8 @@ const file_chalk_server_v1_sql_queries_proto_rawDesc = "" +
 	"\x10_query_plan_jsonB\x14\n" +
 	"\x12_output_uri_prefixB\v\n" +
 	"\t_plan_uriB\b\n" +
-	"\x06_error\"\x8d\x04\n" +
+	"\x06_error\"\x96\n" +
+	"\n" +
 	"\x15ListSqlQueriesRequest\x12\x14\n" +
 	"\x05limit\x18\x01 \x01(\x05R\x05limit\x12\x1b\n" +
 	"\x06cursor\x18\x02 \x01(\tH\x00R\x06cursor\x88\x01\x01\x12\x1e\n" +
@@ -973,7 +984,32 @@ const file_chalk_server_v1_sql_queries_proto_rawDesc = "" +
 	"\x0ecorrelation_id\x18\b \x01(\tH\x06R\rcorrelationId\x88\x01\x01\x125\n" +
 	"\x05start\x18\t \x01(\v2\x1a.google.protobuf.TimestampH\aR\x05start\x88\x01\x01\x121\n" +
 	"\x03end\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampH\bR\x03end\x88\x01\x01B\t\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampH\bR\x03end\x88\x01\x01\x12\xfb\x05\n" +
+	"\x06filter\x18\v \x01(\tB\xdd\x05\xf2\xa1'\xd8\x05\n" +
+	"Z\n" +
+	"\x06status\x12NLifecycle status code: 0 failed, 1 succeeded, 2 queued, 3 running, 4 canceled.\x18\x02\n" +
+	"d\n" +
+	"\x06origin\x12XQuery origin: worksheet, api, evaluation, scheduled_sql, notebook, internal, or unknown.\x18\x01\n" +
+	"6\n" +
+	"\bagent_id\x12(ID of the agent that executed the query.\x18\x01\n" +
+	"=\n" +
+	"\x0eresource_group\x12)Resource group used to execute the query.\x18\x01\n" +
+	"!\n" +
+	"\rdeployment_id\x12\x0eDeployment ID.\x18\x01\n" +
+	"\x1d\n" +
+	"\vbranch_name\x12\fBranch name.\x18\x01\n" +
+	"#\n" +
+	"\vexternal_id\x12\x12External query ID.\x18\x01\n" +
+	"C\n" +
+	"\x0ecorrelation_id\x12/Correlation ID, such as a worksheet identifier.\x18\x01\n" +
+	"\x15\n" +
+	"\x02id\x12\rSQL query ID.\x18\x01\n" +
+	"P\n" +
+	"\x06search\x12DCase-insensitive substring of the query text, query ID, or agent ID.\x18\x01\n" +
+	"E\n" +
+	"\x05start\x12:Inclusive earliest query creation time in RFC 3339 format.\x18\x01\n" +
+	"A\n" +
+	"\x03end\x128Inclusive latest query creation time in RFC 3339 format.\x18\x01H\tR\x06filter\x88\x01\x01B\t\n" +
 	"\a_cursorB\v\n" +
 	"\t_agent_idB\x10\n" +
 	"\x0e_deployment_idB\t\n" +
@@ -982,7 +1018,8 @@ const file_chalk_server_v1_sql_queries_proto_rawDesc = "" +
 	"\f_external_idB\x11\n" +
 	"\x0f_correlation_idB\b\n" +
 	"\x06_startB\x06\n" +
-	"\x04_end\"\x83\x01\n" +
+	"\x04_endB\t\n" +
+	"\a_filter\"\x83\x01\n" +
 	"\x16ListSqlQueriesResponse\x123\n" +
 	"\aqueries\x18\x01 \x03(\v2\x19.chalk.server.v1.SqlQueryR\aqueries\x12$\n" +
 	"\vnext_cursor\x18\x02 \x01(\tH\x00R\n" +
@@ -1032,12 +1069,12 @@ const file_chalk_server_v1_sql_queries_proto_rawDesc = "" +
 	"\"SQL_QUERY_LIFECYCLE_PHASE_RETRYING\x10\x04\x12'\n" +
 	"#SQL_QUERY_LIFECYCLE_PHASE_SUCCEEDED\x10\x05\x12$\n" +
 	" SQL_QUERY_LIFECYCLE_PHASE_FAILED\x10\x06\x12&\n" +
-	"\"SQL_QUERY_LIFECYCLE_PHASE_CANCELED\x10\a2\xce\x03\n" +
+	"\"SQL_QUERY_LIFECYCLE_PHASE_CANCELED\x10\a2\xf9\x03\n" +
 	"\x11SqlQueriesService\x12i\n" +
 	"\x0eListSqlQueries\x12&.chalk.server.v1.ListSqlQueriesRequest\x1a'.chalk.server.v1.ListSqlQueriesResponse\"\x06\x80}$\x90\x02\x01\x12`\n" +
 	"\vGetSqlQuery\x12#.chalk.server.v1.GetSqlQueryRequest\x1a$.chalk.server.v1.GetSqlQueryResponse\"\x06\x80}\x03\x90\x02\x01\x12l\n" +
-	"\x0fGetSqlQueryPlan\x12'.chalk.server.v1.GetSqlQueryPlanRequest\x1a(.chalk.server.v1.GetSqlQueryPlanResponse\"\x06\x80}\x03\x90\x02\x01\x12~\n" +
-	"\x15GetSqlQuerySignedUrls\x12-.chalk.server.v1.GetSqlQuerySignedUrlsRequest\x1a..chalk.server.v1.GetSqlQuerySignedUrlsResponse\"\x06\x80}\x03\x90\x02\x01B\xbf\x01\n" +
+	"\x0fGetSqlQueryPlan\x12'.chalk.server.v1.GetSqlQueryPlanRequest\x1a(.chalk.server.v1.GetSqlQueryPlanResponse\"\x06\x80}\x03\x90\x02\x01\x12\xa8\x01\n" +
+	"\x15GetSqlQuerySignedUrls\x12-.chalk.server.v1.GetSqlQuerySignedUrlsRequest\x1a..chalk.server.v1.GetSqlQuerySignedUrlsResponse\"0\x80}\x03\x8a\xd3\x0e&\b\x02\x12 Requested SQL query result links\x18\x01\x90\x02\x01B\xbf\x01\n" +
 	"\x13com.chalk.server.v1B\x0fSqlQueriesProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/server/v1;serverv1\xa2\x02\x03CSX\xaa\x02\x0fChalk.Server.V1\xca\x02\x0fChalk\\Server\\V1\xe2\x02\x1bChalk\\Server\\V1\\GPBMetadata\xea\x02\x11Chalk::Server::V1b\x06proto3"
 
 var (

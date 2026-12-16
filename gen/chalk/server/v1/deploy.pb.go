@@ -1553,7 +1553,7 @@ const file_chalk_server_v1_deploy_proto_rawDesc = "" +
 	"\aentries\x18\x01 \x03(\v2/.chalk.server.v1.ResolverDeploymentHistoryEntryR\aentries\x12$\n" +
 	"\vnext_cursor\x18\x02 \x01(\tH\x00R\n" +
 	"nextCursor\x88\x01\x01B\x0e\n" +
-	"\f_next_cursor2\xcf\r\n" +
+	"\f_next_cursor2\xfb\r\n" +
 	"\rDeployService\x12`\n" +
 	"\fDeployBranch\x12$.chalk.server.v1.DeployBranchRequest\x1a%.chalk.server.v1.DeployBranchResponse\"\x03\x80}\r\x12\xab\x01\n" +
 	"\x16DeployBranchFromVolume\x12..chalk.server.v1.DeployBranchFromVolumeRequest\x1a/.chalk.server.v1.DeployBranchFromVolumeResponse\"0\x80}\r\x8a\xd3\x0e)\b\x02\x12%Deployed a branch from a Chalk volume\x12\x9c\x01\n" +
@@ -1565,8 +1565,8 @@ const file_chalk_server_v1_deploy_proto_rawDesc = "" +
 	"\x14GetActiveDeployments\x12,.chalk.server.v1.GetActiveDeploymentsRequest\x1a-.chalk.server.v1.GetActiveDeploymentsResponse\"\x03\x80}\x02\x12\x95\x01\n" +
 	"\x11SuspendDeployment\x12).chalk.server.v1.SuspendDeploymentRequest\x1a*.chalk.server.v1.SuspendDeploymentResponse\")\x80}\f\x8a\xd3\x0e\"\b\x02\x12\x1eSuspended an active deployment\x12\x9b\x01\n" +
 	"\x0fScaleDeployment\x12'.chalk.server.v1.ScaleDeploymentRequest\x1a(.chalk.server.v1.ScaleDeploymentResponse\"5\x80}\f\x8a\xd3\x0e.\b\x02\x12*Changed the replica count for a deployment\x12\x9c\x01\n" +
-	"\rTagDeployment\x12%.chalk.server.v1.TagDeploymentRequest\x1a&.chalk.server.v1.TagDeploymentResponse\"<\x80}\f\x8a\xd3\x0e5\b\x02\x121Updated the traffic tags assigned to a deployment\x12u\n" +
-	"\x13GetDeploymentSource\x12+.chalk.server.v1.GetDeploymentSourceRequest\x1a,.chalk.server.v1.GetDeploymentSourceResponse\"\x03\x80}\v\x12r\n" +
+	"\rTagDeployment\x12%.chalk.server.v1.TagDeploymentRequest\x1a&.chalk.server.v1.TagDeploymentResponse\"<\x80}\f\x8a\xd3\x0e5\b\x02\x121Updated the traffic tags assigned to a deployment\x12\xa0\x01\n" +
+	"\x13GetDeploymentSource\x12+.chalk.server.v1.GetDeploymentSourceRequest\x1a,.chalk.server.v1.GetDeploymentSourceResponse\".\x80}\v\x8a\xd3\x0e'\b\x02\x12!Requested deployment source links\x18\x01\x12r\n" +
 	"\x12GetResolverHistory\x12*.chalk.server.v1.GetResolverHistoryRequest\x1a+.chalk.server.v1.GetResolverHistoryResponse\"\x03\x80}\vB\xbb\x01\n" +
 	"\x13com.chalk.server.v1B\vDeployProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/server/v1;serverv1\xa2\x02\x03CSX\xaa\x02\x0fChalk.Server.V1\xca\x02\x0fChalk\\Server\\V1\xe2\x02\x1bChalk\\Server\\V1\\GPBMetadata\xea\x02\x11Chalk::Server::V1b\x06proto3"
 

@@ -62,6 +62,15 @@ const (
 	// WorkflowOrchestratorServiceListWorkflowMessagesProcedure is the fully-qualified name of the
 	// WorkflowOrchestratorService's ListWorkflowMessages RPC.
 	WorkflowOrchestratorServiceListWorkflowMessagesProcedure = "/chalk.server.v1.WorkflowOrchestratorService/ListWorkflowMessages"
+	// WorkflowOrchestratorServiceCancelWorkflowRunProcedure is the fully-qualified name of the
+	// WorkflowOrchestratorService's CancelWorkflowRun RPC.
+	WorkflowOrchestratorServiceCancelWorkflowRunProcedure = "/chalk.server.v1.WorkflowOrchestratorService/CancelWorkflowRun"
+	// WorkflowOrchestratorServiceGetWorkflowRunResultProcedure is the fully-qualified name of the
+	// WorkflowOrchestratorService's GetWorkflowRunResult RPC.
+	WorkflowOrchestratorServiceGetWorkflowRunResultProcedure = "/chalk.server.v1.WorkflowOrchestratorService/GetWorkflowRunResult"
+	// WorkflowOrchestratorServiceTerminateWorkflowRunProcedure is the fully-qualified name of the
+	// WorkflowOrchestratorService's TerminateWorkflowRun RPC.
+	WorkflowOrchestratorServiceTerminateWorkflowRunProcedure = "/chalk.server.v1.WorkflowOrchestratorService/TerminateWorkflowRun"
 )
 
 // WorkflowOrchestratorServiceClient is a client for the chalk.server.v1.WorkflowOrchestratorService
@@ -69,6 +78,10 @@ const (
 type WorkflowOrchestratorServiceClient interface {
 	// Returns how a client (e.g. chalkpy's chalk.workflows) should reach this
 	// environment's Temporal frontend directly to start and await workflows.
+	//
+	// Deprecated: clients start and read runs through the RPCs below instead.
+	//
+	// Deprecated: do not use.
 	GetWorkflowOrchestratorConnectionDetails(context.Context, *connect.Request[v1.GetWorkflowOrchestratorConnectionDetailsRequest]) (*connect.Response[v1.GetWorkflowOrchestratorConnectionDetailsResponse], error)
 	ListWorkflowOrchestratorNamespaces(context.Context, *connect.Request[v1.ListWorkflowOrchestratorNamespacesRequest]) (*connect.Response[v1.ListWorkflowOrchestratorNamespacesResponse], error)
 	ListWorkflowOrchestratorWorkflows(context.Context, *connect.Request[v1.ListWorkflowOrchestratorWorkflowsRequest]) (*connect.Response[v1.ListWorkflowOrchestratorWorkflowsResponse], error)
@@ -89,6 +102,24 @@ type WorkflowOrchestratorServiceClient interface {
 	// Lists the messages a workflow run has received, oldest first, with the sender the API server
 	// authenticated for each. Lets a caller wait for a reply by polling with after_sequence.
 	ListWorkflowMessages(context.Context, *connect.Request[v1.ListWorkflowMessagesRequest]) (*connect.Response[v1.ListWorkflowMessagesResponse], error)
+	// Requests cancellation of a running workflow in the caller's environment. The request returns
+	// once it is recorded; the workflow then receives the cancellation at the step it is waiting
+	// on, its running tasks are cancelled at their next heartbeat (a task that doesn't heartbeat
+	// runs until it finishes or times out), and its children are cancelled when it closes. A
+	// workflow may handle the cancellation, for example to release resources, before it closes as
+	// cancelled. Fails with NOT_FOUND when the workflow is not running.
+	CancelWorkflowRun(context.Context, *connect.Request[v1.CancelWorkflowRunRequest]) (*connect.Response[v1.CancelWorkflowRunResponse], error)
+	// Returns a workflow run's status and, once the run has closed, its result or why it failed.
+	// With wait_seconds, holds the call until the run closes or the wait ends, whichever is
+	// first; a caller waiting for a result calls it again until the status is no longer RUNNING.
+	GetWorkflowRunResult(context.Context, *connect.Request[v1.GetWorkflowRunResultRequest]) (*connect.Response[v1.GetWorkflowRunResultResponse], error)
+	// Terminates a running workflow in the caller's environment immediately. Unlike
+	// CancelWorkflowRun, no workflow code runs again, so the workflow gets no chance to clean up.
+	// Tasks on the environment's own hardware (chalk.task:* children) are terminated with it;
+	// user child workflows receive a cancellation request; in-process tasks keep running until
+	// they finish or reach their next heartbeat. Fails with NOT_FOUND when the workflow is not
+	// running.
+	TerminateWorkflowRun(context.Context, *connect.Request[v1.TerminateWorkflowRunRequest]) (*connect.Response[v1.TerminateWorkflowRunResponse], error)
 }
 
 // NewWorkflowOrchestratorServiceClient constructs a client for the
@@ -158,6 +189,25 @@ func NewWorkflowOrchestratorServiceClient(httpClient connect.HTTPClient, baseURL
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		cancelWorkflowRun: connect.NewClient[v1.CancelWorkflowRunRequest, v1.CancelWorkflowRunResponse](
+			httpClient,
+			baseURL+WorkflowOrchestratorServiceCancelWorkflowRunProcedure,
+			connect.WithSchema(workflowOrchestratorServiceMethods.ByName("CancelWorkflowRun")),
+			connect.WithClientOptions(opts...),
+		),
+		getWorkflowRunResult: connect.NewClient[v1.GetWorkflowRunResultRequest, v1.GetWorkflowRunResultResponse](
+			httpClient,
+			baseURL+WorkflowOrchestratorServiceGetWorkflowRunResultProcedure,
+			connect.WithSchema(workflowOrchestratorServiceMethods.ByName("GetWorkflowRunResult")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
+		terminateWorkflowRun: connect.NewClient[v1.TerminateWorkflowRunRequest, v1.TerminateWorkflowRunResponse](
+			httpClient,
+			baseURL+WorkflowOrchestratorServiceTerminateWorkflowRunProcedure,
+			connect.WithSchema(workflowOrchestratorServiceMethods.ByName("TerminateWorkflowRun")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -172,10 +222,15 @@ type workflowOrchestratorServiceClient struct {
 	sendWorkflowMessage                      *connect.Client[v1.SendWorkflowMessageRequest, v1.SendWorkflowMessageResponse]
 	startWorkflowRun                         *connect.Client[v1.StartWorkflowRunRequest, v1.StartWorkflowRunResponse]
 	listWorkflowMessages                     *connect.Client[v1.ListWorkflowMessagesRequest, v1.ListWorkflowMessagesResponse]
+	cancelWorkflowRun                        *connect.Client[v1.CancelWorkflowRunRequest, v1.CancelWorkflowRunResponse]
+	getWorkflowRunResult                     *connect.Client[v1.GetWorkflowRunResultRequest, v1.GetWorkflowRunResultResponse]
+	terminateWorkflowRun                     *connect.Client[v1.TerminateWorkflowRunRequest, v1.TerminateWorkflowRunResponse]
 }
 
 // GetWorkflowOrchestratorConnectionDetails calls
 // chalk.server.v1.WorkflowOrchestratorService.GetWorkflowOrchestratorConnectionDetails.
+//
+// Deprecated: do not use.
 func (c *workflowOrchestratorServiceClient) GetWorkflowOrchestratorConnectionDetails(ctx context.Context, req *connect.Request[v1.GetWorkflowOrchestratorConnectionDetailsRequest]) (*connect.Response[v1.GetWorkflowOrchestratorConnectionDetailsResponse], error) {
 	return c.getWorkflowOrchestratorConnectionDetails.CallUnary(ctx, req)
 }
@@ -225,11 +280,30 @@ func (c *workflowOrchestratorServiceClient) ListWorkflowMessages(ctx context.Con
 	return c.listWorkflowMessages.CallUnary(ctx, req)
 }
 
+// CancelWorkflowRun calls chalk.server.v1.WorkflowOrchestratorService.CancelWorkflowRun.
+func (c *workflowOrchestratorServiceClient) CancelWorkflowRun(ctx context.Context, req *connect.Request[v1.CancelWorkflowRunRequest]) (*connect.Response[v1.CancelWorkflowRunResponse], error) {
+	return c.cancelWorkflowRun.CallUnary(ctx, req)
+}
+
+// GetWorkflowRunResult calls chalk.server.v1.WorkflowOrchestratorService.GetWorkflowRunResult.
+func (c *workflowOrchestratorServiceClient) GetWorkflowRunResult(ctx context.Context, req *connect.Request[v1.GetWorkflowRunResultRequest]) (*connect.Response[v1.GetWorkflowRunResultResponse], error) {
+	return c.getWorkflowRunResult.CallUnary(ctx, req)
+}
+
+// TerminateWorkflowRun calls chalk.server.v1.WorkflowOrchestratorService.TerminateWorkflowRun.
+func (c *workflowOrchestratorServiceClient) TerminateWorkflowRun(ctx context.Context, req *connect.Request[v1.TerminateWorkflowRunRequest]) (*connect.Response[v1.TerminateWorkflowRunResponse], error) {
+	return c.terminateWorkflowRun.CallUnary(ctx, req)
+}
+
 // WorkflowOrchestratorServiceHandler is an implementation of the
 // chalk.server.v1.WorkflowOrchestratorService service.
 type WorkflowOrchestratorServiceHandler interface {
 	// Returns how a client (e.g. chalkpy's chalk.workflows) should reach this
 	// environment's Temporal frontend directly to start and await workflows.
+	//
+	// Deprecated: clients start and read runs through the RPCs below instead.
+	//
+	// Deprecated: do not use.
 	GetWorkflowOrchestratorConnectionDetails(context.Context, *connect.Request[v1.GetWorkflowOrchestratorConnectionDetailsRequest]) (*connect.Response[v1.GetWorkflowOrchestratorConnectionDetailsResponse], error)
 	ListWorkflowOrchestratorNamespaces(context.Context, *connect.Request[v1.ListWorkflowOrchestratorNamespacesRequest]) (*connect.Response[v1.ListWorkflowOrchestratorNamespacesResponse], error)
 	ListWorkflowOrchestratorWorkflows(context.Context, *connect.Request[v1.ListWorkflowOrchestratorWorkflowsRequest]) (*connect.Response[v1.ListWorkflowOrchestratorWorkflowsResponse], error)
@@ -250,6 +324,24 @@ type WorkflowOrchestratorServiceHandler interface {
 	// Lists the messages a workflow run has received, oldest first, with the sender the API server
 	// authenticated for each. Lets a caller wait for a reply by polling with after_sequence.
 	ListWorkflowMessages(context.Context, *connect.Request[v1.ListWorkflowMessagesRequest]) (*connect.Response[v1.ListWorkflowMessagesResponse], error)
+	// Requests cancellation of a running workflow in the caller's environment. The request returns
+	// once it is recorded; the workflow then receives the cancellation at the step it is waiting
+	// on, its running tasks are cancelled at their next heartbeat (a task that doesn't heartbeat
+	// runs until it finishes or times out), and its children are cancelled when it closes. A
+	// workflow may handle the cancellation, for example to release resources, before it closes as
+	// cancelled. Fails with NOT_FOUND when the workflow is not running.
+	CancelWorkflowRun(context.Context, *connect.Request[v1.CancelWorkflowRunRequest]) (*connect.Response[v1.CancelWorkflowRunResponse], error)
+	// Returns a workflow run's status and, once the run has closed, its result or why it failed.
+	// With wait_seconds, holds the call until the run closes or the wait ends, whichever is
+	// first; a caller waiting for a result calls it again until the status is no longer RUNNING.
+	GetWorkflowRunResult(context.Context, *connect.Request[v1.GetWorkflowRunResultRequest]) (*connect.Response[v1.GetWorkflowRunResultResponse], error)
+	// Terminates a running workflow in the caller's environment immediately. Unlike
+	// CancelWorkflowRun, no workflow code runs again, so the workflow gets no chance to clean up.
+	// Tasks on the environment's own hardware (chalk.task:* children) are terminated with it;
+	// user child workflows receive a cancellation request; in-process tasks keep running until
+	// they finish or reach their next heartbeat. Fails with NOT_FOUND when the workflow is not
+	// running.
+	TerminateWorkflowRun(context.Context, *connect.Request[v1.TerminateWorkflowRunRequest]) (*connect.Response[v1.TerminateWorkflowRunResponse], error)
 }
 
 // NewWorkflowOrchestratorServiceHandler builds an HTTP handler from the service implementation. It
@@ -314,6 +406,25 @@ func NewWorkflowOrchestratorServiceHandler(svc WorkflowOrchestratorServiceHandle
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	workflowOrchestratorServiceCancelWorkflowRunHandler := connect.NewUnaryHandler(
+		WorkflowOrchestratorServiceCancelWorkflowRunProcedure,
+		svc.CancelWorkflowRun,
+		connect.WithSchema(workflowOrchestratorServiceMethods.ByName("CancelWorkflowRun")),
+		connect.WithHandlerOptions(opts...),
+	)
+	workflowOrchestratorServiceGetWorkflowRunResultHandler := connect.NewUnaryHandler(
+		WorkflowOrchestratorServiceGetWorkflowRunResultProcedure,
+		svc.GetWorkflowRunResult,
+		connect.WithSchema(workflowOrchestratorServiceMethods.ByName("GetWorkflowRunResult")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	workflowOrchestratorServiceTerminateWorkflowRunHandler := connect.NewUnaryHandler(
+		WorkflowOrchestratorServiceTerminateWorkflowRunProcedure,
+		svc.TerminateWorkflowRun,
+		connect.WithSchema(workflowOrchestratorServiceMethods.ByName("TerminateWorkflowRun")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/chalk.server.v1.WorkflowOrchestratorService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case WorkflowOrchestratorServiceGetWorkflowOrchestratorConnectionDetailsProcedure:
@@ -334,6 +445,12 @@ func NewWorkflowOrchestratorServiceHandler(svc WorkflowOrchestratorServiceHandle
 			workflowOrchestratorServiceStartWorkflowRunHandler.ServeHTTP(w, r)
 		case WorkflowOrchestratorServiceListWorkflowMessagesProcedure:
 			workflowOrchestratorServiceListWorkflowMessagesHandler.ServeHTTP(w, r)
+		case WorkflowOrchestratorServiceCancelWorkflowRunProcedure:
+			workflowOrchestratorServiceCancelWorkflowRunHandler.ServeHTTP(w, r)
+		case WorkflowOrchestratorServiceGetWorkflowRunResultProcedure:
+			workflowOrchestratorServiceGetWorkflowRunResultHandler.ServeHTTP(w, r)
+		case WorkflowOrchestratorServiceTerminateWorkflowRunProcedure:
+			workflowOrchestratorServiceTerminateWorkflowRunHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -377,4 +494,16 @@ func (UnimplementedWorkflowOrchestratorServiceHandler) StartWorkflowRun(context.
 
 func (UnimplementedWorkflowOrchestratorServiceHandler) ListWorkflowMessages(context.Context, *connect.Request[v1.ListWorkflowMessagesRequest]) (*connect.Response[v1.ListWorkflowMessagesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.WorkflowOrchestratorService.ListWorkflowMessages is not implemented"))
+}
+
+func (UnimplementedWorkflowOrchestratorServiceHandler) CancelWorkflowRun(context.Context, *connect.Request[v1.CancelWorkflowRunRequest]) (*connect.Response[v1.CancelWorkflowRunResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.WorkflowOrchestratorService.CancelWorkflowRun is not implemented"))
+}
+
+func (UnimplementedWorkflowOrchestratorServiceHandler) GetWorkflowRunResult(context.Context, *connect.Request[v1.GetWorkflowRunResultRequest]) (*connect.Response[v1.GetWorkflowRunResultResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.WorkflowOrchestratorService.GetWorkflowRunResult is not implemented"))
+}
+
+func (UnimplementedWorkflowOrchestratorServiceHandler) TerminateWorkflowRun(context.Context, *connect.Request[v1.TerminateWorkflowRunRequest]) (*connect.Response[v1.TerminateWorkflowRunResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.WorkflowOrchestratorService.TerminateWorkflowRun is not implemented"))
 }

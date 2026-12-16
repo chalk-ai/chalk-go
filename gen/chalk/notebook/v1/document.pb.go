@@ -827,12 +827,15 @@ func (x *NotebookSQLDatasourceRef) GetSchema() string {
 // by content_hash on demand.
 type NotebookImageRef struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Content-addressed hash identifying the build (the custom_image_refs dedup
-	// key). Resolved to a concrete image_ref at provision time.
+	// Immutable identity of the built image. Used to select the image when
+	// no published name is specified.
 	ContentHash string `protobuf:"bytes,1,opt,name=content_hash,json=contentHash,proto3" json:"content_hash,omitempty"`
-	// Backend build handle (e.g. Argo workflow name), if known. Advisory; the
-	// content_hash is the authoritative lookup key.
-	BuildId       string `protobuf:"bytes,2,opt,name=build_id,json=buildId,proto3" json:"build_id,omitempty"`
+	// Backend build handle, if known. Advisory; not used to select the image.
+	BuildId string `protobuf:"bytes,2,opt,name=build_id,json=buildId,proto3" json:"build_id,omitempty"`
+	// Published image name, optionally including :tag (defaults to :latest).
+	// Resolved at each kernel start and pinned for that kernel's lifetime.
+	// When set, takes precedence over content_hash.
+	PublishedName *string `protobuf:"bytes,3,opt,name=published_name,json=publishedName,proto3,oneof" json:"published_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -877,6 +880,13 @@ func (x *NotebookImageRef) GetContentHash() string {
 func (x *NotebookImageRef) GetBuildId() string {
 	if x != nil {
 		return x.BuildId
+	}
+	return ""
+}
+
+func (x *NotebookImageRef) GetPublishedName() string {
+	if x != nil && x.PublishedName != nil {
+		return *x.PublishedName
 	}
 	return ""
 }
@@ -3146,10 +3156,12 @@ const file_chalk_notebook_v1_document_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
 	"\acatalog\x18\x03 \x01(\tR\acatalog\x12\x16\n" +
-	"\x06schema\x18\x04 \x01(\tR\x06schema\"P\n" +
+	"\x06schema\x18\x04 \x01(\tR\x06schema\"\x8f\x01\n" +
 	"\x10NotebookImageRef\x12!\n" +
 	"\fcontent_hash\x18\x01 \x01(\tR\vcontentHash\x12\x19\n" +
-	"\bbuild_id\x18\x02 \x01(\tR\abuildId\"\xbe\x04\n" +
+	"\bbuild_id\x18\x02 \x01(\tR\abuildId\x12*\n" +
+	"\x0epublished_name\x18\x03 \x01(\tH\x00R\rpublishedName\x88\x01\x01B\x11\n" +
+	"\x0f_published_name\"\xbe\x04\n" +
 	"\x18NotebookDocumentDefaults\x12R\n" +
 	"\x0esql_datasource\x18\x01 \x01(\v2+.chalk.notebook.v1.NotebookSQLDatasourceRefR\rsqlDatasource\x12*\n" +
 	"\x0eresource_group\x18\x02 \x01(\tH\x00R\rresourceGroup\x88\x01\x01\x12O\n" +
@@ -3606,6 +3618,7 @@ func file_chalk_notebook_v1_document_proto_init() {
 	if File_chalk_notebook_v1_document_proto != nil {
 		return
 	}
+	file_chalk_notebook_v1_document_proto_msgTypes[1].OneofWrappers = []any{}
 	file_chalk_notebook_v1_document_proto_msgTypes[2].OneofWrappers = []any{}
 	file_chalk_notebook_v1_document_proto_msgTypes[3].OneofWrappers = []any{}
 	file_chalk_notebook_v1_document_proto_msgTypes[4].OneofWrappers = []any{}

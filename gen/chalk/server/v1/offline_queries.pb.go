@@ -2637,6 +2637,61 @@ func (x *OfflineQueryUtilizationSummary) GetPods() []*OfflineQueryPodInfo {
 	return nil
 }
 
+// Every figure in a filtered response covers only the queries that pass these filters.
+type OfflineQueryUtilizationFilters struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Exact query names to keep; empty keeps every name.
+	QueryNames []string `protobuf:"bytes,1,rep,name=query_names,json=queryNames,proto3" json:"query_names,omitempty"`
+	// Resource groups to keep, "" for the default group; empty keeps every group.
+	ResourceGroups []string `protobuf:"bytes,2,rep,name=resource_groups,json=resourceGroups,proto3" json:"resource_groups,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *OfflineQueryUtilizationFilters) Reset() {
+	*x = OfflineQueryUtilizationFilters{}
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OfflineQueryUtilizationFilters) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OfflineQueryUtilizationFilters) ProtoMessage() {}
+
+func (x *OfflineQueryUtilizationFilters) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OfflineQueryUtilizationFilters.ProtoReflect.Descriptor instead.
+func (*OfflineQueryUtilizationFilters) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *OfflineQueryUtilizationFilters) GetQueryNames() []string {
+	if x != nil {
+		return x.QueryNames
+	}
+	return nil
+}
+
+func (x *OfflineQueryUtilizationFilters) GetResourceGroups() []string {
+	if x != nil {
+		return x.ResourceGroups
+	}
+	return nil
+}
+
 type GetOfflineQueryUtilizationSummariesRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	StartTime *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
@@ -2647,14 +2702,15 @@ type GetOfflineQueryUtilizationSummariesRequest struct {
 	Limit *int32 `protobuf:"varint,3,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
 	// Opaque cursor from a previous response's next_cursor. Summaries resume
 	// strictly older than the cursor, in the same descending created_at order.
-	Cursor        *string `protobuf:"bytes,4,opt,name=cursor,proto3,oneof" json:"cursor,omitempty"`
+	Cursor        *string                         `protobuf:"bytes,4,opt,name=cursor,proto3,oneof" json:"cursor,omitempty"`
+	Filters       *OfflineQueryUtilizationFilters `protobuf:"bytes,5,opt,name=filters,proto3" json:"filters,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetOfflineQueryUtilizationSummariesRequest) Reset() {
 	*x = GetOfflineQueryUtilizationSummariesRequest{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[28]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2666,7 +2722,7 @@ func (x *GetOfflineQueryUtilizationSummariesRequest) String() string {
 func (*GetOfflineQueryUtilizationSummariesRequest) ProtoMessage() {}
 
 func (x *GetOfflineQueryUtilizationSummariesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[28]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2679,7 +2735,7 @@ func (x *GetOfflineQueryUtilizationSummariesRequest) ProtoReflect() protoreflect
 
 // Deprecated: Use GetOfflineQueryUtilizationSummariesRequest.ProtoReflect.Descriptor instead.
 func (*GetOfflineQueryUtilizationSummariesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{28}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *GetOfflineQueryUtilizationSummariesRequest) GetStartTime() *timestamppb.Timestamp {
@@ -2710,6 +2766,13 @@ func (x *GetOfflineQueryUtilizationSummariesRequest) GetCursor() string {
 	return ""
 }
 
+func (x *GetOfflineQueryUtilizationSummariesRequest) GetFilters() *OfflineQueryUtilizationFilters {
+	if x != nil {
+		return x.Filters
+	}
+	return nil
+}
+
 type GetOfflineQueryUtilizationSummariesResponse struct {
 	state     protoimpl.MessageState            `protogen:"open.v1"`
 	Summaries []*OfflineQueryUtilizationSummary `protobuf:"bytes,1,rep,name=summaries,proto3" json:"summaries,omitempty"`
@@ -2725,7 +2788,7 @@ type GetOfflineQueryUtilizationSummariesResponse struct {
 
 func (x *GetOfflineQueryUtilizationSummariesResponse) Reset() {
 	*x = GetOfflineQueryUtilizationSummariesResponse{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[29]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2737,7 +2800,7 @@ func (x *GetOfflineQueryUtilizationSummariesResponse) String() string {
 func (*GetOfflineQueryUtilizationSummariesResponse) ProtoMessage() {}
 
 func (x *GetOfflineQueryUtilizationSummariesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[29]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2750,7 +2813,7 @@ func (x *GetOfflineQueryUtilizationSummariesResponse) ProtoReflect() protoreflec
 
 // Deprecated: Use GetOfflineQueryUtilizationSummariesResponse.ProtoReflect.Descriptor instead.
 func (*GetOfflineQueryUtilizationSummariesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{29}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GetOfflineQueryUtilizationSummariesResponse) GetSummaries() []*OfflineQueryUtilizationSummary {
@@ -2802,7 +2865,7 @@ type ResourceGroupUtilizationBucket struct {
 
 func (x *ResourceGroupUtilizationBucket) Reset() {
 	*x = ResourceGroupUtilizationBucket{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[30]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2814,7 +2877,7 @@ func (x *ResourceGroupUtilizationBucket) String() string {
 func (*ResourceGroupUtilizationBucket) ProtoMessage() {}
 
 func (x *ResourceGroupUtilizationBucket) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[30]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2827,7 +2890,7 @@ func (x *ResourceGroupUtilizationBucket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceGroupUtilizationBucket.ProtoReflect.Descriptor instead.
 func (*ResourceGroupUtilizationBucket) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{30}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ResourceGroupUtilizationBucket) GetBucketStart() *timestamppb.Timestamp {
@@ -2871,7 +2934,7 @@ type ResourceGroupUtilizationSeries struct {
 
 func (x *ResourceGroupUtilizationSeries) Reset() {
 	*x = ResourceGroupUtilizationSeries{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[31]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2883,7 +2946,7 @@ func (x *ResourceGroupUtilizationSeries) String() string {
 func (*ResourceGroupUtilizationSeries) ProtoMessage() {}
 
 func (x *ResourceGroupUtilizationSeries) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[31]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2896,7 +2959,7 @@ func (x *ResourceGroupUtilizationSeries) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceGroupUtilizationSeries.ProtoReflect.Descriptor instead.
 func (*ResourceGroupUtilizationSeries) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{31}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ResourceGroupUtilizationSeries) GetResourceGroup() string {
@@ -2937,7 +3000,7 @@ type GetResourceGroupUtilizationTimeseriesRequest struct {
 
 func (x *GetResourceGroupUtilizationTimeseriesRequest) Reset() {
 	*x = GetResourceGroupUtilizationTimeseriesRequest{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[32]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2949,7 +3012,7 @@ func (x *GetResourceGroupUtilizationTimeseriesRequest) String() string {
 func (*GetResourceGroupUtilizationTimeseriesRequest) ProtoMessage() {}
 
 func (x *GetResourceGroupUtilizationTimeseriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[32]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2962,7 +3025,7 @@ func (x *GetResourceGroupUtilizationTimeseriesRequest) ProtoReflect() protorefle
 
 // Deprecated: Use GetResourceGroupUtilizationTimeseriesRequest.ProtoReflect.Descriptor instead.
 func (*GetResourceGroupUtilizationTimeseriesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{32}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *GetResourceGroupUtilizationTimeseriesRequest) GetStartTime() *timestamppb.Timestamp {
@@ -3005,7 +3068,7 @@ type GetResourceGroupUtilizationTimeseriesResponse struct {
 
 func (x *GetResourceGroupUtilizationTimeseriesResponse) Reset() {
 	*x = GetResourceGroupUtilizationTimeseriesResponse{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[33]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3017,7 +3080,7 @@ func (x *GetResourceGroupUtilizationTimeseriesResponse) String() string {
 func (*GetResourceGroupUtilizationTimeseriesResponse) ProtoMessage() {}
 
 func (x *GetResourceGroupUtilizationTimeseriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[33]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3030,7 +3093,7 @@ func (x *GetResourceGroupUtilizationTimeseriesResponse) ProtoReflect() protorefl
 
 // Deprecated: Use GetResourceGroupUtilizationTimeseriesResponse.ProtoReflect.Descriptor instead.
 func (*GetResourceGroupUtilizationTimeseriesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{33}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GetResourceGroupUtilizationTimeseriesResponse) GetSeries() []*ResourceGroupUtilizationSeries {
@@ -3074,7 +3137,7 @@ type ResourceGroupJobBucket struct {
 
 func (x *ResourceGroupJobBucket) Reset() {
 	*x = ResourceGroupJobBucket{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[34]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3086,7 +3149,7 @@ func (x *ResourceGroupJobBucket) String() string {
 func (*ResourceGroupJobBucket) ProtoMessage() {}
 
 func (x *ResourceGroupJobBucket) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[34]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3099,7 +3162,7 @@ func (x *ResourceGroupJobBucket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceGroupJobBucket.ProtoReflect.Descriptor instead.
 func (*ResourceGroupJobBucket) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{34}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ResourceGroupJobBucket) GetBucketStart() *timestamppb.Timestamp {
@@ -3149,7 +3212,7 @@ type ResourceGroupJobSeries struct {
 
 func (x *ResourceGroupJobSeries) Reset() {
 	*x = ResourceGroupJobSeries{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[35]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3161,7 +3224,7 @@ func (x *ResourceGroupJobSeries) String() string {
 func (*ResourceGroupJobSeries) ProtoMessage() {}
 
 func (x *ResourceGroupJobSeries) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[35]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3174,7 +3237,7 @@ func (x *ResourceGroupJobSeries) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceGroupJobSeries.ProtoReflect.Descriptor instead.
 func (*ResourceGroupJobSeries) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{35}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ResourceGroupJobSeries) GetResourceGroup() string {
@@ -3207,7 +3270,7 @@ type GetResourceGroupJobTimeseriesRequest struct {
 
 func (x *GetResourceGroupJobTimeseriesRequest) Reset() {
 	*x = GetResourceGroupJobTimeseriesRequest{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[36]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3219,7 +3282,7 @@ func (x *GetResourceGroupJobTimeseriesRequest) String() string {
 func (*GetResourceGroupJobTimeseriesRequest) ProtoMessage() {}
 
 func (x *GetResourceGroupJobTimeseriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[36]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3232,7 +3295,7 @@ func (x *GetResourceGroupJobTimeseriesRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use GetResourceGroupJobTimeseriesRequest.ProtoReflect.Descriptor instead.
 func (*GetResourceGroupJobTimeseriesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{36}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *GetResourceGroupJobTimeseriesRequest) GetStartTime() *timestamppb.Timestamp {
@@ -3275,7 +3338,7 @@ type GetResourceGroupJobTimeseriesResponse struct {
 
 func (x *GetResourceGroupJobTimeseriesResponse) Reset() {
 	*x = GetResourceGroupJobTimeseriesResponse{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[37]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3287,7 +3350,7 @@ func (x *GetResourceGroupJobTimeseriesResponse) String() string {
 func (*GetResourceGroupJobTimeseriesResponse) ProtoMessage() {}
 
 func (x *GetResourceGroupJobTimeseriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[37]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3300,7 +3363,7 @@ func (x *GetResourceGroupJobTimeseriesResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use GetResourceGroupJobTimeseriesResponse.ProtoReflect.Descriptor instead.
 func (*GetResourceGroupJobTimeseriesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{37}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *GetResourceGroupJobTimeseriesResponse) GetSeries() []*ResourceGroupJobSeries {
@@ -3399,7 +3462,7 @@ type ResourceGroupEfficiencyBucket struct {
 
 func (x *ResourceGroupEfficiencyBucket) Reset() {
 	*x = ResourceGroupEfficiencyBucket{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[38]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3411,7 +3474,7 @@ func (x *ResourceGroupEfficiencyBucket) String() string {
 func (*ResourceGroupEfficiencyBucket) ProtoMessage() {}
 
 func (x *ResourceGroupEfficiencyBucket) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[38]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3424,7 +3487,7 @@ func (x *ResourceGroupEfficiencyBucket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceGroupEfficiencyBucket.ProtoReflect.Descriptor instead.
 func (*ResourceGroupEfficiencyBucket) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{38}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ResourceGroupEfficiencyBucket) GetBucketStart() *timestamppb.Timestamp {
@@ -3595,7 +3658,7 @@ type ResourceGroupEfficiencySummary struct {
 
 func (x *ResourceGroupEfficiencySummary) Reset() {
 	*x = ResourceGroupEfficiencySummary{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[39]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3607,7 +3670,7 @@ func (x *ResourceGroupEfficiencySummary) String() string {
 func (*ResourceGroupEfficiencySummary) ProtoMessage() {}
 
 func (x *ResourceGroupEfficiencySummary) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[39]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3620,7 +3683,7 @@ func (x *ResourceGroupEfficiencySummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceGroupEfficiencySummary.ProtoReflect.Descriptor instead.
 func (*ResourceGroupEfficiencySummary) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{39}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ResourceGroupEfficiencySummary) GetJobCount() int32 {
@@ -3663,7 +3726,7 @@ type ResourceGroupEfficiencySeries struct {
 
 func (x *ResourceGroupEfficiencySeries) Reset() {
 	*x = ResourceGroupEfficiencySeries{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[40]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3675,7 +3738,7 @@ func (x *ResourceGroupEfficiencySeries) String() string {
 func (*ResourceGroupEfficiencySeries) ProtoMessage() {}
 
 func (x *ResourceGroupEfficiencySeries) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[40]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3688,7 +3751,7 @@ func (x *ResourceGroupEfficiencySeries) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceGroupEfficiencySeries.ProtoReflect.Descriptor instead.
 func (*ResourceGroupEfficiencySeries) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{40}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ResourceGroupEfficiencySeries) GetResourceGroup() string {
@@ -3734,7 +3797,7 @@ type GetResourceGroupEfficiencyTimeseriesRequest struct {
 
 func (x *GetResourceGroupEfficiencyTimeseriesRequest) Reset() {
 	*x = GetResourceGroupEfficiencyTimeseriesRequest{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[41]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3746,7 +3809,7 @@ func (x *GetResourceGroupEfficiencyTimeseriesRequest) String() string {
 func (*GetResourceGroupEfficiencyTimeseriesRequest) ProtoMessage() {}
 
 func (x *GetResourceGroupEfficiencyTimeseriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[41]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3759,7 +3822,7 @@ func (x *GetResourceGroupEfficiencyTimeseriesRequest) ProtoReflect() protoreflec
 
 // Deprecated: Use GetResourceGroupEfficiencyTimeseriesRequest.ProtoReflect.Descriptor instead.
 func (*GetResourceGroupEfficiencyTimeseriesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{41}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *GetResourceGroupEfficiencyTimeseriesRequest) GetStartTime() *timestamppb.Timestamp {
@@ -3802,7 +3865,7 @@ type GetResourceGroupEfficiencyTimeseriesResponse struct {
 
 func (x *GetResourceGroupEfficiencyTimeseriesResponse) Reset() {
 	*x = GetResourceGroupEfficiencyTimeseriesResponse{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[42]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3814,7 +3877,7 @@ func (x *GetResourceGroupEfficiencyTimeseriesResponse) String() string {
 func (*GetResourceGroupEfficiencyTimeseriesResponse) ProtoMessage() {}
 
 func (x *GetResourceGroupEfficiencyTimeseriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[42]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3827,7 +3890,7 @@ func (x *GetResourceGroupEfficiencyTimeseriesResponse) ProtoReflect() protorefle
 
 // Deprecated: Use GetResourceGroupEfficiencyTimeseriesResponse.ProtoReflect.Descriptor instead.
 func (*GetResourceGroupEfficiencyTimeseriesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{42}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *GetResourceGroupEfficiencyTimeseriesResponse) GetSeries() []*ResourceGroupEfficiencySeries {
@@ -3860,7 +3923,7 @@ type CreateOfflineQueryJobRequest struct {
 
 func (x *CreateOfflineQueryJobRequest) Reset() {
 	*x = CreateOfflineQueryJobRequest{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[43]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3872,7 +3935,7 @@ func (x *CreateOfflineQueryJobRequest) String() string {
 func (*CreateOfflineQueryJobRequest) ProtoMessage() {}
 
 func (x *CreateOfflineQueryJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[43]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3885,7 +3948,7 @@ func (x *CreateOfflineQueryJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateOfflineQueryJobRequest.ProtoReflect.Descriptor instead.
 func (*CreateOfflineQueryJobRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{43}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *CreateOfflineQueryJobRequest) GetOfflineQueryRequest() *v11.OfflineQueryRequest {
@@ -3904,7 +3967,7 @@ type CreateOfflineQueryJobResponse struct {
 
 func (x *CreateOfflineQueryJobResponse) Reset() {
 	*x = CreateOfflineQueryJobResponse{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[44]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3916,7 +3979,7 @@ func (x *CreateOfflineQueryJobResponse) String() string {
 func (*CreateOfflineQueryJobResponse) ProtoMessage() {}
 
 func (x *CreateOfflineQueryJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[44]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3929,7 +3992,7 @@ func (x *CreateOfflineQueryJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateOfflineQueryJobResponse.ProtoReflect.Descriptor instead.
 func (*CreateOfflineQueryJobResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{44}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *CreateOfflineQueryJobResponse) GetDatasetResponse() *v11.DatasetResponse {
@@ -3949,7 +4012,7 @@ type CreateModelTrainingJobRequest struct {
 
 func (x *CreateModelTrainingJobRequest) Reset() {
 	*x = CreateModelTrainingJobRequest{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[45]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3961,7 +4024,7 @@ func (x *CreateModelTrainingJobRequest) String() string {
 func (*CreateModelTrainingJobRequest) ProtoMessage() {}
 
 func (x *CreateModelTrainingJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[45]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3974,7 +4037,7 @@ func (x *CreateModelTrainingJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateModelTrainingJobRequest.ProtoReflect.Descriptor instead.
 func (*CreateModelTrainingJobRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{45}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *CreateModelTrainingJobRequest) GetTrainingJobRequest() *v11.OfflineQueryRequest {
@@ -3993,7 +4056,7 @@ type CreateModelTrainingJobResponse struct {
 
 func (x *CreateModelTrainingJobResponse) Reset() {
 	*x = CreateModelTrainingJobResponse{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[46]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4005,7 +4068,7 @@ func (x *CreateModelTrainingJobResponse) String() string {
 func (*CreateModelTrainingJobResponse) ProtoMessage() {}
 
 func (x *CreateModelTrainingJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[46]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4018,7 +4081,7 @@ func (x *CreateModelTrainingJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateModelTrainingJobResponse.ProtoReflect.Descriptor instead.
 func (*CreateModelTrainingJobResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{46}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{47}
 }
 
 type IngestDatasetRequest struct {
@@ -4038,7 +4101,7 @@ type IngestDatasetRequest struct {
 
 func (x *IngestDatasetRequest) Reset() {
 	*x = IngestDatasetRequest{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[47]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4050,7 +4113,7 @@ func (x *IngestDatasetRequest) String() string {
 func (*IngestDatasetRequest) ProtoMessage() {}
 
 func (x *IngestDatasetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[47]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4063,7 +4126,7 @@ func (x *IngestDatasetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IngestDatasetRequest.ProtoReflect.Descriptor instead.
 func (*IngestDatasetRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{47}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *IngestDatasetRequest) GetOutputs() []string {
@@ -4138,7 +4201,7 @@ type IngestDatasetResponse struct {
 
 func (x *IngestDatasetResponse) Reset() {
 	*x = IngestDatasetResponse{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[48]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4150,7 +4213,7 @@ func (x *IngestDatasetResponse) String() string {
 func (*IngestDatasetResponse) ProtoMessage() {}
 
 func (x *IngestDatasetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[48]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4163,7 +4226,7 @@ func (x *IngestDatasetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IngestDatasetResponse.ProtoReflect.Descriptor instead.
 func (*IngestDatasetResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{48}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *IngestDatasetResponse) GetDatasetResponse() *v11.DatasetResponse {
@@ -4183,7 +4246,7 @@ type RetryOfflineQueryShardRequest struct {
 
 func (x *RetryOfflineQueryShardRequest) Reset() {
 	*x = RetryOfflineQueryShardRequest{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[49]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4195,7 +4258,7 @@ func (x *RetryOfflineQueryShardRequest) String() string {
 func (*RetryOfflineQueryShardRequest) ProtoMessage() {}
 
 func (x *RetryOfflineQueryShardRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[49]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4208,7 +4271,7 @@ func (x *RetryOfflineQueryShardRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryOfflineQueryShardRequest.ProtoReflect.Descriptor instead.
 func (*RetryOfflineQueryShardRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{49}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *RetryOfflineQueryShardRequest) GetOfflineQueryId() string {
@@ -4233,7 +4296,7 @@ type RetryOfflineQueryShardResponse struct {
 
 func (x *RetryOfflineQueryShardResponse) Reset() {
 	*x = RetryOfflineQueryShardResponse{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[50]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4245,7 +4308,7 @@ func (x *RetryOfflineQueryShardResponse) String() string {
 func (*RetryOfflineQueryShardResponse) ProtoMessage() {}
 
 func (x *RetryOfflineQueryShardResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[50]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4258,7 +4321,7 @@ func (x *RetryOfflineQueryShardResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryOfflineQueryShardResponse.ProtoReflect.Descriptor instead.
 func (*RetryOfflineQueryShardResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{50}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{51}
 }
 
 type CancelAsyncOfflineQueryRequest struct {
@@ -4270,7 +4333,7 @@ type CancelAsyncOfflineQueryRequest struct {
 
 func (x *CancelAsyncOfflineQueryRequest) Reset() {
 	*x = CancelAsyncOfflineQueryRequest{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[51]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4282,7 +4345,7 @@ func (x *CancelAsyncOfflineQueryRequest) String() string {
 func (*CancelAsyncOfflineQueryRequest) ProtoMessage() {}
 
 func (x *CancelAsyncOfflineQueryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[51]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4295,7 +4358,7 @@ func (x *CancelAsyncOfflineQueryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelAsyncOfflineQueryRequest.ProtoReflect.Descriptor instead.
 func (*CancelAsyncOfflineQueryRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{51}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *CancelAsyncOfflineQueryRequest) GetOfflineQueryId() string {
@@ -4313,7 +4376,7 @@ type CancelAsyncOfflineQueryResponse struct {
 
 func (x *CancelAsyncOfflineQueryResponse) Reset() {
 	*x = CancelAsyncOfflineQueryResponse{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[52]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4325,7 +4388,7 @@ func (x *CancelAsyncOfflineQueryResponse) String() string {
 func (*CancelAsyncOfflineQueryResponse) ProtoMessage() {}
 
 func (x *CancelAsyncOfflineQueryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[52]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4338,7 +4401,7 @@ func (x *CancelAsyncOfflineQueryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelAsyncOfflineQueryResponse.ProtoReflect.Descriptor instead.
 func (*CancelAsyncOfflineQueryResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{52}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{53}
 }
 
 type BatchProgress struct {
@@ -4357,7 +4420,7 @@ type BatchProgress struct {
 
 func (x *BatchProgress) Reset() {
 	*x = BatchProgress{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[53]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4369,7 +4432,7 @@ func (x *BatchProgress) String() string {
 func (*BatchProgress) ProtoMessage() {}
 
 func (x *BatchProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[53]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4382,7 +4445,7 @@ func (x *BatchProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchProgress.ProtoReflect.Descriptor instead.
 func (*BatchProgress) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{53}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *BatchProgress) GetTotal() string {
@@ -4451,7 +4514,7 @@ type ChunkReport struct {
 
 func (x *ChunkReport) Reset() {
 	*x = ChunkReport{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[54]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4463,7 +4526,7 @@ func (x *ChunkReport) String() string {
 func (*ChunkReport) ProtoMessage() {}
 
 func (x *ChunkReport) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[54]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4476,7 +4539,7 @@ func (x *ChunkReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChunkReport.ProtoReflect.Descriptor instead.
 func (*ChunkReport) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{54}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *ChunkReport) GetProgress() *BatchProgress {
@@ -4508,7 +4571,7 @@ type BatchResolverReport struct {
 
 func (x *BatchResolverReport) Reset() {
 	*x = BatchResolverReport{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[55]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4520,7 +4583,7 @@ func (x *BatchResolverReport) String() string {
 func (*BatchResolverReport) ProtoMessage() {}
 
 func (x *BatchResolverReport) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[55]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4533,7 +4596,7 @@ func (x *BatchResolverReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchResolverReport.ProtoReflect.Descriptor instead.
 func (*BatchResolverReport) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{55}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *BatchResolverReport) GetResolverFqn() string {
@@ -4607,7 +4670,7 @@ type BatchReport struct {
 
 func (x *BatchReport) Reset() {
 	*x = BatchReport{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[56]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4619,7 +4682,7 @@ func (x *BatchReport) String() string {
 func (*BatchReport) ProtoMessage() {}
 
 func (x *BatchReport) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[56]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4632,7 +4695,7 @@ func (x *BatchReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchReport.ProtoReflect.Descriptor instead.
 func (*BatchReport) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{56}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *BatchReport) GetOperationId() string {
@@ -4747,7 +4810,7 @@ type GetBatchReportRequest struct {
 
 func (x *GetBatchReportRequest) Reset() {
 	*x = GetBatchReportRequest{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[57]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4759,7 +4822,7 @@ func (x *GetBatchReportRequest) String() string {
 func (*GetBatchReportRequest) ProtoMessage() {}
 
 func (x *GetBatchReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[57]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4772,7 +4835,7 @@ func (x *GetBatchReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBatchReportRequest.ProtoReflect.Descriptor instead.
 func (*GetBatchReportRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{57}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *GetBatchReportRequest) GetReportId() string {
@@ -4805,7 +4868,7 @@ type GetBatchReportResponse struct {
 
 func (x *GetBatchReportResponse) Reset() {
 	*x = GetBatchReportResponse{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[58]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4817,7 +4880,7 @@ func (x *GetBatchReportResponse) String() string {
 func (*GetBatchReportResponse) ProtoMessage() {}
 
 func (x *GetBatchReportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[58]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4830,7 +4893,7 @@ func (x *GetBatchReportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBatchReportResponse.ProtoReflect.Descriptor instead.
 func (*GetBatchReportResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{58}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GetBatchReportResponse) GetBatchReport() *BatchReport {
@@ -4850,7 +4913,7 @@ type ListOfflineQueryNamesRequest struct {
 
 func (x *ListOfflineQueryNamesRequest) Reset() {
 	*x = ListOfflineQueryNamesRequest{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[59]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4862,7 +4925,7 @@ func (x *ListOfflineQueryNamesRequest) String() string {
 func (*ListOfflineQueryNamesRequest) ProtoMessage() {}
 
 func (x *ListOfflineQueryNamesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[59]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4875,7 +4938,7 @@ func (x *ListOfflineQueryNamesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfflineQueryNamesRequest.ProtoReflect.Descriptor instead.
 func (*ListOfflineQueryNamesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{59}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *ListOfflineQueryNamesRequest) GetCursor() string {
@@ -4902,7 +4965,7 @@ type ListOfflineQueryNamesResponse struct {
 
 func (x *ListOfflineQueryNamesResponse) Reset() {
 	*x = ListOfflineQueryNamesResponse{}
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[60]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4914,7 +4977,7 @@ func (x *ListOfflineQueryNamesResponse) String() string {
 func (*ListOfflineQueryNamesResponse) ProtoMessage() {}
 
 func (x *ListOfflineQueryNamesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[60]
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4927,7 +4990,7 @@ func (x *ListOfflineQueryNamesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfflineQueryNamesResponse.ProtoReflect.Descriptor instead.
 func (*ListOfflineQueryNamesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{60}
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *ListOfflineQueryNamesResponse) GetQueryNames() []string {
@@ -4942,6 +5005,629 @@ func (x *ListOfflineQueryNamesResponse) GetNextCursor() string {
 		return *x.NextCursor
 	}
 	return ""
+}
+
+type GetOfflineQueryUtilizationOverviewRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Offline queries created in [start_time, end_time), at most 31 days.
+	StartTime *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	EndTime   *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
+	// IANA time zone the daily trend's days start in; UTC when empty.
+	TimeZone      string                          `protobuf:"bytes,3,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
+	Filters       *OfflineQueryUtilizationFilters `protobuf:"bytes,4,opt,name=filters,proto3" json:"filters,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOfflineQueryUtilizationOverviewRequest) Reset() {
+	*x = GetOfflineQueryUtilizationOverviewRequest{}
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOfflineQueryUtilizationOverviewRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOfflineQueryUtilizationOverviewRequest) ProtoMessage() {}
+
+func (x *GetOfflineQueryUtilizationOverviewRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOfflineQueryUtilizationOverviewRequest.ProtoReflect.Descriptor instead.
+func (*GetOfflineQueryUtilizationOverviewRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{62}
+}
+
+func (x *GetOfflineQueryUtilizationOverviewRequest) GetStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartTime
+	}
+	return nil
+}
+
+func (x *GetOfflineQueryUtilizationOverviewRequest) GetEndTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndTime
+	}
+	return nil
+}
+
+func (x *GetOfflineQueryUtilizationOverviewRequest) GetTimeZone() string {
+	if x != nil {
+		return x.TimeZone
+	}
+	return ""
+}
+
+func (x *GetOfflineQueryUtilizationOverviewRequest) GetFilters() *OfflineQueryUtilizationFilters {
+	if x != nil {
+		return x.Filters
+	}
+	return nil
+}
+
+// Utilization across a set of offline queries; CPU is % of the pod's CPU limit, memory % of node RAM.
+type OfflineQueryUtilizationGroupStats struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	QueryCount int32                  `protobuf:"varint,1,opt,name=query_count,json=queryCount,proto3" json:"query_count,omitempty"`
+	// Queries with at least one pod metric sample.
+	MeasuredQueryCount        int32    `protobuf:"varint,2,opt,name=measured_query_count,json=measuredQueryCount,proto3" json:"measured_query_count,omitempty"`
+	FailedQueryCount          int32    `protobuf:"varint,3,opt,name=failed_query_count,json=failedQueryCount,proto3" json:"failed_query_count,omitempty"`
+	PodHours                  float64  `protobuf:"fixed64,4,opt,name=pod_hours,json=podHours,proto3" json:"pod_hours,omitempty"`
+	CpuWeightedMeanPercent    *float64 `protobuf:"fixed64,5,opt,name=cpu_weighted_mean_percent,json=cpuWeightedMeanPercent,proto3,oneof" json:"cpu_weighted_mean_percent,omitempty"`
+	CpuP50Percent             *float64 `protobuf:"fixed64,6,opt,name=cpu_p50_percent,json=cpuP50Percent,proto3,oneof" json:"cpu_p50_percent,omitempty"`
+	CpuP90Percent             *float64 `protobuf:"fixed64,7,opt,name=cpu_p90_percent,json=cpuP90Percent,proto3,oneof" json:"cpu_p90_percent,omitempty"`
+	MemoryWeightedMeanPercent *float64 `protobuf:"fixed64,8,opt,name=memory_weighted_mean_percent,json=memoryWeightedMeanPercent,proto3,oneof" json:"memory_weighted_mean_percent,omitempty"`
+	MemoryPeakP50Percent      *float64 `protobuf:"fixed64,9,opt,name=memory_peak_p50_percent,json=memoryPeakP50Percent,proto3,oneof" json:"memory_peak_p50_percent,omitempty"`
+	MemoryPeakP95Percent      *float64 `protobuf:"fixed64,10,opt,name=memory_peak_p95_percent,json=memoryPeakP95Percent,proto3,oneof" json:"memory_peak_p95_percent,omitempty"`
+	MemoryPeakMaxPercent      *float64 `protobuf:"fixed64,11,opt,name=memory_peak_max_percent,json=memoryPeakMaxPercent,proto3,oneof" json:"memory_peak_max_percent,omitempty"`
+	MemoryPeakP95Gib          *float64 `protobuf:"fixed64,12,opt,name=memory_peak_p95_gib,json=memoryPeakP95Gib,proto3,oneof" json:"memory_peak_p95_gib,omitempty"`
+	NodeMemoryMedianGib       *float64 `protobuf:"fixed64,13,opt,name=node_memory_median_gib,json=nodeMemoryMedianGib,proto3,oneof" json:"node_memory_median_gib,omitempty"`
+	NodeUsedPeakP95Percent    *float64 `protobuf:"fixed64,14,opt,name=node_used_peak_p95_percent,json=nodeUsedPeakP95Percent,proto3,oneof" json:"node_used_peak_p95_percent,omitempty"`
+	// Query counts in ten 10%-wide bins of mean CPU; the last bin includes 100% and above.
+	CpuHistogram []int32 `protobuf:"varint,15,rep,packed,name=cpu_histogram,json=cpuHistogram,proto3" json:"cpu_histogram,omitempty"`
+	// Query counts in ten 10%-wide bins of peak memory.
+	MemoryPeakHistogram []int32 `protobuf:"varint,16,rep,packed,name=memory_peak_histogram,json=memoryPeakHistogram,proto3" json:"memory_peak_histogram,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *OfflineQueryUtilizationGroupStats) Reset() {
+	*x = OfflineQueryUtilizationGroupStats{}
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OfflineQueryUtilizationGroupStats) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OfflineQueryUtilizationGroupStats) ProtoMessage() {}
+
+func (x *OfflineQueryUtilizationGroupStats) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OfflineQueryUtilizationGroupStats.ProtoReflect.Descriptor instead.
+func (*OfflineQueryUtilizationGroupStats) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{63}
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetQueryCount() int32 {
+	if x != nil {
+		return x.QueryCount
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetMeasuredQueryCount() int32 {
+	if x != nil {
+		return x.MeasuredQueryCount
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetFailedQueryCount() int32 {
+	if x != nil {
+		return x.FailedQueryCount
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetPodHours() float64 {
+	if x != nil {
+		return x.PodHours
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetCpuWeightedMeanPercent() float64 {
+	if x != nil && x.CpuWeightedMeanPercent != nil {
+		return *x.CpuWeightedMeanPercent
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetCpuP50Percent() float64 {
+	if x != nil && x.CpuP50Percent != nil {
+		return *x.CpuP50Percent
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetCpuP90Percent() float64 {
+	if x != nil && x.CpuP90Percent != nil {
+		return *x.CpuP90Percent
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetMemoryWeightedMeanPercent() float64 {
+	if x != nil && x.MemoryWeightedMeanPercent != nil {
+		return *x.MemoryWeightedMeanPercent
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetMemoryPeakP50Percent() float64 {
+	if x != nil && x.MemoryPeakP50Percent != nil {
+		return *x.MemoryPeakP50Percent
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetMemoryPeakP95Percent() float64 {
+	if x != nil && x.MemoryPeakP95Percent != nil {
+		return *x.MemoryPeakP95Percent
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetMemoryPeakMaxPercent() float64 {
+	if x != nil && x.MemoryPeakMaxPercent != nil {
+		return *x.MemoryPeakMaxPercent
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetMemoryPeakP95Gib() float64 {
+	if x != nil && x.MemoryPeakP95Gib != nil {
+		return *x.MemoryPeakP95Gib
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetNodeMemoryMedianGib() float64 {
+	if x != nil && x.NodeMemoryMedianGib != nil {
+		return *x.NodeMemoryMedianGib
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetNodeUsedPeakP95Percent() float64 {
+	if x != nil && x.NodeUsedPeakP95Percent != nil {
+		return *x.NodeUsedPeakP95Percent
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetCpuHistogram() []int32 {
+	if x != nil {
+		return x.CpuHistogram
+	}
+	return nil
+}
+
+func (x *OfflineQueryUtilizationGroupStats) GetMemoryPeakHistogram() []int32 {
+	if x != nil {
+		return x.MemoryPeakHistogram
+	}
+	return nil
+}
+
+type OfflineQueryUtilizationResourceGroupStats struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Empty for the default resource group.
+	ResourceGroup string                             `protobuf:"bytes,1,opt,name=resource_group,json=resourceGroup,proto3" json:"resource_group,omitempty"`
+	Stats         *OfflineQueryUtilizationGroupStats `protobuf:"bytes,2,opt,name=stats,proto3" json:"stats,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OfflineQueryUtilizationResourceGroupStats) Reset() {
+	*x = OfflineQueryUtilizationResourceGroupStats{}
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OfflineQueryUtilizationResourceGroupStats) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OfflineQueryUtilizationResourceGroupStats) ProtoMessage() {}
+
+func (x *OfflineQueryUtilizationResourceGroupStats) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OfflineQueryUtilizationResourceGroupStats.ProtoReflect.Descriptor instead.
+func (*OfflineQueryUtilizationResourceGroupStats) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{64}
+}
+
+func (x *OfflineQueryUtilizationResourceGroupStats) GetResourceGroup() string {
+	if x != nil {
+		return x.ResourceGroup
+	}
+	return ""
+}
+
+func (x *OfflineQueryUtilizationResourceGroupStats) GetStats() *OfflineQueryUtilizationGroupStats {
+	if x != nil {
+		return x.Stats
+	}
+	return nil
+}
+
+type OfflineQueryUtilizationQueryNameStats struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Empty for unnamed queries.
+	QueryName      string                             `protobuf:"bytes,1,opt,name=query_name,json=queryName,proto3" json:"query_name,omitempty"`
+	ResourceGroups []string                           `protobuf:"bytes,2,rep,name=resource_groups,json=resourceGroups,proto3" json:"resource_groups,omitempty"`
+	Stats          *OfflineQueryUtilizationGroupStats `protobuf:"bytes,3,opt,name=stats,proto3" json:"stats,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *OfflineQueryUtilizationQueryNameStats) Reset() {
+	*x = OfflineQueryUtilizationQueryNameStats{}
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OfflineQueryUtilizationQueryNameStats) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OfflineQueryUtilizationQueryNameStats) ProtoMessage() {}
+
+func (x *OfflineQueryUtilizationQueryNameStats) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OfflineQueryUtilizationQueryNameStats.ProtoReflect.Descriptor instead.
+func (*OfflineQueryUtilizationQueryNameStats) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *OfflineQueryUtilizationQueryNameStats) GetQueryName() string {
+	if x != nil {
+		return x.QueryName
+	}
+	return ""
+}
+
+func (x *OfflineQueryUtilizationQueryNameStats) GetResourceGroups() []string {
+	if x != nil {
+		return x.ResourceGroups
+	}
+	return nil
+}
+
+func (x *OfflineQueryUtilizationQueryNameStats) GetStats() *OfflineQueryUtilizationGroupStats {
+	if x != nil {
+		return x.Stats
+	}
+	return nil
+}
+
+type OfflineQueryUtilizationTrendPoint struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Measured queries started that day; zero means the group has no point that day.
+	QueryCount                int32    `protobuf:"varint,1,opt,name=query_count,json=queryCount,proto3" json:"query_count,omitempty"`
+	PodHours                  float64  `protobuf:"fixed64,2,opt,name=pod_hours,json=podHours,proto3" json:"pod_hours,omitempty"`
+	CpuWeightedMeanPercent    *float64 `protobuf:"fixed64,3,opt,name=cpu_weighted_mean_percent,json=cpuWeightedMeanPercent,proto3,oneof" json:"cpu_weighted_mean_percent,omitempty"`
+	MemoryWeightedMeanPercent *float64 `protobuf:"fixed64,4,opt,name=memory_weighted_mean_percent,json=memoryWeightedMeanPercent,proto3,oneof" json:"memory_weighted_mean_percent,omitempty"`
+	NodeUsedPeakMeanPercent   *float64 `protobuf:"fixed64,5,opt,name=node_used_peak_mean_percent,json=nodeUsedPeakMeanPercent,proto3,oneof" json:"node_used_peak_mean_percent,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *OfflineQueryUtilizationTrendPoint) Reset() {
+	*x = OfflineQueryUtilizationTrendPoint{}
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OfflineQueryUtilizationTrendPoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OfflineQueryUtilizationTrendPoint) ProtoMessage() {}
+
+func (x *OfflineQueryUtilizationTrendPoint) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OfflineQueryUtilizationTrendPoint.ProtoReflect.Descriptor instead.
+func (*OfflineQueryUtilizationTrendPoint) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{66}
+}
+
+func (x *OfflineQueryUtilizationTrendPoint) GetQueryCount() int32 {
+	if x != nil {
+		return x.QueryCount
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationTrendPoint) GetPodHours() float64 {
+	if x != nil {
+		return x.PodHours
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationTrendPoint) GetCpuWeightedMeanPercent() float64 {
+	if x != nil && x.CpuWeightedMeanPercent != nil {
+		return *x.CpuWeightedMeanPercent
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationTrendPoint) GetMemoryWeightedMeanPercent() float64 {
+	if x != nil && x.MemoryWeightedMeanPercent != nil {
+		return *x.MemoryWeightedMeanPercent
+	}
+	return 0
+}
+
+func (x *OfflineQueryUtilizationTrendPoint) GetNodeUsedPeakMeanPercent() float64 {
+	if x != nil && x.NodeUsedPeakMeanPercent != nil {
+		return *x.NodeUsedPeakMeanPercent
+	}
+	return 0
+}
+
+type OfflineQueryUtilizationTrendSeries struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ResourceGroup string                 `protobuf:"bytes,1,opt,name=resource_group,json=resourceGroup,proto3" json:"resource_group,omitempty"`
+	// Aligned with OfflineQueryUtilizationDailyTrend.days.
+	Points        []*OfflineQueryUtilizationTrendPoint `protobuf:"bytes,2,rep,name=points,proto3" json:"points,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OfflineQueryUtilizationTrendSeries) Reset() {
+	*x = OfflineQueryUtilizationTrendSeries{}
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OfflineQueryUtilizationTrendSeries) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OfflineQueryUtilizationTrendSeries) ProtoMessage() {}
+
+func (x *OfflineQueryUtilizationTrendSeries) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OfflineQueryUtilizationTrendSeries.ProtoReflect.Descriptor instead.
+func (*OfflineQueryUtilizationTrendSeries) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{67}
+}
+
+func (x *OfflineQueryUtilizationTrendSeries) GetResourceGroup() string {
+	if x != nil {
+		return x.ResourceGroup
+	}
+	return ""
+}
+
+func (x *OfflineQueryUtilizationTrendSeries) GetPoints() []*OfflineQueryUtilizationTrendPoint {
+	if x != nil {
+		return x.Points
+	}
+	return nil
+}
+
+type OfflineQueryUtilizationDailyTrend struct {
+	state protoimpl.MessageState   `protogen:"open.v1"`
+	Days  []*timestamppb.Timestamp `protobuf:"bytes,1,rep,name=days,proto3" json:"days,omitempty"`
+	// The top resource groups by pod-hours, in rank order.
+	Series []*OfflineQueryUtilizationTrendSeries `protobuf:"bytes,2,rep,name=series,proto3" json:"series,omitempty"`
+	// Resource groups with pod-hours that are not plotted.
+	OmittedResourceGroups []string `protobuf:"bytes,3,rep,name=omitted_resource_groups,json=omittedResourceGroups,proto3" json:"omitted_resource_groups,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *OfflineQueryUtilizationDailyTrend) Reset() {
+	*x = OfflineQueryUtilizationDailyTrend{}
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OfflineQueryUtilizationDailyTrend) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OfflineQueryUtilizationDailyTrend) ProtoMessage() {}
+
+func (x *OfflineQueryUtilizationDailyTrend) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OfflineQueryUtilizationDailyTrend.ProtoReflect.Descriptor instead.
+func (*OfflineQueryUtilizationDailyTrend) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{68}
+}
+
+func (x *OfflineQueryUtilizationDailyTrend) GetDays() []*timestamppb.Timestamp {
+	if x != nil {
+		return x.Days
+	}
+	return nil
+}
+
+func (x *OfflineQueryUtilizationDailyTrend) GetSeries() []*OfflineQueryUtilizationTrendSeries {
+	if x != nil {
+		return x.Series
+	}
+	return nil
+}
+
+func (x *OfflineQueryUtilizationDailyTrend) GetOmittedResourceGroups() []string {
+	if x != nil {
+		return x.OmittedResourceGroups
+	}
+	return nil
+}
+
+type GetOfflineQueryUtilizationOverviewResponse struct {
+	state   protoimpl.MessageState             `protogen:"open.v1"`
+	Overall *OfflineQueryUtilizationGroupStats `protobuf:"bytes,1,opt,name=overall,proto3" json:"overall,omitempty"`
+	// By pod-hours descending.
+	ByResourceGroup []*OfflineQueryUtilizationResourceGroupStats `protobuf:"bytes,2,rep,name=by_resource_group,json=byResourceGroup,proto3" json:"by_resource_group,omitempty"`
+	// By pod-hours descending.
+	ByQueryName []*OfflineQueryUtilizationQueryNameStats `protobuf:"bytes,3,rep,name=by_query_name,json=byQueryName,proto3" json:"by_query_name,omitempty"`
+	DailyTrend  *OfflineQueryUtilizationDailyTrend       `protobuf:"bytes,4,opt,name=daily_trend,json=dailyTrend,proto3" json:"daily_trend,omitempty"`
+	// Partial failures; the figures are computed without the missing pieces.
+	Warnings      []string `protobuf:"bytes,5,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOfflineQueryUtilizationOverviewResponse) Reset() {
+	*x = GetOfflineQueryUtilizationOverviewResponse{}
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOfflineQueryUtilizationOverviewResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOfflineQueryUtilizationOverviewResponse) ProtoMessage() {}
+
+func (x *GetOfflineQueryUtilizationOverviewResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_offline_queries_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOfflineQueryUtilizationOverviewResponse.ProtoReflect.Descriptor instead.
+func (*GetOfflineQueryUtilizationOverviewResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_offline_queries_proto_rawDescGZIP(), []int{69}
+}
+
+func (x *GetOfflineQueryUtilizationOverviewResponse) GetOverall() *OfflineQueryUtilizationGroupStats {
+	if x != nil {
+		return x.Overall
+	}
+	return nil
+}
+
+func (x *GetOfflineQueryUtilizationOverviewResponse) GetByResourceGroup() []*OfflineQueryUtilizationResourceGroupStats {
+	if x != nil {
+		return x.ByResourceGroup
+	}
+	return nil
+}
+
+func (x *GetOfflineQueryUtilizationOverviewResponse) GetByQueryName() []*OfflineQueryUtilizationQueryNameStats {
+	if x != nil {
+		return x.ByQueryName
+	}
+	return nil
+}
+
+func (x *GetOfflineQueryUtilizationOverviewResponse) GetDailyTrend() *OfflineQueryUtilizationDailyTrend {
+	if x != nil {
+		return x.DailyTrend
+	}
+	return nil
+}
+
+func (x *GetOfflineQueryUtilizationOverviewResponse) GetWarnings() []string {
+	if x != nil {
+		return x.Warnings
+	}
+	return nil
 }
 
 var File_chalk_server_v1_offline_queries_proto protoreflect.FileDescriptor
@@ -5265,13 +5951,18 @@ const file_chalk_server_v1_offline_queries_proto_rawDesc = "" +
 	"\r_completed_atB\x06\n" +
 	"\x04_cpuB\t\n" +
 	"\a_memoryB\a\n" +
-	"\x05_disk\"\xeb\x01\n" +
+	"\x05_disk\"j\n" +
+	"\x1eOfflineQueryUtilizationFilters\x12\x1f\n" +
+	"\vquery_names\x18\x01 \x03(\tR\n" +
+	"queryNames\x12'\n" +
+	"\x0fresource_groups\x18\x02 \x03(\tR\x0eresourceGroups\"\xb6\x02\n" +
 	"*GetOfflineQueryUtilizationSummariesRequest\x129\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
 	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12\x19\n" +
 	"\x05limit\x18\x03 \x01(\x05H\x00R\x05limit\x88\x01\x01\x12\x1b\n" +
-	"\x06cursor\x18\x04 \x01(\tH\x01R\x06cursor\x88\x01\x01B\b\n" +
+	"\x06cursor\x18\x04 \x01(\tH\x01R\x06cursor\x88\x01\x01\x12I\n" +
+	"\afilters\x18\x05 \x01(\v2/.chalk.server.v1.OfflineQueryUtilizationFiltersR\afiltersB\b\n" +
 	"\x06_limitB\t\n" +
 	"\a_cursor\"\xec\x01\n" +
 	"+GetOfflineQueryUtilizationSummariesResponse\x12M\n" +
@@ -5466,7 +6157,74 @@ const file_chalk_server_v1_offline_queries_proto_rawDesc = "" +
 	"queryNames\x12$\n" +
 	"\vnext_cursor\x18\x02 \x01(\tH\x00R\n" +
 	"nextCursor\x88\x01\x01B\x0e\n" +
-	"\f_next_cursor*\x87\x02\n" +
+	"\f_next_cursor\"\x85\x02\n" +
+	")GetOfflineQueryUtilizationOverviewRequest\x129\n" +
+	"\n" +
+	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12\x1b\n" +
+	"\ttime_zone\x18\x03 \x01(\tR\btimeZone\x12I\n" +
+	"\afilters\x18\x04 \x01(\v2/.chalk.server.v1.OfflineQueryUtilizationFiltersR\afilters\"\xea\b\n" +
+	"!OfflineQueryUtilizationGroupStats\x12\x1f\n" +
+	"\vquery_count\x18\x01 \x01(\x05R\n" +
+	"queryCount\x120\n" +
+	"\x14measured_query_count\x18\x02 \x01(\x05R\x12measuredQueryCount\x12,\n" +
+	"\x12failed_query_count\x18\x03 \x01(\x05R\x10failedQueryCount\x12\x1b\n" +
+	"\tpod_hours\x18\x04 \x01(\x01R\bpodHours\x12>\n" +
+	"\x19cpu_weighted_mean_percent\x18\x05 \x01(\x01H\x00R\x16cpuWeightedMeanPercent\x88\x01\x01\x12+\n" +
+	"\x0fcpu_p50_percent\x18\x06 \x01(\x01H\x01R\rcpuP50Percent\x88\x01\x01\x12+\n" +
+	"\x0fcpu_p90_percent\x18\a \x01(\x01H\x02R\rcpuP90Percent\x88\x01\x01\x12D\n" +
+	"\x1cmemory_weighted_mean_percent\x18\b \x01(\x01H\x03R\x19memoryWeightedMeanPercent\x88\x01\x01\x12:\n" +
+	"\x17memory_peak_p50_percent\x18\t \x01(\x01H\x04R\x14memoryPeakP50Percent\x88\x01\x01\x12:\n" +
+	"\x17memory_peak_p95_percent\x18\n" +
+	" \x01(\x01H\x05R\x14memoryPeakP95Percent\x88\x01\x01\x12:\n" +
+	"\x17memory_peak_max_percent\x18\v \x01(\x01H\x06R\x14memoryPeakMaxPercent\x88\x01\x01\x122\n" +
+	"\x13memory_peak_p95_gib\x18\f \x01(\x01H\aR\x10memoryPeakP95Gib\x88\x01\x01\x128\n" +
+	"\x16node_memory_median_gib\x18\r \x01(\x01H\bR\x13nodeMemoryMedianGib\x88\x01\x01\x12?\n" +
+	"\x1anode_used_peak_p95_percent\x18\x0e \x01(\x01H\tR\x16nodeUsedPeakP95Percent\x88\x01\x01\x12#\n" +
+	"\rcpu_histogram\x18\x0f \x03(\x05R\fcpuHistogram\x122\n" +
+	"\x15memory_peak_histogram\x18\x10 \x03(\x05R\x13memoryPeakHistogramB\x1c\n" +
+	"\x1a_cpu_weighted_mean_percentB\x12\n" +
+	"\x10_cpu_p50_percentB\x12\n" +
+	"\x10_cpu_p90_percentB\x1f\n" +
+	"\x1d_memory_weighted_mean_percentB\x1a\n" +
+	"\x18_memory_peak_p50_percentB\x1a\n" +
+	"\x18_memory_peak_p95_percentB\x1a\n" +
+	"\x18_memory_peak_max_percentB\x16\n" +
+	"\x14_memory_peak_p95_gibB\x19\n" +
+	"\x17_node_memory_median_gibB\x1d\n" +
+	"\x1b_node_used_peak_p95_percent\"\x9c\x01\n" +
+	")OfflineQueryUtilizationResourceGroupStats\x12%\n" +
+	"\x0eresource_group\x18\x01 \x01(\tR\rresourceGroup\x12H\n" +
+	"\x05stats\x18\x02 \x01(\v22.chalk.server.v1.OfflineQueryUtilizationGroupStatsR\x05stats\"\xb9\x01\n" +
+	"%OfflineQueryUtilizationQueryNameStats\x12\x1d\n" +
+	"\n" +
+	"query_name\x18\x01 \x01(\tR\tqueryName\x12'\n" +
+	"\x0fresource_groups\x18\x02 \x03(\tR\x0eresourceGroups\x12H\n" +
+	"\x05stats\x18\x03 \x01(\v22.chalk.server.v1.OfflineQueryUtilizationGroupStatsR\x05stats\"\x89\x03\n" +
+	"!OfflineQueryUtilizationTrendPoint\x12\x1f\n" +
+	"\vquery_count\x18\x01 \x01(\x05R\n" +
+	"queryCount\x12\x1b\n" +
+	"\tpod_hours\x18\x02 \x01(\x01R\bpodHours\x12>\n" +
+	"\x19cpu_weighted_mean_percent\x18\x03 \x01(\x01H\x00R\x16cpuWeightedMeanPercent\x88\x01\x01\x12D\n" +
+	"\x1cmemory_weighted_mean_percent\x18\x04 \x01(\x01H\x01R\x19memoryWeightedMeanPercent\x88\x01\x01\x12A\n" +
+	"\x1bnode_used_peak_mean_percent\x18\x05 \x01(\x01H\x02R\x17nodeUsedPeakMeanPercent\x88\x01\x01B\x1c\n" +
+	"\x1a_cpu_weighted_mean_percentB\x1f\n" +
+	"\x1d_memory_weighted_mean_percentB\x1e\n" +
+	"\x1c_node_used_peak_mean_percent\"\x97\x01\n" +
+	"\"OfflineQueryUtilizationTrendSeries\x12%\n" +
+	"\x0eresource_group\x18\x01 \x01(\tR\rresourceGroup\x12J\n" +
+	"\x06points\x18\x02 \x03(\v22.chalk.server.v1.OfflineQueryUtilizationTrendPointR\x06points\"\xd8\x01\n" +
+	"!OfflineQueryUtilizationDailyTrend\x12.\n" +
+	"\x04days\x18\x01 \x03(\v2\x1a.google.protobuf.TimestampR\x04days\x12K\n" +
+	"\x06series\x18\x02 \x03(\v23.chalk.server.v1.OfflineQueryUtilizationTrendSeriesR\x06series\x126\n" +
+	"\x17omitted_resource_groups\x18\x03 \x03(\tR\x15omittedResourceGroups\"\xaf\x03\n" +
+	"*GetOfflineQueryUtilizationOverviewResponse\x12L\n" +
+	"\aoverall\x18\x01 \x01(\v22.chalk.server.v1.OfflineQueryUtilizationGroupStatsR\aoverall\x12f\n" +
+	"\x11by_resource_group\x18\x02 \x03(\v2:.chalk.server.v1.OfflineQueryUtilizationResourceGroupStatsR\x0fbyResourceGroup\x12Z\n" +
+	"\rby_query_name\x18\x03 \x03(\v26.chalk.server.v1.OfflineQueryUtilizationQueryNameStatsR\vbyQueryName\x12S\n" +
+	"\vdaily_trend\x18\x04 \x01(\v22.chalk.server.v1.OfflineQueryUtilizationDailyTrendR\n" +
+	"dailyTrend\x12\x1a\n" +
+	"\bwarnings\x18\x05 \x03(\tR\bwarnings*\x87\x02\n" +
 	"\x12OfflineQueryStatus\x12$\n" +
 	" OFFLINE_QUERY_STATUS_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cOFFLINE_QUERY_STATUS_UNKNOWN\x10\x01\x12 \n" +
@@ -5496,7 +6254,7 @@ const file_chalk_server_v1_offline_queries_proto_rawDesc = "" +
 	"\x1bBATCH_OP_KIND_OFFLINE_QUERY\x10\x01\x12\x1b\n" +
 	"\x17BATCH_OP_KIND_RECOMPUTE\x10\x02\x12\x16\n" +
 	"\x12BATCH_OP_KIND_CRON\x10\x03\x12&\n" +
-	"\"BATCH_OP_KIND_AGGREGATION_BACKFILL\x10\x042\xc4\x15\n" +
+	"\"BATCH_OP_KIND_AGGREGATION_BACKFILL\x10\x042\xec\x16\n" +
 	"\x1bOfflineQueryMetadataService\x12u\n" +
 	"\x12ListOfflineQueries\x12*.chalk.server.v1.ListOfflineQueriesRequest\x1a+.chalk.server.v1.ListOfflineQueriesResponse\"\x06\x80}\v\x90\x02\x01\x12l\n" +
 	"\x0fGetOfflineQuery\x12'.chalk.server.v1.GetOfflineQueryRequest\x1a(.chalk.server.v1.GetOfflineQueryResponse\"\x06\x80}\v\x90\x02\x01\x12\x8d\x01\n" +
@@ -5516,7 +6274,8 @@ const file_chalk_server_v1_offline_queries_proto_rawDesc = "" +
 	"\x16RetryOfflineQueryShard\x12..chalk.server.v1.RetryOfflineQueryShardRequest\x1a/.chalk.server.v1.RetryOfflineQueryShardResponse\"\x03\x80}\x04\x12\xaf\x01\n" +
 	"\x17CancelAsyncOfflineQuery\x12/.chalk.server.v1.CancelAsyncOfflineQueryRequest\x1a0.chalk.server.v1.CancelAsyncOfflineQueryResponse\"1\x80}\x04\x8a\xd3\x0e*\b\x02\x12&Canceled an asynchronous offline query\x12i\n" +
 	"\x0eGetBatchReport\x12&.chalk.server.v1.GetBatchReportRequest\x1a'.chalk.server.v1.GetBatchReportResponse\"\x06\x80}\v\x90\x02\x01\x12~\n" +
-	"\x15ListOfflineQueryNames\x12-.chalk.server.v1.ListOfflineQueryNamesRequest\x1a..chalk.server.v1.ListOfflineQueryNamesResponse\"\x06\x80}\v\x90\x02\x01B\xc3\x01\n" +
+	"\x15ListOfflineQueryNames\x12-.chalk.server.v1.ListOfflineQueryNamesRequest\x1a..chalk.server.v1.ListOfflineQueryNamesResponse\"\x06\x80}\v\x90\x02\x01\x12\xa5\x01\n" +
+	"\"GetOfflineQueryUtilizationOverview\x12:.chalk.server.v1.GetOfflineQueryUtilizationOverviewRequest\x1a;.chalk.server.v1.GetOfflineQueryUtilizationOverviewResponse\"\x06\x80}\v\x90\x02\x01B\xc3\x01\n" +
 	"\x13com.chalk.server.v1B\x13OfflineQueriesProtoP\x01Z9github.com/chalk-ai/chalk-go/gen/chalk/server/v1;serverv1\xa2\x02\x03CSX\xaa\x02\x0fChalk.Server.V1\xca\x02\x0fChalk\\Server\\V1\xe2\x02\x1bChalk\\Server\\V1\\GPBMetadata\xea\x02\x11Chalk::Server::V1b\x06proto3"
 
 var (
@@ -5532,115 +6291,124 @@ func file_chalk_server_v1_offline_queries_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_server_v1_offline_queries_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_chalk_server_v1_offline_queries_proto_msgTypes = make([]protoimpl.MessageInfo, 62)
+var file_chalk_server_v1_offline_queries_proto_msgTypes = make([]protoimpl.MessageInfo, 71)
 var file_chalk_server_v1_offline_queries_proto_goTypes = []any{
-	(OfflineQueryStatus)(0),                                   // 0: chalk.server.v1.OfflineQueryStatus
-	(OfflineQueryKind)(0),                                     // 1: chalk.server.v1.OfflineQueryKind
-	(BatchOpStatus)(0),                                        // 2: chalk.server.v1.BatchOpStatus
-	(BatchOpKind)(0),                                          // 3: chalk.server.v1.BatchOpKind
-	(*OfflineQueryShardRun)(nil),                              // 4: chalk.server.v1.OfflineQueryShardRun
-	(*OfflineQueryShard)(nil),                                 // 5: chalk.server.v1.OfflineQueryShard
-	(*OfflineQueryMeta)(nil),                                  // 6: chalk.server.v1.OfflineQueryMeta
-	(*OfflineQueryStageTiming)(nil),                           // 7: chalk.server.v1.OfflineQueryStageTiming
-	(*OfflineQueryJobQueueStats)(nil),                         // 8: chalk.server.v1.OfflineQueryJobQueueStats
-	(*ListOfflineQueriesRequest)(nil),                         // 9: chalk.server.v1.ListOfflineQueriesRequest
-	(*ListOfflineQueriesResponse)(nil),                        // 10: chalk.server.v1.ListOfflineQueriesResponse
-	(*GetOfflineQueryRequest)(nil),                            // 11: chalk.server.v1.GetOfflineQueryRequest
-	(*GetOfflineQueryResponse)(nil),                           // 12: chalk.server.v1.GetOfflineQueryResponse
-	(*GetOfflineQueryRequestBodyRequest)(nil),                 // 13: chalk.server.v1.GetOfflineQueryRequestBodyRequest
-	(*ShardRequestBodyJsonString)(nil),                        // 14: chalk.server.v1.ShardRequestBodyJsonString
-	(*GetOfflineQueryRequestBodyResponse)(nil),                // 15: chalk.server.v1.GetOfflineQueryRequestBodyResponse
-	(*ListOfflineQueryShardsFilters)(nil),                     // 16: chalk.server.v1.ListOfflineQueryShardsFilters
-	(*ListOfflineQueryShardsPageToken)(nil),                   // 17: chalk.server.v1.ListOfflineQueryShardsPageToken
-	(*ListOfflineQueryShardsRequest)(nil),                     // 18: chalk.server.v1.ListOfflineQueryShardsRequest
-	(*ListOfflineQueryShardsResponse)(nil),                    // 19: chalk.server.v1.ListOfflineQueryShardsResponse
-	(*OfflineQueryShardStatusAggregate)(nil),                  // 20: chalk.server.v1.OfflineQueryShardStatusAggregate
-	(*GetOfflineQueryShardsAggregatedRequest)(nil),            // 21: chalk.server.v1.GetOfflineQueryShardsAggregatedRequest
-	(*GetOfflineQueryShardsAggregatedResponse)(nil),           // 22: chalk.server.v1.GetOfflineQueryShardsAggregatedResponse
-	(*GetOfflineQueryInfraSummaryRequest)(nil),                // 23: chalk.server.v1.GetOfflineQueryInfraSummaryRequest
-	(*GetOfflineQueryInfraSummaryResponse)(nil),               // 24: chalk.server.v1.GetOfflineQueryInfraSummaryResponse
-	(*GetOfflineQueryProfileSummaryRequest)(nil),              // 25: chalk.server.v1.GetOfflineQueryProfileSummaryRequest
-	(*OfflineQueryProfilePercentileStats)(nil),                // 26: chalk.server.v1.OfflineQueryProfilePercentileStats
-	(*OfflineQueryProfileSummaryRow)(nil),                     // 27: chalk.server.v1.OfflineQueryProfileSummaryRow
-	(*GetOfflineQueryProfileSummaryResponse)(nil),             // 28: chalk.server.v1.GetOfflineQueryProfileSummaryResponse
-	(*OfflineQueryUtilizationStats)(nil),                      // 29: chalk.server.v1.OfflineQueryUtilizationStats
-	(*OfflineQueryPodInfo)(nil),                               // 30: chalk.server.v1.OfflineQueryPodInfo
-	(*OfflineQueryUtilizationSummary)(nil),                    // 31: chalk.server.v1.OfflineQueryUtilizationSummary
-	(*GetOfflineQueryUtilizationSummariesRequest)(nil),        // 32: chalk.server.v1.GetOfflineQueryUtilizationSummariesRequest
-	(*GetOfflineQueryUtilizationSummariesResponse)(nil),       // 33: chalk.server.v1.GetOfflineQueryUtilizationSummariesResponse
-	(*ResourceGroupUtilizationBucket)(nil),                    // 34: chalk.server.v1.ResourceGroupUtilizationBucket
-	(*ResourceGroupUtilizationSeries)(nil),                    // 35: chalk.server.v1.ResourceGroupUtilizationSeries
-	(*GetResourceGroupUtilizationTimeseriesRequest)(nil),      // 36: chalk.server.v1.GetResourceGroupUtilizationTimeseriesRequest
-	(*GetResourceGroupUtilizationTimeseriesResponse)(nil),     // 37: chalk.server.v1.GetResourceGroupUtilizationTimeseriesResponse
-	(*ResourceGroupJobBucket)(nil),                            // 38: chalk.server.v1.ResourceGroupJobBucket
-	(*ResourceGroupJobSeries)(nil),                            // 39: chalk.server.v1.ResourceGroupJobSeries
-	(*GetResourceGroupJobTimeseriesRequest)(nil),              // 40: chalk.server.v1.GetResourceGroupJobTimeseriesRequest
-	(*GetResourceGroupJobTimeseriesResponse)(nil),             // 41: chalk.server.v1.GetResourceGroupJobTimeseriesResponse
-	(*ResourceGroupEfficiencyBucket)(nil),                     // 42: chalk.server.v1.ResourceGroupEfficiencyBucket
-	(*ResourceGroupEfficiencySummary)(nil),                    // 43: chalk.server.v1.ResourceGroupEfficiencySummary
-	(*ResourceGroupEfficiencySeries)(nil),                     // 44: chalk.server.v1.ResourceGroupEfficiencySeries
-	(*GetResourceGroupEfficiencyTimeseriesRequest)(nil),       // 45: chalk.server.v1.GetResourceGroupEfficiencyTimeseriesRequest
-	(*GetResourceGroupEfficiencyTimeseriesResponse)(nil),      // 46: chalk.server.v1.GetResourceGroupEfficiencyTimeseriesResponse
-	(*CreateOfflineQueryJobRequest)(nil),                      // 47: chalk.server.v1.CreateOfflineQueryJobRequest
-	(*CreateOfflineQueryJobResponse)(nil),                     // 48: chalk.server.v1.CreateOfflineQueryJobResponse
-	(*CreateModelTrainingJobRequest)(nil),                     // 49: chalk.server.v1.CreateModelTrainingJobRequest
-	(*CreateModelTrainingJobResponse)(nil),                    // 50: chalk.server.v1.CreateModelTrainingJobResponse
-	(*IngestDatasetRequest)(nil),                              // 51: chalk.server.v1.IngestDatasetRequest
-	(*IngestDatasetResponse)(nil),                             // 52: chalk.server.v1.IngestDatasetResponse
-	(*RetryOfflineQueryShardRequest)(nil),                     // 53: chalk.server.v1.RetryOfflineQueryShardRequest
-	(*RetryOfflineQueryShardResponse)(nil),                    // 54: chalk.server.v1.RetryOfflineQueryShardResponse
-	(*CancelAsyncOfflineQueryRequest)(nil),                    // 55: chalk.server.v1.CancelAsyncOfflineQueryRequest
-	(*CancelAsyncOfflineQueryResponse)(nil),                   // 56: chalk.server.v1.CancelAsyncOfflineQueryResponse
-	(*BatchProgress)(nil),                                     // 57: chalk.server.v1.BatchProgress
-	(*ChunkReport)(nil),                                       // 58: chalk.server.v1.ChunkReport
-	(*BatchResolverReport)(nil),                               // 59: chalk.server.v1.BatchResolverReport
-	(*BatchReport)(nil),                                       // 60: chalk.server.v1.BatchReport
-	(*GetBatchReportRequest)(nil),                             // 61: chalk.server.v1.GetBatchReportRequest
-	(*GetBatchReportResponse)(nil),                            // 62: chalk.server.v1.GetBatchReportResponse
-	(*ListOfflineQueryNamesRequest)(nil),                      // 63: chalk.server.v1.ListOfflineQueryNamesRequest
-	(*ListOfflineQueryNamesResponse)(nil),                     // 64: chalk.server.v1.ListOfflineQueryNamesResponse
-	nil,                                                       // 65: chalk.server.v1.IngestDatasetRequest.PlannerOptionsEntry
-	(*timestamppb.Timestamp)(nil),                             // 66: google.protobuf.Timestamp
-	(*structpb.Value)(nil),                                    // 67: google.protobuf.Value
-	(*DatasetRevisionMeta)(nil),                               // 68: chalk.server.v1.DatasetRevisionMeta
-	(*v1.PlanAggregateBackfillResponse)(nil),                  // 69: chalk.aggregate.v1.PlanAggregateBackfillResponse
-	(WorkflowExecutionStatus)(0),                              // 70: chalk.server.v1.WorkflowExecutionStatus
-	(v11.CancellationReason)(0),                               // 71: chalk.common.v1.CancellationReason
-	(*v11.OfflineQueryRequest)(nil),                           // 72: chalk.common.v1.OfflineQueryRequest
-	(*v11.DatasetResponse)(nil),                               // 73: chalk.common.v1.DatasetResponse
-	(*v11.ChalkError)(nil),                                    // 74: chalk.common.v1.ChalkError
-	(*fieldmaskpb.FieldMask)(nil),                             // 75: google.protobuf.FieldMask
-	(*ListOfflineQueryShardPerformanceSummariesRequest)(nil),  // 76: chalk.server.v1.ListOfflineQueryShardPerformanceSummariesRequest
-	(*ListOfflineQueryShardPerformanceSummariesResponse)(nil), // 77: chalk.server.v1.ListOfflineQueryShardPerformanceSummariesResponse
+	(OfflineQueryStatus)(0),                               // 0: chalk.server.v1.OfflineQueryStatus
+	(OfflineQueryKind)(0),                                 // 1: chalk.server.v1.OfflineQueryKind
+	(BatchOpStatus)(0),                                    // 2: chalk.server.v1.BatchOpStatus
+	(BatchOpKind)(0),                                      // 3: chalk.server.v1.BatchOpKind
+	(*OfflineQueryShardRun)(nil),                          // 4: chalk.server.v1.OfflineQueryShardRun
+	(*OfflineQueryShard)(nil),                             // 5: chalk.server.v1.OfflineQueryShard
+	(*OfflineQueryMeta)(nil),                              // 6: chalk.server.v1.OfflineQueryMeta
+	(*OfflineQueryStageTiming)(nil),                       // 7: chalk.server.v1.OfflineQueryStageTiming
+	(*OfflineQueryJobQueueStats)(nil),                     // 8: chalk.server.v1.OfflineQueryJobQueueStats
+	(*ListOfflineQueriesRequest)(nil),                     // 9: chalk.server.v1.ListOfflineQueriesRequest
+	(*ListOfflineQueriesResponse)(nil),                    // 10: chalk.server.v1.ListOfflineQueriesResponse
+	(*GetOfflineQueryRequest)(nil),                        // 11: chalk.server.v1.GetOfflineQueryRequest
+	(*GetOfflineQueryResponse)(nil),                       // 12: chalk.server.v1.GetOfflineQueryResponse
+	(*GetOfflineQueryRequestBodyRequest)(nil),             // 13: chalk.server.v1.GetOfflineQueryRequestBodyRequest
+	(*ShardRequestBodyJsonString)(nil),                    // 14: chalk.server.v1.ShardRequestBodyJsonString
+	(*GetOfflineQueryRequestBodyResponse)(nil),            // 15: chalk.server.v1.GetOfflineQueryRequestBodyResponse
+	(*ListOfflineQueryShardsFilters)(nil),                 // 16: chalk.server.v1.ListOfflineQueryShardsFilters
+	(*ListOfflineQueryShardsPageToken)(nil),               // 17: chalk.server.v1.ListOfflineQueryShardsPageToken
+	(*ListOfflineQueryShardsRequest)(nil),                 // 18: chalk.server.v1.ListOfflineQueryShardsRequest
+	(*ListOfflineQueryShardsResponse)(nil),                // 19: chalk.server.v1.ListOfflineQueryShardsResponse
+	(*OfflineQueryShardStatusAggregate)(nil),              // 20: chalk.server.v1.OfflineQueryShardStatusAggregate
+	(*GetOfflineQueryShardsAggregatedRequest)(nil),        // 21: chalk.server.v1.GetOfflineQueryShardsAggregatedRequest
+	(*GetOfflineQueryShardsAggregatedResponse)(nil),       // 22: chalk.server.v1.GetOfflineQueryShardsAggregatedResponse
+	(*GetOfflineQueryInfraSummaryRequest)(nil),            // 23: chalk.server.v1.GetOfflineQueryInfraSummaryRequest
+	(*GetOfflineQueryInfraSummaryResponse)(nil),           // 24: chalk.server.v1.GetOfflineQueryInfraSummaryResponse
+	(*GetOfflineQueryProfileSummaryRequest)(nil),          // 25: chalk.server.v1.GetOfflineQueryProfileSummaryRequest
+	(*OfflineQueryProfilePercentileStats)(nil),            // 26: chalk.server.v1.OfflineQueryProfilePercentileStats
+	(*OfflineQueryProfileSummaryRow)(nil),                 // 27: chalk.server.v1.OfflineQueryProfileSummaryRow
+	(*GetOfflineQueryProfileSummaryResponse)(nil),         // 28: chalk.server.v1.GetOfflineQueryProfileSummaryResponse
+	(*OfflineQueryUtilizationStats)(nil),                  // 29: chalk.server.v1.OfflineQueryUtilizationStats
+	(*OfflineQueryPodInfo)(nil),                           // 30: chalk.server.v1.OfflineQueryPodInfo
+	(*OfflineQueryUtilizationSummary)(nil),                // 31: chalk.server.v1.OfflineQueryUtilizationSummary
+	(*OfflineQueryUtilizationFilters)(nil),                // 32: chalk.server.v1.OfflineQueryUtilizationFilters
+	(*GetOfflineQueryUtilizationSummariesRequest)(nil),    // 33: chalk.server.v1.GetOfflineQueryUtilizationSummariesRequest
+	(*GetOfflineQueryUtilizationSummariesResponse)(nil),   // 34: chalk.server.v1.GetOfflineQueryUtilizationSummariesResponse
+	(*ResourceGroupUtilizationBucket)(nil),                // 35: chalk.server.v1.ResourceGroupUtilizationBucket
+	(*ResourceGroupUtilizationSeries)(nil),                // 36: chalk.server.v1.ResourceGroupUtilizationSeries
+	(*GetResourceGroupUtilizationTimeseriesRequest)(nil),  // 37: chalk.server.v1.GetResourceGroupUtilizationTimeseriesRequest
+	(*GetResourceGroupUtilizationTimeseriesResponse)(nil), // 38: chalk.server.v1.GetResourceGroupUtilizationTimeseriesResponse
+	(*ResourceGroupJobBucket)(nil),                        // 39: chalk.server.v1.ResourceGroupJobBucket
+	(*ResourceGroupJobSeries)(nil),                        // 40: chalk.server.v1.ResourceGroupJobSeries
+	(*GetResourceGroupJobTimeseriesRequest)(nil),          // 41: chalk.server.v1.GetResourceGroupJobTimeseriesRequest
+	(*GetResourceGroupJobTimeseriesResponse)(nil),         // 42: chalk.server.v1.GetResourceGroupJobTimeseriesResponse
+	(*ResourceGroupEfficiencyBucket)(nil),                 // 43: chalk.server.v1.ResourceGroupEfficiencyBucket
+	(*ResourceGroupEfficiencySummary)(nil),                // 44: chalk.server.v1.ResourceGroupEfficiencySummary
+	(*ResourceGroupEfficiencySeries)(nil),                 // 45: chalk.server.v1.ResourceGroupEfficiencySeries
+	(*GetResourceGroupEfficiencyTimeseriesRequest)(nil),   // 46: chalk.server.v1.GetResourceGroupEfficiencyTimeseriesRequest
+	(*GetResourceGroupEfficiencyTimeseriesResponse)(nil),  // 47: chalk.server.v1.GetResourceGroupEfficiencyTimeseriesResponse
+	(*CreateOfflineQueryJobRequest)(nil),                  // 48: chalk.server.v1.CreateOfflineQueryJobRequest
+	(*CreateOfflineQueryJobResponse)(nil),                 // 49: chalk.server.v1.CreateOfflineQueryJobResponse
+	(*CreateModelTrainingJobRequest)(nil),                 // 50: chalk.server.v1.CreateModelTrainingJobRequest
+	(*CreateModelTrainingJobResponse)(nil),                // 51: chalk.server.v1.CreateModelTrainingJobResponse
+	(*IngestDatasetRequest)(nil),                          // 52: chalk.server.v1.IngestDatasetRequest
+	(*IngestDatasetResponse)(nil),                         // 53: chalk.server.v1.IngestDatasetResponse
+	(*RetryOfflineQueryShardRequest)(nil),                 // 54: chalk.server.v1.RetryOfflineQueryShardRequest
+	(*RetryOfflineQueryShardResponse)(nil),                // 55: chalk.server.v1.RetryOfflineQueryShardResponse
+	(*CancelAsyncOfflineQueryRequest)(nil),                // 56: chalk.server.v1.CancelAsyncOfflineQueryRequest
+	(*CancelAsyncOfflineQueryResponse)(nil),               // 57: chalk.server.v1.CancelAsyncOfflineQueryResponse
+	(*BatchProgress)(nil),                                 // 58: chalk.server.v1.BatchProgress
+	(*ChunkReport)(nil),                                   // 59: chalk.server.v1.ChunkReport
+	(*BatchResolverReport)(nil),                           // 60: chalk.server.v1.BatchResolverReport
+	(*BatchReport)(nil),                                   // 61: chalk.server.v1.BatchReport
+	(*GetBatchReportRequest)(nil),                         // 62: chalk.server.v1.GetBatchReportRequest
+	(*GetBatchReportResponse)(nil),                        // 63: chalk.server.v1.GetBatchReportResponse
+	(*ListOfflineQueryNamesRequest)(nil),                  // 64: chalk.server.v1.ListOfflineQueryNamesRequest
+	(*ListOfflineQueryNamesResponse)(nil),                 // 65: chalk.server.v1.ListOfflineQueryNamesResponse
+	(*GetOfflineQueryUtilizationOverviewRequest)(nil),     // 66: chalk.server.v1.GetOfflineQueryUtilizationOverviewRequest
+	(*OfflineQueryUtilizationGroupStats)(nil),             // 67: chalk.server.v1.OfflineQueryUtilizationGroupStats
+	(*OfflineQueryUtilizationResourceGroupStats)(nil),     // 68: chalk.server.v1.OfflineQueryUtilizationResourceGroupStats
+	(*OfflineQueryUtilizationQueryNameStats)(nil),         // 69: chalk.server.v1.OfflineQueryUtilizationQueryNameStats
+	(*OfflineQueryUtilizationTrendPoint)(nil),             // 70: chalk.server.v1.OfflineQueryUtilizationTrendPoint
+	(*OfflineQueryUtilizationTrendSeries)(nil),            // 71: chalk.server.v1.OfflineQueryUtilizationTrendSeries
+	(*OfflineQueryUtilizationDailyTrend)(nil),             // 72: chalk.server.v1.OfflineQueryUtilizationDailyTrend
+	(*GetOfflineQueryUtilizationOverviewResponse)(nil),    // 73: chalk.server.v1.GetOfflineQueryUtilizationOverviewResponse
+	nil,                                                       // 74: chalk.server.v1.IngestDatasetRequest.PlannerOptionsEntry
+	(*timestamppb.Timestamp)(nil),                             // 75: google.protobuf.Timestamp
+	(*structpb.Value)(nil),                                    // 76: google.protobuf.Value
+	(*DatasetRevisionMeta)(nil),                               // 77: chalk.server.v1.DatasetRevisionMeta
+	(*v1.PlanAggregateBackfillResponse)(nil),                  // 78: chalk.aggregate.v1.PlanAggregateBackfillResponse
+	(WorkflowExecutionStatus)(0),                              // 79: chalk.server.v1.WorkflowExecutionStatus
+	(v11.CancellationReason)(0),                               // 80: chalk.common.v1.CancellationReason
+	(*v11.OfflineQueryRequest)(nil),                           // 81: chalk.common.v1.OfflineQueryRequest
+	(*v11.DatasetResponse)(nil),                               // 82: chalk.common.v1.DatasetResponse
+	(*v11.ChalkError)(nil),                                    // 83: chalk.common.v1.ChalkError
+	(*fieldmaskpb.FieldMask)(nil),                             // 84: google.protobuf.FieldMask
+	(*ListOfflineQueryShardPerformanceSummariesRequest)(nil),  // 85: chalk.server.v1.ListOfflineQueryShardPerformanceSummariesRequest
+	(*ListOfflineQueryShardPerformanceSummariesResponse)(nil), // 86: chalk.server.v1.ListOfflineQueryShardPerformanceSummariesResponse
 }
 var file_chalk_server_v1_offline_queries_proto_depIdxs = []int32{
-	66,  // 0: chalk.server.v1.OfflineQueryShardRun.created_at:type_name -> google.protobuf.Timestamp
-	66,  // 1: chalk.server.v1.OfflineQueryShardRun.plan_execution_start:type_name -> google.protobuf.Timestamp
-	66,  // 2: chalk.server.v1.OfflineQueryShardRun.completed_at:type_name -> google.protobuf.Timestamp
-	66,  // 3: chalk.server.v1.OfflineQueryShard.created_at:type_name -> google.protobuf.Timestamp
-	66,  // 4: chalk.server.v1.OfflineQueryShard.completed_at:type_name -> google.protobuf.Timestamp
+	75,  // 0: chalk.server.v1.OfflineQueryShardRun.created_at:type_name -> google.protobuf.Timestamp
+	75,  // 1: chalk.server.v1.OfflineQueryShardRun.plan_execution_start:type_name -> google.protobuf.Timestamp
+	75,  // 2: chalk.server.v1.OfflineQueryShardRun.completed_at:type_name -> google.protobuf.Timestamp
+	75,  // 3: chalk.server.v1.OfflineQueryShard.created_at:type_name -> google.protobuf.Timestamp
+	75,  // 4: chalk.server.v1.OfflineQueryShard.completed_at:type_name -> google.protobuf.Timestamp
 	0,   // 5: chalk.server.v1.OfflineQueryShard.status:type_name -> chalk.server.v1.OfflineQueryStatus
-	66,  // 6: chalk.server.v1.OfflineQueryShard.last_heartbeat_at:type_name -> google.protobuf.Timestamp
+	75,  // 6: chalk.server.v1.OfflineQueryShard.last_heartbeat_at:type_name -> google.protobuf.Timestamp
 	4,   // 7: chalk.server.v1.OfflineQueryShard.runs:type_name -> chalk.server.v1.OfflineQueryShardRun
-	66,  // 8: chalk.server.v1.OfflineQueryMeta.created_at:type_name -> google.protobuf.Timestamp
-	67,  // 9: chalk.server.v1.OfflineQueryMeta.query_meta:type_name -> google.protobuf.Value
-	66,  // 10: chalk.server.v1.OfflineQueryMeta.completed_at:type_name -> google.protobuf.Timestamp
+	75,  // 8: chalk.server.v1.OfflineQueryMeta.created_at:type_name -> google.protobuf.Timestamp
+	76,  // 9: chalk.server.v1.OfflineQueryMeta.query_meta:type_name -> google.protobuf.Value
+	75,  // 10: chalk.server.v1.OfflineQueryMeta.completed_at:type_name -> google.protobuf.Timestamp
 	0,   // 11: chalk.server.v1.OfflineQueryMeta.status:type_name -> chalk.server.v1.OfflineQueryStatus
-	67,  // 12: chalk.server.v1.OfflineQueryMeta.filters:type_name -> google.protobuf.Value
-	67,  // 13: chalk.server.v1.OfflineQueryMeta.planner_options:type_name -> google.protobuf.Value
-	67,  // 14: chalk.server.v1.OfflineQueryMeta.invoker_options:type_name -> google.protobuf.Value
+	76,  // 12: chalk.server.v1.OfflineQueryMeta.filters:type_name -> google.protobuf.Value
+	76,  // 13: chalk.server.v1.OfflineQueryMeta.planner_options:type_name -> google.protobuf.Value
+	76,  // 14: chalk.server.v1.OfflineQueryMeta.invoker_options:type_name -> google.protobuf.Value
 	1,   // 15: chalk.server.v1.OfflineQueryMeta.query_type:type_name -> chalk.server.v1.OfflineQueryKind
-	67,  // 16: chalk.server.v1.OfflineQueryMeta.output:type_name -> google.protobuf.Value
-	67,  // 17: chalk.server.v1.OfflineQueryMeta.required_output:type_name -> google.protobuf.Value
-	68,  // 18: chalk.server.v1.OfflineQueryMeta.dataset_revision:type_name -> chalk.server.v1.DatasetRevisionMeta
-	69,  // 19: chalk.server.v1.OfflineQueryMeta.time_series:type_name -> chalk.aggregate.v1.PlanAggregateBackfillResponse
+	76,  // 16: chalk.server.v1.OfflineQueryMeta.output:type_name -> google.protobuf.Value
+	76,  // 17: chalk.server.v1.OfflineQueryMeta.required_output:type_name -> google.protobuf.Value
+	77,  // 18: chalk.server.v1.OfflineQueryMeta.dataset_revision:type_name -> chalk.server.v1.DatasetRevisionMeta
+	78,  // 19: chalk.server.v1.OfflineQueryMeta.time_series:type_name -> chalk.aggregate.v1.PlanAggregateBackfillResponse
 	8,   // 20: chalk.server.v1.OfflineQueryMeta.job_queue_stats:type_name -> chalk.server.v1.OfflineQueryJobQueueStats
 	7,   // 21: chalk.server.v1.OfflineQueryMeta.stage_timing:type_name -> chalk.server.v1.OfflineQueryStageTiming
-	70,  // 22: chalk.server.v1.OfflineQueryMeta.referencing_workflow_execution_status:type_name -> chalk.server.v1.WorkflowExecutionStatus
-	71,  // 23: chalk.server.v1.OfflineQueryMeta.cancellation_reason:type_name -> chalk.common.v1.CancellationReason
-	66,  // 24: chalk.server.v1.OfflineQueryStageTiming.queue_started_at:type_name -> google.protobuf.Timestamp
-	66,  // 25: chalk.server.v1.OfflineQueryStageTiming.execution_started_at:type_name -> google.protobuf.Timestamp
-	66,  // 26: chalk.server.v1.OfflineQueryStageTiming.execution_finished_at:type_name -> google.protobuf.Timestamp
+	79,  // 22: chalk.server.v1.OfflineQueryMeta.referencing_workflow_execution_status:type_name -> chalk.server.v1.WorkflowExecutionStatus
+	80,  // 23: chalk.server.v1.OfflineQueryMeta.cancellation_reason:type_name -> chalk.common.v1.CancellationReason
+	75,  // 24: chalk.server.v1.OfflineQueryStageTiming.queue_started_at:type_name -> google.protobuf.Timestamp
+	75,  // 25: chalk.server.v1.OfflineQueryStageTiming.execution_started_at:type_name -> google.protobuf.Timestamp
+	75,  // 26: chalk.server.v1.OfflineQueryStageTiming.execution_finished_at:type_name -> google.protobuf.Timestamp
 	1,   // 27: chalk.server.v1.ListOfflineQueriesRequest.kind_filter:type_name -> chalk.server.v1.OfflineQueryKind
 	0,   // 28: chalk.server.v1.ListOfflineQueriesRequest.status_filter:type_name -> chalk.server.v1.OfflineQueryStatus
 	1,   // 29: chalk.server.v1.ListOfflineQueriesRequest.kind_filters:type_name -> chalk.server.v1.OfflineQueryKind
@@ -5657,105 +6425,120 @@ var file_chalk_server_v1_offline_queries_proto_depIdxs = []int32{
 	0,   // 40: chalk.server.v1.GetOfflineQueryProfileSummaryResponse.status:type_name -> chalk.server.v1.OfflineQueryStatus
 	27,  // 41: chalk.server.v1.GetOfflineQueryProfileSummaryResponse.rows:type_name -> chalk.server.v1.OfflineQueryProfileSummaryRow
 	0,   // 42: chalk.server.v1.OfflineQueryUtilizationSummary.status:type_name -> chalk.server.v1.OfflineQueryStatus
-	66,  // 43: chalk.server.v1.OfflineQueryUtilizationSummary.created_at:type_name -> google.protobuf.Timestamp
-	66,  // 44: chalk.server.v1.OfflineQueryUtilizationSummary.completed_at:type_name -> google.protobuf.Timestamp
+	75,  // 43: chalk.server.v1.OfflineQueryUtilizationSummary.created_at:type_name -> google.protobuf.Timestamp
+	75,  // 44: chalk.server.v1.OfflineQueryUtilizationSummary.completed_at:type_name -> google.protobuf.Timestamp
 	29,  // 45: chalk.server.v1.OfflineQueryUtilizationSummary.cpu:type_name -> chalk.server.v1.OfflineQueryUtilizationStats
 	29,  // 46: chalk.server.v1.OfflineQueryUtilizationSummary.memory:type_name -> chalk.server.v1.OfflineQueryUtilizationStats
 	29,  // 47: chalk.server.v1.OfflineQueryUtilizationSummary.disk:type_name -> chalk.server.v1.OfflineQueryUtilizationStats
 	30,  // 48: chalk.server.v1.OfflineQueryUtilizationSummary.pods:type_name -> chalk.server.v1.OfflineQueryPodInfo
-	66,  // 49: chalk.server.v1.GetOfflineQueryUtilizationSummariesRequest.start_time:type_name -> google.protobuf.Timestamp
-	66,  // 50: chalk.server.v1.GetOfflineQueryUtilizationSummariesRequest.end_time:type_name -> google.protobuf.Timestamp
-	31,  // 51: chalk.server.v1.GetOfflineQueryUtilizationSummariesResponse.summaries:type_name -> chalk.server.v1.OfflineQueryUtilizationSummary
-	66,  // 52: chalk.server.v1.ResourceGroupUtilizationBucket.bucket_start:type_name -> google.protobuf.Timestamp
-	29,  // 53: chalk.server.v1.ResourceGroupUtilizationBucket.cpu:type_name -> chalk.server.v1.OfflineQueryUtilizationStats
-	29,  // 54: chalk.server.v1.ResourceGroupUtilizationBucket.memory:type_name -> chalk.server.v1.OfflineQueryUtilizationStats
-	29,  // 55: chalk.server.v1.ResourceGroupUtilizationBucket.disk:type_name -> chalk.server.v1.OfflineQueryUtilizationStats
-	34,  // 56: chalk.server.v1.ResourceGroupUtilizationSeries.buckets:type_name -> chalk.server.v1.ResourceGroupUtilizationBucket
-	66,  // 57: chalk.server.v1.GetResourceGroupUtilizationTimeseriesRequest.start_time:type_name -> google.protobuf.Timestamp
-	66,  // 58: chalk.server.v1.GetResourceGroupUtilizationTimeseriesRequest.end_time:type_name -> google.protobuf.Timestamp
-	35,  // 59: chalk.server.v1.GetResourceGroupUtilizationTimeseriesResponse.series:type_name -> chalk.server.v1.ResourceGroupUtilizationSeries
-	66,  // 60: chalk.server.v1.ResourceGroupJobBucket.bucket_start:type_name -> google.protobuf.Timestamp
-	38,  // 61: chalk.server.v1.ResourceGroupJobSeries.buckets:type_name -> chalk.server.v1.ResourceGroupJobBucket
-	66,  // 62: chalk.server.v1.GetResourceGroupJobTimeseriesRequest.start_time:type_name -> google.protobuf.Timestamp
-	66,  // 63: chalk.server.v1.GetResourceGroupJobTimeseriesRequest.end_time:type_name -> google.protobuf.Timestamp
-	39,  // 64: chalk.server.v1.GetResourceGroupJobTimeseriesResponse.series:type_name -> chalk.server.v1.ResourceGroupJobSeries
-	66,  // 65: chalk.server.v1.ResourceGroupEfficiencyBucket.bucket_start:type_name -> google.protobuf.Timestamp
-	42,  // 66: chalk.server.v1.ResourceGroupEfficiencySeries.buckets:type_name -> chalk.server.v1.ResourceGroupEfficiencyBucket
-	43,  // 67: chalk.server.v1.ResourceGroupEfficiencySeries.summary:type_name -> chalk.server.v1.ResourceGroupEfficiencySummary
-	66,  // 68: chalk.server.v1.GetResourceGroupEfficiencyTimeseriesRequest.start_time:type_name -> google.protobuf.Timestamp
-	66,  // 69: chalk.server.v1.GetResourceGroupEfficiencyTimeseriesRequest.end_time:type_name -> google.protobuf.Timestamp
-	44,  // 70: chalk.server.v1.GetResourceGroupEfficiencyTimeseriesResponse.series:type_name -> chalk.server.v1.ResourceGroupEfficiencySeries
-	72,  // 71: chalk.server.v1.CreateOfflineQueryJobRequest.offline_query_request:type_name -> chalk.common.v1.OfflineQueryRequest
-	73,  // 72: chalk.server.v1.CreateOfflineQueryJobResponse.dataset_response:type_name -> chalk.common.v1.DatasetResponse
-	72,  // 73: chalk.server.v1.CreateModelTrainingJobRequest.training_job_request:type_name -> chalk.common.v1.OfflineQueryRequest
-	65,  // 74: chalk.server.v1.IngestDatasetRequest.planner_options:type_name -> chalk.server.v1.IngestDatasetRequest.PlannerOptionsEntry
-	73,  // 75: chalk.server.v1.IngestDatasetResponse.dataset_response:type_name -> chalk.common.v1.DatasetResponse
-	66,  // 76: chalk.server.v1.BatchProgress.start:type_name -> google.protobuf.Timestamp
-	66,  // 77: chalk.server.v1.BatchProgress.end:type_name -> google.protobuf.Timestamp
-	57,  // 78: chalk.server.v1.ChunkReport.progress:type_name -> chalk.server.v1.BatchProgress
-	66,  // 79: chalk.server.v1.ChunkReport.generated_at:type_name -> google.protobuf.Timestamp
-	2,   // 80: chalk.server.v1.BatchResolverReport.status:type_name -> chalk.server.v1.BatchOpStatus
-	58,  // 81: chalk.server.v1.BatchResolverReport.chunks:type_name -> chalk.server.v1.ChunkReport
-	57,  // 82: chalk.server.v1.BatchResolverReport.progress:type_name -> chalk.server.v1.BatchProgress
-	66,  // 83: chalk.server.v1.BatchResolverReport.generated_at:type_name -> google.protobuf.Timestamp
-	74,  // 84: chalk.server.v1.BatchResolverReport.error:type_name -> chalk.common.v1.ChalkError
-	74,  // 85: chalk.server.v1.BatchResolverReport.all_errors:type_name -> chalk.common.v1.ChalkError
-	3,   // 86: chalk.server.v1.BatchReport.operation_kind:type_name -> chalk.server.v1.BatchOpKind
-	2,   // 87: chalk.server.v1.BatchReport.status:type_name -> chalk.server.v1.BatchOpStatus
-	59,  // 88: chalk.server.v1.BatchReport.resolvers:type_name -> chalk.server.v1.BatchResolverReport
-	57,  // 89: chalk.server.v1.BatchReport.progress:type_name -> chalk.server.v1.BatchProgress
-	74,  // 90: chalk.server.v1.BatchReport.error:type_name -> chalk.common.v1.ChalkError
-	66,  // 91: chalk.server.v1.BatchReport.generated_at:type_name -> google.protobuf.Timestamp
-	74,  // 92: chalk.server.v1.BatchReport.all_errors:type_name -> chalk.common.v1.ChalkError
-	67,  // 93: chalk.server.v1.BatchReport.operation_metadata:type_name -> google.protobuf.Value
-	66,  // 94: chalk.server.v1.BatchReport.started_at:type_name -> google.protobuf.Timestamp
-	66,  // 95: chalk.server.v1.BatchReport.ended_at:type_name -> google.protobuf.Timestamp
-	75,  // 96: chalk.server.v1.GetBatchReportRequest.get_mask:type_name -> google.protobuf.FieldMask
-	60,  // 97: chalk.server.v1.GetBatchReportResponse.batch_report:type_name -> chalk.server.v1.BatchReport
-	67,  // 98: chalk.server.v1.IngestDatasetRequest.PlannerOptionsEntry.value:type_name -> google.protobuf.Value
-	9,   // 99: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueries:input_type -> chalk.server.v1.ListOfflineQueriesRequest
-	11,  // 100: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQuery:input_type -> chalk.server.v1.GetOfflineQueryRequest
-	13,  // 101: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryRequestBody:input_type -> chalk.server.v1.GetOfflineQueryRequestBodyRequest
-	18,  // 102: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryShards:input_type -> chalk.server.v1.ListOfflineQueryShardsRequest
-	21,  // 103: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryShardsAggregated:input_type -> chalk.server.v1.GetOfflineQueryShardsAggregatedRequest
-	23,  // 104: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryInfraSummary:input_type -> chalk.server.v1.GetOfflineQueryInfraSummaryRequest
-	25,  // 105: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryProfileSummary:input_type -> chalk.server.v1.GetOfflineQueryProfileSummaryRequest
-	32,  // 106: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryUtilizationSummaries:input_type -> chalk.server.v1.GetOfflineQueryUtilizationSummariesRequest
-	36,  // 107: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupUtilizationTimeseries:input_type -> chalk.server.v1.GetResourceGroupUtilizationTimeseriesRequest
-	40,  // 108: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupJobTimeseries:input_type -> chalk.server.v1.GetResourceGroupJobTimeseriesRequest
-	45,  // 109: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupEfficiencyTimeseries:input_type -> chalk.server.v1.GetResourceGroupEfficiencyTimeseriesRequest
-	76,  // 110: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryShardPerformanceSummaries:input_type -> chalk.server.v1.ListOfflineQueryShardPerformanceSummariesRequest
-	47,  // 111: chalk.server.v1.OfflineQueryMetadataService.CreateOfflineQueryJob:input_type -> chalk.server.v1.CreateOfflineQueryJobRequest
-	49,  // 112: chalk.server.v1.OfflineQueryMetadataService.CreateModelTrainingJob:input_type -> chalk.server.v1.CreateModelTrainingJobRequest
-	51,  // 113: chalk.server.v1.OfflineQueryMetadataService.IngestDataset:input_type -> chalk.server.v1.IngestDatasetRequest
-	53,  // 114: chalk.server.v1.OfflineQueryMetadataService.RetryOfflineQueryShard:input_type -> chalk.server.v1.RetryOfflineQueryShardRequest
-	55,  // 115: chalk.server.v1.OfflineQueryMetadataService.CancelAsyncOfflineQuery:input_type -> chalk.server.v1.CancelAsyncOfflineQueryRequest
-	61,  // 116: chalk.server.v1.OfflineQueryMetadataService.GetBatchReport:input_type -> chalk.server.v1.GetBatchReportRequest
-	63,  // 117: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryNames:input_type -> chalk.server.v1.ListOfflineQueryNamesRequest
-	10,  // 118: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueries:output_type -> chalk.server.v1.ListOfflineQueriesResponse
-	12,  // 119: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQuery:output_type -> chalk.server.v1.GetOfflineQueryResponse
-	15,  // 120: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryRequestBody:output_type -> chalk.server.v1.GetOfflineQueryRequestBodyResponse
-	19,  // 121: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryShards:output_type -> chalk.server.v1.ListOfflineQueryShardsResponse
-	22,  // 122: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryShardsAggregated:output_type -> chalk.server.v1.GetOfflineQueryShardsAggregatedResponse
-	24,  // 123: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryInfraSummary:output_type -> chalk.server.v1.GetOfflineQueryInfraSummaryResponse
-	28,  // 124: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryProfileSummary:output_type -> chalk.server.v1.GetOfflineQueryProfileSummaryResponse
-	33,  // 125: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryUtilizationSummaries:output_type -> chalk.server.v1.GetOfflineQueryUtilizationSummariesResponse
-	37,  // 126: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupUtilizationTimeseries:output_type -> chalk.server.v1.GetResourceGroupUtilizationTimeseriesResponse
-	41,  // 127: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupJobTimeseries:output_type -> chalk.server.v1.GetResourceGroupJobTimeseriesResponse
-	46,  // 128: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupEfficiencyTimeseries:output_type -> chalk.server.v1.GetResourceGroupEfficiencyTimeseriesResponse
-	77,  // 129: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryShardPerformanceSummaries:output_type -> chalk.server.v1.ListOfflineQueryShardPerformanceSummariesResponse
-	48,  // 130: chalk.server.v1.OfflineQueryMetadataService.CreateOfflineQueryJob:output_type -> chalk.server.v1.CreateOfflineQueryJobResponse
-	50,  // 131: chalk.server.v1.OfflineQueryMetadataService.CreateModelTrainingJob:output_type -> chalk.server.v1.CreateModelTrainingJobResponse
-	52,  // 132: chalk.server.v1.OfflineQueryMetadataService.IngestDataset:output_type -> chalk.server.v1.IngestDatasetResponse
-	54,  // 133: chalk.server.v1.OfflineQueryMetadataService.RetryOfflineQueryShard:output_type -> chalk.server.v1.RetryOfflineQueryShardResponse
-	56,  // 134: chalk.server.v1.OfflineQueryMetadataService.CancelAsyncOfflineQuery:output_type -> chalk.server.v1.CancelAsyncOfflineQueryResponse
-	62,  // 135: chalk.server.v1.OfflineQueryMetadataService.GetBatchReport:output_type -> chalk.server.v1.GetBatchReportResponse
-	64,  // 136: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryNames:output_type -> chalk.server.v1.ListOfflineQueryNamesResponse
-	118, // [118:137] is the sub-list for method output_type
-	99,  // [99:118] is the sub-list for method input_type
-	99,  // [99:99] is the sub-list for extension type_name
-	99,  // [99:99] is the sub-list for extension extendee
-	0,   // [0:99] is the sub-list for field type_name
+	75,  // 49: chalk.server.v1.GetOfflineQueryUtilizationSummariesRequest.start_time:type_name -> google.protobuf.Timestamp
+	75,  // 50: chalk.server.v1.GetOfflineQueryUtilizationSummariesRequest.end_time:type_name -> google.protobuf.Timestamp
+	32,  // 51: chalk.server.v1.GetOfflineQueryUtilizationSummariesRequest.filters:type_name -> chalk.server.v1.OfflineQueryUtilizationFilters
+	31,  // 52: chalk.server.v1.GetOfflineQueryUtilizationSummariesResponse.summaries:type_name -> chalk.server.v1.OfflineQueryUtilizationSummary
+	75,  // 53: chalk.server.v1.ResourceGroupUtilizationBucket.bucket_start:type_name -> google.protobuf.Timestamp
+	29,  // 54: chalk.server.v1.ResourceGroupUtilizationBucket.cpu:type_name -> chalk.server.v1.OfflineQueryUtilizationStats
+	29,  // 55: chalk.server.v1.ResourceGroupUtilizationBucket.memory:type_name -> chalk.server.v1.OfflineQueryUtilizationStats
+	29,  // 56: chalk.server.v1.ResourceGroupUtilizationBucket.disk:type_name -> chalk.server.v1.OfflineQueryUtilizationStats
+	35,  // 57: chalk.server.v1.ResourceGroupUtilizationSeries.buckets:type_name -> chalk.server.v1.ResourceGroupUtilizationBucket
+	75,  // 58: chalk.server.v1.GetResourceGroupUtilizationTimeseriesRequest.start_time:type_name -> google.protobuf.Timestamp
+	75,  // 59: chalk.server.v1.GetResourceGroupUtilizationTimeseriesRequest.end_time:type_name -> google.protobuf.Timestamp
+	36,  // 60: chalk.server.v1.GetResourceGroupUtilizationTimeseriesResponse.series:type_name -> chalk.server.v1.ResourceGroupUtilizationSeries
+	75,  // 61: chalk.server.v1.ResourceGroupJobBucket.bucket_start:type_name -> google.protobuf.Timestamp
+	39,  // 62: chalk.server.v1.ResourceGroupJobSeries.buckets:type_name -> chalk.server.v1.ResourceGroupJobBucket
+	75,  // 63: chalk.server.v1.GetResourceGroupJobTimeseriesRequest.start_time:type_name -> google.protobuf.Timestamp
+	75,  // 64: chalk.server.v1.GetResourceGroupJobTimeseriesRequest.end_time:type_name -> google.protobuf.Timestamp
+	40,  // 65: chalk.server.v1.GetResourceGroupJobTimeseriesResponse.series:type_name -> chalk.server.v1.ResourceGroupJobSeries
+	75,  // 66: chalk.server.v1.ResourceGroupEfficiencyBucket.bucket_start:type_name -> google.protobuf.Timestamp
+	43,  // 67: chalk.server.v1.ResourceGroupEfficiencySeries.buckets:type_name -> chalk.server.v1.ResourceGroupEfficiencyBucket
+	44,  // 68: chalk.server.v1.ResourceGroupEfficiencySeries.summary:type_name -> chalk.server.v1.ResourceGroupEfficiencySummary
+	75,  // 69: chalk.server.v1.GetResourceGroupEfficiencyTimeseriesRequest.start_time:type_name -> google.protobuf.Timestamp
+	75,  // 70: chalk.server.v1.GetResourceGroupEfficiencyTimeseriesRequest.end_time:type_name -> google.protobuf.Timestamp
+	45,  // 71: chalk.server.v1.GetResourceGroupEfficiencyTimeseriesResponse.series:type_name -> chalk.server.v1.ResourceGroupEfficiencySeries
+	81,  // 72: chalk.server.v1.CreateOfflineQueryJobRequest.offline_query_request:type_name -> chalk.common.v1.OfflineQueryRequest
+	82,  // 73: chalk.server.v1.CreateOfflineQueryJobResponse.dataset_response:type_name -> chalk.common.v1.DatasetResponse
+	81,  // 74: chalk.server.v1.CreateModelTrainingJobRequest.training_job_request:type_name -> chalk.common.v1.OfflineQueryRequest
+	74,  // 75: chalk.server.v1.IngestDatasetRequest.planner_options:type_name -> chalk.server.v1.IngestDatasetRequest.PlannerOptionsEntry
+	82,  // 76: chalk.server.v1.IngestDatasetResponse.dataset_response:type_name -> chalk.common.v1.DatasetResponse
+	75,  // 77: chalk.server.v1.BatchProgress.start:type_name -> google.protobuf.Timestamp
+	75,  // 78: chalk.server.v1.BatchProgress.end:type_name -> google.protobuf.Timestamp
+	58,  // 79: chalk.server.v1.ChunkReport.progress:type_name -> chalk.server.v1.BatchProgress
+	75,  // 80: chalk.server.v1.ChunkReport.generated_at:type_name -> google.protobuf.Timestamp
+	2,   // 81: chalk.server.v1.BatchResolverReport.status:type_name -> chalk.server.v1.BatchOpStatus
+	59,  // 82: chalk.server.v1.BatchResolverReport.chunks:type_name -> chalk.server.v1.ChunkReport
+	58,  // 83: chalk.server.v1.BatchResolverReport.progress:type_name -> chalk.server.v1.BatchProgress
+	75,  // 84: chalk.server.v1.BatchResolverReport.generated_at:type_name -> google.protobuf.Timestamp
+	83,  // 85: chalk.server.v1.BatchResolverReport.error:type_name -> chalk.common.v1.ChalkError
+	83,  // 86: chalk.server.v1.BatchResolverReport.all_errors:type_name -> chalk.common.v1.ChalkError
+	3,   // 87: chalk.server.v1.BatchReport.operation_kind:type_name -> chalk.server.v1.BatchOpKind
+	2,   // 88: chalk.server.v1.BatchReport.status:type_name -> chalk.server.v1.BatchOpStatus
+	60,  // 89: chalk.server.v1.BatchReport.resolvers:type_name -> chalk.server.v1.BatchResolverReport
+	58,  // 90: chalk.server.v1.BatchReport.progress:type_name -> chalk.server.v1.BatchProgress
+	83,  // 91: chalk.server.v1.BatchReport.error:type_name -> chalk.common.v1.ChalkError
+	75,  // 92: chalk.server.v1.BatchReport.generated_at:type_name -> google.protobuf.Timestamp
+	83,  // 93: chalk.server.v1.BatchReport.all_errors:type_name -> chalk.common.v1.ChalkError
+	76,  // 94: chalk.server.v1.BatchReport.operation_metadata:type_name -> google.protobuf.Value
+	75,  // 95: chalk.server.v1.BatchReport.started_at:type_name -> google.protobuf.Timestamp
+	75,  // 96: chalk.server.v1.BatchReport.ended_at:type_name -> google.protobuf.Timestamp
+	84,  // 97: chalk.server.v1.GetBatchReportRequest.get_mask:type_name -> google.protobuf.FieldMask
+	61,  // 98: chalk.server.v1.GetBatchReportResponse.batch_report:type_name -> chalk.server.v1.BatchReport
+	75,  // 99: chalk.server.v1.GetOfflineQueryUtilizationOverviewRequest.start_time:type_name -> google.protobuf.Timestamp
+	75,  // 100: chalk.server.v1.GetOfflineQueryUtilizationOverviewRequest.end_time:type_name -> google.protobuf.Timestamp
+	32,  // 101: chalk.server.v1.GetOfflineQueryUtilizationOverviewRequest.filters:type_name -> chalk.server.v1.OfflineQueryUtilizationFilters
+	67,  // 102: chalk.server.v1.OfflineQueryUtilizationResourceGroupStats.stats:type_name -> chalk.server.v1.OfflineQueryUtilizationGroupStats
+	67,  // 103: chalk.server.v1.OfflineQueryUtilizationQueryNameStats.stats:type_name -> chalk.server.v1.OfflineQueryUtilizationGroupStats
+	70,  // 104: chalk.server.v1.OfflineQueryUtilizationTrendSeries.points:type_name -> chalk.server.v1.OfflineQueryUtilizationTrendPoint
+	75,  // 105: chalk.server.v1.OfflineQueryUtilizationDailyTrend.days:type_name -> google.protobuf.Timestamp
+	71,  // 106: chalk.server.v1.OfflineQueryUtilizationDailyTrend.series:type_name -> chalk.server.v1.OfflineQueryUtilizationTrendSeries
+	67,  // 107: chalk.server.v1.GetOfflineQueryUtilizationOverviewResponse.overall:type_name -> chalk.server.v1.OfflineQueryUtilizationGroupStats
+	68,  // 108: chalk.server.v1.GetOfflineQueryUtilizationOverviewResponse.by_resource_group:type_name -> chalk.server.v1.OfflineQueryUtilizationResourceGroupStats
+	69,  // 109: chalk.server.v1.GetOfflineQueryUtilizationOverviewResponse.by_query_name:type_name -> chalk.server.v1.OfflineQueryUtilizationQueryNameStats
+	72,  // 110: chalk.server.v1.GetOfflineQueryUtilizationOverviewResponse.daily_trend:type_name -> chalk.server.v1.OfflineQueryUtilizationDailyTrend
+	76,  // 111: chalk.server.v1.IngestDatasetRequest.PlannerOptionsEntry.value:type_name -> google.protobuf.Value
+	9,   // 112: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueries:input_type -> chalk.server.v1.ListOfflineQueriesRequest
+	11,  // 113: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQuery:input_type -> chalk.server.v1.GetOfflineQueryRequest
+	13,  // 114: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryRequestBody:input_type -> chalk.server.v1.GetOfflineQueryRequestBodyRequest
+	18,  // 115: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryShards:input_type -> chalk.server.v1.ListOfflineQueryShardsRequest
+	21,  // 116: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryShardsAggregated:input_type -> chalk.server.v1.GetOfflineQueryShardsAggregatedRequest
+	23,  // 117: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryInfraSummary:input_type -> chalk.server.v1.GetOfflineQueryInfraSummaryRequest
+	25,  // 118: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryProfileSummary:input_type -> chalk.server.v1.GetOfflineQueryProfileSummaryRequest
+	33,  // 119: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryUtilizationSummaries:input_type -> chalk.server.v1.GetOfflineQueryUtilizationSummariesRequest
+	37,  // 120: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupUtilizationTimeseries:input_type -> chalk.server.v1.GetResourceGroupUtilizationTimeseriesRequest
+	41,  // 121: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupJobTimeseries:input_type -> chalk.server.v1.GetResourceGroupJobTimeseriesRequest
+	46,  // 122: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupEfficiencyTimeseries:input_type -> chalk.server.v1.GetResourceGroupEfficiencyTimeseriesRequest
+	85,  // 123: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryShardPerformanceSummaries:input_type -> chalk.server.v1.ListOfflineQueryShardPerformanceSummariesRequest
+	48,  // 124: chalk.server.v1.OfflineQueryMetadataService.CreateOfflineQueryJob:input_type -> chalk.server.v1.CreateOfflineQueryJobRequest
+	50,  // 125: chalk.server.v1.OfflineQueryMetadataService.CreateModelTrainingJob:input_type -> chalk.server.v1.CreateModelTrainingJobRequest
+	52,  // 126: chalk.server.v1.OfflineQueryMetadataService.IngestDataset:input_type -> chalk.server.v1.IngestDatasetRequest
+	54,  // 127: chalk.server.v1.OfflineQueryMetadataService.RetryOfflineQueryShard:input_type -> chalk.server.v1.RetryOfflineQueryShardRequest
+	56,  // 128: chalk.server.v1.OfflineQueryMetadataService.CancelAsyncOfflineQuery:input_type -> chalk.server.v1.CancelAsyncOfflineQueryRequest
+	62,  // 129: chalk.server.v1.OfflineQueryMetadataService.GetBatchReport:input_type -> chalk.server.v1.GetBatchReportRequest
+	64,  // 130: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryNames:input_type -> chalk.server.v1.ListOfflineQueryNamesRequest
+	66,  // 131: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryUtilizationOverview:input_type -> chalk.server.v1.GetOfflineQueryUtilizationOverviewRequest
+	10,  // 132: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueries:output_type -> chalk.server.v1.ListOfflineQueriesResponse
+	12,  // 133: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQuery:output_type -> chalk.server.v1.GetOfflineQueryResponse
+	15,  // 134: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryRequestBody:output_type -> chalk.server.v1.GetOfflineQueryRequestBodyResponse
+	19,  // 135: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryShards:output_type -> chalk.server.v1.ListOfflineQueryShardsResponse
+	22,  // 136: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryShardsAggregated:output_type -> chalk.server.v1.GetOfflineQueryShardsAggregatedResponse
+	24,  // 137: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryInfraSummary:output_type -> chalk.server.v1.GetOfflineQueryInfraSummaryResponse
+	28,  // 138: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryProfileSummary:output_type -> chalk.server.v1.GetOfflineQueryProfileSummaryResponse
+	34,  // 139: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryUtilizationSummaries:output_type -> chalk.server.v1.GetOfflineQueryUtilizationSummariesResponse
+	38,  // 140: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupUtilizationTimeseries:output_type -> chalk.server.v1.GetResourceGroupUtilizationTimeseriesResponse
+	42,  // 141: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupJobTimeseries:output_type -> chalk.server.v1.GetResourceGroupJobTimeseriesResponse
+	47,  // 142: chalk.server.v1.OfflineQueryMetadataService.GetResourceGroupEfficiencyTimeseries:output_type -> chalk.server.v1.GetResourceGroupEfficiencyTimeseriesResponse
+	86,  // 143: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryShardPerformanceSummaries:output_type -> chalk.server.v1.ListOfflineQueryShardPerformanceSummariesResponse
+	49,  // 144: chalk.server.v1.OfflineQueryMetadataService.CreateOfflineQueryJob:output_type -> chalk.server.v1.CreateOfflineQueryJobResponse
+	51,  // 145: chalk.server.v1.OfflineQueryMetadataService.CreateModelTrainingJob:output_type -> chalk.server.v1.CreateModelTrainingJobResponse
+	53,  // 146: chalk.server.v1.OfflineQueryMetadataService.IngestDataset:output_type -> chalk.server.v1.IngestDatasetResponse
+	55,  // 147: chalk.server.v1.OfflineQueryMetadataService.RetryOfflineQueryShard:output_type -> chalk.server.v1.RetryOfflineQueryShardResponse
+	57,  // 148: chalk.server.v1.OfflineQueryMetadataService.CancelAsyncOfflineQuery:output_type -> chalk.server.v1.CancelAsyncOfflineQueryResponse
+	63,  // 149: chalk.server.v1.OfflineQueryMetadataService.GetBatchReport:output_type -> chalk.server.v1.GetBatchReportResponse
+	65,  // 150: chalk.server.v1.OfflineQueryMetadataService.ListOfflineQueryNames:output_type -> chalk.server.v1.ListOfflineQueryNamesResponse
+	73,  // 151: chalk.server.v1.OfflineQueryMetadataService.GetOfflineQueryUtilizationOverview:output_type -> chalk.server.v1.GetOfflineQueryUtilizationOverviewResponse
+	132, // [132:152] is the sub-list for method output_type
+	112, // [112:132] is the sub-list for method input_type
+	112, // [112:112] is the sub-list for extension type_name
+	112, // [112:112] is the sub-list for extension extendee
+	0,   // [0:112] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_offline_queries_proto_init() }
@@ -5778,26 +6561,28 @@ func file_chalk_server_v1_offline_queries_proto_init() {
 	file_chalk_server_v1_offline_queries_proto_msgTypes[15].OneofWrappers = []any{}
 	file_chalk_server_v1_offline_queries_proto_msgTypes[26].OneofWrappers = []any{}
 	file_chalk_server_v1_offline_queries_proto_msgTypes[27].OneofWrappers = []any{}
-	file_chalk_server_v1_offline_queries_proto_msgTypes[28].OneofWrappers = []any{}
 	file_chalk_server_v1_offline_queries_proto_msgTypes[29].OneofWrappers = []any{}
 	file_chalk_server_v1_offline_queries_proto_msgTypes[30].OneofWrappers = []any{}
-	file_chalk_server_v1_offline_queries_proto_msgTypes[32].OneofWrappers = []any{}
-	file_chalk_server_v1_offline_queries_proto_msgTypes[36].OneofWrappers = []any{}
-	file_chalk_server_v1_offline_queries_proto_msgTypes[41].OneofWrappers = []any{}
-	file_chalk_server_v1_offline_queries_proto_msgTypes[47].OneofWrappers = []any{}
-	file_chalk_server_v1_offline_queries_proto_msgTypes[53].OneofWrappers = []any{}
-	file_chalk_server_v1_offline_queries_proto_msgTypes[55].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_queries_proto_msgTypes[31].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_queries_proto_msgTypes[33].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_queries_proto_msgTypes[37].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_queries_proto_msgTypes[42].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_queries_proto_msgTypes[48].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_queries_proto_msgTypes[54].OneofWrappers = []any{}
 	file_chalk_server_v1_offline_queries_proto_msgTypes[56].OneofWrappers = []any{}
 	file_chalk_server_v1_offline_queries_proto_msgTypes[57].OneofWrappers = []any{}
-	file_chalk_server_v1_offline_queries_proto_msgTypes[59].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_queries_proto_msgTypes[58].OneofWrappers = []any{}
 	file_chalk_server_v1_offline_queries_proto_msgTypes[60].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_queries_proto_msgTypes[61].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_queries_proto_msgTypes[63].OneofWrappers = []any{}
+	file_chalk_server_v1_offline_queries_proto_msgTypes[66].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_offline_queries_proto_rawDesc), len(file_chalk_server_v1_offline_queries_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   62,
+			NumMessages:   71,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

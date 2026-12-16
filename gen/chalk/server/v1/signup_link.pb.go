@@ -1036,12 +1036,13 @@ func (x *PreviewSignupLinkRequest) GetPublicId() string {
 }
 
 type PreviewSignupLinkResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Available     bool                   `protobuf:"varint,1,opt,name=available,proto3" json:"available,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	SignupSlug    *string                `protobuf:"bytes,3,opt,name=signup_slug,json=signupSlug,proto3,oneof" json:"signup_slug,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Available        bool                   `protobuf:"varint,1,opt,name=available,proto3" json:"available,omitempty"`
+	Name             string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	SignupSlug       *string                `protobuf:"bytes,3,opt,name=signup_slug,json=signupSlug,proto3,oneof" json:"signup_slug,omitempty"`
+	PasswordRequired bool                   `protobuf:"varint,4,opt,name=password_required,json=passwordRequired,proto3" json:"password_required,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *PreviewSignupLinkResponse) Reset() {
@@ -1095,10 +1096,19 @@ func (x *PreviewSignupLinkResponse) GetSignupSlug() string {
 	return ""
 }
 
+func (x *PreviewSignupLinkResponse) GetPasswordRequired() bool {
+	if x != nil {
+		return x.PasswordRequired
+	}
+	return false
+}
+
 type StartSignupLinkAttemptRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PublicId      string                 `protobuf:"bytes,1,opt,name=public_id,json=publicId,proto3" json:"public_id,omitempty"`
-	SignupSlug    *string                `protobuf:"bytes,2,opt,name=signup_slug,json=signupSlug,proto3,oneof" json:"signup_slug,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	PublicId   string                 `protobuf:"bytes,1,opt,name=public_id,json=publicId,proto3" json:"public_id,omitempty"`
+	SignupSlug *string                `protobuf:"bytes,2,opt,name=signup_slug,json=signupSlug,proto3,oneof" json:"signup_slug,omitempty"`
+	// Verified by the backend before issuing an attempt; never persisted as plaintext.
+	Password      string `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1143,6 +1153,13 @@ func (x *StartSignupLinkAttemptRequest) GetPublicId() string {
 func (x *StartSignupLinkAttemptRequest) GetSignupSlug() string {
 	if x != nil && x.SignupSlug != nil {
 		return *x.SignupSlug
+	}
+	return ""
+}
+
+func (x *StartSignupLinkAttemptRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
 	}
 	return ""
 }
@@ -2120,17 +2137,19 @@ const file_chalk_server_v1_signup_link_proto_rawDesc = "" +
 	"!ListSignupLinkRedemptionsResponse\x12G\n" +
 	"\vredemptions\x18\x01 \x03(\v2%.chalk.server.v1.SignupLinkRedemptionR\vredemptions\"@\n" +
 	"\x18PreviewSignupLinkRequest\x12$\n" +
-	"\tpublic_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\bpublicId\"\x83\x01\n" +
+	"\tpublic_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\bpublicId\"\xb0\x01\n" +
 	"\x19PreviewSignupLinkResponse\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12$\n" +
 	"\vsignup_slug\x18\x03 \x01(\tH\x00R\n" +
-	"signupSlug\x88\x01\x01B\x0e\n" +
-	"\f_signup_slug\"\xa1\x01\n" +
+	"signupSlug\x88\x01\x01\x12+\n" +
+	"\x11password_required\x18\x04 \x01(\bR\x10passwordRequiredB\x0e\n" +
+	"\f_signup_slug\"\xcb\x01\n" +
 	"\x1dStartSignupLinkAttemptRequest\x12$\n" +
 	"\tpublic_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\bpublicId\x12J\n" +
 	"\vsignup_slug\x18\x02 \x01(\tB$\xbaH!r\x1f\x10\x01\x18\x80\x012\x18^[a-z0-9]+(-[a-z0-9]+)*$H\x00R\n" +
-	"signupSlug\x88\x01\x01B\x0e\n" +
+	"signupSlug\x88\x01\x01\x12(\n" +
+	"\bpassword\x18\x03 \x01(\tB\f\xbaH\x05r\x03\x18\x80\x02ء'\x01R\bpasswordB\x0e\n" +
 	"\f_signup_slug\"r\n" +
 	"\x1eStartSignupLinkAttemptResponse\x12\x1a\n" +
 	"\x05token\x18\x01 \x01(\tB\x04ء'\x01R\x05token\x12$\n" +

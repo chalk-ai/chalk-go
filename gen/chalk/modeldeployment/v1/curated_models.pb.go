@@ -150,8 +150,11 @@ type CuratedModel struct {
 	DefaultScaling *v11.ScalingSpec `protobuf:"bytes,9,opt,name=default_scaling,json=defaultScaling,proto3" json:"default_scaling,omitempty"`
 	// Default per-replica resource limits.
 	DefaultResources *v12.ResourceLimits `protobuf:"bytes,10,opt,name=default_resources,json=defaultResources,proto3" json:"default_resources,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Hugging Face repository the served weights come from, e.g. "Qwen/Qwen3.6-35B-A3B".
+	// DeployCuratedModel accepts it in place of id.
+	HfRepoId      string `protobuf:"bytes,11,opt,name=hf_repo_id,json=hfRepoId,proto3" json:"hf_repo_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CuratedModel) Reset() {
@@ -254,6 +257,13 @@ func (x *CuratedModel) GetDefaultResources() *v12.ResourceLimits {
 	return nil
 }
 
+func (x *CuratedModel) GetHfRepoId() string {
+	if x != nil {
+		return x.HfRepoId
+	}
+	return ""
+}
+
 type ListCuratedModelsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -336,13 +346,12 @@ func (x *ListCuratedModelsResponse) GetModels() []*CuratedModel {
 
 type DeployCuratedModelRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Must match a CuratedModel.id returned by ListCuratedModels.
+	// A CuratedModel.id or CuratedModel.hf_repo_id returned by ListCuratedModels,
+	// matched case-insensitively.
 	CuratedModelId string `protobuf:"bytes,1,opt,name=curated_model_id,json=curatedModelId,proto3" json:"curated_model_id,omitempty"`
 	// User-supplied DNS label for the new scaling group.
 	ScalingGroupName string `protobuf:"bytes,2,opt,name=scaling_group_name,json=scalingGroupName,proto3" json:"scaling_group_name,omitempty"`
-	// Optional GPU request, overrides the catalog default if set.
-	// Same grammar as chalk.container.v1.ResourceLimits.gpu — "type:count",
-	// "type" (count=1), or "count". Empty string means "no GPU".
+	// Legacy GPU override. Prefer resources.gpu, which takes precedence when set.
 	Gpu *string `protobuf:"bytes,3,opt,name=gpu,proto3,oneof" json:"gpu,omitempty"`
 	// Optional scaling-policy overrides. Any field that is set replaces the
 	// matching field on the catalog model's DefaultScaling; unset fields keep
@@ -358,7 +367,16 @@ type DeployCuratedModelRequest struct {
 	// Max tokens generated per response (CHALK_MAX_TOKENS). Must be > 0 if set.
 	MaxTokens *int32 `protobuf:"varint,8,opt,name=max_tokens,json=maxTokens,proto3,oneof" json:"max_tokens,omitempty"`
 	// Compute class for the new scaling group. Unset uses the default K8S class.
-	ComputeClass  *v12.ComputeClass `protobuf:"varint,9,opt,name=compute_class,json=computeClass,proto3,enum=chalk.container.v1.ComputeClass,oneof" json:"compute_class,omitempty"`
+	ComputeClass *v12.ComputeClass `protobuf:"varint,9,opt,name=compute_class,json=computeClass,proto3,enum=chalk.container.v1.ComputeClass,oneof" json:"compute_class,omitempty"`
+	// Cluster placement for the new scaling group. Omitted or ENVIRONMENT uses the
+	// environment's cluster; SERVERLESS selects serverless compute.
+	ExecutionTarget *v12.ExecutionTarget `protobuf:"bytes,10,opt,name=execution_target,json=executionTarget,proto3,oneof" json:"execution_target,omitempty"`
+	// Per-replica limits. Each supplied field overrides the catalog default.
+	// An empty or zero GPU request clears the catalog GPU.
+	Resources *v12.ResourceLimits `protobuf:"bytes,11,opt,name=resources,proto3,oneof" json:"resources,omitempty"`
+	// Container runtime for the model's replicas. Copied to
+	// ModelContainerSpec.runtime, which defines the values it accepts.
+	Runtime       v12.Runtime `protobuf:"varint,12,opt,name=runtime,proto3,enum=chalk.container.v1.Runtime" json:"runtime,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -454,6 +472,27 @@ func (x *DeployCuratedModelRequest) GetComputeClass() v12.ComputeClass {
 		return *x.ComputeClass
 	}
 	return v12.ComputeClass(0)
+}
+
+func (x *DeployCuratedModelRequest) GetExecutionTarget() *v12.ExecutionTarget {
+	if x != nil {
+		return x.ExecutionTarget
+	}
+	return nil
+}
+
+func (x *DeployCuratedModelRequest) GetResources() *v12.ResourceLimits {
+	if x != nil {
+		return x.Resources
+	}
+	return nil
+}
+
+func (x *DeployCuratedModelRequest) GetRuntime() v12.Runtime {
+	if x != nil {
+		return x.Runtime
+	}
+	return v12.Runtime(0)
 }
 
 type DeployCuratedModelResponse struct {
@@ -635,7 +674,7 @@ var File_chalk_modeldeployment_v1_curated_models_proto protoreflect.FileDescript
 
 const file_chalk_modeldeployment_v1_curated_models_proto_rawDesc = "" +
 	"\n" +
-	"-chalk/modeldeployment/v1/curated_models.proto\x12\x18chalk.modeldeployment.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a chalk/container/v1/service.proto\x1a\x1achalk/flags/v1/flags.proto\x1a$chalk/models/v1/model_artifact.proto\x1a#chalk/scalinggroup/v1/service.proto\"\xc1\x03\n" +
+	"-chalk/modeldeployment/v1/curated_models.proto\x12\x18chalk.modeldeployment.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a chalk/container/v1/service.proto\x1a\x1achalk/flags/v1/flags.proto\x1a$chalk/models/v1/model_artifact.proto\x1a#chalk/scalinggroup/v1/service.proto\"\xdf\x03\n" +
 	"\fCuratedModel\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12 \n" +
@@ -648,10 +687,12 @@ const file_chalk_modeldeployment_v1_curated_models_proto_rawDesc = "" +
 	"\x11default_signature\x18\b \x01(\v2\x1f.chalk.models.v1.ModelSignatureR\x10defaultSignature\x12K\n" +
 	"\x0fdefault_scaling\x18\t \x01(\v2\".chalk.scalinggroup.v1.ScalingSpecR\x0edefaultScaling\x12O\n" +
 	"\x11default_resources\x18\n" +
-	" \x01(\v2\".chalk.container.v1.ResourceLimitsR\x10defaultResources\"\x1a\n" +
+	" \x01(\v2\".chalk.container.v1.ResourceLimitsR\x10defaultResources\x12\x1c\n" +
+	"\n" +
+	"hf_repo_id\x18\v \x01(\tR\bhfRepoId\"\x1a\n" +
 	"\x18ListCuratedModelsRequest\"[\n" +
 	"\x19ListCuratedModelsResponse\x12>\n" +
-	"\x06models\x18\x01 \x03(\v2&.chalk.modeldeployment.v1.CuratedModelR\x06models\"\xcd\x04\n" +
+	"\x06models\x18\x01 \x03(\v2&.chalk.modeldeployment.v1.CuratedModelR\x06models\"\xc3\x06\n" +
 	"\x19DeployCuratedModelRequest\x12(\n" +
 	"\x10curated_model_id\x18\x01 \x01(\tR\x0ecuratedModelId\x12,\n" +
 	"\x12scaling_group_name\x18\x02 \x01(\tR\x10scalingGroupName\x12\x15\n" +
@@ -662,14 +703,21 @@ const file_chalk_modeldeployment_v1_curated_models_proto_rawDesc = "" +
 	"\x0fenable_thinking\x18\a \x01(\bH\x04R\x0eenableThinking\x88\x01\x01\x12\"\n" +
 	"\n" +
 	"max_tokens\x18\b \x01(\x05H\x05R\tmaxTokens\x88\x01\x01\x12J\n" +
-	"\rcompute_class\x18\t \x01(\x0e2 .chalk.container.v1.ComputeClassH\x06R\fcomputeClass\x88\x01\x01B\x06\n" +
+	"\rcompute_class\x18\t \x01(\x0e2 .chalk.container.v1.ComputeClassH\x06R\fcomputeClass\x88\x01\x01\x12S\n" +
+	"\x10execution_target\x18\n" +
+	" \x01(\v2#.chalk.container.v1.ExecutionTargetH\aR\x0fexecutionTarget\x88\x01\x01\x12E\n" +
+	"\tresources\x18\v \x01(\v2\".chalk.container.v1.ResourceLimitsH\bR\tresources\x88\x01\x01\x125\n" +
+	"\aruntime\x18\f \x01(\x0e2\x1b.chalk.container.v1.RuntimeR\aruntimeB\x06\n" +
 	"\x04_gpuB\x0f\n" +
 	"\r_min_replicasB\x0f\n" +
 	"\r_max_replicasB$\n" +
 	"\"_target_cpu_utilization_percentageB\x12\n" +
 	"\x10_enable_thinkingB\r\n" +
 	"\v_max_tokensB\x10\n" +
-	"\x0e_compute_class\"\xde\x01\n" +
+	"\x0e_compute_classB\x13\n" +
+	"\x11_execution_targetB\f\n" +
+	"\n" +
+	"_resources\"\xde\x01\n" +
 	"\x1aDeployCuratedModelResponse\x12I\n" +
 	"\x0emodel_artifact\x18\x01 \x01(\v2\".chalk.models.v1.ModelArtifactSpecR\rmodelArtifact\x12#\n" +
 	"\rmodel_version\x18\x02 \x01(\x04R\fmodelVersion\x12P\n" +
@@ -688,10 +736,10 @@ const file_chalk_modeldeployment_v1_curated_models_proto_rawDesc = "" +
 	"\x12ServingAccelerator\x12#\n" +
 	"\x1fSERVING_ACCELERATOR_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18SERVING_ACCELERATOR_CUDA\x10\x01\x12\x1c\n" +
-	"\x18SERVING_ACCELERATOR_ROCM\x10\x022\xff\x02\n" +
-	"\x13CuratedModelService\x12\x85\x01\n" +
-	"\x11ListCuratedModels\x122.chalk.modeldeployment.v1.ListCuratedModelsRequest\x1a3.chalk.modeldeployment.v1.ListCuratedModelsResponse\"\a\x80}4\x92}\x01\v\x12\xdf\x01\n" +
-	"\x12DeployCuratedModel\x123.chalk.modeldeployment.v1.DeployCuratedModelRequest\x1a4.chalk.modeldeployment.v1.DeployCuratedModelResponse\"^\x80}5\x92}\x01\f\x92\xd3\x0eS\n" +
+	"\x18SERVING_ACCELERATOR_ROCM\x10\x022\xf7\x02\n" +
+	"\x13CuratedModelService\x12\x81\x01\n" +
+	"\x11ListCuratedModels\x122.chalk.modeldeployment.v1.ListCuratedModelsRequest\x1a3.chalk.modeldeployment.v1.ListCuratedModelsResponse\"\x03\x80}4\x12\xdb\x01\n" +
+	"\x12DeployCuratedModel\x123.chalk.modeldeployment.v1.DeployCuratedModelRequest\x1a4.chalk.modeldeployment.v1.DeployCuratedModelResponse\"Z\x80}5\x92\xd3\x0eS\n" +
 	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.2\x8d\x02\n" +
 	"\x15ServingRuntimeService\x12\xf3\x01\n" +
 	"\x1aResolveServingRuntimeImage\x12;.chalk.modeldeployment.v1.ResolveServingRuntimeImageRequest\x1a<.chalk.modeldeployment.v1.ResolveServingRuntimeImageResponse\"Z\x80}\v\x92\xd3\x0eS\n" +
@@ -726,8 +774,10 @@ var file_chalk_modeldeployment_v1_curated_models_proto_goTypes = []any{
 	(*v11.ScalingSpec)(nil),                    // 10: chalk.scalinggroup.v1.ScalingSpec
 	(*v12.ResourceLimits)(nil),                 // 11: chalk.container.v1.ResourceLimits
 	(v12.ComputeClass)(0),                      // 12: chalk.container.v1.ComputeClass
-	(*v1.ModelArtifactSpec)(nil),               // 13: chalk.models.v1.ModelArtifactSpec
-	(*v11.ScalingGroupResponse)(nil),           // 14: chalk.scalinggroup.v1.ScalingGroupResponse
+	(*v12.ExecutionTarget)(nil),                // 13: chalk.container.v1.ExecutionTarget
+	(v12.Runtime)(0),                           // 14: chalk.container.v1.Runtime
+	(*v1.ModelArtifactSpec)(nil),               // 15: chalk.models.v1.ModelArtifactSpec
+	(*v11.ScalingGroupResponse)(nil),           // 16: chalk.scalinggroup.v1.ScalingGroupResponse
 }
 var file_chalk_modeldeployment_v1_curated_models_proto_depIdxs = []int32{
 	9,  // 0: chalk.modeldeployment.v1.CuratedModel.default_signature:type_name -> chalk.models.v1.ModelSignature
@@ -735,23 +785,26 @@ var file_chalk_modeldeployment_v1_curated_models_proto_depIdxs = []int32{
 	11, // 2: chalk.modeldeployment.v1.CuratedModel.default_resources:type_name -> chalk.container.v1.ResourceLimits
 	2,  // 3: chalk.modeldeployment.v1.ListCuratedModelsResponse.models:type_name -> chalk.modeldeployment.v1.CuratedModel
 	12, // 4: chalk.modeldeployment.v1.DeployCuratedModelRequest.compute_class:type_name -> chalk.container.v1.ComputeClass
-	13, // 5: chalk.modeldeployment.v1.DeployCuratedModelResponse.model_artifact:type_name -> chalk.models.v1.ModelArtifactSpec
-	14, // 6: chalk.modeldeployment.v1.DeployCuratedModelResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
-	0,  // 7: chalk.modeldeployment.v1.ResolveServingRuntimeImageRequest.engine:type_name -> chalk.modeldeployment.v1.ServingEngine
-	1,  // 8: chalk.modeldeployment.v1.ResolveServingRuntimeImageRequest.accelerator:type_name -> chalk.modeldeployment.v1.ServingAccelerator
-	0,  // 9: chalk.modeldeployment.v1.ResolveServingRuntimeImageResponse.engine:type_name -> chalk.modeldeployment.v1.ServingEngine
-	1,  // 10: chalk.modeldeployment.v1.ResolveServingRuntimeImageResponse.accelerator:type_name -> chalk.modeldeployment.v1.ServingAccelerator
-	3,  // 11: chalk.modeldeployment.v1.CuratedModelService.ListCuratedModels:input_type -> chalk.modeldeployment.v1.ListCuratedModelsRequest
-	5,  // 12: chalk.modeldeployment.v1.CuratedModelService.DeployCuratedModel:input_type -> chalk.modeldeployment.v1.DeployCuratedModelRequest
-	7,  // 13: chalk.modeldeployment.v1.ServingRuntimeService.ResolveServingRuntimeImage:input_type -> chalk.modeldeployment.v1.ResolveServingRuntimeImageRequest
-	4,  // 14: chalk.modeldeployment.v1.CuratedModelService.ListCuratedModels:output_type -> chalk.modeldeployment.v1.ListCuratedModelsResponse
-	6,  // 15: chalk.modeldeployment.v1.CuratedModelService.DeployCuratedModel:output_type -> chalk.modeldeployment.v1.DeployCuratedModelResponse
-	8,  // 16: chalk.modeldeployment.v1.ServingRuntimeService.ResolveServingRuntimeImage:output_type -> chalk.modeldeployment.v1.ResolveServingRuntimeImageResponse
-	14, // [14:17] is the sub-list for method output_type
-	11, // [11:14] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	13, // 5: chalk.modeldeployment.v1.DeployCuratedModelRequest.execution_target:type_name -> chalk.container.v1.ExecutionTarget
+	11, // 6: chalk.modeldeployment.v1.DeployCuratedModelRequest.resources:type_name -> chalk.container.v1.ResourceLimits
+	14, // 7: chalk.modeldeployment.v1.DeployCuratedModelRequest.runtime:type_name -> chalk.container.v1.Runtime
+	15, // 8: chalk.modeldeployment.v1.DeployCuratedModelResponse.model_artifact:type_name -> chalk.models.v1.ModelArtifactSpec
+	16, // 9: chalk.modeldeployment.v1.DeployCuratedModelResponse.scaling_group:type_name -> chalk.scalinggroup.v1.ScalingGroupResponse
+	0,  // 10: chalk.modeldeployment.v1.ResolveServingRuntimeImageRequest.engine:type_name -> chalk.modeldeployment.v1.ServingEngine
+	1,  // 11: chalk.modeldeployment.v1.ResolveServingRuntimeImageRequest.accelerator:type_name -> chalk.modeldeployment.v1.ServingAccelerator
+	0,  // 12: chalk.modeldeployment.v1.ResolveServingRuntimeImageResponse.engine:type_name -> chalk.modeldeployment.v1.ServingEngine
+	1,  // 13: chalk.modeldeployment.v1.ResolveServingRuntimeImageResponse.accelerator:type_name -> chalk.modeldeployment.v1.ServingAccelerator
+	3,  // 14: chalk.modeldeployment.v1.CuratedModelService.ListCuratedModels:input_type -> chalk.modeldeployment.v1.ListCuratedModelsRequest
+	5,  // 15: chalk.modeldeployment.v1.CuratedModelService.DeployCuratedModel:input_type -> chalk.modeldeployment.v1.DeployCuratedModelRequest
+	7,  // 16: chalk.modeldeployment.v1.ServingRuntimeService.ResolveServingRuntimeImage:input_type -> chalk.modeldeployment.v1.ResolveServingRuntimeImageRequest
+	4,  // 17: chalk.modeldeployment.v1.CuratedModelService.ListCuratedModels:output_type -> chalk.modeldeployment.v1.ListCuratedModelsResponse
+	6,  // 18: chalk.modeldeployment.v1.CuratedModelService.DeployCuratedModel:output_type -> chalk.modeldeployment.v1.DeployCuratedModelResponse
+	8,  // 19: chalk.modeldeployment.v1.ServingRuntimeService.ResolveServingRuntimeImage:output_type -> chalk.modeldeployment.v1.ResolveServingRuntimeImageResponse
+	17, // [17:20] is the sub-list for method output_type
+	14, // [14:17] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_chalk_modeldeployment_v1_curated_models_proto_init() }

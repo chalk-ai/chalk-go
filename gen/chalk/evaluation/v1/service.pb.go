@@ -10,6 +10,7 @@ import (
 	_ "github.com/chalk-ai/chalk-go/gen/chalk/auth/v1"
 	v1 "github.com/chalk-ai/chalk-go/gen/chalk/common/v1"
 	_ "github.com/chalk-ai/chalk-go/gen/chalk/flags/v1"
+	v11 "github.com/chalk-ai/chalk-go/gen/chalk/searchaggregates/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
@@ -200,59 +201,59 @@ func (EvaluationScoreSummaryStatus) EnumDescriptor() ([]byte, []int) {
 
 // The unit of telemetry an online evaluator judges. Each matching unit is
 // scored once, as one row.
-type OnlineEvaluatorScope int32
+type EvaluatorScope int32
 
 const (
-	// Treated as ONLINE_EVALUATOR_SCOPE_SPAN.
-	OnlineEvaluatorScope_ONLINE_EVALUATOR_SCOPE_UNSPECIFIED OnlineEvaluatorScope = 0
+	// Treated as EVALUATOR_SCOPE_SPAN.
+	EvaluatorScope_EVALUATOR_SCOPE_UNSPECIFIED EvaluatorScope = 0
 	// One row of `telemetry.spans`.
-	OnlineEvaluatorScope_ONLINE_EVALUATOR_SCOPE_SPAN OnlineEvaluatorScope = 1
+	EvaluatorScope_EVALUATOR_SCOPE_SPAN EvaluatorScope = 1
 	// One row of `telemetry.traces`. Not yet supported.
-	OnlineEvaluatorScope_ONLINE_EVALUATOR_SCOPE_TRACE OnlineEvaluatorScope = 2
+	EvaluatorScope_EVALUATOR_SCOPE_TRACE EvaluatorScope = 2
 	// One row of `telemetry.sessions`. Not yet supported.
-	OnlineEvaluatorScope_ONLINE_EVALUATOR_SCOPE_SESSION OnlineEvaluatorScope = 3
+	EvaluatorScope_EVALUATOR_SCOPE_SESSION EvaluatorScope = 3
 )
 
-// Enum value maps for OnlineEvaluatorScope.
+// Enum value maps for EvaluatorScope.
 var (
-	OnlineEvaluatorScope_name = map[int32]string{
-		0: "ONLINE_EVALUATOR_SCOPE_UNSPECIFIED",
-		1: "ONLINE_EVALUATOR_SCOPE_SPAN",
-		2: "ONLINE_EVALUATOR_SCOPE_TRACE",
-		3: "ONLINE_EVALUATOR_SCOPE_SESSION",
+	EvaluatorScope_name = map[int32]string{
+		0: "EVALUATOR_SCOPE_UNSPECIFIED",
+		1: "EVALUATOR_SCOPE_SPAN",
+		2: "EVALUATOR_SCOPE_TRACE",
+		3: "EVALUATOR_SCOPE_SESSION",
 	}
-	OnlineEvaluatorScope_value = map[string]int32{
-		"ONLINE_EVALUATOR_SCOPE_UNSPECIFIED": 0,
-		"ONLINE_EVALUATOR_SCOPE_SPAN":        1,
-		"ONLINE_EVALUATOR_SCOPE_TRACE":       2,
-		"ONLINE_EVALUATOR_SCOPE_SESSION":     3,
+	EvaluatorScope_value = map[string]int32{
+		"EVALUATOR_SCOPE_UNSPECIFIED": 0,
+		"EVALUATOR_SCOPE_SPAN":        1,
+		"EVALUATOR_SCOPE_TRACE":       2,
+		"EVALUATOR_SCOPE_SESSION":     3,
 	}
 )
 
-func (x OnlineEvaluatorScope) Enum() *OnlineEvaluatorScope {
-	p := new(OnlineEvaluatorScope)
+func (x EvaluatorScope) Enum() *EvaluatorScope {
+	p := new(EvaluatorScope)
 	*p = x
 	return p
 }
 
-func (x OnlineEvaluatorScope) String() string {
+func (x EvaluatorScope) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (OnlineEvaluatorScope) Descriptor() protoreflect.EnumDescriptor {
+func (EvaluatorScope) Descriptor() protoreflect.EnumDescriptor {
 	return file_chalk_evaluation_v1_service_proto_enumTypes[3].Descriptor()
 }
 
-func (OnlineEvaluatorScope) Type() protoreflect.EnumType {
+func (EvaluatorScope) Type() protoreflect.EnumType {
 	return &file_chalk_evaluation_v1_service_proto_enumTypes[3]
 }
 
-func (x OnlineEvaluatorScope) Number() protoreflect.EnumNumber {
+func (x EvaluatorScope) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use OnlineEvaluatorScope.Descriptor instead.
-func (OnlineEvaluatorScope) EnumDescriptor() ([]byte, []int) {
+// Deprecated: Use EvaluatorScope.Descriptor instead.
+func (EvaluatorScope) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{3}
 }
 
@@ -2183,6 +2184,95 @@ func (x *RescoreEvaluationRunResponse) GetEvaluationRun() *EvaluationRun {
 	return nil
 }
 
+// Cancels the run and discards its results; already submitted calls may finish.
+type CancelEvaluationRunRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	EvaluationRunId string                 `protobuf:"bytes,1,opt,name=evaluation_run_id,json=evaluationRunId,proto3" json:"evaluation_run_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *CancelEvaluationRunRequest) Reset() {
+	*x = CancelEvaluationRunRequest{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelEvaluationRunRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelEvaluationRunRequest) ProtoMessage() {}
+
+func (x *CancelEvaluationRunRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelEvaluationRunRequest.ProtoReflect.Descriptor instead.
+func (*CancelEvaluationRunRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *CancelEvaluationRunRequest) GetEvaluationRunId() string {
+	if x != nil {
+		return x.EvaluationRunId
+	}
+	return ""
+}
+
+type CancelEvaluationRunResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EvaluationRun *EvaluationRun         `protobuf:"bytes,1,opt,name=evaluation_run,json=evaluationRun,proto3" json:"evaluation_run,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelEvaluationRunResponse) Reset() {
+	*x = CancelEvaluationRunResponse{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelEvaluationRunResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelEvaluationRunResponse) ProtoMessage() {}
+
+func (x *CancelEvaluationRunResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelEvaluationRunResponse.ProtoReflect.Descriptor instead.
+func (*CancelEvaluationRunResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *CancelEvaluationRunResponse) GetEvaluationRun() *EvaluationRun {
+	if x != nil {
+		return x.EvaluationRun
+	}
+	return nil
+}
+
 type GetEvaluationRunRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	EvaluationRunId string                 `protobuf:"bytes,1,opt,name=evaluation_run_id,json=evaluationRunId,proto3" json:"evaluation_run_id,omitempty"`
@@ -2192,7 +2282,7 @@ type GetEvaluationRunRequest struct {
 
 func (x *GetEvaluationRunRequest) Reset() {
 	*x = GetEvaluationRunRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[29]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2204,7 +2294,7 @@ func (x *GetEvaluationRunRequest) String() string {
 func (*GetEvaluationRunRequest) ProtoMessage() {}
 
 func (x *GetEvaluationRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[29]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2217,7 +2307,7 @@ func (x *GetEvaluationRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEvaluationRunRequest.ProtoReflect.Descriptor instead.
 func (*GetEvaluationRunRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{29}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GetEvaluationRunRequest) GetEvaluationRunId() string {
@@ -2238,7 +2328,7 @@ type GetEvaluationRunResponse struct {
 
 func (x *GetEvaluationRunResponse) Reset() {
 	*x = GetEvaluationRunResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[30]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2250,7 +2340,7 @@ func (x *GetEvaluationRunResponse) String() string {
 func (*GetEvaluationRunResponse) ProtoMessage() {}
 
 func (x *GetEvaluationRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[30]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2263,7 +2353,7 @@ func (x *GetEvaluationRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEvaluationRunResponse.ProtoReflect.Descriptor instead.
 func (*GetEvaluationRunResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{30}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GetEvaluationRunResponse) GetEvaluationRun() *EvaluationRun {
@@ -2293,7 +2383,7 @@ type ListEvaluationRunsRequest struct {
 
 func (x *ListEvaluationRunsRequest) Reset() {
 	*x = ListEvaluationRunsRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[31]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2305,7 +2395,7 @@ func (x *ListEvaluationRunsRequest) String() string {
 func (*ListEvaluationRunsRequest) ProtoMessage() {}
 
 func (x *ListEvaluationRunsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[31]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2318,7 +2408,7 @@ func (x *ListEvaluationRunsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEvaluationRunsRequest.ProtoReflect.Descriptor instead.
 func (*ListEvaluationRunsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{31}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ListEvaluationRunsRequest) GetEvaluationId() string {
@@ -2377,7 +2467,7 @@ type ListEvaluationRunsFilters struct {
 
 func (x *ListEvaluationRunsFilters) Reset() {
 	*x = ListEvaluationRunsFilters{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[32]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2389,7 +2479,7 @@ func (x *ListEvaluationRunsFilters) String() string {
 func (*ListEvaluationRunsFilters) ProtoMessage() {}
 
 func (x *ListEvaluationRunsFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[32]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2402,7 +2492,7 @@ func (x *ListEvaluationRunsFilters) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEvaluationRunsFilters.ProtoReflect.Descriptor instead.
 func (*ListEvaluationRunsFilters) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{32}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{34}
 }
 
 // Deprecated: Marked as deprecated in chalk/evaluation/v1/service.proto.
@@ -2460,7 +2550,7 @@ type ListEvaluationRunsResponse struct {
 
 func (x *ListEvaluationRunsResponse) Reset() {
 	*x = ListEvaluationRunsResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[33]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2472,7 +2562,7 @@ func (x *ListEvaluationRunsResponse) String() string {
 func (*ListEvaluationRunsResponse) ProtoMessage() {}
 
 func (x *ListEvaluationRunsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[33]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2485,7 +2575,7 @@ func (x *ListEvaluationRunsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEvaluationRunsResponse.ProtoReflect.Descriptor instead.
 func (*ListEvaluationRunsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{33}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ListEvaluationRunsResponse) GetEvaluationRuns() []*EvaluationRun {
@@ -2525,7 +2615,7 @@ type SetEvaluationRunBaselineRequest struct {
 
 func (x *SetEvaluationRunBaselineRequest) Reset() {
 	*x = SetEvaluationRunBaselineRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[34]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2537,7 +2627,7 @@ func (x *SetEvaluationRunBaselineRequest) String() string {
 func (*SetEvaluationRunBaselineRequest) ProtoMessage() {}
 
 func (x *SetEvaluationRunBaselineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[34]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2550,7 +2640,7 @@ func (x *SetEvaluationRunBaselineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEvaluationRunBaselineRequest.ProtoReflect.Descriptor instead.
 func (*SetEvaluationRunBaselineRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{34}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *SetEvaluationRunBaselineRequest) GetEvaluationRunId() string {
@@ -2569,7 +2659,7 @@ type SetEvaluationRunBaselineResponse struct {
 
 func (x *SetEvaluationRunBaselineResponse) Reset() {
 	*x = SetEvaluationRunBaselineResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[35]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2581,7 +2671,7 @@ func (x *SetEvaluationRunBaselineResponse) String() string {
 func (*SetEvaluationRunBaselineResponse) ProtoMessage() {}
 
 func (x *SetEvaluationRunBaselineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[35]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2594,7 +2684,7 @@ func (x *SetEvaluationRunBaselineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEvaluationRunBaselineResponse.ProtoReflect.Descriptor instead.
 func (*SetEvaluationRunBaselineResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{35}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SetEvaluationRunBaselineResponse) GetEvaluationRun() *EvaluationRun {
@@ -2614,7 +2704,7 @@ type MoveEvaluationRunRequest struct {
 
 func (x *MoveEvaluationRunRequest) Reset() {
 	*x = MoveEvaluationRunRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[36]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2626,7 +2716,7 @@ func (x *MoveEvaluationRunRequest) String() string {
 func (*MoveEvaluationRunRequest) ProtoMessage() {}
 
 func (x *MoveEvaluationRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[36]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2639,7 +2729,7 @@ func (x *MoveEvaluationRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveEvaluationRunRequest.ProtoReflect.Descriptor instead.
 func (*MoveEvaluationRunRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{36}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *MoveEvaluationRunRequest) GetEvaluationRunId() string {
@@ -2665,7 +2755,7 @@ type MoveEvaluationRunResponse struct {
 
 func (x *MoveEvaluationRunResponse) Reset() {
 	*x = MoveEvaluationRunResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[37]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2677,7 +2767,7 @@ func (x *MoveEvaluationRunResponse) String() string {
 func (*MoveEvaluationRunResponse) ProtoMessage() {}
 
 func (x *MoveEvaluationRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[37]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2690,7 +2780,7 @@ func (x *MoveEvaluationRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveEvaluationRunResponse.ProtoReflect.Descriptor instead.
 func (*MoveEvaluationRunResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{37}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *MoveEvaluationRunResponse) GetEvaluationRun() *EvaluationRun {
@@ -2709,7 +2799,7 @@ type ArchiveEvaluationRunRequest struct {
 
 func (x *ArchiveEvaluationRunRequest) Reset() {
 	*x = ArchiveEvaluationRunRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[38]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2721,7 +2811,7 @@ func (x *ArchiveEvaluationRunRequest) String() string {
 func (*ArchiveEvaluationRunRequest) ProtoMessage() {}
 
 func (x *ArchiveEvaluationRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[38]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2734,7 +2824,7 @@ func (x *ArchiveEvaluationRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveEvaluationRunRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveEvaluationRunRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{38}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ArchiveEvaluationRunRequest) GetEvaluationRunId() string {
@@ -2753,7 +2843,7 @@ type ArchiveEvaluationRunResponse struct {
 
 func (x *ArchiveEvaluationRunResponse) Reset() {
 	*x = ArchiveEvaluationRunResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[39]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2765,7 +2855,7 @@ func (x *ArchiveEvaluationRunResponse) String() string {
 func (*ArchiveEvaluationRunResponse) ProtoMessage() {}
 
 func (x *ArchiveEvaluationRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[39]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2778,7 +2868,7 @@ func (x *ArchiveEvaluationRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveEvaluationRunResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveEvaluationRunResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{39}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ArchiveEvaluationRunResponse) GetEvaluationRunId() string {
@@ -2803,7 +2893,7 @@ type EvaluationTaskRenderer struct {
 
 func (x *EvaluationTaskRenderer) Reset() {
 	*x = EvaluationTaskRenderer{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[40]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2815,7 +2905,7 @@ func (x *EvaluationTaskRenderer) String() string {
 func (*EvaluationTaskRenderer) ProtoMessage() {}
 
 func (x *EvaluationTaskRenderer) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[40]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2828,7 +2918,7 @@ func (x *EvaluationTaskRenderer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvaluationTaskRenderer.ProtoReflect.Descriptor instead.
 func (*EvaluationTaskRenderer) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{40}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *EvaluationTaskRenderer) GetTarget() isEvaluationTaskRenderer_Target {
@@ -2886,7 +2976,7 @@ type EvaluationTaskRendererScalingGroup struct {
 
 func (x *EvaluationTaskRendererScalingGroup) Reset() {
 	*x = EvaluationTaskRendererScalingGroup{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[41]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2898,7 +2988,7 @@ func (x *EvaluationTaskRendererScalingGroup) String() string {
 func (*EvaluationTaskRendererScalingGroup) ProtoMessage() {}
 
 func (x *EvaluationTaskRendererScalingGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[41]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2911,7 +3001,7 @@ func (x *EvaluationTaskRendererScalingGroup) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use EvaluationTaskRendererScalingGroup.ProtoReflect.Descriptor instead.
 func (*EvaluationTaskRendererScalingGroup) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{41}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *EvaluationTaskRendererScalingGroup) GetName() string {
@@ -2947,7 +3037,7 @@ type EvaluationWorldViewer struct {
 
 func (x *EvaluationWorldViewer) Reset() {
 	*x = EvaluationWorldViewer{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[42]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2959,7 +3049,7 @@ func (x *EvaluationWorldViewer) String() string {
 func (*EvaluationWorldViewer) ProtoMessage() {}
 
 func (x *EvaluationWorldViewer) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[42]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2972,7 +3062,7 @@ func (x *EvaluationWorldViewer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvaluationWorldViewer.ProtoReflect.Descriptor instead.
 func (*EvaluationWorldViewer) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{42}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *EvaluationWorldViewer) GetTarget() isEvaluationWorldViewer_Target {
@@ -3031,7 +3121,7 @@ type EvaluationWorldViewerScalingGroup struct {
 
 func (x *EvaluationWorldViewerScalingGroup) Reset() {
 	*x = EvaluationWorldViewerScalingGroup{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[43]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3043,7 +3133,7 @@ func (x *EvaluationWorldViewerScalingGroup) String() string {
 func (*EvaluationWorldViewerScalingGroup) ProtoMessage() {}
 
 func (x *EvaluationWorldViewerScalingGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[43]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3056,7 +3146,7 @@ func (x *EvaluationWorldViewerScalingGroup) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use EvaluationWorldViewerScalingGroup.ProtoReflect.Descriptor instead.
 func (*EvaluationWorldViewerScalingGroup) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{43}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *EvaluationWorldViewerScalingGroup) GetName() string {
@@ -3099,7 +3189,7 @@ type EvaluationSuite struct {
 
 func (x *EvaluationSuite) Reset() {
 	*x = EvaluationSuite{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[44]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3111,7 +3201,7 @@ func (x *EvaluationSuite) String() string {
 func (*EvaluationSuite) ProtoMessage() {}
 
 func (x *EvaluationSuite) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[44]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3124,7 +3214,7 @@ func (x *EvaluationSuite) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvaluationSuite.ProtoReflect.Descriptor instead.
 func (*EvaluationSuite) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{44}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *EvaluationSuite) GetId() string {
@@ -3223,7 +3313,7 @@ type CreateEvaluationSuiteRequest struct {
 
 func (x *CreateEvaluationSuiteRequest) Reset() {
 	*x = CreateEvaluationSuiteRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[45]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3235,7 +3325,7 @@ func (x *CreateEvaluationSuiteRequest) String() string {
 func (*CreateEvaluationSuiteRequest) ProtoMessage() {}
 
 func (x *CreateEvaluationSuiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[45]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3248,7 +3338,7 @@ func (x *CreateEvaluationSuiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEvaluationSuiteRequest.ProtoReflect.Descriptor instead.
 func (*CreateEvaluationSuiteRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{45}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *CreateEvaluationSuiteRequest) GetName() string {
@@ -3288,7 +3378,7 @@ type CreateEvaluationSuiteResponse struct {
 
 func (x *CreateEvaluationSuiteResponse) Reset() {
 	*x = CreateEvaluationSuiteResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[46]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3300,7 +3390,7 @@ func (x *CreateEvaluationSuiteResponse) String() string {
 func (*CreateEvaluationSuiteResponse) ProtoMessage() {}
 
 func (x *CreateEvaluationSuiteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[46]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3313,7 +3403,7 @@ func (x *CreateEvaluationSuiteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEvaluationSuiteResponse.ProtoReflect.Descriptor instead.
 func (*CreateEvaluationSuiteResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{46}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *CreateEvaluationSuiteResponse) GetSuite() *EvaluationSuite {
@@ -3337,7 +3427,7 @@ type UpdateEvaluationSuiteOperation struct {
 
 func (x *UpdateEvaluationSuiteOperation) Reset() {
 	*x = UpdateEvaluationSuiteOperation{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[47]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3349,7 +3439,7 @@ func (x *UpdateEvaluationSuiteOperation) String() string {
 func (*UpdateEvaluationSuiteOperation) ProtoMessage() {}
 
 func (x *UpdateEvaluationSuiteOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[47]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3362,7 +3452,7 @@ func (x *UpdateEvaluationSuiteOperation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateEvaluationSuiteOperation.ProtoReflect.Descriptor instead.
 func (*UpdateEvaluationSuiteOperation) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{47}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *UpdateEvaluationSuiteOperation) GetName() string {
@@ -3405,7 +3495,7 @@ type UpdateEvaluationSuiteRequest struct {
 
 func (x *UpdateEvaluationSuiteRequest) Reset() {
 	*x = UpdateEvaluationSuiteRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[48]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3417,7 +3507,7 @@ func (x *UpdateEvaluationSuiteRequest) String() string {
 func (*UpdateEvaluationSuiteRequest) ProtoMessage() {}
 
 func (x *UpdateEvaluationSuiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[48]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3430,7 +3520,7 @@ func (x *UpdateEvaluationSuiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateEvaluationSuiteRequest.ProtoReflect.Descriptor instead.
 func (*UpdateEvaluationSuiteRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{48}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *UpdateEvaluationSuiteRequest) GetSuiteId() string {
@@ -3463,7 +3553,7 @@ type UpdateEvaluationSuiteResponse struct {
 
 func (x *UpdateEvaluationSuiteResponse) Reset() {
 	*x = UpdateEvaluationSuiteResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[49]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3475,7 +3565,7 @@ func (x *UpdateEvaluationSuiteResponse) String() string {
 func (*UpdateEvaluationSuiteResponse) ProtoMessage() {}
 
 func (x *UpdateEvaluationSuiteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[49]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3488,7 +3578,7 @@ func (x *UpdateEvaluationSuiteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateEvaluationSuiteResponse.ProtoReflect.Descriptor instead.
 func (*UpdateEvaluationSuiteResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{49}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *UpdateEvaluationSuiteResponse) GetSuite() *EvaluationSuite {
@@ -3509,7 +3599,7 @@ type ArchiveEvaluationSuiteRequest struct {
 
 func (x *ArchiveEvaluationSuiteRequest) Reset() {
 	*x = ArchiveEvaluationSuiteRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[50]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3521,7 +3611,7 @@ func (x *ArchiveEvaluationSuiteRequest) String() string {
 func (*ArchiveEvaluationSuiteRequest) ProtoMessage() {}
 
 func (x *ArchiveEvaluationSuiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[50]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3534,7 +3624,7 @@ func (x *ArchiveEvaluationSuiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveEvaluationSuiteRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveEvaluationSuiteRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{50}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *ArchiveEvaluationSuiteRequest) GetSuiteId() string {
@@ -3553,7 +3643,7 @@ type ArchiveEvaluationSuiteResponse struct {
 
 func (x *ArchiveEvaluationSuiteResponse) Reset() {
 	*x = ArchiveEvaluationSuiteResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[51]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3565,7 +3655,7 @@ func (x *ArchiveEvaluationSuiteResponse) String() string {
 func (*ArchiveEvaluationSuiteResponse) ProtoMessage() {}
 
 func (x *ArchiveEvaluationSuiteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[51]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3578,7 +3668,7 @@ func (x *ArchiveEvaluationSuiteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveEvaluationSuiteResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveEvaluationSuiteResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{51}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ArchiveEvaluationSuiteResponse) GetSuite() *EvaluationSuite {
@@ -3603,7 +3693,7 @@ type ListEvaluationSuitesRequest struct {
 
 func (x *ListEvaluationSuitesRequest) Reset() {
 	*x = ListEvaluationSuitesRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[52]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3615,7 +3705,7 @@ func (x *ListEvaluationSuitesRequest) String() string {
 func (*ListEvaluationSuitesRequest) ProtoMessage() {}
 
 func (x *ListEvaluationSuitesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[52]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3628,7 +3718,7 @@ func (x *ListEvaluationSuitesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEvaluationSuitesRequest.ProtoReflect.Descriptor instead.
 func (*ListEvaluationSuitesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{52}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ListEvaluationSuitesRequest) GetFilters() *ListEvaluationSuitesFilters {
@@ -3669,7 +3759,7 @@ type ListEvaluationSuitesFilters struct {
 
 func (x *ListEvaluationSuitesFilters) Reset() {
 	*x = ListEvaluationSuitesFilters{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[53]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3681,7 +3771,7 @@ func (x *ListEvaluationSuitesFilters) String() string {
 func (*ListEvaluationSuitesFilters) ProtoMessage() {}
 
 func (x *ListEvaluationSuitesFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[53]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3694,7 +3784,7 @@ func (x *ListEvaluationSuitesFilters) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEvaluationSuitesFilters.ProtoReflect.Descriptor instead.
 func (*ListEvaluationSuitesFilters) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{53}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *ListEvaluationSuitesFilters) GetCreatedBy() []string {
@@ -3721,7 +3811,7 @@ type ListEvaluationSuitesResponse struct {
 
 func (x *ListEvaluationSuitesResponse) Reset() {
 	*x = ListEvaluationSuitesResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[54]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3733,7 +3823,7 @@ func (x *ListEvaluationSuitesResponse) String() string {
 func (*ListEvaluationSuitesResponse) ProtoMessage() {}
 
 func (x *ListEvaluationSuitesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[54]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3746,7 +3836,7 @@ func (x *ListEvaluationSuitesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEvaluationSuitesResponse.ProtoReflect.Descriptor instead.
 func (*ListEvaluationSuitesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{54}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *ListEvaluationSuitesResponse) GetSuites() []*EvaluationSuite {
@@ -3777,7 +3867,7 @@ type OnlineEvaluatorPredicate struct {
 
 func (x *OnlineEvaluatorPredicate) Reset() {
 	*x = OnlineEvaluatorPredicate{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[55]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3789,7 +3879,7 @@ func (x *OnlineEvaluatorPredicate) String() string {
 func (*OnlineEvaluatorPredicate) ProtoMessage() {}
 
 func (x *OnlineEvaluatorPredicate) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[55]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3802,7 +3892,7 @@ func (x *OnlineEvaluatorPredicate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnlineEvaluatorPredicate.ProtoReflect.Descriptor instead.
 func (*OnlineEvaluatorPredicate) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{55}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *OnlineEvaluatorPredicate) GetSqlExpression() string {
@@ -3830,7 +3920,7 @@ type OnlineEvaluatorScorer struct {
 
 func (x *OnlineEvaluatorScorer) Reset() {
 	*x = OnlineEvaluatorScorer{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[56]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3842,7 +3932,7 @@ func (x *OnlineEvaluatorScorer) String() string {
 func (*OnlineEvaluatorScorer) ProtoMessage() {}
 
 func (x *OnlineEvaluatorScorer) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[56]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3855,7 +3945,7 @@ func (x *OnlineEvaluatorScorer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnlineEvaluatorScorer.ProtoReflect.Descriptor instead.
 func (*OnlineEvaluatorScorer) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{56}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *OnlineEvaluatorScorer) GetName() string {
@@ -3886,8 +3976,8 @@ type OnlineEvaluatorSpec struct {
 	Name      string                    `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	Scorers   []*OnlineEvaluatorScorer  `protobuf:"bytes,2,rep,name=scorers,proto3" json:"scorers,omitempty"`
 	Predicate *OnlineEvaluatorPredicate `protobuf:"bytes,3,opt,name=predicate,proto3" json:"predicate,omitempty"`
-	// Defaults to ONLINE_EVALUATOR_SCOPE_SPAN.
-	Scope OnlineEvaluatorScope `protobuf:"varint,4,opt,name=scope,proto3,enum=chalk.evaluation.v1.OnlineEvaluatorScope" json:"scope,omitempty"`
+	// Defaults to EVALUATOR_SCOPE_SPAN.
+	Scope EvaluatorScope `protobuf:"varint,4,opt,name=scope,proto3,enum=chalk.evaluation.v1.EvaluatorScope" json:"scope,omitempty"`
 	// Fraction of matching units to score, in (0, 1]. Defaults to 1. Sampling is
 	// decided per unit id, so a unit is either always or never in the sample.
 	SampleRate *float64 `protobuf:"fixed64,5,opt,name=sample_rate,json=sampleRate,proto3,oneof" json:"sample_rate,omitempty"`
@@ -3900,7 +3990,7 @@ type OnlineEvaluatorSpec struct {
 
 func (x *OnlineEvaluatorSpec) Reset() {
 	*x = OnlineEvaluatorSpec{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[57]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3912,7 +4002,7 @@ func (x *OnlineEvaluatorSpec) String() string {
 func (*OnlineEvaluatorSpec) ProtoMessage() {}
 
 func (x *OnlineEvaluatorSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[57]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3925,7 +4015,7 @@ func (x *OnlineEvaluatorSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnlineEvaluatorSpec.ProtoReflect.Descriptor instead.
 func (*OnlineEvaluatorSpec) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{57}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *OnlineEvaluatorSpec) GetName() string {
@@ -3949,11 +4039,11 @@ func (x *OnlineEvaluatorSpec) GetPredicate() *OnlineEvaluatorPredicate {
 	return nil
 }
 
-func (x *OnlineEvaluatorSpec) GetScope() OnlineEvaluatorScope {
+func (x *OnlineEvaluatorSpec) GetScope() EvaluatorScope {
 	if x != nil {
 		return x.Scope
 	}
-	return OnlineEvaluatorScope_ONLINE_EVALUATOR_SCOPE_UNSPECIFIED
+	return EvaluatorScope_EVALUATOR_SCOPE_UNSPECIFIED
 }
 
 func (x *OnlineEvaluatorSpec) GetSampleRate() float64 {
@@ -3996,7 +4086,7 @@ type OnlineEvaluator struct {
 
 func (x *OnlineEvaluator) Reset() {
 	*x = OnlineEvaluator{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[58]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4008,7 +4098,7 @@ func (x *OnlineEvaluator) String() string {
 func (*OnlineEvaluator) ProtoMessage() {}
 
 func (x *OnlineEvaluator) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[58]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4021,7 +4111,7 @@ func (x *OnlineEvaluator) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnlineEvaluator.ProtoReflect.Descriptor instead.
 func (*OnlineEvaluator) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{58}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *OnlineEvaluator) GetId() string {
@@ -4089,7 +4179,7 @@ type CreateOnlineEvaluatorRequest struct {
 
 func (x *CreateOnlineEvaluatorRequest) Reset() {
 	*x = CreateOnlineEvaluatorRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[59]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4101,7 +4191,7 @@ func (x *CreateOnlineEvaluatorRequest) String() string {
 func (*CreateOnlineEvaluatorRequest) ProtoMessage() {}
 
 func (x *CreateOnlineEvaluatorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[59]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4114,7 +4204,7 @@ func (x *CreateOnlineEvaluatorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateOnlineEvaluatorRequest.ProtoReflect.Descriptor instead.
 func (*CreateOnlineEvaluatorRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{59}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *CreateOnlineEvaluatorRequest) GetSpec() *OnlineEvaluatorSpec {
@@ -4133,7 +4223,7 @@ type CreateOnlineEvaluatorResponse struct {
 
 func (x *CreateOnlineEvaluatorResponse) Reset() {
 	*x = CreateOnlineEvaluatorResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[60]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4145,7 +4235,7 @@ func (x *CreateOnlineEvaluatorResponse) String() string {
 func (*CreateOnlineEvaluatorResponse) ProtoMessage() {}
 
 func (x *CreateOnlineEvaluatorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[60]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4158,7 +4248,7 @@ func (x *CreateOnlineEvaluatorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateOnlineEvaluatorResponse.ProtoReflect.Descriptor instead.
 func (*CreateOnlineEvaluatorResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{60}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *CreateOnlineEvaluatorResponse) GetOnlineEvaluator() *OnlineEvaluator {
@@ -4177,7 +4267,7 @@ type GetOnlineEvaluatorRequest struct {
 
 func (x *GetOnlineEvaluatorRequest) Reset() {
 	*x = GetOnlineEvaluatorRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[61]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4189,7 +4279,7 @@ func (x *GetOnlineEvaluatorRequest) String() string {
 func (*GetOnlineEvaluatorRequest) ProtoMessage() {}
 
 func (x *GetOnlineEvaluatorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[61]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4202,7 +4292,7 @@ func (x *GetOnlineEvaluatorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOnlineEvaluatorRequest.ProtoReflect.Descriptor instead.
 func (*GetOnlineEvaluatorRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{61}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *GetOnlineEvaluatorRequest) GetOnlineEvaluatorId() string {
@@ -4221,7 +4311,7 @@ type GetOnlineEvaluatorResponse struct {
 
 func (x *GetOnlineEvaluatorResponse) Reset() {
 	*x = GetOnlineEvaluatorResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[62]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4233,7 +4323,7 @@ func (x *GetOnlineEvaluatorResponse) String() string {
 func (*GetOnlineEvaluatorResponse) ProtoMessage() {}
 
 func (x *GetOnlineEvaluatorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[62]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4246,12 +4336,552 @@ func (x *GetOnlineEvaluatorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOnlineEvaluatorResponse.ProtoReflect.Descriptor instead.
 func (*GetOnlineEvaluatorResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{62}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *GetOnlineEvaluatorResponse) GetOnlineEvaluator() *OnlineEvaluator {
 	if x != nil {
 		return x.OnlineEvaluator
+	}
+	return nil
+}
+
+type ListOnlineEvaluatorResultsRequest struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	OnlineEvaluatorId string                 `protobuf:"bytes,1,opt,name=online_evaluator_id,json=onlineEvaluatorId,proto3" json:"online_evaluator_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *ListOnlineEvaluatorResultsRequest) Reset() {
+	*x = ListOnlineEvaluatorResultsRequest{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListOnlineEvaluatorResultsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListOnlineEvaluatorResultsRequest) ProtoMessage() {}
+
+func (x *ListOnlineEvaluatorResultsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListOnlineEvaluatorResultsRequest.ProtoReflect.Descriptor instead.
+func (*ListOnlineEvaluatorResultsRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *ListOnlineEvaluatorResultsRequest) GetOnlineEvaluatorId() string {
+	if x != nil {
+		return x.OnlineEvaluatorId
+	}
+	return ""
+}
+
+type GetOnlineEvaluatorScoreTimeSeriesRequest struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	OnlineEvaluatorId string                 `protobuf:"bytes,1,opt,name=online_evaluator_id,json=onlineEvaluatorId,proto3" json:"online_evaluator_id,omitempty"`
+	// Required source start time window, inclusive at the start and exclusive at the end.
+	StartTime     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	EndTime       *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
+	BucketSeconds uint32                 `protobuf:"varint,4,opt,name=bucket_seconds,json=bucketSeconds,proto3" json:"bucket_seconds,omitempty"`
+	// Required. Currently only AVG is supported.
+	Aggregation   v11.AggregationFunction `protobuf:"varint,5,opt,name=aggregation,proto3,enum=chalk.searchaggregates.v1.AggregationFunction" json:"aggregation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesRequest) Reset() {
+	*x = GetOnlineEvaluatorScoreTimeSeriesRequest{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOnlineEvaluatorScoreTimeSeriesRequest) ProtoMessage() {}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOnlineEvaluatorScoreTimeSeriesRequest.ProtoReflect.Descriptor instead.
+func (*GetOnlineEvaluatorScoreTimeSeriesRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{66}
+}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesRequest) GetOnlineEvaluatorId() string {
+	if x != nil {
+		return x.OnlineEvaluatorId
+	}
+	return ""
+}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesRequest) GetStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartTime
+	}
+	return nil
+}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesRequest) GetEndTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndTime
+	}
+	return nil
+}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesRequest) GetBucketSeconds() uint32 {
+	if x != nil {
+		return x.BucketSeconds
+	}
+	return 0
+}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesRequest) GetAggregation() v11.AggregationFunction {
+	if x != nil {
+		return x.Aggregation
+	}
+	return v11.AggregationFunction(0)
+}
+
+type OnlineEvaluatorResult struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	TraceId           *string                `protobuf:"bytes,1,opt,name=trace_id,json=traceId,proto3,oneof" json:"trace_id,omitempty"`
+	SpanId            *string                `protobuf:"bytes,2,opt,name=span_id,json=spanId,proto3,oneof" json:"span_id,omitempty"`
+	SessionId         *string                `protobuf:"bytes,3,opt,name=session_id,json=sessionId,proto3,oneof" json:"session_id,omitempty"`
+	SourceStartedAt   *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=source_started_at,json=sourceStartedAt,proto3" json:"source_started_at,omitempty"`
+	EvaluatedAt       *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=evaluated_at,json=evaluatedAt,proto3" json:"evaluated_at,omitempty"`
+	EvaluatorRevision uint64                 `protobuf:"varint,6,opt,name=evaluator_revision,json=evaluatorRevision,proto3" json:"evaluator_revision,omitempty"`
+	Scope             string                 `protobuf:"bytes,7,opt,name=scope,proto3" json:"scope,omitempty"`
+	// All outputs from the same evaluation of this target.
+	Outputs       []*OnlineEvaluatorScorerOutput `protobuf:"bytes,8,rep,name=outputs,proto3" json:"outputs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OnlineEvaluatorResult) Reset() {
+	*x = OnlineEvaluatorResult{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OnlineEvaluatorResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OnlineEvaluatorResult) ProtoMessage() {}
+
+func (x *OnlineEvaluatorResult) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OnlineEvaluatorResult.ProtoReflect.Descriptor instead.
+func (*OnlineEvaluatorResult) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{67}
+}
+
+func (x *OnlineEvaluatorResult) GetTraceId() string {
+	if x != nil && x.TraceId != nil {
+		return *x.TraceId
+	}
+	return ""
+}
+
+func (x *OnlineEvaluatorResult) GetSpanId() string {
+	if x != nil && x.SpanId != nil {
+		return *x.SpanId
+	}
+	return ""
+}
+
+func (x *OnlineEvaluatorResult) GetSessionId() string {
+	if x != nil && x.SessionId != nil {
+		return *x.SessionId
+	}
+	return ""
+}
+
+func (x *OnlineEvaluatorResult) GetSourceStartedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.SourceStartedAt
+	}
+	return nil
+}
+
+func (x *OnlineEvaluatorResult) GetEvaluatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EvaluatedAt
+	}
+	return nil
+}
+
+func (x *OnlineEvaluatorResult) GetEvaluatorRevision() uint64 {
+	if x != nil {
+		return x.EvaluatorRevision
+	}
+	return 0
+}
+
+func (x *OnlineEvaluatorResult) GetScope() string {
+	if x != nil {
+		return x.Scope
+	}
+	return ""
+}
+
+func (x *OnlineEvaluatorResult) GetOutputs() []*OnlineEvaluatorScorerOutput {
+	if x != nil {
+		return x.Outputs
+	}
+	return nil
+}
+
+type ScorerOutputSelector struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Selector:
+	//
+	//	*ScorerOutputSelector_Key
+	//	*ScorerOutputSelector_Index
+	Selector      isScorerOutputSelector_Selector `protobuf_oneof:"selector"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ScorerOutputSelector) Reset() {
+	*x = ScorerOutputSelector{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ScorerOutputSelector) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ScorerOutputSelector) ProtoMessage() {}
+
+func (x *ScorerOutputSelector) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ScorerOutputSelector.ProtoReflect.Descriptor instead.
+func (*ScorerOutputSelector) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{68}
+}
+
+func (x *ScorerOutputSelector) GetSelector() isScorerOutputSelector_Selector {
+	if x != nil {
+		return x.Selector
+	}
+	return nil
+}
+
+func (x *ScorerOutputSelector) GetKey() string {
+	if x != nil {
+		if x, ok := x.Selector.(*ScorerOutputSelector_Key); ok {
+			return x.Key
+		}
+	}
+	return ""
+}
+
+func (x *ScorerOutputSelector) GetIndex() uint64 {
+	if x != nil {
+		if x, ok := x.Selector.(*ScorerOutputSelector_Index); ok {
+			return x.Index
+		}
+	}
+	return 0
+}
+
+type isScorerOutputSelector_Selector interface {
+	isScorerOutputSelector_Selector()
+}
+
+type ScorerOutputSelector_Key struct {
+	Key string `protobuf:"bytes,1,opt,name=key,proto3,oneof"`
+}
+
+type ScorerOutputSelector_Index struct {
+	Index uint64 `protobuf:"varint,2,opt,name=index,proto3,oneof"`
+}
+
+func (*ScorerOutputSelector_Key) isScorerOutputSelector_Selector() {}
+
+func (*ScorerOutputSelector_Index) isScorerOutputSelector_Selector() {}
+
+type OnlineEvaluatorScorerOutput struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	ScorerId string                 `protobuf:"bytes,1,opt,name=scorer_id,json=scorerId,proto3" json:"scorer_id,omitempty"`
+	// Dictionary key or list index. Absent when the scorer returns this output directly.
+	OutputSelector *ScorerOutputSelector `protobuf:"bytes,2,opt,name=output_selector,json=outputSelector,proto3" json:"output_selector,omitempty"`
+	Status         string                `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	Score          *float64              `protobuf:"fixed64,4,opt,name=score,proto3,oneof" json:"score,omitempty"`
+	Category       *string               `protobuf:"bytes,5,opt,name=category,proto3,oneof" json:"category,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *OnlineEvaluatorScorerOutput) Reset() {
+	*x = OnlineEvaluatorScorerOutput{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OnlineEvaluatorScorerOutput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OnlineEvaluatorScorerOutput) ProtoMessage() {}
+
+func (x *OnlineEvaluatorScorerOutput) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OnlineEvaluatorScorerOutput.ProtoReflect.Descriptor instead.
+func (*OnlineEvaluatorScorerOutput) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{69}
+}
+
+func (x *OnlineEvaluatorScorerOutput) GetScorerId() string {
+	if x != nil {
+		return x.ScorerId
+	}
+	return ""
+}
+
+func (x *OnlineEvaluatorScorerOutput) GetOutputSelector() *ScorerOutputSelector {
+	if x != nil {
+		return x.OutputSelector
+	}
+	return nil
+}
+
+func (x *OnlineEvaluatorScorerOutput) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *OnlineEvaluatorScorerOutput) GetScore() float64 {
+	if x != nil && x.Score != nil {
+		return *x.Score
+	}
+	return 0
+}
+
+func (x *OnlineEvaluatorScorerOutput) GetCategory() string {
+	if x != nil && x.Category != nil {
+		return *x.Category
+	}
+	return ""
+}
+
+type OnlineEvaluatorScorePoint struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ScorerId       string                 `protobuf:"bytes,1,opt,name=scorer_id,json=scorerId,proto3" json:"scorer_id,omitempty"`
+	OutputSelector *ScorerOutputSelector  `protobuf:"bytes,2,opt,name=output_selector,json=outputSelector,proto3" json:"output_selector,omitempty"`
+	BucketStart    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=bucket_start,json=bucketStart,proto3" json:"bucket_start,omitempty"`
+	Value          float64                `protobuf:"fixed64,4,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *OnlineEvaluatorScorePoint) Reset() {
+	*x = OnlineEvaluatorScorePoint{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OnlineEvaluatorScorePoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OnlineEvaluatorScorePoint) ProtoMessage() {}
+
+func (x *OnlineEvaluatorScorePoint) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OnlineEvaluatorScorePoint.ProtoReflect.Descriptor instead.
+func (*OnlineEvaluatorScorePoint) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{70}
+}
+
+func (x *OnlineEvaluatorScorePoint) GetScorerId() string {
+	if x != nil {
+		return x.ScorerId
+	}
+	return ""
+}
+
+func (x *OnlineEvaluatorScorePoint) GetOutputSelector() *ScorerOutputSelector {
+	if x != nil {
+		return x.OutputSelector
+	}
+	return nil
+}
+
+func (x *OnlineEvaluatorScorePoint) GetBucketStart() *timestamppb.Timestamp {
+	if x != nil {
+		return x.BucketStart
+	}
+	return nil
+}
+
+func (x *OnlineEvaluatorScorePoint) GetValue() float64 {
+	if x != nil {
+		return x.Value
+	}
+	return 0
+}
+
+type ListOnlineEvaluatorResultsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Latest evaluation of each of the 200 most recently started spans, across revisions.
+	Results       []*OnlineEvaluatorResult `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListOnlineEvaluatorResultsResponse) Reset() {
+	*x = ListOnlineEvaluatorResultsResponse{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListOnlineEvaluatorResultsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListOnlineEvaluatorResultsResponse) ProtoMessage() {}
+
+func (x *ListOnlineEvaluatorResultsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[71]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListOnlineEvaluatorResultsResponse.ProtoReflect.Descriptor instead.
+func (*ListOnlineEvaluatorResultsResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{71}
+}
+
+func (x *ListOnlineEvaluatorResultsResponse) GetResults() []*OnlineEvaluatorResult {
+	if x != nil {
+		return x.Results
+	}
+	return nil
+}
+
+type GetOnlineEvaluatorScoreTimeSeriesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Successful numeric outputs, including rescores, bucketed by source start time in UTC.
+	Points        []*OnlineEvaluatorScorePoint `protobuf:"bytes,1,rep,name=points,proto3" json:"points,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesResponse) Reset() {
+	*x = GetOnlineEvaluatorScoreTimeSeriesResponse{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[72]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOnlineEvaluatorScoreTimeSeriesResponse) ProtoMessage() {}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[72]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOnlineEvaluatorScoreTimeSeriesResponse.ProtoReflect.Descriptor instead.
+func (*GetOnlineEvaluatorScoreTimeSeriesResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{72}
+}
+
+func (x *GetOnlineEvaluatorScoreTimeSeriesResponse) GetPoints() []*OnlineEvaluatorScorePoint {
+	if x != nil {
+		return x.Points
 	}
 	return nil
 }
@@ -4266,7 +4896,7 @@ type ListOnlineEvaluatorsFilters struct {
 
 func (x *ListOnlineEvaluatorsFilters) Reset() {
 	*x = ListOnlineEvaluatorsFilters{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[63]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4278,7 +4908,7 @@ func (x *ListOnlineEvaluatorsFilters) String() string {
 func (*ListOnlineEvaluatorsFilters) ProtoMessage() {}
 
 func (x *ListOnlineEvaluatorsFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[63]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4291,7 +4921,7 @@ func (x *ListOnlineEvaluatorsFilters) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOnlineEvaluatorsFilters.ProtoReflect.Descriptor instead.
 func (*ListOnlineEvaluatorsFilters) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{63}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *ListOnlineEvaluatorsFilters) GetEnabled() bool {
@@ -4312,7 +4942,7 @@ type ListOnlineEvaluatorsRequest struct {
 
 func (x *ListOnlineEvaluatorsRequest) Reset() {
 	*x = ListOnlineEvaluatorsRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[64]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4324,7 +4954,7 @@ func (x *ListOnlineEvaluatorsRequest) String() string {
 func (*ListOnlineEvaluatorsRequest) ProtoMessage() {}
 
 func (x *ListOnlineEvaluatorsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[64]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4337,7 +4967,7 @@ func (x *ListOnlineEvaluatorsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOnlineEvaluatorsRequest.ProtoReflect.Descriptor instead.
 func (*ListOnlineEvaluatorsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{64}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *ListOnlineEvaluatorsRequest) GetCursor() string {
@@ -4371,7 +5001,7 @@ type ListOnlineEvaluatorsResponse struct {
 
 func (x *ListOnlineEvaluatorsResponse) Reset() {
 	*x = ListOnlineEvaluatorsResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[65]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4383,7 +5013,7 @@ func (x *ListOnlineEvaluatorsResponse) String() string {
 func (*ListOnlineEvaluatorsResponse) ProtoMessage() {}
 
 func (x *ListOnlineEvaluatorsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[65]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4396,7 +5026,7 @@ func (x *ListOnlineEvaluatorsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOnlineEvaluatorsResponse.ProtoReflect.Descriptor instead.
 func (*ListOnlineEvaluatorsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{65}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ListOnlineEvaluatorsResponse) GetOnlineEvaluators() []*OnlineEvaluator {
@@ -4427,7 +5057,7 @@ type UpdateOnlineEvaluatorRequest struct {
 
 func (x *UpdateOnlineEvaluatorRequest) Reset() {
 	*x = UpdateOnlineEvaluatorRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[66]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4439,7 +5069,7 @@ func (x *UpdateOnlineEvaluatorRequest) String() string {
 func (*UpdateOnlineEvaluatorRequest) ProtoMessage() {}
 
 func (x *UpdateOnlineEvaluatorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[66]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4452,7 +5082,7 @@ func (x *UpdateOnlineEvaluatorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateOnlineEvaluatorRequest.ProtoReflect.Descriptor instead.
 func (*UpdateOnlineEvaluatorRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{66}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *UpdateOnlineEvaluatorRequest) GetOnlineEvaluatorId() string {
@@ -4485,7 +5115,7 @@ type UpdateOnlineEvaluatorResponse struct {
 
 func (x *UpdateOnlineEvaluatorResponse) Reset() {
 	*x = UpdateOnlineEvaluatorResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[67]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4497,7 +5127,7 @@ func (x *UpdateOnlineEvaluatorResponse) String() string {
 func (*UpdateOnlineEvaluatorResponse) ProtoMessage() {}
 
 func (x *UpdateOnlineEvaluatorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[67]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4510,7 +5140,7 @@ func (x *UpdateOnlineEvaluatorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateOnlineEvaluatorResponse.ProtoReflect.Descriptor instead.
 func (*UpdateOnlineEvaluatorResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{67}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *UpdateOnlineEvaluatorResponse) GetOnlineEvaluator() *OnlineEvaluator {
@@ -4529,7 +5159,7 @@ type DeleteOnlineEvaluatorRequest struct {
 
 func (x *DeleteOnlineEvaluatorRequest) Reset() {
 	*x = DeleteOnlineEvaluatorRequest{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[68]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4541,7 +5171,7 @@ func (x *DeleteOnlineEvaluatorRequest) String() string {
 func (*DeleteOnlineEvaluatorRequest) ProtoMessage() {}
 
 func (x *DeleteOnlineEvaluatorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[68]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4554,7 +5184,7 @@ func (x *DeleteOnlineEvaluatorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteOnlineEvaluatorRequest.ProtoReflect.Descriptor instead.
 func (*DeleteOnlineEvaluatorRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{68}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *DeleteOnlineEvaluatorRequest) GetOnlineEvaluatorId() string {
@@ -4573,7 +5203,7 @@ type DeleteOnlineEvaluatorResponse struct {
 
 func (x *DeleteOnlineEvaluatorResponse) Reset() {
 	*x = DeleteOnlineEvaluatorResponse{}
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[69]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4585,7 +5215,7 @@ func (x *DeleteOnlineEvaluatorResponse) String() string {
 func (*DeleteOnlineEvaluatorResponse) ProtoMessage() {}
 
 func (x *DeleteOnlineEvaluatorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[69]
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4598,7 +5228,7 @@ func (x *DeleteOnlineEvaluatorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteOnlineEvaluatorResponse.ProtoReflect.Descriptor instead.
 func (*DeleteOnlineEvaluatorResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{69}
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *DeleteOnlineEvaluatorResponse) GetOnlineEvaluatorId() string {
@@ -4612,7 +5242,7 @@ var File_chalk_evaluation_v1_service_proto protoreflect.FileDescriptor
 
 const file_chalk_evaluation_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"!chalk/evaluation/v1/service.proto\x12\x13chalk.evaluation.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1dchalk/common/v1/archive.proto\x1a\x1achalk/flags/v1/flags.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"@\n" +
+	"!chalk/evaluation/v1/service.proto\x12\x13chalk.evaluation.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1dchalk/common/v1/archive.proto\x1a\x1achalk/flags/v1/flags.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"@\n" +
 	"\x0eFunctionScorer\x12.\n" +
 	"\x13function_version_id\x18\x01 \x01(\tR\x11functionVersionId\"\x1f\n" +
 	"\rBuiltinScorer\x12\x0e\n" +
@@ -4801,6 +5431,10 @@ const file_chalk_evaluation_v1_service_proto_rawDesc = "" +
 	"\revaluation_id\x18\x03 \x01(\tH\x00R\fevaluationId\x88\x01\x01B\x10\n" +
 	"\x0e_evaluation_id\"i\n" +
 	"\x1cRescoreEvaluationRunResponse\x12I\n" +
+	"\x0eevaluation_run\x18\x01 \x01(\v2\".chalk.evaluation.v1.EvaluationRunR\revaluationRun\"H\n" +
+	"\x1aCancelEvaluationRunRequest\x12*\n" +
+	"\x11evaluation_run_id\x18\x01 \x01(\tR\x0fevaluationRunId\"h\n" +
+	"\x1bCancelEvaluationRunResponse\x12I\n" +
 	"\x0eevaluation_run\x18\x01 \x01(\v2\".chalk.evaluation.v1.EvaluationRunR\revaluationRun\"E\n" +
 	"\x17GetEvaluationRunRequest\x12*\n" +
 	"\x11evaluation_run_id\x18\x01 \x01(\tR\x0fevaluationRunId\"\xb7\x01\n" +
@@ -4926,12 +5560,12 @@ const file_chalk_evaluation_v1_service_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12=\n" +
 	"\x04spec\x18\x02 \x01(\v2).chalk.evaluation.v1.EvaluationScorerSpecR\x04spec\x12\x1d\n" +
 	"\n" +
-	"depends_on\x18\x03 \x03(\tR\tdependsOn\"\x82\x03\n" +
+	"depends_on\x18\x03 \x03(\tR\tdependsOn\"\xfc\x02\n" +
 	"\x13OnlineEvaluatorSpec\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12D\n" +
 	"\ascorers\x18\x02 \x03(\v2*.chalk.evaluation.v1.OnlineEvaluatorScorerR\ascorers\x12K\n" +
-	"\tpredicate\x18\x03 \x01(\v2-.chalk.evaluation.v1.OnlineEvaluatorPredicateR\tpredicate\x12?\n" +
-	"\x05scope\x18\x04 \x01(\x0e2).chalk.evaluation.v1.OnlineEvaluatorScopeR\x05scope\x12$\n" +
+	"\tpredicate\x18\x03 \x01(\v2-.chalk.evaluation.v1.OnlineEvaluatorPredicateR\tpredicate\x129\n" +
+	"\x05scope\x18\x04 \x01(\x0e2#.chalk.evaluation.v1.EvaluatorScopeR\x05scope\x12$\n" +
 	"\vsample_rate\x18\x05 \x01(\x01H\x00R\n" +
 	"sampleRate\x88\x01\x01\x12\x18\n" +
 	"\aenabled\x18\x06 \x01(\bR\aenabled\x123\n" +
@@ -4957,7 +5591,52 @@ const file_chalk_evaluation_v1_service_proto_rawDesc = "" +
 	"\x19GetOnlineEvaluatorRequest\x12.\n" +
 	"\x13online_evaluator_id\x18\x01 \x01(\tR\x11onlineEvaluatorId\"m\n" +
 	"\x1aGetOnlineEvaluatorResponse\x12O\n" +
-	"\x10online_evaluator\x18\x01 \x01(\v2$.chalk.evaluation.v1.OnlineEvaluatorR\x0fonlineEvaluator\"H\n" +
+	"\x10online_evaluator\x18\x01 \x01(\v2$.chalk.evaluation.v1.OnlineEvaluatorR\x0fonlineEvaluator\"S\n" +
+	"!ListOnlineEvaluatorResultsRequest\x12.\n" +
+	"\x13online_evaluator_id\x18\x01 \x01(\tR\x11onlineEvaluatorId\"\xc5\x02\n" +
+	"(GetOnlineEvaluatorScoreTimeSeriesRequest\x12.\n" +
+	"\x13online_evaluator_id\x18\x01 \x01(\tR\x11onlineEvaluatorId\x129\n" +
+	"\n" +
+	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\aendTime\x12%\n" +
+	"\x0ebucket_seconds\x18\x04 \x01(\rR\rbucketSeconds\x12P\n" +
+	"\vaggregation\x18\x05 \x01(\x0e2..chalk.searchaggregates.v1.AggregationFunctionR\vaggregation\"\xb9\x03\n" +
+	"\x15OnlineEvaluatorResult\x12\x1e\n" +
+	"\btrace_id\x18\x01 \x01(\tH\x00R\atraceId\x88\x01\x01\x12\x1c\n" +
+	"\aspan_id\x18\x02 \x01(\tH\x01R\x06spanId\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"session_id\x18\x03 \x01(\tH\x02R\tsessionId\x88\x01\x01\x12F\n" +
+	"\x11source_started_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x0fsourceStartedAt\x12=\n" +
+	"\fevaluated_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vevaluatedAt\x12-\n" +
+	"\x12evaluator_revision\x18\x06 \x01(\x04R\x11evaluatorRevision\x12\x14\n" +
+	"\x05scope\x18\a \x01(\tR\x05scope\x12J\n" +
+	"\aoutputs\x18\b \x03(\v20.chalk.evaluation.v1.OnlineEvaluatorScorerOutputR\aoutputsB\v\n" +
+	"\t_trace_idB\n" +
+	"\n" +
+	"\b_span_idB\r\n" +
+	"\v_session_id\"N\n" +
+	"\x14ScorerOutputSelector\x12\x12\n" +
+	"\x03key\x18\x01 \x01(\tH\x00R\x03key\x12\x16\n" +
+	"\x05index\x18\x02 \x01(\x04H\x00R\x05indexB\n" +
+	"\n" +
+	"\bselector\"\xf9\x01\n" +
+	"\x1bOnlineEvaluatorScorerOutput\x12\x1b\n" +
+	"\tscorer_id\x18\x01 \x01(\tR\bscorerId\x12R\n" +
+	"\x0foutput_selector\x18\x02 \x01(\v2).chalk.evaluation.v1.ScorerOutputSelectorR\x0eoutputSelector\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\x12\x19\n" +
+	"\x05score\x18\x04 \x01(\x01H\x00R\x05score\x88\x01\x01\x12\x1f\n" +
+	"\bcategory\x18\x05 \x01(\tH\x01R\bcategory\x88\x01\x01B\b\n" +
+	"\x06_scoreB\v\n" +
+	"\t_category\"\xe1\x01\n" +
+	"\x19OnlineEvaluatorScorePoint\x12\x1b\n" +
+	"\tscorer_id\x18\x01 \x01(\tR\bscorerId\x12R\n" +
+	"\x0foutput_selector\x18\x02 \x01(\v2).chalk.evaluation.v1.ScorerOutputSelectorR\x0eoutputSelector\x12=\n" +
+	"\fbucket_start\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\vbucketStart\x12\x14\n" +
+	"\x05value\x18\x04 \x01(\x01R\x05value\"j\n" +
+	"\"ListOnlineEvaluatorResultsResponse\x12D\n" +
+	"\aresults\x18\x01 \x03(\v2*.chalk.evaluation.v1.OnlineEvaluatorResultR\aresults\"s\n" +
+	")GetOnlineEvaluatorScoreTimeSeriesResponse\x12F\n" +
+	"\x06points\x18\x01 \x03(\v2..chalk.evaluation.v1.OnlineEvaluatorScorePointR\x06points\"H\n" +
 	"\x1bListOnlineEvaluatorsFilters\x12\x1d\n" +
 	"\aenabled\x18\x01 \x01(\bH\x00R\aenabled\x88\x01\x01B\n" +
 	"\n" +
@@ -5000,12 +5679,12 @@ const file_chalk_evaluation_v1_service_proto_rawDesc = "" +
 	"+EVALUATION_SCORE_SUMMARY_STATUS_UNSPECIFIED\x10\x00\x12+\n" +
 	"'EVALUATION_SCORE_SUMMARY_STATUS_PENDING\x10\x01\x12)\n" +
 	"%EVALUATION_SCORE_SUMMARY_STATUS_READY\x10\x02\x12*\n" +
-	"&EVALUATION_SCORE_SUMMARY_STATUS_FAILED\x10\x03*\xa5\x01\n" +
-	"\x14OnlineEvaluatorScope\x12&\n" +
-	"\"ONLINE_EVALUATOR_SCOPE_UNSPECIFIED\x10\x00\x12\x1f\n" +
-	"\x1bONLINE_EVALUATOR_SCOPE_SPAN\x10\x01\x12 \n" +
-	"\x1cONLINE_EVALUATOR_SCOPE_TRACE\x10\x02\x12\"\n" +
-	"\x1eONLINE_EVALUATOR_SCOPE_SESSION\x10\x032\xd9\"\n" +
+	"&EVALUATION_SCORE_SUMMARY_STATUS_FAILED\x10\x03*\x83\x01\n" +
+	"\x0eEvaluatorScope\x12\x1f\n" +
+	"\x1bEVALUATOR_SCOPE_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14EVALUATOR_SCOPE_SPAN\x10\x01\x12\x19\n" +
+	"\x15EVALUATOR_SCOPE_TRACE\x10\x02\x12\x1b\n" +
+	"\x17EVALUATOR_SCOPE_SESSION\x10\x032\xf0'\n" +
 	"\x11EvaluationService\x12\xc8\x01\n" +
 	"\x15CreateEvaluationSuite\x121.chalk.evaluation.v1.CreateEvaluationSuiteRequest\x1a2.chalk.evaluation.v1.CreateEvaluationSuiteResponse\"H\x80}\x04\x92\xd3\x0eA\n" +
 	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x12\xc8\x01\n" +
@@ -5030,7 +5709,9 @@ const file_chalk_evaluation_v1_service_proto_rawDesc = "" +
 	"\x13CreateEvaluationRun\x12/.chalk.evaluation.v1.CreateEvaluationRunRequest\x1a0.chalk.evaluation.v1.CreateEvaluationRunResponse\"H\x80}\x04\x92\xd3\x0eA\n" +
 	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x12\xc5\x01\n" +
 	"\x14RescoreEvaluationRun\x120.chalk.evaluation.v1.RescoreEvaluationRunRequest\x1a1.chalk.evaluation.v1.RescoreEvaluationRunResponse\"H\x80}\x04\x92\xd3\x0eA\n" +
-	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x12\xc0\x01\n" +
+	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x12\xc5\x01\n" +
+	"\x13CancelEvaluationRun\x12/.chalk.evaluation.v1.CancelEvaluationRunRequest\x1a0.chalk.evaluation.v1.CancelEvaluationRunResponse\"K\x80}\x04\x92\xd3\x0eA\n" +
+	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x90\x02\x02\x12\xc0\x01\n" +
 	"\x10GetEvaluationRun\x12,.chalk.evaluation.v1.GetEvaluationRunRequest\x1a-.chalk.evaluation.v1.GetEvaluationRunResponse\"O\x80}\x04\x92}\x01$\x92\xd3\x0eA\n" +
 	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x90\x02\x02\x12\xc6\x01\n" +
 	"\x12ListEvaluationRuns\x12..chalk.evaluation.v1.ListEvaluationRunsRequest\x1a/.chalk.evaluation.v1.ListEvaluationRunsResponse\"O\x80}\x04\x92}\x01$\x92\xd3\x0eA\n" +
@@ -5044,6 +5725,10 @@ const file_chalk_evaluation_v1_service_proto_rawDesc = "" +
 	"\x15CreateOnlineEvaluator\x121.chalk.evaluation.v1.CreateOnlineEvaluatorRequest\x1a2.chalk.evaluation.v1.CreateOnlineEvaluatorResponse\"H\x80}\x04\x92\xd3\x0eA\n" +
 	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x12\xc6\x01\n" +
 	"\x12GetOnlineEvaluator\x12..chalk.evaluation.v1.GetOnlineEvaluatorRequest\x1a/.chalk.evaluation.v1.GetOnlineEvaluatorResponse\"O\x80}\x04\x92}\x01$\x92\xd3\x0eA\n" +
+	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x90\x02\x01\x12\xda\x01\n" +
+	"\x1aListOnlineEvaluatorResults\x126.chalk.evaluation.v1.ListOnlineEvaluatorResultsRequest\x1a7.chalk.evaluation.v1.ListOnlineEvaluatorResultsResponse\"K\x80}\x06\x92\xd3\x0eA\n" +
+	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x90\x02\x01\x12\xef\x01\n" +
+	"!GetOnlineEvaluatorScoreTimeSeries\x12=.chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest\x1a>.chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesResponse\"K\x80}\x06\x92\xd3\x0eA\n" +
 	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x90\x02\x01\x12\xcc\x01\n" +
 	"\x14ListOnlineEvaluators\x120.chalk.evaluation.v1.ListOnlineEvaluatorsRequest\x1a1.chalk.evaluation.v1.ListOnlineEvaluatorsResponse\"O\x80}\x04\x92}\x01$\x92\xd3\x0eA\n" +
 	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x90\x02\x01\x12\xc8\x01\n" +
@@ -5066,88 +5751,99 @@ func file_chalk_evaluation_v1_service_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_evaluation_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_chalk_evaluation_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 72)
+var file_chalk_evaluation_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 82)
 var file_chalk_evaluation_v1_service_proto_goTypes = []any{
-	(EvaluationRunStatus)(0),                   // 0: chalk.evaluation.v1.EvaluationRunStatus
-	(EvaluationRunExecutionMode)(0),            // 1: chalk.evaluation.v1.EvaluationRunExecutionMode
-	(EvaluationScoreSummaryStatus)(0),          // 2: chalk.evaluation.v1.EvaluationScoreSummaryStatus
-	(OnlineEvaluatorScope)(0),                  // 3: chalk.evaluation.v1.OnlineEvaluatorScope
-	(*FunctionScorer)(nil),                     // 4: chalk.evaluation.v1.FunctionScorer
-	(*BuiltinScorer)(nil),                      // 5: chalk.evaluation.v1.BuiltinScorer
-	(*SqlExpressionScorer)(nil),                // 6: chalk.evaluation.v1.SqlExpressionScorer
-	(*SqlExpressionTask)(nil),                  // 7: chalk.evaluation.v1.SqlExpressionTask
-	(*EvaluationScorerSpec)(nil),               // 8: chalk.evaluation.v1.EvaluationScorerSpec
-	(*EvaluationScorer)(nil),                   // 9: chalk.evaluation.v1.EvaluationScorer
-	(*EvaluationScorers)(nil),                  // 10: chalk.evaluation.v1.EvaluationScorers
-	(*EvaluationScorerScoreSummary)(nil),       // 11: chalk.evaluation.v1.EvaluationScorerScoreSummary
-	(*EvaluationValueDistribution)(nil),        // 12: chalk.evaluation.v1.EvaluationValueDistribution
-	(*EvaluationScoreSummary)(nil),             // 13: chalk.evaluation.v1.EvaluationScoreSummary
-	(*Evaluation)(nil),                         // 14: chalk.evaluation.v1.Evaluation
-	(*EvaluationRun)(nil),                      // 15: chalk.evaluation.v1.EvaluationRun
-	(*CreateEvaluationRequest)(nil),            // 16: chalk.evaluation.v1.CreateEvaluationRequest
-	(*CreateEvaluationResponse)(nil),           // 17: chalk.evaluation.v1.CreateEvaluationResponse
-	(*GetEvaluationRequest)(nil),               // 18: chalk.evaluation.v1.GetEvaluationRequest
-	(*GetEvaluationResponse)(nil),              // 19: chalk.evaluation.v1.GetEvaluationResponse
-	(*ListEvaluationsRequest)(nil),             // 20: chalk.evaluation.v1.ListEvaluationsRequest
-	(*ListEvaluationsFilters)(nil),             // 21: chalk.evaluation.v1.ListEvaluationsFilters
-	(*ListEvaluationsResponse)(nil),            // 22: chalk.evaluation.v1.ListEvaluationsResponse
-	(*SetEvaluationWorldViewerRequest)(nil),    // 23: chalk.evaluation.v1.SetEvaluationWorldViewerRequest
-	(*SetEvaluationWorldViewerResponse)(nil),   // 24: chalk.evaluation.v1.SetEvaluationWorldViewerResponse
-	(*ArchiveEvaluationRequest)(nil),           // 25: chalk.evaluation.v1.ArchiveEvaluationRequest
-	(*ArchiveEvaluationResponse)(nil),          // 26: chalk.evaluation.v1.ArchiveEvaluationResponse
-	(*UnarchiveEvaluationRequest)(nil),         // 27: chalk.evaluation.v1.UnarchiveEvaluationRequest
-	(*UnarchiveEvaluationResponse)(nil),        // 28: chalk.evaluation.v1.UnarchiveEvaluationResponse
-	(*CreateEvaluationRunRequest)(nil),         // 29: chalk.evaluation.v1.CreateEvaluationRunRequest
-	(*CreateEvaluationRunResponse)(nil),        // 30: chalk.evaluation.v1.CreateEvaluationRunResponse
-	(*RescoreEvaluationRunRequest)(nil),        // 31: chalk.evaluation.v1.RescoreEvaluationRunRequest
-	(*RescoreEvaluationRunResponse)(nil),       // 32: chalk.evaluation.v1.RescoreEvaluationRunResponse
-	(*GetEvaluationRunRequest)(nil),            // 33: chalk.evaluation.v1.GetEvaluationRunRequest
-	(*GetEvaluationRunResponse)(nil),           // 34: chalk.evaluation.v1.GetEvaluationRunResponse
-	(*ListEvaluationRunsRequest)(nil),          // 35: chalk.evaluation.v1.ListEvaluationRunsRequest
-	(*ListEvaluationRunsFilters)(nil),          // 36: chalk.evaluation.v1.ListEvaluationRunsFilters
-	(*ListEvaluationRunsResponse)(nil),         // 37: chalk.evaluation.v1.ListEvaluationRunsResponse
-	(*SetEvaluationRunBaselineRequest)(nil),    // 38: chalk.evaluation.v1.SetEvaluationRunBaselineRequest
-	(*SetEvaluationRunBaselineResponse)(nil),   // 39: chalk.evaluation.v1.SetEvaluationRunBaselineResponse
-	(*MoveEvaluationRunRequest)(nil),           // 40: chalk.evaluation.v1.MoveEvaluationRunRequest
-	(*MoveEvaluationRunResponse)(nil),          // 41: chalk.evaluation.v1.MoveEvaluationRunResponse
-	(*ArchiveEvaluationRunRequest)(nil),        // 42: chalk.evaluation.v1.ArchiveEvaluationRunRequest
-	(*ArchiveEvaluationRunResponse)(nil),       // 43: chalk.evaluation.v1.ArchiveEvaluationRunResponse
-	(*EvaluationTaskRenderer)(nil),             // 44: chalk.evaluation.v1.EvaluationTaskRenderer
-	(*EvaluationTaskRendererScalingGroup)(nil), // 45: chalk.evaluation.v1.EvaluationTaskRendererScalingGroup
-	(*EvaluationWorldViewer)(nil),              // 46: chalk.evaluation.v1.EvaluationWorldViewer
-	(*EvaluationWorldViewerScalingGroup)(nil),  // 47: chalk.evaluation.v1.EvaluationWorldViewerScalingGroup
-	(*EvaluationSuite)(nil),                    // 48: chalk.evaluation.v1.EvaluationSuite
-	(*CreateEvaluationSuiteRequest)(nil),       // 49: chalk.evaluation.v1.CreateEvaluationSuiteRequest
-	(*CreateEvaluationSuiteResponse)(nil),      // 50: chalk.evaluation.v1.CreateEvaluationSuiteResponse
-	(*UpdateEvaluationSuiteOperation)(nil),     // 51: chalk.evaluation.v1.UpdateEvaluationSuiteOperation
-	(*UpdateEvaluationSuiteRequest)(nil),       // 52: chalk.evaluation.v1.UpdateEvaluationSuiteRequest
-	(*UpdateEvaluationSuiteResponse)(nil),      // 53: chalk.evaluation.v1.UpdateEvaluationSuiteResponse
-	(*ArchiveEvaluationSuiteRequest)(nil),      // 54: chalk.evaluation.v1.ArchiveEvaluationSuiteRequest
-	(*ArchiveEvaluationSuiteResponse)(nil),     // 55: chalk.evaluation.v1.ArchiveEvaluationSuiteResponse
-	(*ListEvaluationSuitesRequest)(nil),        // 56: chalk.evaluation.v1.ListEvaluationSuitesRequest
-	(*ListEvaluationSuitesFilters)(nil),        // 57: chalk.evaluation.v1.ListEvaluationSuitesFilters
-	(*ListEvaluationSuitesResponse)(nil),       // 58: chalk.evaluation.v1.ListEvaluationSuitesResponse
-	(*OnlineEvaluatorPredicate)(nil),           // 59: chalk.evaluation.v1.OnlineEvaluatorPredicate
-	(*OnlineEvaluatorScorer)(nil),              // 60: chalk.evaluation.v1.OnlineEvaluatorScorer
-	(*OnlineEvaluatorSpec)(nil),                // 61: chalk.evaluation.v1.OnlineEvaluatorSpec
-	(*OnlineEvaluator)(nil),                    // 62: chalk.evaluation.v1.OnlineEvaluator
-	(*CreateOnlineEvaluatorRequest)(nil),       // 63: chalk.evaluation.v1.CreateOnlineEvaluatorRequest
-	(*CreateOnlineEvaluatorResponse)(nil),      // 64: chalk.evaluation.v1.CreateOnlineEvaluatorResponse
-	(*GetOnlineEvaluatorRequest)(nil),          // 65: chalk.evaluation.v1.GetOnlineEvaluatorRequest
-	(*GetOnlineEvaluatorResponse)(nil),         // 66: chalk.evaluation.v1.GetOnlineEvaluatorResponse
-	(*ListOnlineEvaluatorsFilters)(nil),        // 67: chalk.evaluation.v1.ListOnlineEvaluatorsFilters
-	(*ListOnlineEvaluatorsRequest)(nil),        // 68: chalk.evaluation.v1.ListOnlineEvaluatorsRequest
-	(*ListOnlineEvaluatorsResponse)(nil),       // 69: chalk.evaluation.v1.ListOnlineEvaluatorsResponse
-	(*UpdateOnlineEvaluatorRequest)(nil),       // 70: chalk.evaluation.v1.UpdateOnlineEvaluatorRequest
-	(*UpdateOnlineEvaluatorResponse)(nil),      // 71: chalk.evaluation.v1.UpdateOnlineEvaluatorResponse
-	(*DeleteOnlineEvaluatorRequest)(nil),       // 72: chalk.evaluation.v1.DeleteOnlineEvaluatorRequest
-	(*DeleteOnlineEvaluatorResponse)(nil),      // 73: chalk.evaluation.v1.DeleteOnlineEvaluatorResponse
-	nil,                                        // 74: chalk.evaluation.v1.EvaluationScoreSummary.MetricsEntry
-	nil,                                        // 75: chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry
-	(*timestamppb.Timestamp)(nil),              // 76: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),                    // 77: google.protobuf.Struct
-	(*v1.ArchiveStatus)(nil),                   // 78: chalk.common.v1.ArchiveStatus
-	(*fieldmaskpb.FieldMask)(nil),              // 79: google.protobuf.FieldMask
+	(EvaluationRunStatus)(0),                          // 0: chalk.evaluation.v1.EvaluationRunStatus
+	(EvaluationRunExecutionMode)(0),                   // 1: chalk.evaluation.v1.EvaluationRunExecutionMode
+	(EvaluationScoreSummaryStatus)(0),                 // 2: chalk.evaluation.v1.EvaluationScoreSummaryStatus
+	(EvaluatorScope)(0),                               // 3: chalk.evaluation.v1.EvaluatorScope
+	(*FunctionScorer)(nil),                            // 4: chalk.evaluation.v1.FunctionScorer
+	(*BuiltinScorer)(nil),                             // 5: chalk.evaluation.v1.BuiltinScorer
+	(*SqlExpressionScorer)(nil),                       // 6: chalk.evaluation.v1.SqlExpressionScorer
+	(*SqlExpressionTask)(nil),                         // 7: chalk.evaluation.v1.SqlExpressionTask
+	(*EvaluationScorerSpec)(nil),                      // 8: chalk.evaluation.v1.EvaluationScorerSpec
+	(*EvaluationScorer)(nil),                          // 9: chalk.evaluation.v1.EvaluationScorer
+	(*EvaluationScorers)(nil),                         // 10: chalk.evaluation.v1.EvaluationScorers
+	(*EvaluationScorerScoreSummary)(nil),              // 11: chalk.evaluation.v1.EvaluationScorerScoreSummary
+	(*EvaluationValueDistribution)(nil),               // 12: chalk.evaluation.v1.EvaluationValueDistribution
+	(*EvaluationScoreSummary)(nil),                    // 13: chalk.evaluation.v1.EvaluationScoreSummary
+	(*Evaluation)(nil),                                // 14: chalk.evaluation.v1.Evaluation
+	(*EvaluationRun)(nil),                             // 15: chalk.evaluation.v1.EvaluationRun
+	(*CreateEvaluationRequest)(nil),                   // 16: chalk.evaluation.v1.CreateEvaluationRequest
+	(*CreateEvaluationResponse)(nil),                  // 17: chalk.evaluation.v1.CreateEvaluationResponse
+	(*GetEvaluationRequest)(nil),                      // 18: chalk.evaluation.v1.GetEvaluationRequest
+	(*GetEvaluationResponse)(nil),                     // 19: chalk.evaluation.v1.GetEvaluationResponse
+	(*ListEvaluationsRequest)(nil),                    // 20: chalk.evaluation.v1.ListEvaluationsRequest
+	(*ListEvaluationsFilters)(nil),                    // 21: chalk.evaluation.v1.ListEvaluationsFilters
+	(*ListEvaluationsResponse)(nil),                   // 22: chalk.evaluation.v1.ListEvaluationsResponse
+	(*SetEvaluationWorldViewerRequest)(nil),           // 23: chalk.evaluation.v1.SetEvaluationWorldViewerRequest
+	(*SetEvaluationWorldViewerResponse)(nil),          // 24: chalk.evaluation.v1.SetEvaluationWorldViewerResponse
+	(*ArchiveEvaluationRequest)(nil),                  // 25: chalk.evaluation.v1.ArchiveEvaluationRequest
+	(*ArchiveEvaluationResponse)(nil),                 // 26: chalk.evaluation.v1.ArchiveEvaluationResponse
+	(*UnarchiveEvaluationRequest)(nil),                // 27: chalk.evaluation.v1.UnarchiveEvaluationRequest
+	(*UnarchiveEvaluationResponse)(nil),               // 28: chalk.evaluation.v1.UnarchiveEvaluationResponse
+	(*CreateEvaluationRunRequest)(nil),                // 29: chalk.evaluation.v1.CreateEvaluationRunRequest
+	(*CreateEvaluationRunResponse)(nil),               // 30: chalk.evaluation.v1.CreateEvaluationRunResponse
+	(*RescoreEvaluationRunRequest)(nil),               // 31: chalk.evaluation.v1.RescoreEvaluationRunRequest
+	(*RescoreEvaluationRunResponse)(nil),              // 32: chalk.evaluation.v1.RescoreEvaluationRunResponse
+	(*CancelEvaluationRunRequest)(nil),                // 33: chalk.evaluation.v1.CancelEvaluationRunRequest
+	(*CancelEvaluationRunResponse)(nil),               // 34: chalk.evaluation.v1.CancelEvaluationRunResponse
+	(*GetEvaluationRunRequest)(nil),                   // 35: chalk.evaluation.v1.GetEvaluationRunRequest
+	(*GetEvaluationRunResponse)(nil),                  // 36: chalk.evaluation.v1.GetEvaluationRunResponse
+	(*ListEvaluationRunsRequest)(nil),                 // 37: chalk.evaluation.v1.ListEvaluationRunsRequest
+	(*ListEvaluationRunsFilters)(nil),                 // 38: chalk.evaluation.v1.ListEvaluationRunsFilters
+	(*ListEvaluationRunsResponse)(nil),                // 39: chalk.evaluation.v1.ListEvaluationRunsResponse
+	(*SetEvaluationRunBaselineRequest)(nil),           // 40: chalk.evaluation.v1.SetEvaluationRunBaselineRequest
+	(*SetEvaluationRunBaselineResponse)(nil),          // 41: chalk.evaluation.v1.SetEvaluationRunBaselineResponse
+	(*MoveEvaluationRunRequest)(nil),                  // 42: chalk.evaluation.v1.MoveEvaluationRunRequest
+	(*MoveEvaluationRunResponse)(nil),                 // 43: chalk.evaluation.v1.MoveEvaluationRunResponse
+	(*ArchiveEvaluationRunRequest)(nil),               // 44: chalk.evaluation.v1.ArchiveEvaluationRunRequest
+	(*ArchiveEvaluationRunResponse)(nil),              // 45: chalk.evaluation.v1.ArchiveEvaluationRunResponse
+	(*EvaluationTaskRenderer)(nil),                    // 46: chalk.evaluation.v1.EvaluationTaskRenderer
+	(*EvaluationTaskRendererScalingGroup)(nil),        // 47: chalk.evaluation.v1.EvaluationTaskRendererScalingGroup
+	(*EvaluationWorldViewer)(nil),                     // 48: chalk.evaluation.v1.EvaluationWorldViewer
+	(*EvaluationWorldViewerScalingGroup)(nil),         // 49: chalk.evaluation.v1.EvaluationWorldViewerScalingGroup
+	(*EvaluationSuite)(nil),                           // 50: chalk.evaluation.v1.EvaluationSuite
+	(*CreateEvaluationSuiteRequest)(nil),              // 51: chalk.evaluation.v1.CreateEvaluationSuiteRequest
+	(*CreateEvaluationSuiteResponse)(nil),             // 52: chalk.evaluation.v1.CreateEvaluationSuiteResponse
+	(*UpdateEvaluationSuiteOperation)(nil),            // 53: chalk.evaluation.v1.UpdateEvaluationSuiteOperation
+	(*UpdateEvaluationSuiteRequest)(nil),              // 54: chalk.evaluation.v1.UpdateEvaluationSuiteRequest
+	(*UpdateEvaluationSuiteResponse)(nil),             // 55: chalk.evaluation.v1.UpdateEvaluationSuiteResponse
+	(*ArchiveEvaluationSuiteRequest)(nil),             // 56: chalk.evaluation.v1.ArchiveEvaluationSuiteRequest
+	(*ArchiveEvaluationSuiteResponse)(nil),            // 57: chalk.evaluation.v1.ArchiveEvaluationSuiteResponse
+	(*ListEvaluationSuitesRequest)(nil),               // 58: chalk.evaluation.v1.ListEvaluationSuitesRequest
+	(*ListEvaluationSuitesFilters)(nil),               // 59: chalk.evaluation.v1.ListEvaluationSuitesFilters
+	(*ListEvaluationSuitesResponse)(nil),              // 60: chalk.evaluation.v1.ListEvaluationSuitesResponse
+	(*OnlineEvaluatorPredicate)(nil),                  // 61: chalk.evaluation.v1.OnlineEvaluatorPredicate
+	(*OnlineEvaluatorScorer)(nil),                     // 62: chalk.evaluation.v1.OnlineEvaluatorScorer
+	(*OnlineEvaluatorSpec)(nil),                       // 63: chalk.evaluation.v1.OnlineEvaluatorSpec
+	(*OnlineEvaluator)(nil),                           // 64: chalk.evaluation.v1.OnlineEvaluator
+	(*CreateOnlineEvaluatorRequest)(nil),              // 65: chalk.evaluation.v1.CreateOnlineEvaluatorRequest
+	(*CreateOnlineEvaluatorResponse)(nil),             // 66: chalk.evaluation.v1.CreateOnlineEvaluatorResponse
+	(*GetOnlineEvaluatorRequest)(nil),                 // 67: chalk.evaluation.v1.GetOnlineEvaluatorRequest
+	(*GetOnlineEvaluatorResponse)(nil),                // 68: chalk.evaluation.v1.GetOnlineEvaluatorResponse
+	(*ListOnlineEvaluatorResultsRequest)(nil),         // 69: chalk.evaluation.v1.ListOnlineEvaluatorResultsRequest
+	(*GetOnlineEvaluatorScoreTimeSeriesRequest)(nil),  // 70: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest
+	(*OnlineEvaluatorResult)(nil),                     // 71: chalk.evaluation.v1.OnlineEvaluatorResult
+	(*ScorerOutputSelector)(nil),                      // 72: chalk.evaluation.v1.ScorerOutputSelector
+	(*OnlineEvaluatorScorerOutput)(nil),               // 73: chalk.evaluation.v1.OnlineEvaluatorScorerOutput
+	(*OnlineEvaluatorScorePoint)(nil),                 // 74: chalk.evaluation.v1.OnlineEvaluatorScorePoint
+	(*ListOnlineEvaluatorResultsResponse)(nil),        // 75: chalk.evaluation.v1.ListOnlineEvaluatorResultsResponse
+	(*GetOnlineEvaluatorScoreTimeSeriesResponse)(nil), // 76: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesResponse
+	(*ListOnlineEvaluatorsFilters)(nil),               // 77: chalk.evaluation.v1.ListOnlineEvaluatorsFilters
+	(*ListOnlineEvaluatorsRequest)(nil),               // 78: chalk.evaluation.v1.ListOnlineEvaluatorsRequest
+	(*ListOnlineEvaluatorsResponse)(nil),              // 79: chalk.evaluation.v1.ListOnlineEvaluatorsResponse
+	(*UpdateOnlineEvaluatorRequest)(nil),              // 80: chalk.evaluation.v1.UpdateOnlineEvaluatorRequest
+	(*UpdateOnlineEvaluatorResponse)(nil),             // 81: chalk.evaluation.v1.UpdateOnlineEvaluatorResponse
+	(*DeleteOnlineEvaluatorRequest)(nil),              // 82: chalk.evaluation.v1.DeleteOnlineEvaluatorRequest
+	(*DeleteOnlineEvaluatorResponse)(nil),             // 83: chalk.evaluation.v1.DeleteOnlineEvaluatorResponse
+	nil,                                               // 84: chalk.evaluation.v1.EvaluationScoreSummary.MetricsEntry
+	nil,                                               // 85: chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry
+	(*timestamppb.Timestamp)(nil),                     // 86: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),                           // 87: google.protobuf.Struct
+	(*v1.ArchiveStatus)(nil),                          // 88: chalk.common.v1.ArchiveStatus
+	(*fieldmaskpb.FieldMask)(nil),                     // 89: google.protobuf.FieldMask
+	(v11.AggregationFunction)(0),                      // 90: chalk.searchaggregates.v1.AggregationFunction
 }
 var file_chalk_evaluation_v1_service_proto_depIdxs = []int32{
 	4,   // 0: chalk.evaluation.v1.EvaluationScorerSpec.function:type_name -> chalk.evaluation.v1.FunctionScorer
@@ -5158,135 +5854,153 @@ var file_chalk_evaluation_v1_service_proto_depIdxs = []int32{
 	9,   // 5: chalk.evaluation.v1.EvaluationScorerScoreSummary.scorer:type_name -> chalk.evaluation.v1.EvaluationScorer
 	12,  // 6: chalk.evaluation.v1.EvaluationScorerScoreSummary.distribution:type_name -> chalk.evaluation.v1.EvaluationValueDistribution
 	11,  // 7: chalk.evaluation.v1.EvaluationScoreSummary.scorer_scores:type_name -> chalk.evaluation.v1.EvaluationScorerScoreSummary
-	76,  // 8: chalk.evaluation.v1.EvaluationScoreSummary.created_at:type_name -> google.protobuf.Timestamp
-	77,  // 9: chalk.evaluation.v1.EvaluationScoreSummary.metadata:type_name -> google.protobuf.Struct
-	74,  // 10: chalk.evaluation.v1.EvaluationScoreSummary.metrics:type_name -> chalk.evaluation.v1.EvaluationScoreSummary.MetricsEntry
+	86,  // 8: chalk.evaluation.v1.EvaluationScoreSummary.created_at:type_name -> google.protobuf.Timestamp
+	87,  // 9: chalk.evaluation.v1.EvaluationScoreSummary.metadata:type_name -> google.protobuf.Struct
+	84,  // 10: chalk.evaluation.v1.EvaluationScoreSummary.metrics:type_name -> chalk.evaluation.v1.EvaluationScoreSummary.MetricsEntry
 	12,  // 11: chalk.evaluation.v1.EvaluationScoreSummary.score_distribution:type_name -> chalk.evaluation.v1.EvaluationValueDistribution
-	75,  // 12: chalk.evaluation.v1.EvaluationScoreSummary.metric_distributions:type_name -> chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry
+	85,  // 12: chalk.evaluation.v1.EvaluationScoreSummary.metric_distributions:type_name -> chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry
 	9,   // 13: chalk.evaluation.v1.Evaluation.scorers:type_name -> chalk.evaluation.v1.EvaluationScorer
-	77,  // 14: chalk.evaluation.v1.Evaluation.metadata:type_name -> google.protobuf.Struct
-	76,  // 15: chalk.evaluation.v1.Evaluation.created_at:type_name -> google.protobuf.Timestamp
+	87,  // 14: chalk.evaluation.v1.Evaluation.metadata:type_name -> google.protobuf.Struct
+	86,  // 15: chalk.evaluation.v1.Evaluation.created_at:type_name -> google.protobuf.Timestamp
 	7,   // 16: chalk.evaluation.v1.Evaluation.task_sql_expression:type_name -> chalk.evaluation.v1.SqlExpressionTask
-	78,  // 17: chalk.evaluation.v1.Evaluation.archive_status:type_name -> chalk.common.v1.ArchiveStatus
-	46,  // 18: chalk.evaluation.v1.Evaluation.world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
+	88,  // 17: chalk.evaluation.v1.Evaluation.archive_status:type_name -> chalk.common.v1.ArchiveStatus
+	48,  // 18: chalk.evaluation.v1.Evaluation.world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
 	0,   // 19: chalk.evaluation.v1.EvaluationRun.status:type_name -> chalk.evaluation.v1.EvaluationRunStatus
-	77,  // 20: chalk.evaluation.v1.EvaluationRun.metadata:type_name -> google.protobuf.Struct
-	76,  // 21: chalk.evaluation.v1.EvaluationRun.created_at:type_name -> google.protobuf.Timestamp
-	76,  // 22: chalk.evaluation.v1.EvaluationRun.started_at:type_name -> google.protobuf.Timestamp
-	76,  // 23: chalk.evaluation.v1.EvaluationRun.completed_at:type_name -> google.protobuf.Timestamp
+	87,  // 20: chalk.evaluation.v1.EvaluationRun.metadata:type_name -> google.protobuf.Struct
+	86,  // 21: chalk.evaluation.v1.EvaluationRun.created_at:type_name -> google.protobuf.Timestamp
+	86,  // 22: chalk.evaluation.v1.EvaluationRun.started_at:type_name -> google.protobuf.Timestamp
+	86,  // 23: chalk.evaluation.v1.EvaluationRun.completed_at:type_name -> google.protobuf.Timestamp
 	1,   // 24: chalk.evaluation.v1.EvaluationRun.execution_mode:type_name -> chalk.evaluation.v1.EvaluationRunExecutionMode
 	2,   // 25: chalk.evaluation.v1.EvaluationRun.score_summary_status:type_name -> chalk.evaluation.v1.EvaluationScoreSummaryStatus
 	2,   // 26: chalk.evaluation.v1.EvaluationRun.metric_summary_status:type_name -> chalk.evaluation.v1.EvaluationScoreSummaryStatus
 	8,   // 27: chalk.evaluation.v1.CreateEvaluationRequest.scorers:type_name -> chalk.evaluation.v1.EvaluationScorerSpec
-	77,  // 28: chalk.evaluation.v1.CreateEvaluationRequest.metadata:type_name -> google.protobuf.Struct
+	87,  // 28: chalk.evaluation.v1.CreateEvaluationRequest.metadata:type_name -> google.protobuf.Struct
 	7,   // 29: chalk.evaluation.v1.CreateEvaluationRequest.task_sql_expression:type_name -> chalk.evaluation.v1.SqlExpressionTask
-	46,  // 30: chalk.evaluation.v1.CreateEvaluationRequest.world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
+	48,  // 30: chalk.evaluation.v1.CreateEvaluationRequest.world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
 	14,  // 31: chalk.evaluation.v1.CreateEvaluationResponse.evaluation:type_name -> chalk.evaluation.v1.Evaluation
 	14,  // 32: chalk.evaluation.v1.GetEvaluationResponse.evaluation:type_name -> chalk.evaluation.v1.Evaluation
 	21,  // 33: chalk.evaluation.v1.ListEvaluationsRequest.filters:type_name -> chalk.evaluation.v1.ListEvaluationsFilters
 	14,  // 34: chalk.evaluation.v1.ListEvaluationsResponse.evaluations:type_name -> chalk.evaluation.v1.Evaluation
 	13,  // 35: chalk.evaluation.v1.ListEvaluationsResponse.score_summaries:type_name -> chalk.evaluation.v1.EvaluationScoreSummary
-	46,  // 36: chalk.evaluation.v1.SetEvaluationWorldViewerRequest.world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
+	48,  // 36: chalk.evaluation.v1.SetEvaluationWorldViewerRequest.world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
 	14,  // 37: chalk.evaluation.v1.SetEvaluationWorldViewerResponse.evaluation:type_name -> chalk.evaluation.v1.Evaluation
 	14,  // 38: chalk.evaluation.v1.ArchiveEvaluationResponse.evaluation:type_name -> chalk.evaluation.v1.Evaluation
 	14,  // 39: chalk.evaluation.v1.UnarchiveEvaluationResponse.evaluation:type_name -> chalk.evaluation.v1.Evaluation
-	77,  // 40: chalk.evaluation.v1.CreateEvaluationRunRequest.metadata:type_name -> google.protobuf.Struct
+	87,  // 40: chalk.evaluation.v1.CreateEvaluationRunRequest.metadata:type_name -> google.protobuf.Struct
 	1,   // 41: chalk.evaluation.v1.CreateEvaluationRunRequest.execution_mode:type_name -> chalk.evaluation.v1.EvaluationRunExecutionMode
 	15,  // 42: chalk.evaluation.v1.CreateEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
-	77,  // 43: chalk.evaluation.v1.RescoreEvaluationRunRequest.metadata:type_name -> google.protobuf.Struct
+	87,  // 43: chalk.evaluation.v1.RescoreEvaluationRunRequest.metadata:type_name -> google.protobuf.Struct
 	15,  // 44: chalk.evaluation.v1.RescoreEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
-	15,  // 45: chalk.evaluation.v1.GetEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
-	13,  // 46: chalk.evaluation.v1.GetEvaluationRunResponse.score_summary:type_name -> chalk.evaluation.v1.EvaluationScoreSummary
-	36,  // 47: chalk.evaluation.v1.ListEvaluationRunsRequest.filters:type_name -> chalk.evaluation.v1.ListEvaluationRunsFilters
-	0,   // 48: chalk.evaluation.v1.ListEvaluationRunsFilters.statuses:type_name -> chalk.evaluation.v1.EvaluationRunStatus
-	0,   // 49: chalk.evaluation.v1.ListEvaluationRunsFilters.excluded_statuses:type_name -> chalk.evaluation.v1.EvaluationRunStatus
-	15,  // 50: chalk.evaluation.v1.ListEvaluationRunsResponse.evaluation_runs:type_name -> chalk.evaluation.v1.EvaluationRun
-	13,  // 51: chalk.evaluation.v1.ListEvaluationRunsResponse.score_summaries:type_name -> chalk.evaluation.v1.EvaluationScoreSummary
-	14,  // 52: chalk.evaluation.v1.ListEvaluationRunsResponse.evaluations:type_name -> chalk.evaluation.v1.Evaluation
-	15,  // 53: chalk.evaluation.v1.SetEvaluationRunBaselineResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
-	15,  // 54: chalk.evaluation.v1.MoveEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
-	45,  // 55: chalk.evaluation.v1.EvaluationTaskRenderer.scaling_group:type_name -> chalk.evaluation.v1.EvaluationTaskRendererScalingGroup
-	47,  // 56: chalk.evaluation.v1.EvaluationWorldViewer.scaling_group:type_name -> chalk.evaluation.v1.EvaluationWorldViewerScalingGroup
-	76,  // 57: chalk.evaluation.v1.EvaluationSuite.created_at:type_name -> google.protobuf.Timestamp
-	78,  // 58: chalk.evaluation.v1.EvaluationSuite.archive_status:type_name -> chalk.common.v1.ArchiveStatus
-	44,  // 59: chalk.evaluation.v1.EvaluationSuite.default_task_renderer:type_name -> chalk.evaluation.v1.EvaluationTaskRenderer
-	46,  // 60: chalk.evaluation.v1.EvaluationSuite.default_world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
-	44,  // 61: chalk.evaluation.v1.CreateEvaluationSuiteRequest.default_task_renderer:type_name -> chalk.evaluation.v1.EvaluationTaskRenderer
-	46,  // 62: chalk.evaluation.v1.CreateEvaluationSuiteRequest.default_world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
-	48,  // 63: chalk.evaluation.v1.CreateEvaluationSuiteResponse.suite:type_name -> chalk.evaluation.v1.EvaluationSuite
-	44,  // 64: chalk.evaluation.v1.UpdateEvaluationSuiteOperation.default_task_renderer:type_name -> chalk.evaluation.v1.EvaluationTaskRenderer
-	46,  // 65: chalk.evaluation.v1.UpdateEvaluationSuiteOperation.default_world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
-	51,  // 66: chalk.evaluation.v1.UpdateEvaluationSuiteRequest.update:type_name -> chalk.evaluation.v1.UpdateEvaluationSuiteOperation
-	79,  // 67: chalk.evaluation.v1.UpdateEvaluationSuiteRequest.update_mask:type_name -> google.protobuf.FieldMask
-	48,  // 68: chalk.evaluation.v1.UpdateEvaluationSuiteResponse.suite:type_name -> chalk.evaluation.v1.EvaluationSuite
-	48,  // 69: chalk.evaluation.v1.ArchiveEvaluationSuiteResponse.suite:type_name -> chalk.evaluation.v1.EvaluationSuite
-	57,  // 70: chalk.evaluation.v1.ListEvaluationSuitesRequest.filters:type_name -> chalk.evaluation.v1.ListEvaluationSuitesFilters
-	48,  // 71: chalk.evaluation.v1.ListEvaluationSuitesResponse.suites:type_name -> chalk.evaluation.v1.EvaluationSuite
-	8,   // 72: chalk.evaluation.v1.OnlineEvaluatorScorer.spec:type_name -> chalk.evaluation.v1.EvaluationScorerSpec
-	60,  // 73: chalk.evaluation.v1.OnlineEvaluatorSpec.scorers:type_name -> chalk.evaluation.v1.OnlineEvaluatorScorer
-	59,  // 74: chalk.evaluation.v1.OnlineEvaluatorSpec.predicate:type_name -> chalk.evaluation.v1.OnlineEvaluatorPredicate
-	3,   // 75: chalk.evaluation.v1.OnlineEvaluatorSpec.scope:type_name -> chalk.evaluation.v1.OnlineEvaluatorScope
-	77,  // 76: chalk.evaluation.v1.OnlineEvaluatorSpec.metadata:type_name -> google.protobuf.Struct
-	61,  // 77: chalk.evaluation.v1.OnlineEvaluator.spec:type_name -> chalk.evaluation.v1.OnlineEvaluatorSpec
-	76,  // 78: chalk.evaluation.v1.OnlineEvaluator.created_at:type_name -> google.protobuf.Timestamp
-	76,  // 79: chalk.evaluation.v1.OnlineEvaluator.updated_at:type_name -> google.protobuf.Timestamp
-	61,  // 80: chalk.evaluation.v1.CreateOnlineEvaluatorRequest.spec:type_name -> chalk.evaluation.v1.OnlineEvaluatorSpec
-	62,  // 81: chalk.evaluation.v1.CreateOnlineEvaluatorResponse.online_evaluator:type_name -> chalk.evaluation.v1.OnlineEvaluator
-	62,  // 82: chalk.evaluation.v1.GetOnlineEvaluatorResponse.online_evaluator:type_name -> chalk.evaluation.v1.OnlineEvaluator
-	67,  // 83: chalk.evaluation.v1.ListOnlineEvaluatorsRequest.filters:type_name -> chalk.evaluation.v1.ListOnlineEvaluatorsFilters
-	62,  // 84: chalk.evaluation.v1.ListOnlineEvaluatorsResponse.online_evaluators:type_name -> chalk.evaluation.v1.OnlineEvaluator
-	61,  // 85: chalk.evaluation.v1.UpdateOnlineEvaluatorRequest.spec:type_name -> chalk.evaluation.v1.OnlineEvaluatorSpec
-	62,  // 86: chalk.evaluation.v1.UpdateOnlineEvaluatorResponse.online_evaluator:type_name -> chalk.evaluation.v1.OnlineEvaluator
-	12,  // 87: chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry.value:type_name -> chalk.evaluation.v1.EvaluationValueDistribution
-	49,  // 88: chalk.evaluation.v1.EvaluationService.CreateEvaluationSuite:input_type -> chalk.evaluation.v1.CreateEvaluationSuiteRequest
-	52,  // 89: chalk.evaluation.v1.EvaluationService.UpdateEvaluationSuite:input_type -> chalk.evaluation.v1.UpdateEvaluationSuiteRequest
-	54,  // 90: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationSuite:input_type -> chalk.evaluation.v1.ArchiveEvaluationSuiteRequest
-	56,  // 91: chalk.evaluation.v1.EvaluationService.ListEvaluationSuites:input_type -> chalk.evaluation.v1.ListEvaluationSuitesRequest
-	16,  // 92: chalk.evaluation.v1.EvaluationService.CreateEvaluation:input_type -> chalk.evaluation.v1.CreateEvaluationRequest
-	18,  // 93: chalk.evaluation.v1.EvaluationService.GetEvaluation:input_type -> chalk.evaluation.v1.GetEvaluationRequest
-	20,  // 94: chalk.evaluation.v1.EvaluationService.ListEvaluations:input_type -> chalk.evaluation.v1.ListEvaluationsRequest
-	23,  // 95: chalk.evaluation.v1.EvaluationService.SetEvaluationWorldViewer:input_type -> chalk.evaluation.v1.SetEvaluationWorldViewerRequest
-	25,  // 96: chalk.evaluation.v1.EvaluationService.ArchiveEvaluation:input_type -> chalk.evaluation.v1.ArchiveEvaluationRequest
-	27,  // 97: chalk.evaluation.v1.EvaluationService.UnarchiveEvaluation:input_type -> chalk.evaluation.v1.UnarchiveEvaluationRequest
-	29,  // 98: chalk.evaluation.v1.EvaluationService.CreateEvaluationRun:input_type -> chalk.evaluation.v1.CreateEvaluationRunRequest
-	31,  // 99: chalk.evaluation.v1.EvaluationService.RescoreEvaluationRun:input_type -> chalk.evaluation.v1.RescoreEvaluationRunRequest
-	33,  // 100: chalk.evaluation.v1.EvaluationService.GetEvaluationRun:input_type -> chalk.evaluation.v1.GetEvaluationRunRequest
-	35,  // 101: chalk.evaluation.v1.EvaluationService.ListEvaluationRuns:input_type -> chalk.evaluation.v1.ListEvaluationRunsRequest
-	38,  // 102: chalk.evaluation.v1.EvaluationService.SetEvaluationRunBaseline:input_type -> chalk.evaluation.v1.SetEvaluationRunBaselineRequest
-	40,  // 103: chalk.evaluation.v1.EvaluationService.MoveEvaluationRun:input_type -> chalk.evaluation.v1.MoveEvaluationRunRequest
-	42,  // 104: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationRun:input_type -> chalk.evaluation.v1.ArchiveEvaluationRunRequest
-	63,  // 105: chalk.evaluation.v1.EvaluationService.CreateOnlineEvaluator:input_type -> chalk.evaluation.v1.CreateOnlineEvaluatorRequest
-	65,  // 106: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluator:input_type -> chalk.evaluation.v1.GetOnlineEvaluatorRequest
-	68,  // 107: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluators:input_type -> chalk.evaluation.v1.ListOnlineEvaluatorsRequest
-	70,  // 108: chalk.evaluation.v1.EvaluationService.UpdateOnlineEvaluator:input_type -> chalk.evaluation.v1.UpdateOnlineEvaluatorRequest
-	72,  // 109: chalk.evaluation.v1.EvaluationService.DeleteOnlineEvaluator:input_type -> chalk.evaluation.v1.DeleteOnlineEvaluatorRequest
-	50,  // 110: chalk.evaluation.v1.EvaluationService.CreateEvaluationSuite:output_type -> chalk.evaluation.v1.CreateEvaluationSuiteResponse
-	53,  // 111: chalk.evaluation.v1.EvaluationService.UpdateEvaluationSuite:output_type -> chalk.evaluation.v1.UpdateEvaluationSuiteResponse
-	55,  // 112: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationSuite:output_type -> chalk.evaluation.v1.ArchiveEvaluationSuiteResponse
-	58,  // 113: chalk.evaluation.v1.EvaluationService.ListEvaluationSuites:output_type -> chalk.evaluation.v1.ListEvaluationSuitesResponse
-	17,  // 114: chalk.evaluation.v1.EvaluationService.CreateEvaluation:output_type -> chalk.evaluation.v1.CreateEvaluationResponse
-	19,  // 115: chalk.evaluation.v1.EvaluationService.GetEvaluation:output_type -> chalk.evaluation.v1.GetEvaluationResponse
-	22,  // 116: chalk.evaluation.v1.EvaluationService.ListEvaluations:output_type -> chalk.evaluation.v1.ListEvaluationsResponse
-	24,  // 117: chalk.evaluation.v1.EvaluationService.SetEvaluationWorldViewer:output_type -> chalk.evaluation.v1.SetEvaluationWorldViewerResponse
-	26,  // 118: chalk.evaluation.v1.EvaluationService.ArchiveEvaluation:output_type -> chalk.evaluation.v1.ArchiveEvaluationResponse
-	28,  // 119: chalk.evaluation.v1.EvaluationService.UnarchiveEvaluation:output_type -> chalk.evaluation.v1.UnarchiveEvaluationResponse
-	30,  // 120: chalk.evaluation.v1.EvaluationService.CreateEvaluationRun:output_type -> chalk.evaluation.v1.CreateEvaluationRunResponse
-	32,  // 121: chalk.evaluation.v1.EvaluationService.RescoreEvaluationRun:output_type -> chalk.evaluation.v1.RescoreEvaluationRunResponse
-	34,  // 122: chalk.evaluation.v1.EvaluationService.GetEvaluationRun:output_type -> chalk.evaluation.v1.GetEvaluationRunResponse
-	37,  // 123: chalk.evaluation.v1.EvaluationService.ListEvaluationRuns:output_type -> chalk.evaluation.v1.ListEvaluationRunsResponse
-	39,  // 124: chalk.evaluation.v1.EvaluationService.SetEvaluationRunBaseline:output_type -> chalk.evaluation.v1.SetEvaluationRunBaselineResponse
-	41,  // 125: chalk.evaluation.v1.EvaluationService.MoveEvaluationRun:output_type -> chalk.evaluation.v1.MoveEvaluationRunResponse
-	43,  // 126: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationRun:output_type -> chalk.evaluation.v1.ArchiveEvaluationRunResponse
-	64,  // 127: chalk.evaluation.v1.EvaluationService.CreateOnlineEvaluator:output_type -> chalk.evaluation.v1.CreateOnlineEvaluatorResponse
-	66,  // 128: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluator:output_type -> chalk.evaluation.v1.GetOnlineEvaluatorResponse
-	69,  // 129: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluators:output_type -> chalk.evaluation.v1.ListOnlineEvaluatorsResponse
-	71,  // 130: chalk.evaluation.v1.EvaluationService.UpdateOnlineEvaluator:output_type -> chalk.evaluation.v1.UpdateOnlineEvaluatorResponse
-	73,  // 131: chalk.evaluation.v1.EvaluationService.DeleteOnlineEvaluator:output_type -> chalk.evaluation.v1.DeleteOnlineEvaluatorResponse
-	110, // [110:132] is the sub-list for method output_type
-	88,  // [88:110] is the sub-list for method input_type
-	88,  // [88:88] is the sub-list for extension type_name
-	88,  // [88:88] is the sub-list for extension extendee
-	0,   // [0:88] is the sub-list for field type_name
+	15,  // 45: chalk.evaluation.v1.CancelEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
+	15,  // 46: chalk.evaluation.v1.GetEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
+	13,  // 47: chalk.evaluation.v1.GetEvaluationRunResponse.score_summary:type_name -> chalk.evaluation.v1.EvaluationScoreSummary
+	38,  // 48: chalk.evaluation.v1.ListEvaluationRunsRequest.filters:type_name -> chalk.evaluation.v1.ListEvaluationRunsFilters
+	0,   // 49: chalk.evaluation.v1.ListEvaluationRunsFilters.statuses:type_name -> chalk.evaluation.v1.EvaluationRunStatus
+	0,   // 50: chalk.evaluation.v1.ListEvaluationRunsFilters.excluded_statuses:type_name -> chalk.evaluation.v1.EvaluationRunStatus
+	15,  // 51: chalk.evaluation.v1.ListEvaluationRunsResponse.evaluation_runs:type_name -> chalk.evaluation.v1.EvaluationRun
+	13,  // 52: chalk.evaluation.v1.ListEvaluationRunsResponse.score_summaries:type_name -> chalk.evaluation.v1.EvaluationScoreSummary
+	14,  // 53: chalk.evaluation.v1.ListEvaluationRunsResponse.evaluations:type_name -> chalk.evaluation.v1.Evaluation
+	15,  // 54: chalk.evaluation.v1.SetEvaluationRunBaselineResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
+	15,  // 55: chalk.evaluation.v1.MoveEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
+	47,  // 56: chalk.evaluation.v1.EvaluationTaskRenderer.scaling_group:type_name -> chalk.evaluation.v1.EvaluationTaskRendererScalingGroup
+	49,  // 57: chalk.evaluation.v1.EvaluationWorldViewer.scaling_group:type_name -> chalk.evaluation.v1.EvaluationWorldViewerScalingGroup
+	86,  // 58: chalk.evaluation.v1.EvaluationSuite.created_at:type_name -> google.protobuf.Timestamp
+	88,  // 59: chalk.evaluation.v1.EvaluationSuite.archive_status:type_name -> chalk.common.v1.ArchiveStatus
+	46,  // 60: chalk.evaluation.v1.EvaluationSuite.default_task_renderer:type_name -> chalk.evaluation.v1.EvaluationTaskRenderer
+	48,  // 61: chalk.evaluation.v1.EvaluationSuite.default_world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
+	46,  // 62: chalk.evaluation.v1.CreateEvaluationSuiteRequest.default_task_renderer:type_name -> chalk.evaluation.v1.EvaluationTaskRenderer
+	48,  // 63: chalk.evaluation.v1.CreateEvaluationSuiteRequest.default_world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
+	50,  // 64: chalk.evaluation.v1.CreateEvaluationSuiteResponse.suite:type_name -> chalk.evaluation.v1.EvaluationSuite
+	46,  // 65: chalk.evaluation.v1.UpdateEvaluationSuiteOperation.default_task_renderer:type_name -> chalk.evaluation.v1.EvaluationTaskRenderer
+	48,  // 66: chalk.evaluation.v1.UpdateEvaluationSuiteOperation.default_world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
+	53,  // 67: chalk.evaluation.v1.UpdateEvaluationSuiteRequest.update:type_name -> chalk.evaluation.v1.UpdateEvaluationSuiteOperation
+	89,  // 68: chalk.evaluation.v1.UpdateEvaluationSuiteRequest.update_mask:type_name -> google.protobuf.FieldMask
+	50,  // 69: chalk.evaluation.v1.UpdateEvaluationSuiteResponse.suite:type_name -> chalk.evaluation.v1.EvaluationSuite
+	50,  // 70: chalk.evaluation.v1.ArchiveEvaluationSuiteResponse.suite:type_name -> chalk.evaluation.v1.EvaluationSuite
+	59,  // 71: chalk.evaluation.v1.ListEvaluationSuitesRequest.filters:type_name -> chalk.evaluation.v1.ListEvaluationSuitesFilters
+	50,  // 72: chalk.evaluation.v1.ListEvaluationSuitesResponse.suites:type_name -> chalk.evaluation.v1.EvaluationSuite
+	8,   // 73: chalk.evaluation.v1.OnlineEvaluatorScorer.spec:type_name -> chalk.evaluation.v1.EvaluationScorerSpec
+	62,  // 74: chalk.evaluation.v1.OnlineEvaluatorSpec.scorers:type_name -> chalk.evaluation.v1.OnlineEvaluatorScorer
+	61,  // 75: chalk.evaluation.v1.OnlineEvaluatorSpec.predicate:type_name -> chalk.evaluation.v1.OnlineEvaluatorPredicate
+	3,   // 76: chalk.evaluation.v1.OnlineEvaluatorSpec.scope:type_name -> chalk.evaluation.v1.EvaluatorScope
+	87,  // 77: chalk.evaluation.v1.OnlineEvaluatorSpec.metadata:type_name -> google.protobuf.Struct
+	63,  // 78: chalk.evaluation.v1.OnlineEvaluator.spec:type_name -> chalk.evaluation.v1.OnlineEvaluatorSpec
+	86,  // 79: chalk.evaluation.v1.OnlineEvaluator.created_at:type_name -> google.protobuf.Timestamp
+	86,  // 80: chalk.evaluation.v1.OnlineEvaluator.updated_at:type_name -> google.protobuf.Timestamp
+	63,  // 81: chalk.evaluation.v1.CreateOnlineEvaluatorRequest.spec:type_name -> chalk.evaluation.v1.OnlineEvaluatorSpec
+	64,  // 82: chalk.evaluation.v1.CreateOnlineEvaluatorResponse.online_evaluator:type_name -> chalk.evaluation.v1.OnlineEvaluator
+	64,  // 83: chalk.evaluation.v1.GetOnlineEvaluatorResponse.online_evaluator:type_name -> chalk.evaluation.v1.OnlineEvaluator
+	86,  // 84: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest.start_time:type_name -> google.protobuf.Timestamp
+	86,  // 85: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest.end_time:type_name -> google.protobuf.Timestamp
+	90,  // 86: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest.aggregation:type_name -> chalk.searchaggregates.v1.AggregationFunction
+	86,  // 87: chalk.evaluation.v1.OnlineEvaluatorResult.source_started_at:type_name -> google.protobuf.Timestamp
+	86,  // 88: chalk.evaluation.v1.OnlineEvaluatorResult.evaluated_at:type_name -> google.protobuf.Timestamp
+	73,  // 89: chalk.evaluation.v1.OnlineEvaluatorResult.outputs:type_name -> chalk.evaluation.v1.OnlineEvaluatorScorerOutput
+	72,  // 90: chalk.evaluation.v1.OnlineEvaluatorScorerOutput.output_selector:type_name -> chalk.evaluation.v1.ScorerOutputSelector
+	72,  // 91: chalk.evaluation.v1.OnlineEvaluatorScorePoint.output_selector:type_name -> chalk.evaluation.v1.ScorerOutputSelector
+	86,  // 92: chalk.evaluation.v1.OnlineEvaluatorScorePoint.bucket_start:type_name -> google.protobuf.Timestamp
+	71,  // 93: chalk.evaluation.v1.ListOnlineEvaluatorResultsResponse.results:type_name -> chalk.evaluation.v1.OnlineEvaluatorResult
+	74,  // 94: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesResponse.points:type_name -> chalk.evaluation.v1.OnlineEvaluatorScorePoint
+	77,  // 95: chalk.evaluation.v1.ListOnlineEvaluatorsRequest.filters:type_name -> chalk.evaluation.v1.ListOnlineEvaluatorsFilters
+	64,  // 96: chalk.evaluation.v1.ListOnlineEvaluatorsResponse.online_evaluators:type_name -> chalk.evaluation.v1.OnlineEvaluator
+	63,  // 97: chalk.evaluation.v1.UpdateOnlineEvaluatorRequest.spec:type_name -> chalk.evaluation.v1.OnlineEvaluatorSpec
+	64,  // 98: chalk.evaluation.v1.UpdateOnlineEvaluatorResponse.online_evaluator:type_name -> chalk.evaluation.v1.OnlineEvaluator
+	12,  // 99: chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry.value:type_name -> chalk.evaluation.v1.EvaluationValueDistribution
+	51,  // 100: chalk.evaluation.v1.EvaluationService.CreateEvaluationSuite:input_type -> chalk.evaluation.v1.CreateEvaluationSuiteRequest
+	54,  // 101: chalk.evaluation.v1.EvaluationService.UpdateEvaluationSuite:input_type -> chalk.evaluation.v1.UpdateEvaluationSuiteRequest
+	56,  // 102: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationSuite:input_type -> chalk.evaluation.v1.ArchiveEvaluationSuiteRequest
+	58,  // 103: chalk.evaluation.v1.EvaluationService.ListEvaluationSuites:input_type -> chalk.evaluation.v1.ListEvaluationSuitesRequest
+	16,  // 104: chalk.evaluation.v1.EvaluationService.CreateEvaluation:input_type -> chalk.evaluation.v1.CreateEvaluationRequest
+	18,  // 105: chalk.evaluation.v1.EvaluationService.GetEvaluation:input_type -> chalk.evaluation.v1.GetEvaluationRequest
+	20,  // 106: chalk.evaluation.v1.EvaluationService.ListEvaluations:input_type -> chalk.evaluation.v1.ListEvaluationsRequest
+	23,  // 107: chalk.evaluation.v1.EvaluationService.SetEvaluationWorldViewer:input_type -> chalk.evaluation.v1.SetEvaluationWorldViewerRequest
+	25,  // 108: chalk.evaluation.v1.EvaluationService.ArchiveEvaluation:input_type -> chalk.evaluation.v1.ArchiveEvaluationRequest
+	27,  // 109: chalk.evaluation.v1.EvaluationService.UnarchiveEvaluation:input_type -> chalk.evaluation.v1.UnarchiveEvaluationRequest
+	29,  // 110: chalk.evaluation.v1.EvaluationService.CreateEvaluationRun:input_type -> chalk.evaluation.v1.CreateEvaluationRunRequest
+	31,  // 111: chalk.evaluation.v1.EvaluationService.RescoreEvaluationRun:input_type -> chalk.evaluation.v1.RescoreEvaluationRunRequest
+	33,  // 112: chalk.evaluation.v1.EvaluationService.CancelEvaluationRun:input_type -> chalk.evaluation.v1.CancelEvaluationRunRequest
+	35,  // 113: chalk.evaluation.v1.EvaluationService.GetEvaluationRun:input_type -> chalk.evaluation.v1.GetEvaluationRunRequest
+	37,  // 114: chalk.evaluation.v1.EvaluationService.ListEvaluationRuns:input_type -> chalk.evaluation.v1.ListEvaluationRunsRequest
+	40,  // 115: chalk.evaluation.v1.EvaluationService.SetEvaluationRunBaseline:input_type -> chalk.evaluation.v1.SetEvaluationRunBaselineRequest
+	42,  // 116: chalk.evaluation.v1.EvaluationService.MoveEvaluationRun:input_type -> chalk.evaluation.v1.MoveEvaluationRunRequest
+	44,  // 117: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationRun:input_type -> chalk.evaluation.v1.ArchiveEvaluationRunRequest
+	65,  // 118: chalk.evaluation.v1.EvaluationService.CreateOnlineEvaluator:input_type -> chalk.evaluation.v1.CreateOnlineEvaluatorRequest
+	67,  // 119: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluator:input_type -> chalk.evaluation.v1.GetOnlineEvaluatorRequest
+	69,  // 120: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluatorResults:input_type -> chalk.evaluation.v1.ListOnlineEvaluatorResultsRequest
+	70,  // 121: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluatorScoreTimeSeries:input_type -> chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest
+	78,  // 122: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluators:input_type -> chalk.evaluation.v1.ListOnlineEvaluatorsRequest
+	80,  // 123: chalk.evaluation.v1.EvaluationService.UpdateOnlineEvaluator:input_type -> chalk.evaluation.v1.UpdateOnlineEvaluatorRequest
+	82,  // 124: chalk.evaluation.v1.EvaluationService.DeleteOnlineEvaluator:input_type -> chalk.evaluation.v1.DeleteOnlineEvaluatorRequest
+	52,  // 125: chalk.evaluation.v1.EvaluationService.CreateEvaluationSuite:output_type -> chalk.evaluation.v1.CreateEvaluationSuiteResponse
+	55,  // 126: chalk.evaluation.v1.EvaluationService.UpdateEvaluationSuite:output_type -> chalk.evaluation.v1.UpdateEvaluationSuiteResponse
+	57,  // 127: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationSuite:output_type -> chalk.evaluation.v1.ArchiveEvaluationSuiteResponse
+	60,  // 128: chalk.evaluation.v1.EvaluationService.ListEvaluationSuites:output_type -> chalk.evaluation.v1.ListEvaluationSuitesResponse
+	17,  // 129: chalk.evaluation.v1.EvaluationService.CreateEvaluation:output_type -> chalk.evaluation.v1.CreateEvaluationResponse
+	19,  // 130: chalk.evaluation.v1.EvaluationService.GetEvaluation:output_type -> chalk.evaluation.v1.GetEvaluationResponse
+	22,  // 131: chalk.evaluation.v1.EvaluationService.ListEvaluations:output_type -> chalk.evaluation.v1.ListEvaluationsResponse
+	24,  // 132: chalk.evaluation.v1.EvaluationService.SetEvaluationWorldViewer:output_type -> chalk.evaluation.v1.SetEvaluationWorldViewerResponse
+	26,  // 133: chalk.evaluation.v1.EvaluationService.ArchiveEvaluation:output_type -> chalk.evaluation.v1.ArchiveEvaluationResponse
+	28,  // 134: chalk.evaluation.v1.EvaluationService.UnarchiveEvaluation:output_type -> chalk.evaluation.v1.UnarchiveEvaluationResponse
+	30,  // 135: chalk.evaluation.v1.EvaluationService.CreateEvaluationRun:output_type -> chalk.evaluation.v1.CreateEvaluationRunResponse
+	32,  // 136: chalk.evaluation.v1.EvaluationService.RescoreEvaluationRun:output_type -> chalk.evaluation.v1.RescoreEvaluationRunResponse
+	34,  // 137: chalk.evaluation.v1.EvaluationService.CancelEvaluationRun:output_type -> chalk.evaluation.v1.CancelEvaluationRunResponse
+	36,  // 138: chalk.evaluation.v1.EvaluationService.GetEvaluationRun:output_type -> chalk.evaluation.v1.GetEvaluationRunResponse
+	39,  // 139: chalk.evaluation.v1.EvaluationService.ListEvaluationRuns:output_type -> chalk.evaluation.v1.ListEvaluationRunsResponse
+	41,  // 140: chalk.evaluation.v1.EvaluationService.SetEvaluationRunBaseline:output_type -> chalk.evaluation.v1.SetEvaluationRunBaselineResponse
+	43,  // 141: chalk.evaluation.v1.EvaluationService.MoveEvaluationRun:output_type -> chalk.evaluation.v1.MoveEvaluationRunResponse
+	45,  // 142: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationRun:output_type -> chalk.evaluation.v1.ArchiveEvaluationRunResponse
+	66,  // 143: chalk.evaluation.v1.EvaluationService.CreateOnlineEvaluator:output_type -> chalk.evaluation.v1.CreateOnlineEvaluatorResponse
+	68,  // 144: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluator:output_type -> chalk.evaluation.v1.GetOnlineEvaluatorResponse
+	75,  // 145: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluatorResults:output_type -> chalk.evaluation.v1.ListOnlineEvaluatorResultsResponse
+	76,  // 146: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluatorScoreTimeSeries:output_type -> chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesResponse
+	79,  // 147: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluators:output_type -> chalk.evaluation.v1.ListOnlineEvaluatorsResponse
+	81,  // 148: chalk.evaluation.v1.EvaluationService.UpdateOnlineEvaluator:output_type -> chalk.evaluation.v1.UpdateOnlineEvaluatorResponse
+	83,  // 149: chalk.evaluation.v1.EvaluationService.DeleteOnlineEvaluator:output_type -> chalk.evaluation.v1.DeleteOnlineEvaluatorResponse
+	125, // [125:150] is the sub-list for method output_type
+	100, // [100:125] is the sub-list for method input_type
+	100, // [100:100] is the sub-list for extension type_name
+	100, // [100:100] is the sub-list for extension extendee
+	0,   // [0:100] is the sub-list for field type_name
 }
 
 func init() { file_chalk_evaluation_v1_service_proto_init() }
@@ -5309,33 +6023,39 @@ func file_chalk_evaluation_v1_service_proto_init() {
 	file_chalk_evaluation_v1_service_proto_msgTypes[18].OneofWrappers = []any{}
 	file_chalk_evaluation_v1_service_proto_msgTypes[25].OneofWrappers = []any{}
 	file_chalk_evaluation_v1_service_proto_msgTypes[27].OneofWrappers = []any{}
-	file_chalk_evaluation_v1_service_proto_msgTypes[31].OneofWrappers = []any{}
 	file_chalk_evaluation_v1_service_proto_msgTypes[33].OneofWrappers = []any{}
-	file_chalk_evaluation_v1_service_proto_msgTypes[40].OneofWrappers = []any{
+	file_chalk_evaluation_v1_service_proto_msgTypes[35].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[42].OneofWrappers = []any{
 		(*EvaluationTaskRenderer_ScalingGroup)(nil),
 		(*EvaluationTaskRenderer_Url)(nil),
 	}
-	file_chalk_evaluation_v1_service_proto_msgTypes[42].OneofWrappers = []any{
+	file_chalk_evaluation_v1_service_proto_msgTypes[44].OneofWrappers = []any{
 		(*EvaluationWorldViewer_ScalingGroup)(nil),
 		(*EvaluationWorldViewer_Url)(nil),
 	}
-	file_chalk_evaluation_v1_service_proto_msgTypes[44].OneofWrappers = []any{}
-	file_chalk_evaluation_v1_service_proto_msgTypes[47].OneofWrappers = []any{}
-	file_chalk_evaluation_v1_service_proto_msgTypes[52].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[46].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[49].OneofWrappers = []any{}
 	file_chalk_evaluation_v1_service_proto_msgTypes[54].OneofWrappers = []any{}
-	file_chalk_evaluation_v1_service_proto_msgTypes[57].OneofWrappers = []any{}
-	file_chalk_evaluation_v1_service_proto_msgTypes[58].OneofWrappers = []any{}
-	file_chalk_evaluation_v1_service_proto_msgTypes[63].OneofWrappers = []any{}
-	file_chalk_evaluation_v1_service_proto_msgTypes[64].OneofWrappers = []any{}
-	file_chalk_evaluation_v1_service_proto_msgTypes[65].OneofWrappers = []any{}
-	file_chalk_evaluation_v1_service_proto_msgTypes[66].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[56].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[59].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[60].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[67].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[68].OneofWrappers = []any{
+		(*ScorerOutputSelector_Key)(nil),
+		(*ScorerOutputSelector_Index)(nil),
+	}
+	file_chalk_evaluation_v1_service_proto_msgTypes[69].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[73].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[74].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[75].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[76].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_evaluation_v1_service_proto_rawDesc), len(file_chalk_evaluation_v1_service_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   72,
+			NumMessages:   82,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
