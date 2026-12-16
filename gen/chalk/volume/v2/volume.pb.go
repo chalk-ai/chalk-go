@@ -3560,11 +3560,12 @@ func (x *ListedVolume) GetCreatedBy() string {
 }
 
 type ListVolumesResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Volumes       []*ListedVolume        `protobuf:"bytes,1,rep,name=volumes,proto3" json:"volumes,omitempty"`
-	NextCursor    string                 `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Volumes        []*ListedVolume        `protobuf:"bytes,1,rep,name=volumes,proto3" json:"volumes,omitempty"`
+	NextCursor     string                 `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"`
+	ObjectStoreUri *string                `protobuf:"bytes,3,opt,name=object_store_uri,json=objectStoreUri,proto3,oneof" json:"object_store_uri,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ListVolumesResponse) Reset() {
@@ -3611,9 +3612,17 @@ func (x *ListVolumesResponse) GetNextCursor() string {
 	return ""
 }
 
+func (x *ListVolumesResponse) GetObjectStoreUri() string {
+	if x != nil && x.ObjectStoreUri != nil {
+		return *x.ObjectStoreUri
+	}
+	return ""
+}
+
 type DeleteVolumeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Volume        *VolumeRef             `protobuf:"bytes,1,opt,name=volume,proto3" json:"volume,omitempty"`
+	Preconditions *VolumePreconditions   `protobuf:"bytes,2,opt,name=preconditions,proto3" json:"preconditions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3655,6 +3664,73 @@ func (x *DeleteVolumeRequest) GetVolume() *VolumeRef {
 	return nil
 }
 
+func (x *DeleteVolumeRequest) GetPreconditions() *VolumePreconditions {
+	if x != nil {
+		return x.Preconditions
+	}
+	return nil
+}
+
+type VolumePreconditions struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Name           string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ParentId       string                 `protobuf:"bytes,2,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	ObjectStoreUri string                 `protobuf:"bytes,3,opt,name=object_store_uri,json=objectStoreUri,proto3" json:"object_store_uri,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *VolumePreconditions) Reset() {
+	*x = VolumePreconditions{}
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VolumePreconditions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VolumePreconditions) ProtoMessage() {}
+
+func (x *VolumePreconditions) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VolumePreconditions.ProtoReflect.Descriptor instead.
+func (*VolumePreconditions) Descriptor() ([]byte, []int) {
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *VolumePreconditions) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *VolumePreconditions) GetParentId() string {
+	if x != nil {
+		return x.ParentId
+	}
+	return ""
+}
+
+func (x *VolumePreconditions) GetObjectStoreUri() string {
+	if x != nil {
+		return x.ObjectStoreUri
+	}
+	return ""
+}
+
 type DeleteVolumeResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -3663,7 +3739,7 @@ type DeleteVolumeResponse struct {
 
 func (x *DeleteVolumeResponse) Reset() {
 	*x = DeleteVolumeResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[49]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3675,7 +3751,7 @@ func (x *DeleteVolumeResponse) String() string {
 func (*DeleteVolumeResponse) ProtoMessage() {}
 
 func (x *DeleteVolumeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[49]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3688,7 +3764,7 @@ func (x *DeleteVolumeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteVolumeResponse.ProtoReflect.Descriptor instead.
 func (*DeleteVolumeResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{49}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{50}
 }
 
 type ListVolumeVersionsRequest struct {
@@ -3703,7 +3779,7 @@ type ListVolumeVersionsRequest struct {
 
 func (x *ListVolumeVersionsRequest) Reset() {
 	*x = ListVolumeVersionsRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[50]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3715,7 +3791,7 @@ func (x *ListVolumeVersionsRequest) String() string {
 func (*ListVolumeVersionsRequest) ProtoMessage() {}
 
 func (x *ListVolumeVersionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[50]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3728,7 +3804,7 @@ func (x *ListVolumeVersionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVolumeVersionsRequest.ProtoReflect.Descriptor instead.
 func (*ListVolumeVersionsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{50}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *ListVolumeVersionsRequest) GetVolume() *VolumeRef {
@@ -3769,7 +3845,7 @@ type ListVolumeVersionsResponse struct {
 
 func (x *ListVolumeVersionsResponse) Reset() {
 	*x = ListVolumeVersionsResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[51]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3781,7 +3857,7 @@ func (x *ListVolumeVersionsResponse) String() string {
 func (*ListVolumeVersionsResponse) ProtoMessage() {}
 
 func (x *ListVolumeVersionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[51]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3794,7 +3870,7 @@ func (x *ListVolumeVersionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVolumeVersionsResponse.ProtoReflect.Descriptor instead.
 func (*ListVolumeVersionsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{51}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *ListVolumeVersionsResponse) GetVersions() []*VersionInfo {
@@ -3824,7 +3900,7 @@ type CreateRefRequest struct {
 
 func (x *CreateRefRequest) Reset() {
 	*x = CreateRefRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[52]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3836,7 +3912,7 @@ func (x *CreateRefRequest) String() string {
 func (*CreateRefRequest) ProtoMessage() {}
 
 func (x *CreateRefRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[52]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3849,7 +3925,7 @@ func (x *CreateRefRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRefRequest.ProtoReflect.Descriptor instead.
 func (*CreateRefRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{52}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *CreateRefRequest) GetVolume() *VolumeRef {
@@ -3882,7 +3958,7 @@ type CreateRefResponse struct {
 
 func (x *CreateRefResponse) Reset() {
 	*x = CreateRefResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[53]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3894,7 +3970,7 @@ func (x *CreateRefResponse) String() string {
 func (*CreateRefResponse) ProtoMessage() {}
 
 func (x *CreateRefResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[53]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3907,7 +3983,7 @@ func (x *CreateRefResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRefResponse.ProtoReflect.Descriptor instead.
 func (*CreateRefResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{53}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *CreateRefResponse) GetRef() *RefInfo {
@@ -3926,7 +4002,7 @@ type ListRefsRequest struct {
 
 func (x *ListRefsRequest) Reset() {
 	*x = ListRefsRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[54]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3938,7 +4014,7 @@ func (x *ListRefsRequest) String() string {
 func (*ListRefsRequest) ProtoMessage() {}
 
 func (x *ListRefsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[54]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3951,7 +4027,7 @@ func (x *ListRefsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRefsRequest.ProtoReflect.Descriptor instead.
 func (*ListRefsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{54}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *ListRefsRequest) GetVolume() *VolumeRef {
@@ -3970,7 +4046,7 @@ type ListRefsResponse struct {
 
 func (x *ListRefsResponse) Reset() {
 	*x = ListRefsResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[55]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3982,7 +4058,7 @@ func (x *ListRefsResponse) String() string {
 func (*ListRefsResponse) ProtoMessage() {}
 
 func (x *ListRefsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[55]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3995,7 +4071,7 @@ func (x *ListRefsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRefsResponse.ProtoReflect.Descriptor instead.
 func (*ListRefsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{55}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *ListRefsResponse) GetRefs() []*RefInfo {
@@ -4017,7 +4093,7 @@ type DeleteRefRequest struct {
 
 func (x *DeleteRefRequest) Reset() {
 	*x = DeleteRefRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[56]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4029,7 +4105,7 @@ func (x *DeleteRefRequest) String() string {
 func (*DeleteRefRequest) ProtoMessage() {}
 
 func (x *DeleteRefRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[56]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4042,7 +4118,7 @@ func (x *DeleteRefRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRefRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRefRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{56}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *DeleteRefRequest) GetVolume() *VolumeRef {
@@ -4067,7 +4143,7 @@ type DeleteRefResponse struct {
 
 func (x *DeleteRefResponse) Reset() {
 	*x = DeleteRefResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[57]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4079,7 +4155,7 @@ func (x *DeleteRefResponse) String() string {
 func (*DeleteRefResponse) ProtoMessage() {}
 
 func (x *DeleteRefResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[57]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4092,7 +4168,7 @@ func (x *DeleteRefResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRefResponse.ProtoReflect.Descriptor instead.
 func (*DeleteRefResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{57}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{58}
 }
 
 // Server verifies bytes, applies intent.deltas, builds the index, advances the ref.
@@ -4105,7 +4181,7 @@ type CommitVersionRequest struct {
 
 func (x *CommitVersionRequest) Reset() {
 	*x = CommitVersionRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[58]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4117,7 +4193,7 @@ func (x *CommitVersionRequest) String() string {
 func (*CommitVersionRequest) ProtoMessage() {}
 
 func (x *CommitVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[58]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4130,7 +4206,7 @@ func (x *CommitVersionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitVersionRequest.ProtoReflect.Descriptor instead.
 func (*CommitVersionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{58}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *CommitVersionRequest) GetIntent() *CommitIntent {
@@ -4149,7 +4225,7 @@ type CommitVersionResponse struct {
 
 func (x *CommitVersionResponse) Reset() {
 	*x = CommitVersionResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[59]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4161,7 +4237,7 @@ func (x *CommitVersionResponse) String() string {
 func (*CommitVersionResponse) ProtoMessage() {}
 
 func (x *CommitVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[59]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4174,7 +4250,7 @@ func (x *CommitVersionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitVersionResponse.ProtoReflect.Descriptor instead.
 func (*CommitVersionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{59}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *CommitVersionResponse) GetStatus() *CommitStatus {
@@ -4196,7 +4272,7 @@ type GetCommitStatusRequest struct {
 
 func (x *GetCommitStatusRequest) Reset() {
 	*x = GetCommitStatusRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[60]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4208,7 +4284,7 @@ func (x *GetCommitStatusRequest) String() string {
 func (*GetCommitStatusRequest) ProtoMessage() {}
 
 func (x *GetCommitStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[60]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4221,7 +4297,7 @@ func (x *GetCommitStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCommitStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetCommitStatusRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{60}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *GetCommitStatusRequest) GetVolume() *VolumeRef {
@@ -4256,7 +4332,7 @@ type GetCommitStatusResponse struct {
 
 func (x *GetCommitStatusResponse) Reset() {
 	*x = GetCommitStatusResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[61]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4268,7 +4344,7 @@ func (x *GetCommitStatusResponse) String() string {
 func (*GetCommitStatusResponse) ProtoMessage() {}
 
 func (x *GetCommitStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[61]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4281,7 +4357,7 @@ func (x *GetCommitStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCommitStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetCommitStatusResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{61}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *GetCommitStatusResponse) GetStatus() *CommitStatus {
@@ -4309,7 +4385,7 @@ type AllocateInodeRangeRequest struct {
 
 func (x *AllocateInodeRangeRequest) Reset() {
 	*x = AllocateInodeRangeRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[62]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4321,7 +4397,7 @@ func (x *AllocateInodeRangeRequest) String() string {
 func (*AllocateInodeRangeRequest) ProtoMessage() {}
 
 func (x *AllocateInodeRangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[62]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4334,7 +4410,7 @@ func (x *AllocateInodeRangeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllocateInodeRangeRequest.ProtoReflect.Descriptor instead.
 func (*AllocateInodeRangeRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{62}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *AllocateInodeRangeRequest) GetVolume() *VolumeRef {
@@ -4369,7 +4445,7 @@ type AllocateInodeRangeResponse struct {
 
 func (x *AllocateInodeRangeResponse) Reset() {
 	*x = AllocateInodeRangeResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[63]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4381,7 +4457,7 @@ func (x *AllocateInodeRangeResponse) String() string {
 func (*AllocateInodeRangeResponse) ProtoMessage() {}
 
 func (x *AllocateInodeRangeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[63]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4394,7 +4470,7 @@ func (x *AllocateInodeRangeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllocateInodeRangeResponse.ProtoReflect.Descriptor instead.
 func (*AllocateInodeRangeResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{63}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *AllocateInodeRangeResponse) GetFirstIno() uint64 {
@@ -4421,7 +4497,7 @@ type RequestUploadURLsRequest struct {
 
 func (x *RequestUploadURLsRequest) Reset() {
 	*x = RequestUploadURLsRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[64]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4433,7 +4509,7 @@ func (x *RequestUploadURLsRequest) String() string {
 func (*RequestUploadURLsRequest) ProtoMessage() {}
 
 func (x *RequestUploadURLsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[64]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4446,7 +4522,7 @@ func (x *RequestUploadURLsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestUploadURLsRequest.ProtoReflect.Descriptor instead.
 func (*RequestUploadURLsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{64}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *RequestUploadURLsRequest) GetVolume() *VolumeRef {
@@ -4472,7 +4548,7 @@ type RequestUploadURLsResponse struct {
 
 func (x *RequestUploadURLsResponse) Reset() {
 	*x = RequestUploadURLsResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[65]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4484,7 +4560,7 @@ func (x *RequestUploadURLsResponse) String() string {
 func (*RequestUploadURLsResponse) ProtoMessage() {}
 
 func (x *RequestUploadURLsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[65]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4497,7 +4573,7 @@ func (x *RequestUploadURLsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestUploadURLsResponse.ProtoReflect.Descriptor instead.
 func (*RequestUploadURLsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{65}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *RequestUploadURLsResponse) GetUrls() []*UploadURLItem {
@@ -4522,7 +4598,7 @@ type ListFilesRequest struct {
 
 func (x *ListFilesRequest) Reset() {
 	*x = ListFilesRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[66]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4534,7 +4610,7 @@ func (x *ListFilesRequest) String() string {
 func (*ListFilesRequest) ProtoMessage() {}
 
 func (x *ListFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[66]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4547,7 +4623,7 @@ func (x *ListFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFilesRequest.ProtoReflect.Descriptor instead.
 func (*ListFilesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{66}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ListFilesRequest) GetVolume() *VolumeRef {
@@ -4603,7 +4679,7 @@ type ListFilesResponse struct {
 
 func (x *ListFilesResponse) Reset() {
 	*x = ListFilesResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[67]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4615,7 +4691,7 @@ func (x *ListFilesResponse) String() string {
 func (*ListFilesResponse) ProtoMessage() {}
 
 func (x *ListFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[67]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4628,7 +4704,7 @@ func (x *ListFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFilesResponse.ProtoReflect.Descriptor instead.
 func (*ListFilesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{67}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *ListFilesResponse) GetFiles() []*FileInfo {
@@ -4667,7 +4743,7 @@ type ListMountFilesRequest struct {
 
 func (x *ListMountFilesRequest) Reset() {
 	*x = ListMountFilesRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[68]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4679,7 +4755,7 @@ func (x *ListMountFilesRequest) String() string {
 func (*ListMountFilesRequest) ProtoMessage() {}
 
 func (x *ListMountFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[68]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4692,7 +4768,7 @@ func (x *ListMountFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMountFilesRequest.ProtoReflect.Descriptor instead.
 func (*ListMountFilesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{68}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *ListMountFilesRequest) GetMounts() []*v1.VolumeMount {
@@ -4744,7 +4820,7 @@ type MountFileInfo struct {
 
 func (x *MountFileInfo) Reset() {
 	*x = MountFileInfo{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[69]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4756,7 +4832,7 @@ func (x *MountFileInfo) String() string {
 func (*MountFileInfo) ProtoMessage() {}
 
 func (x *MountFileInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[69]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4769,7 +4845,7 @@ func (x *MountFileInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MountFileInfo.ProtoReflect.Descriptor instead.
 func (*MountFileInfo) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{69}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *MountFileInfo) GetFile() *FileInfo {
@@ -4805,7 +4881,7 @@ type ResolvedMount struct {
 
 func (x *ResolvedMount) Reset() {
 	*x = ResolvedMount{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[70]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4817,7 +4893,7 @@ func (x *ResolvedMount) String() string {
 func (*ResolvedMount) ProtoMessage() {}
 
 func (x *ResolvedMount) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[70]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4830,7 +4906,7 @@ func (x *ResolvedMount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolvedMount.ProtoReflect.Descriptor instead.
 func (*ResolvedMount) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{70}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *ResolvedMount) GetMountIndex() uint32 {
@@ -4865,7 +4941,7 @@ type ListMountFilesResponse struct {
 
 func (x *ListMountFilesResponse) Reset() {
 	*x = ListMountFilesResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[71]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4877,7 +4953,7 @@ func (x *ListMountFilesResponse) String() string {
 func (*ListMountFilesResponse) ProtoMessage() {}
 
 func (x *ListMountFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[71]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4890,7 +4966,7 @@ func (x *ListMountFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMountFilesResponse.ProtoReflect.Descriptor instead.
 func (*ListMountFilesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{71}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *ListMountFilesResponse) GetFiles() []*MountFileInfo {
@@ -4926,7 +5002,7 @@ type GetFileRequest struct {
 
 func (x *GetFileRequest) Reset() {
 	*x = GetFileRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[72]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4938,7 +5014,7 @@ func (x *GetFileRequest) String() string {
 func (*GetFileRequest) ProtoMessage() {}
 
 func (x *GetFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[72]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4951,7 +5027,7 @@ func (x *GetFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFileRequest.ProtoReflect.Descriptor instead.
 func (*GetFileRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{72}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *GetFileRequest) GetVolume() *VolumeRef {
@@ -4999,7 +5075,7 @@ type GetFileResponse struct {
 
 func (x *GetFileResponse) Reset() {
 	*x = GetFileResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[73]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5011,7 +5087,7 @@ func (x *GetFileResponse) String() string {
 func (*GetFileResponse) ProtoMessage() {}
 
 func (x *GetFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[73]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5024,7 +5100,7 @@ func (x *GetFileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFileResponse.ProtoReflect.Descriptor instead.
 func (*GetFileResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{73}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *GetFileResponse) GetFile() *FileInfo {
@@ -5114,7 +5190,7 @@ type GetVolumeCredentialsRequest struct {
 
 func (x *GetVolumeCredentialsRequest) Reset() {
 	*x = GetVolumeCredentialsRequest{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[74]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5126,7 +5202,7 @@ func (x *GetVolumeCredentialsRequest) String() string {
 func (*GetVolumeCredentialsRequest) ProtoMessage() {}
 
 func (x *GetVolumeCredentialsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[74]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5139,7 +5215,7 @@ func (x *GetVolumeCredentialsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVolumeCredentialsRequest.ProtoReflect.Descriptor instead.
 func (*GetVolumeCredentialsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{74}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *GetVolumeCredentialsRequest) GetVolume() *VolumeRef {
@@ -5177,7 +5253,7 @@ type GetVolumeCredentialsResponse struct {
 
 func (x *GetVolumeCredentialsResponse) Reset() {
 	*x = GetVolumeCredentialsResponse{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[75]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5189,7 +5265,7 @@ func (x *GetVolumeCredentialsResponse) String() string {
 func (*GetVolumeCredentialsResponse) ProtoMessage() {}
 
 func (x *GetVolumeCredentialsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[75]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5202,7 +5278,7 @@ func (x *GetVolumeCredentialsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVolumeCredentialsResponse.ProtoReflect.Descriptor instead.
 func (*GetVolumeCredentialsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{75}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *GetVolumeCredentialsResponse) GetVolume() *VolumeRef {
@@ -5303,7 +5379,7 @@ type ObjectStoreConfig struct {
 
 func (x *ObjectStoreConfig) Reset() {
 	*x = ObjectStoreConfig{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[76]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5315,7 +5391,7 @@ func (x *ObjectStoreConfig) String() string {
 func (*ObjectStoreConfig) ProtoMessage() {}
 
 func (x *ObjectStoreConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[76]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5328,7 +5404,7 @@ func (x *ObjectStoreConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObjectStoreConfig.ProtoReflect.Descriptor instead.
 func (*ObjectStoreConfig) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{76}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *ObjectStoreConfig) GetUri() string {
@@ -5388,7 +5464,7 @@ type GcsOptions struct {
 
 func (x *GcsOptions) Reset() {
 	*x = GcsOptions{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[77]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5400,7 +5476,7 @@ func (x *GcsOptions) String() string {
 func (*GcsOptions) ProtoMessage() {}
 
 func (x *GcsOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[77]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5413,7 +5489,7 @@ func (x *GcsOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GcsOptions.ProtoReflect.Descriptor instead.
 func (*GcsOptions) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{77}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *GcsOptions) GetProjectId() string {
@@ -5432,7 +5508,7 @@ type S3Options struct {
 
 func (x *S3Options) Reset() {
 	*x = S3Options{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[78]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5444,7 +5520,7 @@ func (x *S3Options) String() string {
 func (*S3Options) ProtoMessage() {}
 
 func (x *S3Options) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[78]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5457,7 +5533,7 @@ func (x *S3Options) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use S3Options.ProtoReflect.Descriptor instead.
 func (*S3Options) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{78}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *S3Options) GetRegion() string {
@@ -5478,7 +5554,7 @@ type AwsSessionCredentials struct {
 
 func (x *AwsSessionCredentials) Reset() {
 	*x = AwsSessionCredentials{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[79]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5490,7 +5566,7 @@ func (x *AwsSessionCredentials) String() string {
 func (*AwsSessionCredentials) ProtoMessage() {}
 
 func (x *AwsSessionCredentials) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[79]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5503,7 +5579,7 @@ func (x *AwsSessionCredentials) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsSessionCredentials.ProtoReflect.Descriptor instead.
 func (*AwsSessionCredentials) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{79}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *AwsSessionCredentials) GetAccessKeyId() string {
@@ -5536,7 +5612,7 @@ type GcpAccessToken struct {
 
 func (x *GcpAccessToken) Reset() {
 	*x = GcpAccessToken{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[80]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5548,7 +5624,7 @@ func (x *GcpAccessToken) String() string {
 func (*GcpAccessToken) ProtoMessage() {}
 
 func (x *GcpAccessToken) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[80]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5561,7 +5637,7 @@ func (x *GcpAccessToken) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GcpAccessToken.ProtoReflect.Descriptor instead.
 func (*GcpAccessToken) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{80}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *GcpAccessToken) GetAccessToken() string {
@@ -5582,7 +5658,7 @@ type AzureSasCredentials struct {
 
 func (x *AzureSasCredentials) Reset() {
 	*x = AzureSasCredentials{}
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[81]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5594,7 +5670,7 @@ func (x *AzureSasCredentials) String() string {
 func (*AzureSasCredentials) ProtoMessage() {}
 
 func (x *AzureSasCredentials) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_volume_v2_volume_proto_msgTypes[81]
+	mi := &file_chalk_volume_v2_volume_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5607,7 +5683,7 @@ func (x *AzureSasCredentials) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureSasCredentials.ProtoReflect.Descriptor instead.
 func (*AzureSasCredentials) Descriptor() ([]byte, []int) {
-	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{81}
+	return file_chalk_volume_v2_volume_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *AzureSasCredentials) GetSasTokens() map[string]string {
@@ -5902,13 +5978,20 @@ const file_chalk_volume_v2_volume_proto_rawDesc = "" +
 	"\f_volume_kindB\f\n" +
 	"\n" +
 	"_parent_idB\r\n" +
-	"\v_created_by\"o\n" +
+	"\v_created_by\"\xb3\x01\n" +
 	"\x13ListVolumesResponse\x127\n" +
 	"\avolumes\x18\x01 \x03(\v2\x1d.chalk.volume.v2.ListedVolumeR\avolumes\x12\x1f\n" +
 	"\vnext_cursor\x18\x02 \x01(\tR\n" +
-	"nextCursor\"I\n" +
+	"nextCursor\x12-\n" +
+	"\x10object_store_uri\x18\x03 \x01(\tH\x00R\x0eobjectStoreUri\x88\x01\x01B\x13\n" +
+	"\x11_object_store_uri\"\x95\x01\n" +
 	"\x13DeleteVolumeRequest\x122\n" +
-	"\x06volume\x18\x01 \x01(\v2\x1a.chalk.volume.v2.VolumeRefR\x06volume\"\x16\n" +
+	"\x06volume\x18\x01 \x01(\v2\x1a.chalk.volume.v2.VolumeRefR\x06volume\x12J\n" +
+	"\rpreconditions\x18\x02 \x01(\v2$.chalk.volume.v2.VolumePreconditionsR\rpreconditions\"p\n" +
+	"\x13VolumePreconditions\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
+	"\tparent_id\x18\x02 \x01(\tR\bparentId\x12(\n" +
+	"\x10object_store_uri\x18\x03 \x01(\tR\x0eobjectStoreUri\"\x16\n" +
 	"\x14DeleteVolumeResponse\"\x9c\x01\n" +
 	"\x19ListVolumeVersionsRequest\x122\n" +
 	"\x06volume\x18\x01 \x01(\v2\x1a.chalk.volume.v2.VolumeRefR\x06volume\x12\x14\n" +
@@ -6108,7 +6191,7 @@ func file_chalk_volume_v2_volume_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_volume_v2_volume_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_chalk_volume_v2_volume_proto_msgTypes = make([]protoimpl.MessageInfo, 83)
+var file_chalk_volume_v2_volume_proto_msgTypes = make([]protoimpl.MessageInfo, 84)
 var file_chalk_volume_v2_volume_proto_goTypes = []any{
 	(VolumeAccessMode)(0),                // 0: chalk.volume.v2.VolumeAccessMode
 	(FileKind)(0),                        // 1: chalk.volume.v2.FileKind
@@ -6165,50 +6248,51 @@ var file_chalk_volume_v2_volume_proto_goTypes = []any{
 	(*ListedVolume)(nil),                 // 52: chalk.volume.v2.ListedVolume
 	(*ListVolumesResponse)(nil),          // 53: chalk.volume.v2.ListVolumesResponse
 	(*DeleteVolumeRequest)(nil),          // 54: chalk.volume.v2.DeleteVolumeRequest
-	(*DeleteVolumeResponse)(nil),         // 55: chalk.volume.v2.DeleteVolumeResponse
-	(*ListVolumeVersionsRequest)(nil),    // 56: chalk.volume.v2.ListVolumeVersionsRequest
-	(*ListVolumeVersionsResponse)(nil),   // 57: chalk.volume.v2.ListVolumeVersionsResponse
-	(*CreateRefRequest)(nil),             // 58: chalk.volume.v2.CreateRefRequest
-	(*CreateRefResponse)(nil),            // 59: chalk.volume.v2.CreateRefResponse
-	(*ListRefsRequest)(nil),              // 60: chalk.volume.v2.ListRefsRequest
-	(*ListRefsResponse)(nil),             // 61: chalk.volume.v2.ListRefsResponse
-	(*DeleteRefRequest)(nil),             // 62: chalk.volume.v2.DeleteRefRequest
-	(*DeleteRefResponse)(nil),            // 63: chalk.volume.v2.DeleteRefResponse
-	(*CommitVersionRequest)(nil),         // 64: chalk.volume.v2.CommitVersionRequest
-	(*CommitVersionResponse)(nil),        // 65: chalk.volume.v2.CommitVersionResponse
-	(*GetCommitStatusRequest)(nil),       // 66: chalk.volume.v2.GetCommitStatusRequest
-	(*GetCommitStatusResponse)(nil),      // 67: chalk.volume.v2.GetCommitStatusResponse
-	(*AllocateInodeRangeRequest)(nil),    // 68: chalk.volume.v2.AllocateInodeRangeRequest
-	(*AllocateInodeRangeResponse)(nil),   // 69: chalk.volume.v2.AllocateInodeRangeResponse
-	(*RequestUploadURLsRequest)(nil),     // 70: chalk.volume.v2.RequestUploadURLsRequest
-	(*RequestUploadURLsResponse)(nil),    // 71: chalk.volume.v2.RequestUploadURLsResponse
-	(*ListFilesRequest)(nil),             // 72: chalk.volume.v2.ListFilesRequest
-	(*ListFilesResponse)(nil),            // 73: chalk.volume.v2.ListFilesResponse
-	(*ListMountFilesRequest)(nil),        // 74: chalk.volume.v2.ListMountFilesRequest
-	(*MountFileInfo)(nil),                // 75: chalk.volume.v2.MountFileInfo
-	(*ResolvedMount)(nil),                // 76: chalk.volume.v2.ResolvedMount
-	(*ListMountFilesResponse)(nil),       // 77: chalk.volume.v2.ListMountFilesResponse
-	(*GetFileRequest)(nil),               // 78: chalk.volume.v2.GetFileRequest
-	(*GetFileResponse)(nil),              // 79: chalk.volume.v2.GetFileResponse
-	(*GetVolumeCredentialsRequest)(nil),  // 80: chalk.volume.v2.GetVolumeCredentialsRequest
-	(*GetVolumeCredentialsResponse)(nil), // 81: chalk.volume.v2.GetVolumeCredentialsResponse
-	(*ObjectStoreConfig)(nil),            // 82: chalk.volume.v2.ObjectStoreConfig
-	(*GcsOptions)(nil),                   // 83: chalk.volume.v2.GcsOptions
-	(*S3Options)(nil),                    // 84: chalk.volume.v2.S3Options
-	(*AwsSessionCredentials)(nil),        // 85: chalk.volume.v2.AwsSessionCredentials
-	(*GcpAccessToken)(nil),               // 86: chalk.volume.v2.GcpAccessToken
-	(*AzureSasCredentials)(nil),          // 87: chalk.volume.v2.AzureSasCredentials
-	nil,                                  // 88: chalk.volume.v2.AzureSasCredentials.SasTokensEntry
-	(*timestamppb.Timestamp)(nil),        // 89: google.protobuf.Timestamp
-	(*v1.VolumeMount)(nil),               // 90: chalk.container.v1.VolumeMount
+	(*VolumePreconditions)(nil),          // 55: chalk.volume.v2.VolumePreconditions
+	(*DeleteVolumeResponse)(nil),         // 56: chalk.volume.v2.DeleteVolumeResponse
+	(*ListVolumeVersionsRequest)(nil),    // 57: chalk.volume.v2.ListVolumeVersionsRequest
+	(*ListVolumeVersionsResponse)(nil),   // 58: chalk.volume.v2.ListVolumeVersionsResponse
+	(*CreateRefRequest)(nil),             // 59: chalk.volume.v2.CreateRefRequest
+	(*CreateRefResponse)(nil),            // 60: chalk.volume.v2.CreateRefResponse
+	(*ListRefsRequest)(nil),              // 61: chalk.volume.v2.ListRefsRequest
+	(*ListRefsResponse)(nil),             // 62: chalk.volume.v2.ListRefsResponse
+	(*DeleteRefRequest)(nil),             // 63: chalk.volume.v2.DeleteRefRequest
+	(*DeleteRefResponse)(nil),            // 64: chalk.volume.v2.DeleteRefResponse
+	(*CommitVersionRequest)(nil),         // 65: chalk.volume.v2.CommitVersionRequest
+	(*CommitVersionResponse)(nil),        // 66: chalk.volume.v2.CommitVersionResponse
+	(*GetCommitStatusRequest)(nil),       // 67: chalk.volume.v2.GetCommitStatusRequest
+	(*GetCommitStatusResponse)(nil),      // 68: chalk.volume.v2.GetCommitStatusResponse
+	(*AllocateInodeRangeRequest)(nil),    // 69: chalk.volume.v2.AllocateInodeRangeRequest
+	(*AllocateInodeRangeResponse)(nil),   // 70: chalk.volume.v2.AllocateInodeRangeResponse
+	(*RequestUploadURLsRequest)(nil),     // 71: chalk.volume.v2.RequestUploadURLsRequest
+	(*RequestUploadURLsResponse)(nil),    // 72: chalk.volume.v2.RequestUploadURLsResponse
+	(*ListFilesRequest)(nil),             // 73: chalk.volume.v2.ListFilesRequest
+	(*ListFilesResponse)(nil),            // 74: chalk.volume.v2.ListFilesResponse
+	(*ListMountFilesRequest)(nil),        // 75: chalk.volume.v2.ListMountFilesRequest
+	(*MountFileInfo)(nil),                // 76: chalk.volume.v2.MountFileInfo
+	(*ResolvedMount)(nil),                // 77: chalk.volume.v2.ResolvedMount
+	(*ListMountFilesResponse)(nil),       // 78: chalk.volume.v2.ListMountFilesResponse
+	(*GetFileRequest)(nil),               // 79: chalk.volume.v2.GetFileRequest
+	(*GetFileResponse)(nil),              // 80: chalk.volume.v2.GetFileResponse
+	(*GetVolumeCredentialsRequest)(nil),  // 81: chalk.volume.v2.GetVolumeCredentialsRequest
+	(*GetVolumeCredentialsResponse)(nil), // 82: chalk.volume.v2.GetVolumeCredentialsResponse
+	(*ObjectStoreConfig)(nil),            // 83: chalk.volume.v2.ObjectStoreConfig
+	(*GcsOptions)(nil),                   // 84: chalk.volume.v2.GcsOptions
+	(*S3Options)(nil),                    // 85: chalk.volume.v2.S3Options
+	(*AwsSessionCredentials)(nil),        // 86: chalk.volume.v2.AwsSessionCredentials
+	(*GcpAccessToken)(nil),               // 87: chalk.volume.v2.GcpAccessToken
+	(*AzureSasCredentials)(nil),          // 88: chalk.volume.v2.AzureSasCredentials
+	nil,                                  // 89: chalk.volume.v2.AzureSasCredentials.SasTokensEntry
+	(*timestamppb.Timestamp)(nil),        // 90: google.protobuf.Timestamp
+	(*v1.VolumeMount)(nil),               // 91: chalk.container.v1.VolumeMount
 }
 var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
-	89,  // 0: chalk.volume.v2.VolumeInfo.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 0: chalk.volume.v2.VolumeInfo.created_at:type_name -> google.protobuf.Timestamp
 	0,   // 1: chalk.volume.v2.VolumeInfo.access_mode:type_name -> chalk.volume.v2.VolumeAccessMode
-	89,  // 2: chalk.volume.v2.RefInfo.updated_at:type_name -> google.protobuf.Timestamp
-	89,  // 3: chalk.volume.v2.VersionInfo.created_at:type_name -> google.protobuf.Timestamp
-	89,  // 4: chalk.volume.v2.FileMetadata.updated_at:type_name -> google.protobuf.Timestamp
-	89,  // 5: chalk.volume.v2.FileInfo.updated_at:type_name -> google.protobuf.Timestamp
+	90,  // 2: chalk.volume.v2.RefInfo.updated_at:type_name -> google.protobuf.Timestamp
+	90,  // 3: chalk.volume.v2.VersionInfo.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 4: chalk.volume.v2.FileMetadata.updated_at:type_name -> google.protobuf.Timestamp
+	90,  // 5: chalk.volume.v2.FileInfo.updated_at:type_name -> google.protobuf.Timestamp
 	1,   // 6: chalk.volume.v2.FileInfo.kind:type_name -> chalk.volume.v2.FileKind
 	15,  // 7: chalk.volume.v2.ChunkedContentRef.chunks:type_name -> chalk.volume.v2.ChunkRef
 	16,  // 8: chalk.volume.v2.PackedContentRef.pack:type_name -> chalk.volume.v2.PackEntryRef
@@ -6221,8 +6305,8 @@ var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
 	20,  // 15: chalk.volume.v2.FileNode.file:type_name -> chalk.volume.v2.RegularFileNode
 	21,  // 16: chalk.volume.v2.FileNode.directory:type_name -> chalk.volume.v2.DirectoryNode
 	22,  // 17: chalk.volume.v2.FileNode.symlink:type_name -> chalk.volume.v2.SymlinkNode
-	89,  // 18: chalk.volume.v2.SignedChunkRef.expires_at:type_name -> google.protobuf.Timestamp
-	89,  // 19: chalk.volume.v2.SignedPackEntryRef.expires_at:type_name -> google.protobuf.Timestamp
+	90,  // 18: chalk.volume.v2.SignedChunkRef.expires_at:type_name -> google.protobuf.Timestamp
+	90,  // 19: chalk.volume.v2.SignedPackEntryRef.expires_at:type_name -> google.protobuf.Timestamp
 	24,  // 20: chalk.volume.v2.ChunkedFileContent.chunks:type_name -> chalk.volume.v2.SignedChunkRef
 	25,  // 21: chalk.volume.v2.PackedFileContent.pack:type_name -> chalk.volume.v2.SignedPackEntryRef
 	23,  // 22: chalk.volume.v2.PathFileDelta.node:type_name -> chalk.volume.v2.FileNode
@@ -6240,7 +6324,7 @@ var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
 	34,  // 34: chalk.volume.v2.InodeDeltaList.moved_dirents:type_name -> chalk.volume.v2.DirentMove
 	35,  // 35: chalk.volume.v2.InodeDeltaList.meta_only_updates:type_name -> chalk.volume.v2.InodeMetaUpdate
 	4,   // 36: chalk.volume.v2.UploadedObjectReference.kind:type_name -> chalk.volume.v2.UploadedObjectKind
-	89,  // 37: chalk.volume.v2.UploadURLItem.expires_at:type_name -> google.protobuf.Timestamp
+	90,  // 37: chalk.volume.v2.UploadURLItem.expires_at:type_name -> google.protobuf.Timestamp
 	30,  // 38: chalk.volume.v2.CommitDeltasObject.path_deltas:type_name -> chalk.volume.v2.PathDeltaList
 	36,  // 39: chalk.volume.v2.CommitDeltasObject.inode_deltas:type_name -> chalk.volume.v2.InodeDeltaList
 	7,   // 40: chalk.volume.v2.CommitIntent.volume:type_name -> chalk.volume.v2.VolumeRef
@@ -6252,7 +6336,7 @@ var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
 	3,   // 46: chalk.volume.v2.CommitStatus.result:type_name -> chalk.volume.v2.CommitResult
 	9,   // 47: chalk.volume.v2.CommitStatus.version:type_name -> chalk.volume.v2.VersionInfo
 	9,   // 48: chalk.volume.v2.CommitStatus.latest_version:type_name -> chalk.volume.v2.VersionInfo
-	89,  // 49: chalk.volume.v2.CommitStatus.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 49: chalk.volume.v2.CommitStatus.created_at:type_name -> google.protobuf.Timestamp
 	41,  // 50: chalk.volume.v2.CommitStatus.intent:type_name -> chalk.volume.v2.CommitIntent
 	5,   // 51: chalk.volume.v2.CreateVolumeRequest.volume_type:type_name -> chalk.volume.v2.VolumeKind
 	6,   // 52: chalk.volume.v2.CreateVolumeResponse.volume:type_name -> chalk.volume.v2.VolumeInfo
@@ -6267,92 +6351,93 @@ var file_chalk_volume_v2_volume_proto_depIdxs = []int32{
 	5,   // 61: chalk.volume.v2.ListVolumesRequest.volume_kind:type_name -> chalk.volume.v2.VolumeKind
 	51,  // 62: chalk.volume.v2.ListVolumesRequest.filters:type_name -> chalk.volume.v2.ListVolumesFilters
 	5,   // 63: chalk.volume.v2.ListVolumesFilters.volume_kind:type_name -> chalk.volume.v2.VolumeKind
-	89,  // 64: chalk.volume.v2.ListedVolume.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 64: chalk.volume.v2.ListedVolume.created_at:type_name -> google.protobuf.Timestamp
 	5,   // 65: chalk.volume.v2.ListedVolume.volume_kind:type_name -> chalk.volume.v2.VolumeKind
 	52,  // 66: chalk.volume.v2.ListVolumesResponse.volumes:type_name -> chalk.volume.v2.ListedVolume
 	7,   // 67: chalk.volume.v2.DeleteVolumeRequest.volume:type_name -> chalk.volume.v2.VolumeRef
-	7,   // 68: chalk.volume.v2.ListVolumeVersionsRequest.volume:type_name -> chalk.volume.v2.VolumeRef
-	9,   // 69: chalk.volume.v2.ListVolumeVersionsResponse.versions:type_name -> chalk.volume.v2.VersionInfo
-	7,   // 70: chalk.volume.v2.CreateRefRequest.volume:type_name -> chalk.volume.v2.VolumeRef
-	8,   // 71: chalk.volume.v2.CreateRefResponse.ref:type_name -> chalk.volume.v2.RefInfo
-	7,   // 72: chalk.volume.v2.ListRefsRequest.volume:type_name -> chalk.volume.v2.VolumeRef
-	8,   // 73: chalk.volume.v2.ListRefsResponse.refs:type_name -> chalk.volume.v2.RefInfo
-	7,   // 74: chalk.volume.v2.DeleteRefRequest.volume:type_name -> chalk.volume.v2.VolumeRef
-	41,  // 75: chalk.volume.v2.CommitVersionRequest.intent:type_name -> chalk.volume.v2.CommitIntent
-	42,  // 76: chalk.volume.v2.CommitVersionResponse.status:type_name -> chalk.volume.v2.CommitStatus
-	7,   // 77: chalk.volume.v2.GetCommitStatusRequest.volume:type_name -> chalk.volume.v2.VolumeRef
-	42,  // 78: chalk.volume.v2.GetCommitStatusResponse.status:type_name -> chalk.volume.v2.CommitStatus
-	37,  // 79: chalk.volume.v2.GetCommitStatusResponse.diff:type_name -> chalk.volume.v2.VersionDiff
-	7,   // 80: chalk.volume.v2.AllocateInodeRangeRequest.volume:type_name -> chalk.volume.v2.VolumeRef
-	7,   // 81: chalk.volume.v2.RequestUploadURLsRequest.volume:type_name -> chalk.volume.v2.VolumeRef
-	38,  // 82: chalk.volume.v2.RequestUploadURLsRequest.objects:type_name -> chalk.volume.v2.UploadedObjectReference
-	39,  // 83: chalk.volume.v2.RequestUploadURLsResponse.urls:type_name -> chalk.volume.v2.UploadURLItem
-	7,   // 84: chalk.volume.v2.ListFilesRequest.volume:type_name -> chalk.volume.v2.VolumeRef
-	10,  // 85: chalk.volume.v2.ListFilesRequest.selector:type_name -> chalk.volume.v2.VersionSelector
-	12,  // 86: chalk.volume.v2.ListFilesResponse.files:type_name -> chalk.volume.v2.FileInfo
-	9,   // 87: chalk.volume.v2.ListFilesResponse.version:type_name -> chalk.volume.v2.VersionInfo
-	90,  // 88: chalk.volume.v2.ListMountFilesRequest.mounts:type_name -> chalk.container.v1.VolumeMount
-	12,  // 89: chalk.volume.v2.MountFileInfo.file:type_name -> chalk.volume.v2.FileInfo
-	7,   // 90: chalk.volume.v2.ResolvedMount.volume:type_name -> chalk.volume.v2.VolumeRef
-	9,   // 91: chalk.volume.v2.ResolvedMount.version:type_name -> chalk.volume.v2.VersionInfo
-	75,  // 92: chalk.volume.v2.ListMountFilesResponse.files:type_name -> chalk.volume.v2.MountFileInfo
-	76,  // 93: chalk.volume.v2.ListMountFilesResponse.mounts:type_name -> chalk.volume.v2.ResolvedMount
-	7,   // 94: chalk.volume.v2.GetFileRequest.volume:type_name -> chalk.volume.v2.VolumeRef
-	10,  // 95: chalk.volume.v2.GetFileRequest.selector:type_name -> chalk.volume.v2.VersionSelector
-	12,  // 96: chalk.volume.v2.GetFileResponse.file:type_name -> chalk.volume.v2.FileInfo
-	9,   // 97: chalk.volume.v2.GetFileResponse.version:type_name -> chalk.volume.v2.VersionInfo
-	27,  // 98: chalk.volume.v2.GetFileResponse.packed:type_name -> chalk.volume.v2.PackedFileContent
-	26,  // 99: chalk.volume.v2.GetFileResponse.chunked:type_name -> chalk.volume.v2.ChunkedFileContent
-	7,   // 100: chalk.volume.v2.GetVolumeCredentialsRequest.volume:type_name -> chalk.volume.v2.VolumeRef
-	0,   // 101: chalk.volume.v2.GetVolumeCredentialsRequest.access_mode:type_name -> chalk.volume.v2.VolumeAccessMode
-	7,   // 102: chalk.volume.v2.GetVolumeCredentialsResponse.volume:type_name -> chalk.volume.v2.VolumeRef
-	82,  // 103: chalk.volume.v2.GetVolumeCredentialsResponse.storage:type_name -> chalk.volume.v2.ObjectStoreConfig
-	89,  // 104: chalk.volume.v2.GetVolumeCredentialsResponse.expires_at:type_name -> google.protobuf.Timestamp
-	85,  // 105: chalk.volume.v2.GetVolumeCredentialsResponse.aws:type_name -> chalk.volume.v2.AwsSessionCredentials
-	86,  // 106: chalk.volume.v2.GetVolumeCredentialsResponse.gcp:type_name -> chalk.volume.v2.GcpAccessToken
-	87,  // 107: chalk.volume.v2.GetVolumeCredentialsResponse.azure:type_name -> chalk.volume.v2.AzureSasCredentials
-	83,  // 108: chalk.volume.v2.ObjectStoreConfig.gcs:type_name -> chalk.volume.v2.GcsOptions
-	84,  // 109: chalk.volume.v2.ObjectStoreConfig.s3:type_name -> chalk.volume.v2.S3Options
-	88,  // 110: chalk.volume.v2.AzureSasCredentials.sas_tokens:type_name -> chalk.volume.v2.AzureSasCredentials.SasTokensEntry
-	43,  // 111: chalk.volume.v2.VolumeService.CreateVolume:input_type -> chalk.volume.v2.CreateVolumeRequest
-	45,  // 112: chalk.volume.v2.VolumeService.GetVolume:input_type -> chalk.volume.v2.GetVolumeRequest
-	80,  // 113: chalk.volume.v2.VolumeService.GetVolumeCredentials:input_type -> chalk.volume.v2.GetVolumeCredentialsRequest
-	48,  // 114: chalk.volume.v2.VolumeService.GetVolumeStats:input_type -> chalk.volume.v2.GetVolumeStatsRequest
-	50,  // 115: chalk.volume.v2.VolumeService.ListVolumes:input_type -> chalk.volume.v2.ListVolumesRequest
-	54,  // 116: chalk.volume.v2.VolumeService.DeleteVolume:input_type -> chalk.volume.v2.DeleteVolumeRequest
-	56,  // 117: chalk.volume.v2.VolumeService.ListVolumeVersions:input_type -> chalk.volume.v2.ListVolumeVersionsRequest
-	58,  // 118: chalk.volume.v2.VolumeService.CreateRef:input_type -> chalk.volume.v2.CreateRefRequest
-	60,  // 119: chalk.volume.v2.VolumeService.ListRefs:input_type -> chalk.volume.v2.ListRefsRequest
-	62,  // 120: chalk.volume.v2.VolumeService.DeleteRef:input_type -> chalk.volume.v2.DeleteRefRequest
-	64,  // 121: chalk.volume.v2.VolumeService.CommitVersion:input_type -> chalk.volume.v2.CommitVersionRequest
-	66,  // 122: chalk.volume.v2.VolumeService.GetCommitStatus:input_type -> chalk.volume.v2.GetCommitStatusRequest
-	68,  // 123: chalk.volume.v2.VolumeService.AllocateInodeRange:input_type -> chalk.volume.v2.AllocateInodeRangeRequest
-	70,  // 124: chalk.volume.v2.VolumeService.RequestUploadURLs:input_type -> chalk.volume.v2.RequestUploadURLsRequest
-	72,  // 125: chalk.volume.v2.VolumeService.ListFiles:input_type -> chalk.volume.v2.ListFilesRequest
-	74,  // 126: chalk.volume.v2.VolumeService.ListMountFiles:input_type -> chalk.volume.v2.ListMountFilesRequest
-	78,  // 127: chalk.volume.v2.VolumeService.GetFile:input_type -> chalk.volume.v2.GetFileRequest
-	44,  // 128: chalk.volume.v2.VolumeService.CreateVolume:output_type -> chalk.volume.v2.CreateVolumeResponse
-	46,  // 129: chalk.volume.v2.VolumeService.GetVolume:output_type -> chalk.volume.v2.GetVolumeResponse
-	81,  // 130: chalk.volume.v2.VolumeService.GetVolumeCredentials:output_type -> chalk.volume.v2.GetVolumeCredentialsResponse
-	49,  // 131: chalk.volume.v2.VolumeService.GetVolumeStats:output_type -> chalk.volume.v2.GetVolumeStatsResponse
-	53,  // 132: chalk.volume.v2.VolumeService.ListVolumes:output_type -> chalk.volume.v2.ListVolumesResponse
-	55,  // 133: chalk.volume.v2.VolumeService.DeleteVolume:output_type -> chalk.volume.v2.DeleteVolumeResponse
-	57,  // 134: chalk.volume.v2.VolumeService.ListVolumeVersions:output_type -> chalk.volume.v2.ListVolumeVersionsResponse
-	59,  // 135: chalk.volume.v2.VolumeService.CreateRef:output_type -> chalk.volume.v2.CreateRefResponse
-	61,  // 136: chalk.volume.v2.VolumeService.ListRefs:output_type -> chalk.volume.v2.ListRefsResponse
-	63,  // 137: chalk.volume.v2.VolumeService.DeleteRef:output_type -> chalk.volume.v2.DeleteRefResponse
-	65,  // 138: chalk.volume.v2.VolumeService.CommitVersion:output_type -> chalk.volume.v2.CommitVersionResponse
-	67,  // 139: chalk.volume.v2.VolumeService.GetCommitStatus:output_type -> chalk.volume.v2.GetCommitStatusResponse
-	69,  // 140: chalk.volume.v2.VolumeService.AllocateInodeRange:output_type -> chalk.volume.v2.AllocateInodeRangeResponse
-	71,  // 141: chalk.volume.v2.VolumeService.RequestUploadURLs:output_type -> chalk.volume.v2.RequestUploadURLsResponse
-	73,  // 142: chalk.volume.v2.VolumeService.ListFiles:output_type -> chalk.volume.v2.ListFilesResponse
-	77,  // 143: chalk.volume.v2.VolumeService.ListMountFiles:output_type -> chalk.volume.v2.ListMountFilesResponse
-	79,  // 144: chalk.volume.v2.VolumeService.GetFile:output_type -> chalk.volume.v2.GetFileResponse
-	128, // [128:145] is the sub-list for method output_type
-	111, // [111:128] is the sub-list for method input_type
-	111, // [111:111] is the sub-list for extension type_name
-	111, // [111:111] is the sub-list for extension extendee
-	0,   // [0:111] is the sub-list for field type_name
+	55,  // 68: chalk.volume.v2.DeleteVolumeRequest.preconditions:type_name -> chalk.volume.v2.VolumePreconditions
+	7,   // 69: chalk.volume.v2.ListVolumeVersionsRequest.volume:type_name -> chalk.volume.v2.VolumeRef
+	9,   // 70: chalk.volume.v2.ListVolumeVersionsResponse.versions:type_name -> chalk.volume.v2.VersionInfo
+	7,   // 71: chalk.volume.v2.CreateRefRequest.volume:type_name -> chalk.volume.v2.VolumeRef
+	8,   // 72: chalk.volume.v2.CreateRefResponse.ref:type_name -> chalk.volume.v2.RefInfo
+	7,   // 73: chalk.volume.v2.ListRefsRequest.volume:type_name -> chalk.volume.v2.VolumeRef
+	8,   // 74: chalk.volume.v2.ListRefsResponse.refs:type_name -> chalk.volume.v2.RefInfo
+	7,   // 75: chalk.volume.v2.DeleteRefRequest.volume:type_name -> chalk.volume.v2.VolumeRef
+	41,  // 76: chalk.volume.v2.CommitVersionRequest.intent:type_name -> chalk.volume.v2.CommitIntent
+	42,  // 77: chalk.volume.v2.CommitVersionResponse.status:type_name -> chalk.volume.v2.CommitStatus
+	7,   // 78: chalk.volume.v2.GetCommitStatusRequest.volume:type_name -> chalk.volume.v2.VolumeRef
+	42,  // 79: chalk.volume.v2.GetCommitStatusResponse.status:type_name -> chalk.volume.v2.CommitStatus
+	37,  // 80: chalk.volume.v2.GetCommitStatusResponse.diff:type_name -> chalk.volume.v2.VersionDiff
+	7,   // 81: chalk.volume.v2.AllocateInodeRangeRequest.volume:type_name -> chalk.volume.v2.VolumeRef
+	7,   // 82: chalk.volume.v2.RequestUploadURLsRequest.volume:type_name -> chalk.volume.v2.VolumeRef
+	38,  // 83: chalk.volume.v2.RequestUploadURLsRequest.objects:type_name -> chalk.volume.v2.UploadedObjectReference
+	39,  // 84: chalk.volume.v2.RequestUploadURLsResponse.urls:type_name -> chalk.volume.v2.UploadURLItem
+	7,   // 85: chalk.volume.v2.ListFilesRequest.volume:type_name -> chalk.volume.v2.VolumeRef
+	10,  // 86: chalk.volume.v2.ListFilesRequest.selector:type_name -> chalk.volume.v2.VersionSelector
+	12,  // 87: chalk.volume.v2.ListFilesResponse.files:type_name -> chalk.volume.v2.FileInfo
+	9,   // 88: chalk.volume.v2.ListFilesResponse.version:type_name -> chalk.volume.v2.VersionInfo
+	91,  // 89: chalk.volume.v2.ListMountFilesRequest.mounts:type_name -> chalk.container.v1.VolumeMount
+	12,  // 90: chalk.volume.v2.MountFileInfo.file:type_name -> chalk.volume.v2.FileInfo
+	7,   // 91: chalk.volume.v2.ResolvedMount.volume:type_name -> chalk.volume.v2.VolumeRef
+	9,   // 92: chalk.volume.v2.ResolvedMount.version:type_name -> chalk.volume.v2.VersionInfo
+	76,  // 93: chalk.volume.v2.ListMountFilesResponse.files:type_name -> chalk.volume.v2.MountFileInfo
+	77,  // 94: chalk.volume.v2.ListMountFilesResponse.mounts:type_name -> chalk.volume.v2.ResolvedMount
+	7,   // 95: chalk.volume.v2.GetFileRequest.volume:type_name -> chalk.volume.v2.VolumeRef
+	10,  // 96: chalk.volume.v2.GetFileRequest.selector:type_name -> chalk.volume.v2.VersionSelector
+	12,  // 97: chalk.volume.v2.GetFileResponse.file:type_name -> chalk.volume.v2.FileInfo
+	9,   // 98: chalk.volume.v2.GetFileResponse.version:type_name -> chalk.volume.v2.VersionInfo
+	27,  // 99: chalk.volume.v2.GetFileResponse.packed:type_name -> chalk.volume.v2.PackedFileContent
+	26,  // 100: chalk.volume.v2.GetFileResponse.chunked:type_name -> chalk.volume.v2.ChunkedFileContent
+	7,   // 101: chalk.volume.v2.GetVolumeCredentialsRequest.volume:type_name -> chalk.volume.v2.VolumeRef
+	0,   // 102: chalk.volume.v2.GetVolumeCredentialsRequest.access_mode:type_name -> chalk.volume.v2.VolumeAccessMode
+	7,   // 103: chalk.volume.v2.GetVolumeCredentialsResponse.volume:type_name -> chalk.volume.v2.VolumeRef
+	83,  // 104: chalk.volume.v2.GetVolumeCredentialsResponse.storage:type_name -> chalk.volume.v2.ObjectStoreConfig
+	90,  // 105: chalk.volume.v2.GetVolumeCredentialsResponse.expires_at:type_name -> google.protobuf.Timestamp
+	86,  // 106: chalk.volume.v2.GetVolumeCredentialsResponse.aws:type_name -> chalk.volume.v2.AwsSessionCredentials
+	87,  // 107: chalk.volume.v2.GetVolumeCredentialsResponse.gcp:type_name -> chalk.volume.v2.GcpAccessToken
+	88,  // 108: chalk.volume.v2.GetVolumeCredentialsResponse.azure:type_name -> chalk.volume.v2.AzureSasCredentials
+	84,  // 109: chalk.volume.v2.ObjectStoreConfig.gcs:type_name -> chalk.volume.v2.GcsOptions
+	85,  // 110: chalk.volume.v2.ObjectStoreConfig.s3:type_name -> chalk.volume.v2.S3Options
+	89,  // 111: chalk.volume.v2.AzureSasCredentials.sas_tokens:type_name -> chalk.volume.v2.AzureSasCredentials.SasTokensEntry
+	43,  // 112: chalk.volume.v2.VolumeService.CreateVolume:input_type -> chalk.volume.v2.CreateVolumeRequest
+	45,  // 113: chalk.volume.v2.VolumeService.GetVolume:input_type -> chalk.volume.v2.GetVolumeRequest
+	81,  // 114: chalk.volume.v2.VolumeService.GetVolumeCredentials:input_type -> chalk.volume.v2.GetVolumeCredentialsRequest
+	48,  // 115: chalk.volume.v2.VolumeService.GetVolumeStats:input_type -> chalk.volume.v2.GetVolumeStatsRequest
+	50,  // 116: chalk.volume.v2.VolumeService.ListVolumes:input_type -> chalk.volume.v2.ListVolumesRequest
+	54,  // 117: chalk.volume.v2.VolumeService.DeleteVolume:input_type -> chalk.volume.v2.DeleteVolumeRequest
+	57,  // 118: chalk.volume.v2.VolumeService.ListVolumeVersions:input_type -> chalk.volume.v2.ListVolumeVersionsRequest
+	59,  // 119: chalk.volume.v2.VolumeService.CreateRef:input_type -> chalk.volume.v2.CreateRefRequest
+	61,  // 120: chalk.volume.v2.VolumeService.ListRefs:input_type -> chalk.volume.v2.ListRefsRequest
+	63,  // 121: chalk.volume.v2.VolumeService.DeleteRef:input_type -> chalk.volume.v2.DeleteRefRequest
+	65,  // 122: chalk.volume.v2.VolumeService.CommitVersion:input_type -> chalk.volume.v2.CommitVersionRequest
+	67,  // 123: chalk.volume.v2.VolumeService.GetCommitStatus:input_type -> chalk.volume.v2.GetCommitStatusRequest
+	69,  // 124: chalk.volume.v2.VolumeService.AllocateInodeRange:input_type -> chalk.volume.v2.AllocateInodeRangeRequest
+	71,  // 125: chalk.volume.v2.VolumeService.RequestUploadURLs:input_type -> chalk.volume.v2.RequestUploadURLsRequest
+	73,  // 126: chalk.volume.v2.VolumeService.ListFiles:input_type -> chalk.volume.v2.ListFilesRequest
+	75,  // 127: chalk.volume.v2.VolumeService.ListMountFiles:input_type -> chalk.volume.v2.ListMountFilesRequest
+	79,  // 128: chalk.volume.v2.VolumeService.GetFile:input_type -> chalk.volume.v2.GetFileRequest
+	44,  // 129: chalk.volume.v2.VolumeService.CreateVolume:output_type -> chalk.volume.v2.CreateVolumeResponse
+	46,  // 130: chalk.volume.v2.VolumeService.GetVolume:output_type -> chalk.volume.v2.GetVolumeResponse
+	82,  // 131: chalk.volume.v2.VolumeService.GetVolumeCredentials:output_type -> chalk.volume.v2.GetVolumeCredentialsResponse
+	49,  // 132: chalk.volume.v2.VolumeService.GetVolumeStats:output_type -> chalk.volume.v2.GetVolumeStatsResponse
+	53,  // 133: chalk.volume.v2.VolumeService.ListVolumes:output_type -> chalk.volume.v2.ListVolumesResponse
+	56,  // 134: chalk.volume.v2.VolumeService.DeleteVolume:output_type -> chalk.volume.v2.DeleteVolumeResponse
+	58,  // 135: chalk.volume.v2.VolumeService.ListVolumeVersions:output_type -> chalk.volume.v2.ListVolumeVersionsResponse
+	60,  // 136: chalk.volume.v2.VolumeService.CreateRef:output_type -> chalk.volume.v2.CreateRefResponse
+	62,  // 137: chalk.volume.v2.VolumeService.ListRefs:output_type -> chalk.volume.v2.ListRefsResponse
+	64,  // 138: chalk.volume.v2.VolumeService.DeleteRef:output_type -> chalk.volume.v2.DeleteRefResponse
+	66,  // 139: chalk.volume.v2.VolumeService.CommitVersion:output_type -> chalk.volume.v2.CommitVersionResponse
+	68,  // 140: chalk.volume.v2.VolumeService.GetCommitStatus:output_type -> chalk.volume.v2.GetCommitStatusResponse
+	70,  // 141: chalk.volume.v2.VolumeService.AllocateInodeRange:output_type -> chalk.volume.v2.AllocateInodeRangeResponse
+	72,  // 142: chalk.volume.v2.VolumeService.RequestUploadURLs:output_type -> chalk.volume.v2.RequestUploadURLsResponse
+	74,  // 143: chalk.volume.v2.VolumeService.ListFiles:output_type -> chalk.volume.v2.ListFilesResponse
+	78,  // 144: chalk.volume.v2.VolumeService.ListMountFiles:output_type -> chalk.volume.v2.ListMountFilesResponse
+	80,  // 145: chalk.volume.v2.VolumeService.GetFile:output_type -> chalk.volume.v2.GetFileResponse
+	129, // [129:146] is the sub-list for method output_type
+	112, // [112:129] is the sub-list for method input_type
+	112, // [112:112] is the sub-list for extension type_name
+	112, // [112:112] is the sub-list for extension extendee
+	0,   // [0:112] is the sub-list for field type_name
 }
 
 func init() { file_chalk_volume_v2_volume_proto_init() }
@@ -6394,21 +6479,22 @@ func file_chalk_volume_v2_volume_proto_init() {
 	file_chalk_volume_v2_volume_proto_msgTypes[44].OneofWrappers = []any{}
 	file_chalk_volume_v2_volume_proto_msgTypes[45].OneofWrappers = []any{}
 	file_chalk_volume_v2_volume_proto_msgTypes[46].OneofWrappers = []any{}
-	file_chalk_volume_v2_volume_proto_msgTypes[50].OneofWrappers = []any{}
-	file_chalk_volume_v2_volume_proto_msgTypes[68].OneofWrappers = []any{}
+	file_chalk_volume_v2_volume_proto_msgTypes[47].OneofWrappers = []any{}
+	file_chalk_volume_v2_volume_proto_msgTypes[51].OneofWrappers = []any{}
 	file_chalk_volume_v2_volume_proto_msgTypes[69].OneofWrappers = []any{}
-	file_chalk_volume_v2_volume_proto_msgTypes[71].OneofWrappers = []any{}
-	file_chalk_volume_v2_volume_proto_msgTypes[73].OneofWrappers = []any{
+	file_chalk_volume_v2_volume_proto_msgTypes[70].OneofWrappers = []any{}
+	file_chalk_volume_v2_volume_proto_msgTypes[72].OneofWrappers = []any{}
+	file_chalk_volume_v2_volume_proto_msgTypes[74].OneofWrappers = []any{
 		(*GetFileResponse_Data)(nil),
 		(*GetFileResponse_Packed)(nil),
 		(*GetFileResponse_Chunked)(nil),
 	}
-	file_chalk_volume_v2_volume_proto_msgTypes[75].OneofWrappers = []any{
+	file_chalk_volume_v2_volume_proto_msgTypes[76].OneofWrappers = []any{
 		(*GetVolumeCredentialsResponse_Aws)(nil),
 		(*GetVolumeCredentialsResponse_Gcp)(nil),
 		(*GetVolumeCredentialsResponse_Azure)(nil),
 	}
-	file_chalk_volume_v2_volume_proto_msgTypes[76].OneofWrappers = []any{
+	file_chalk_volume_v2_volume_proto_msgTypes[77].OneofWrappers = []any{
 		(*ObjectStoreConfig_Gcs)(nil),
 		(*ObjectStoreConfig_S3)(nil),
 	}
@@ -6418,7 +6504,7 @@ func file_chalk_volume_v2_volume_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_volume_v2_volume_proto_rawDesc), len(file_chalk_volume_v2_volume_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   83,
+			NumMessages:   84,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

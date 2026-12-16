@@ -9371,7 +9371,7 @@ var File_chalk_mcp_gateway_v1_service_proto protoreflect.FileDescriptor
 
 const file_chalk_mcp_gateway_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\"chalk/mcp_gateway/v1/service.proto\x12\x14chalk.mcp_gateway.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a)chalk/chart/v1/densetimeserieschart.proto\x1a\x1achalk/flags/v1/flags.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\".\n" +
+	"\"chalk/mcp_gateway/v1/service.proto\x12\x14chalk.mcp_gateway.v1\x1a\x19chalk/auth/v1/audit.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a)chalk/chart/v1/densetimeserieschart.proto\x1a\x1achalk/flags/v1/flags.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\".\n" +
 	"\x10BearerCredential\x12\x1a\n" +
 	"\x05token\x18\x01 \x01(\tB\x04ء'\x01R\x05token\"\xa1\x01\n" +
 	"\x11HeadersCredential\x12Q\n" +
@@ -9681,15 +9681,15 @@ const file_chalk_mcp_gateway_v1_service_proto_rawDesc = "" +
 	"\x11GetServerResponse\x129\n" +
 	"\x06server\x18\x01 \x01(\v2!.chalk.mcp_gateway.v1.ServerEntryR\x06server\x12O\n" +
 	"\x0eoauth_settings\x18\x02 \x01(\v2#.chalk.mcp_gateway.v1.OauthSettingsH\x00R\roauthSettings\x88\x01\x01B\x11\n" +
-	"\x0f_oauth_settings\"\xa5\x06\n" +
+	"\x0f_oauth_settings\"\xab\x06\n" +
 	"\x13CreateServerRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12=\n" +
 	"\ttransport\x18\x02 \x01(\x0e2\x1f.chalk.mcp_gateway.v1.TransportR\ttransport\x12\x15\n" +
 	"\x03url\x18\x03 \x01(\tH\x00R\x03url\x88\x01\x01\x12#\n" +
 	"\acommand\x18\x04 \x01(\tB\x04ء'\x01H\x01R\acommand\x88\x01\x01\x12\x18\n" +
-	"\x04args\x18\x05 \x03(\tB\x04ء'\x01R\x04args\x12E\n" +
+	"\x04args\x18\x05 \x03(\tB\x04ء'\x01R\x04args\x12K\n" +
 	"\n" +
-	"credential\x18\x06 \x01(\v2 .chalk.mcp_gateway.v1.CredentialH\x02R\n" +
+	"credential\x18\x06 \x01(\v2 .chalk.mcp_gateway.v1.CredentialB\x04ء'\x01H\x02R\n" +
 	"credential\x88\x01\x01\x12\x1e\n" +
 	"\bbase_url\x18\a \x01(\tH\x03R\abaseUrl\x88\x01\x01\x12#\n" +
 	"\rallowed_tools\x18\b \x03(\tR\fallowedTools\x12c\n" +
@@ -9713,22 +9713,22 @@ const file_chalk_mcp_gateway_v1_service_proto_rawDesc = "" +
 	"\awarning\x18\x01 \x01(\tR\awarning\x12\x1e\n" +
 	"\n" +
 	"advisories\x18\x02 \x03(\tR\n" +
-	"advisories\"\x8c\a\n" +
+	"advisories\"\x98\a\n" +
 	"\x15UpdateServerOperation\x12B\n" +
 	"\ttransport\x18\x01 \x01(\x0e2\x1f.chalk.mcp_gateway.v1.TransportH\x00R\ttransport\x88\x01\x01\x12\x15\n" +
 	"\x03url\x18\x02 \x01(\tH\x01R\x03url\x88\x01\x01\x12#\n" +
 	"\acommand\x18\x03 \x01(\tB\x04ء'\x01H\x02R\acommand\x88\x01\x01\x12\x18\n" +
-	"\x04args\x18\x04 \x03(\tB\x04ء'\x01R\x04args\x12E\n" +
+	"\x04args\x18\x04 \x03(\tB\x04ء'\x01R\x04args\x12K\n" +
 	"\n" +
-	"credential\x18\x05 \x01(\v2 .chalk.mcp_gateway.v1.CredentialH\x03R\n" +
+	"credential\x18\x05 \x01(\v2 .chalk.mcp_gateway.v1.CredentialB\x04ء'\x01H\x03R\n" +
 	"credential\x88\x01\x01\x12\x1e\n" +
 	"\bbase_url\x18\x06 \x01(\tH\x04R\abaseUrl\x88\x01\x01\x12#\n" +
 	"\rallowed_tools\x18\a \x03(\tR\fallowedTools\x12e\n" +
 	"\x0etool_overrides\x18\b \x03(\v2>.chalk.mcp_gateway.v1.UpdateServerOperation.ToolOverridesEntryR\rtoolOverrides\x12'\n" +
 	"\finstructions\x18\t \x01(\tH\x05R\finstructions\x88\x01\x01\x12R\n" +
 	"\x0fcaller_identity\x18\n" +
-	" \x01(\v2$.chalk.mcp_gateway.v1.CallerIdentityH\x06R\x0ecallerIdentity\x88\x01\x01\x12O\n" +
-	"\x0eoauth_settings\x18\v \x01(\v2#.chalk.mcp_gateway.v1.OauthSettingsH\aR\roauthSettings\x88\x01\x01\x12)\n" +
+	" \x01(\v2$.chalk.mcp_gateway.v1.CallerIdentityH\x06R\x0ecallerIdentity\x88\x01\x01\x12U\n" +
+	"\x0eoauth_settings\x18\v \x01(\v2#.chalk.mcp_gateway.v1.OauthSettingsB\x04ء'\x01H\aR\roauthSettings\x88\x01\x01\x12)\n" +
 	"\x0eauth_config_id\x18\f \x01(\tH\bR\fauthConfigId\x88\x01\x01\x1ad\n" +
 	"\x12ToolOverridesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x128\n" +
@@ -10221,7 +10221,7 @@ const file_chalk_mcp_gateway_v1_service_proto_rawDesc = "" +
 	"\bToolMode\x12\x19\n" +
 	"\x15TOOL_MODE_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eTOOL_MODE_FULL\x10\x01\x12\x14\n" +
-	"\x10TOOL_MODE_SEARCH\x10\x022\xdb'\n" +
+	"\x10TOOL_MODE_SEARCH\x10\x022\xcc(\n" +
 	"\x11McpGatewayService\x12X\n" +
 	"\x05GetMe\x12\".chalk.mcp_gateway.v1.GetMeRequest\x1a#.chalk.mcp_gateway.v1.GetMeResponse\"\x06\x80}\x02\x90\x02\x01\x12m\n" +
 	"\fListBackends\x12).chalk.mcp_gateway.v1.ListBackendsRequest\x1a*.chalk.mcp_gateway.v1.ListBackendsResponse\"\x06\x80}I\x90\x02\x01\x12g\n" +
@@ -10250,11 +10250,11 @@ const file_chalk_mcp_gateway_v1_service_proto_rawDesc = "" +
 	"\x11ListOauthBindings\x12..chalk.mcp_gateway.v1.ListOauthBindingsRequest\x1a/.chalk.mcp_gateway.v1.ListOauthBindingsResponse\"\x06\x80}\n" +
 	"\x90\x02\x01\x12j\n" +
 	"\vListServers\x12(.chalk.mcp_gateway.v1.ListServersRequest\x1a).chalk.mcp_gateway.v1.ListServersResponse\"\x06\x80}I\x90\x02\x01\x12d\n" +
-	"\tGetServer\x12&.chalk.mcp_gateway.v1.GetServerRequest\x1a'.chalk.mcp_gateway.v1.GetServerResponse\"\x06\x80}I\x90\x02\x01\x12\xb6\x01\n" +
-	"\fCreateServer\x12).chalk.mcp_gateway.v1.CreateServerRequest\x1a*.chalk.mcp_gateway.v1.CreateServerResponse\"O\x80}J\x92\xd3\x0eH\n" +
-	"\x13mcp_gateway_enabled\x121Enables MCP Gateway server and policy management.\x12j\n" +
-	"\fUpdateServer\x12).chalk.mcp_gateway.v1.UpdateServerRequest\x1a*.chalk.mcp_gateway.v1.UpdateServerResponse\"\x03\x80}J\x12j\n" +
-	"\fDeleteServer\x12).chalk.mcp_gateway.v1.DeleteServerRequest\x1a*.chalk.mcp_gateway.v1.DeleteServerResponse\"\x03\x80}J\x12\xbf\x01\n" +
+	"\tGetServer\x12&.chalk.mcp_gateway.v1.GetServerRequest\x1a'.chalk.mcp_gateway.v1.GetServerResponse\"\x06\x80}I\x90\x02\x01\x12\xdb\x01\n" +
+	"\fCreateServer\x12).chalk.mcp_gateway.v1.CreateServerRequest\x1a*.chalk.mcp_gateway.v1.CreateServerResponse\"t\x80}J\x8a\xd3\x0e!\b\x02\x12\x1dCreated an MCP Gateway server\x92\xd3\x0eH\n" +
+	"\x13mcp_gateway_enabled\x121Enables MCP Gateway server and policy management.\x12\x8f\x01\n" +
+	"\fUpdateServer\x12).chalk.mcp_gateway.v1.UpdateServerRequest\x1a*.chalk.mcp_gateway.v1.UpdateServerResponse\"(\x80}J\x8a\xd3\x0e!\b\x02\x12\x1dUpdated an MCP Gateway server\x12\x8f\x01\n" +
+	"\fDeleteServer\x12).chalk.mcp_gateway.v1.DeleteServerRequest\x1a*.chalk.mcp_gateway.v1.DeleteServerResponse\"(\x80}J\x8a\xd3\x0e!\b\x02\x12\x1dDeleted an MCP Gateway server\x12\xbf\x01\n" +
 	"\x0ePreviewOpenapi\x12+.chalk.mcp_gateway.v1.PreviewOpenapiRequest\x1a,.chalk.mcp_gateway.v1.PreviewOpenapiResponse\"R\x80}I\x92\xd3\x0eH\n" +
 	"\x13mcp_gateway_enabled\x121Enables MCP Gateway server and policy management.\x90\x02\x01\x12p\n" +
 	"\x0eSimulatePolicy\x12+.chalk.mcp_gateway.v1.SimulatePolicyRequest\x1a,.chalk.mcp_gateway.v1.SimulatePolicyResponse\"\x03\x80}M\x12j\n" +

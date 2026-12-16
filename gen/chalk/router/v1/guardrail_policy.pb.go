@@ -927,6 +927,8 @@ func (x *GuardrailRule) GetAction() GuardrailAction {
 type GuardrailDetector struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Optional category safe to disclose to callers. Never include private criteria.
+	PublicLabel string `protobuf:"bytes,5,opt,name=public_label,json=publicLabel,proto3" json:"public_label,omitempty"`
 	// Types that are valid to be assigned to Kind:
 	//
 	//	*GuardrailDetector_ModelPreset
@@ -970,6 +972,13 @@ func (*GuardrailDetector) Descriptor() ([]byte, []int) {
 func (x *GuardrailDetector) GetId() string {
 	if x != nil {
 		return x.Id
+	}
+	return ""
+}
+
+func (x *GuardrailDetector) GetPublicLabel() string {
+	if x != nil {
+		return x.PublicLabel
 	}
 	return ""
 }
@@ -1088,6 +1097,7 @@ type GuardrailClassifierBackend struct {
 	//
 	//	*GuardrailClassifierBackend_Decisions
 	//	*GuardrailClassifierBackend_ChalkFunction
+	//	*GuardrailClassifierBackend_Completion
 	Target        isGuardrailClassifierBackend_Target `protobuf_oneof:"target"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1148,6 +1158,15 @@ func (x *GuardrailClassifierBackend) GetChalkFunction() *ChalkFunctionTarget {
 	return nil
 }
 
+func (x *GuardrailClassifierBackend) GetCompletion() *RouteTarget {
+	if x != nil {
+		if x, ok := x.Target.(*GuardrailClassifierBackend_Completion); ok {
+			return x.Completion
+		}
+	}
+	return nil
+}
+
 type isGuardrailClassifierBackend_Target interface {
 	isGuardrailClassifierBackend_Target()
 }
@@ -1160,9 +1179,16 @@ type GuardrailClassifierBackend_ChalkFunction struct {
 	ChalkFunction *ChalkFunctionTarget `protobuf:"bytes,2,opt,name=chalk_function,json=chalkFunction,proto3,oneof"`
 }
 
+type GuardrailClassifierBackend_Completion struct {
+	// A concrete chat model used for classification and location-aware PII checks.
+	Completion *RouteTarget `protobuf:"bytes,3,opt,name=completion,proto3,oneof"`
+}
+
 func (*GuardrailClassifierBackend_Decisions) isGuardrailClassifierBackend_Target() {}
 
 func (*GuardrailClassifierBackend_ChalkFunction) isGuardrailClassifierBackend_Target() {}
+
+func (*GuardrailClassifierBackend_Completion) isGuardrailClassifierBackend_Target() {}
 
 // A deployed function in the policy's environment. Its named string input is
 // JSON with criterion, direction ("input" or "output"), optional preset_id,
@@ -1436,19 +1462,23 @@ const file_chalk_router_v1_guardrail_policy_proto_rawDesc = "" +
 	"\rGuardrailRule\x12\x1f\n" +
 	"\vdetector_id\x18\x01 \x01(\tR\n" +
 	"detectorId\x128\n" +
-	"\x06action\x18\x02 \x01(\x0e2 .chalk.router.v1.GuardrailActionR\x06action\"\xff\x01\n" +
+	"\x06action\x18\x02 \x01(\x0e2 .chalk.router.v1.GuardrailActionR\x06action\"\xa2\x02\n" +
 	"\x11GuardrailDetector\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12I\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
+	"\fpublic_label\x18\x05 \x01(\tR\vpublicLabel\x12I\n" +
 	"\fmodel_preset\x18\x02 \x01(\v2$.chalk.router.v1.ModelPresetDetectorH\x00R\vmodelPreset\x126\n" +
 	"\x05regex\x18\x03 \x01(\v2\x1e.chalk.router.v1.RegexDetectorH\x00R\x05regex\x12O\n" +
 	"\x0edecision_model\x18\x04 \x01(\v2&.chalk.router.v1.DecisionModelDetectorH\x00R\rdecisionModelB\x06\n" +
 	"\x04kind\"y\n" +
 	"\x13ModelPresetDetector\x12\x1b\n" +
 	"\tpreset_id\x18\x01 \x01(\tR\bpresetId\x12E\n" +
-	"\abackend\x18\x02 \x01(\v2+.chalk.router.v1.GuardrailClassifierBackendR\abackend\"\xb3\x01\n" +
+	"\abackend\x18\x02 \x01(\v2+.chalk.router.v1.GuardrailClassifierBackendR\abackend\"\xf3\x01\n" +
 	"\x1aGuardrailClassifierBackend\x12<\n" +
 	"\tdecisions\x18\x01 \x01(\v2\x1c.chalk.router.v1.RouteTargetH\x00R\tdecisions\x12M\n" +
-	"\x0echalk_function\x18\x02 \x01(\v2$.chalk.router.v1.ChalkFunctionTargetH\x00R\rchalkFunctionB\b\n" +
+	"\x0echalk_function\x18\x02 \x01(\v2$.chalk.router.v1.ChalkFunctionTargetH\x00R\rchalkFunction\x12>\n" +
+	"\n" +
+	"completion\x18\x03 \x01(\v2\x1c.chalk.router.v1.RouteTargetH\x00R\n" +
+	"completionB\b\n" +
 	"\x06target\"x\n" +
 	"\x13ChalkFunctionTarget\x12#\n" +
 	"\rfunction_name\x18\x01 \x01(\tR\ffunctionName\x12\x1d\n" +
@@ -1550,22 +1580,23 @@ var file_chalk_router_v1_guardrail_policy_proto_depIdxs = []int32{
 	18, // 21: chalk.router.v1.ModelPresetDetector.backend:type_name -> chalk.router.v1.GuardrailClassifierBackend
 	25, // 22: chalk.router.v1.GuardrailClassifierBackend.decisions:type_name -> chalk.router.v1.RouteTarget
 	19, // 23: chalk.router.v1.GuardrailClassifierBackend.chalk_function:type_name -> chalk.router.v1.ChalkFunctionTarget
-	18, // 24: chalk.router.v1.DecisionModelDetector.backend:type_name -> chalk.router.v1.GuardrailClassifierBackend
-	5,  // 25: chalk.router.v1.GuardrailPolicyService.CreateGuardrailPolicy:input_type -> chalk.router.v1.CreateGuardrailPolicyRequest
-	7,  // 26: chalk.router.v1.GuardrailPolicyService.GetGuardrailPolicy:input_type -> chalk.router.v1.GetGuardrailPolicyRequest
-	9,  // 27: chalk.router.v1.GuardrailPolicyService.ListGuardrailPolicies:input_type -> chalk.router.v1.ListGuardrailPoliciesRequest
-	11, // 28: chalk.router.v1.GuardrailPolicyService.UpdateGuardrailPolicy:input_type -> chalk.router.v1.UpdateGuardrailPolicyRequest
-	13, // 29: chalk.router.v1.GuardrailPolicyService.DeleteGuardrailPolicy:input_type -> chalk.router.v1.DeleteGuardrailPolicyRequest
-	6,  // 30: chalk.router.v1.GuardrailPolicyService.CreateGuardrailPolicy:output_type -> chalk.router.v1.CreateGuardrailPolicyResponse
-	8,  // 31: chalk.router.v1.GuardrailPolicyService.GetGuardrailPolicy:output_type -> chalk.router.v1.GetGuardrailPolicyResponse
-	10, // 32: chalk.router.v1.GuardrailPolicyService.ListGuardrailPolicies:output_type -> chalk.router.v1.ListGuardrailPoliciesResponse
-	12, // 33: chalk.router.v1.GuardrailPolicyService.UpdateGuardrailPolicy:output_type -> chalk.router.v1.UpdateGuardrailPolicyResponse
-	14, // 34: chalk.router.v1.GuardrailPolicyService.DeleteGuardrailPolicy:output_type -> chalk.router.v1.DeleteGuardrailPolicyResponse
-	30, // [30:35] is the sub-list for method output_type
-	25, // [25:30] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	25, // 24: chalk.router.v1.GuardrailClassifierBackend.completion:type_name -> chalk.router.v1.RouteTarget
+	18, // 25: chalk.router.v1.DecisionModelDetector.backend:type_name -> chalk.router.v1.GuardrailClassifierBackend
+	5,  // 26: chalk.router.v1.GuardrailPolicyService.CreateGuardrailPolicy:input_type -> chalk.router.v1.CreateGuardrailPolicyRequest
+	7,  // 27: chalk.router.v1.GuardrailPolicyService.GetGuardrailPolicy:input_type -> chalk.router.v1.GetGuardrailPolicyRequest
+	9,  // 28: chalk.router.v1.GuardrailPolicyService.ListGuardrailPolicies:input_type -> chalk.router.v1.ListGuardrailPoliciesRequest
+	11, // 29: chalk.router.v1.GuardrailPolicyService.UpdateGuardrailPolicy:input_type -> chalk.router.v1.UpdateGuardrailPolicyRequest
+	13, // 30: chalk.router.v1.GuardrailPolicyService.DeleteGuardrailPolicy:input_type -> chalk.router.v1.DeleteGuardrailPolicyRequest
+	6,  // 31: chalk.router.v1.GuardrailPolicyService.CreateGuardrailPolicy:output_type -> chalk.router.v1.CreateGuardrailPolicyResponse
+	8,  // 32: chalk.router.v1.GuardrailPolicyService.GetGuardrailPolicy:output_type -> chalk.router.v1.GetGuardrailPolicyResponse
+	10, // 33: chalk.router.v1.GuardrailPolicyService.ListGuardrailPolicies:output_type -> chalk.router.v1.ListGuardrailPoliciesResponse
+	12, // 34: chalk.router.v1.GuardrailPolicyService.UpdateGuardrailPolicy:output_type -> chalk.router.v1.UpdateGuardrailPolicyResponse
+	14, // 35: chalk.router.v1.GuardrailPolicyService.DeleteGuardrailPolicy:output_type -> chalk.router.v1.DeleteGuardrailPolicyResponse
+	31, // [31:36] is the sub-list for method output_type
+	26, // [26:31] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_chalk_router_v1_guardrail_policy_proto_init() }
@@ -1590,6 +1621,7 @@ func file_chalk_router_v1_guardrail_policy_proto_init() {
 	file_chalk_router_v1_guardrail_policy_proto_msgTypes[16].OneofWrappers = []any{
 		(*GuardrailClassifierBackend_Decisions)(nil),
 		(*GuardrailClassifierBackend_ChalkFunction)(nil),
+		(*GuardrailClassifierBackend_Completion)(nil),
 	}
 	file_chalk_router_v1_guardrail_policy_proto_msgTypes[18].OneofWrappers = []any{
 		(*RegexDetector_Pattern)(nil),

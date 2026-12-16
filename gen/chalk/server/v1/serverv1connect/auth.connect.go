@@ -106,6 +106,12 @@ const (
 	// AuthServiceRenewInternalExchangeTokenProcedure is the fully-qualified name of the AuthService's
 	// RenewInternalExchangeToken RPC.
 	AuthServiceRenewInternalExchangeTokenProcedure = "/chalk.server.v1.AuthService/RenewInternalExchangeToken"
+	// AuthServiceListMcpOAuthGrantsProcedure is the fully-qualified name of the AuthService's
+	// ListMcpOAuthGrants RPC.
+	AuthServiceListMcpOAuthGrantsProcedure = "/chalk.server.v1.AuthService/ListMcpOAuthGrants"
+	// AuthServiceRevokeMcpOAuthGrantProcedure is the fully-qualified name of the AuthService's
+	// RevokeMcpOAuthGrant RPC.
+	AuthServiceRevokeMcpOAuthGrantProcedure = "/chalk.server.v1.AuthService/RevokeMcpOAuthGrant"
 	// AuthServiceListApiClientsProcedure is the fully-qualified name of the AuthService's
 	// ListApiClients RPC.
 	AuthServiceListApiClientsProcedure = "/chalk.server.v1.AuthService/ListApiClients"
@@ -161,6 +167,10 @@ type AuthServiceClient interface {
 	GetProjectInfo(context.Context, *connect.Request[v1.GetProjectInfoRequest]) (*connect.Response[v1.GetProjectInfoResponse], error)
 	GetInternalWorkingToken(context.Context, *connect.Request[v1.GetInternalWorkingTokenRequest]) (*connect.Response[v1.GetInternalWorkingTokenResponse], error)
 	RenewInternalExchangeToken(context.Context, *connect.Request[v1.RenewInternalExchangeTokenRequest]) (*connect.Response[v1.RenewInternalExchangeTokenResponse], error)
+	// Lists active renewable connections in the caller's team, newest approval first.
+	ListMcpOAuthGrants(context.Context, *connect.Request[v1.ListMcpOAuthGrantsRequest]) (*connect.Response[v1.ListMcpOAuthGrantsResponse], error)
+	// Disconnects one renewable connection. Repeating the request is harmless.
+	RevokeMcpOAuthGrant(context.Context, *connect.Request[v1.RevokeMcpOAuthGrantRequest]) (*connect.Response[v1.RevokeMcpOAuthGrantResponse], error)
 	// Lists the caller's active API clients by default, newest first.
 	ListApiClients(context.Context, *connect.Request[v1.ListApiClientsRequest]) (*connect.Response[v1.ListApiClientsResponse], error)
 	// Stops future exchanges. Access tokens already issued retain their original expiry.
@@ -349,6 +359,18 @@ func NewAuthServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(authServiceMethods.ByName("RenewInternalExchangeToken")),
 			connect.WithClientOptions(opts...),
 		),
+		listMcpOAuthGrants: connect.NewClient[v1.ListMcpOAuthGrantsRequest, v1.ListMcpOAuthGrantsResponse](
+			httpClient,
+			baseURL+AuthServiceListMcpOAuthGrantsProcedure,
+			connect.WithSchema(authServiceMethods.ByName("ListMcpOAuthGrants")),
+			connect.WithClientOptions(opts...),
+		),
+		revokeMcpOAuthGrant: connect.NewClient[v1.RevokeMcpOAuthGrantRequest, v1.RevokeMcpOAuthGrantResponse](
+			httpClient,
+			baseURL+AuthServiceRevokeMcpOAuthGrantProcedure,
+			connect.WithSchema(authServiceMethods.ByName("RevokeMcpOAuthGrant")),
+			connect.WithClientOptions(opts...),
+		),
 		listApiClients: connect.NewClient[v1.ListApiClientsRequest, v1.ListApiClientsResponse](
 			httpClient,
 			baseURL+AuthServiceListApiClientsProcedure,
@@ -429,6 +451,8 @@ type authServiceClient struct {
 	getProjectInfo               *connect.Client[v1.GetProjectInfoRequest, v1.GetProjectInfoResponse]
 	getInternalWorkingToken      *connect.Client[v1.GetInternalWorkingTokenRequest, v1.GetInternalWorkingTokenResponse]
 	renewInternalExchangeToken   *connect.Client[v1.RenewInternalExchangeTokenRequest, v1.RenewInternalExchangeTokenResponse]
+	listMcpOAuthGrants           *connect.Client[v1.ListMcpOAuthGrantsRequest, v1.ListMcpOAuthGrantsResponse]
+	revokeMcpOAuthGrant          *connect.Client[v1.RevokeMcpOAuthGrantRequest, v1.RevokeMcpOAuthGrantResponse]
 	listApiClients               *connect.Client[v1.ListApiClientsRequest, v1.ListApiClientsResponse]
 	revokeApiClient              *connect.Client[v1.RevokeApiClientRequest, v1.RevokeApiClientResponse]
 	listAgentDelegations         *connect.Client[v1.ListAgentDelegationsRequest, v1.ListAgentDelegationsResponse]
@@ -569,6 +593,16 @@ func (c *authServiceClient) RenewInternalExchangeToken(ctx context.Context, req 
 	return c.renewInternalExchangeToken.CallUnary(ctx, req)
 }
 
+// ListMcpOAuthGrants calls chalk.server.v1.AuthService.ListMcpOAuthGrants.
+func (c *authServiceClient) ListMcpOAuthGrants(ctx context.Context, req *connect.Request[v1.ListMcpOAuthGrantsRequest]) (*connect.Response[v1.ListMcpOAuthGrantsResponse], error) {
+	return c.listMcpOAuthGrants.CallUnary(ctx, req)
+}
+
+// RevokeMcpOAuthGrant calls chalk.server.v1.AuthService.RevokeMcpOAuthGrant.
+func (c *authServiceClient) RevokeMcpOAuthGrant(ctx context.Context, req *connect.Request[v1.RevokeMcpOAuthGrantRequest]) (*connect.Response[v1.RevokeMcpOAuthGrantResponse], error) {
+	return c.revokeMcpOAuthGrant.CallUnary(ctx, req)
+}
+
 // ListApiClients calls chalk.server.v1.AuthService.ListApiClients.
 func (c *authServiceClient) ListApiClients(ctx context.Context, req *connect.Request[v1.ListApiClientsRequest]) (*connect.Response[v1.ListApiClientsResponse], error) {
 	return c.listApiClients.CallUnary(ctx, req)
@@ -638,6 +672,10 @@ type AuthServiceHandler interface {
 	GetProjectInfo(context.Context, *connect.Request[v1.GetProjectInfoRequest]) (*connect.Response[v1.GetProjectInfoResponse], error)
 	GetInternalWorkingToken(context.Context, *connect.Request[v1.GetInternalWorkingTokenRequest]) (*connect.Response[v1.GetInternalWorkingTokenResponse], error)
 	RenewInternalExchangeToken(context.Context, *connect.Request[v1.RenewInternalExchangeTokenRequest]) (*connect.Response[v1.RenewInternalExchangeTokenResponse], error)
+	// Lists active renewable connections in the caller's team, newest approval first.
+	ListMcpOAuthGrants(context.Context, *connect.Request[v1.ListMcpOAuthGrantsRequest]) (*connect.Response[v1.ListMcpOAuthGrantsResponse], error)
+	// Disconnects one renewable connection. Repeating the request is harmless.
+	RevokeMcpOAuthGrant(context.Context, *connect.Request[v1.RevokeMcpOAuthGrantRequest]) (*connect.Response[v1.RevokeMcpOAuthGrantResponse], error)
 	// Lists the caller's active API clients by default, newest first.
 	ListApiClients(context.Context, *connect.Request[v1.ListApiClientsRequest]) (*connect.Response[v1.ListApiClientsResponse], error)
 	// Stops future exchanges. Access tokens already issued retain their original expiry.
@@ -822,6 +860,18 @@ func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(authServiceMethods.ByName("RenewInternalExchangeToken")),
 		connect.WithHandlerOptions(opts...),
 	)
+	authServiceListMcpOAuthGrantsHandler := connect.NewUnaryHandler(
+		AuthServiceListMcpOAuthGrantsProcedure,
+		svc.ListMcpOAuthGrants,
+		connect.WithSchema(authServiceMethods.ByName("ListMcpOAuthGrants")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServiceRevokeMcpOAuthGrantHandler := connect.NewUnaryHandler(
+		AuthServiceRevokeMcpOAuthGrantProcedure,
+		svc.RevokeMcpOAuthGrant,
+		connect.WithSchema(authServiceMethods.ByName("RevokeMcpOAuthGrant")),
+		connect.WithHandlerOptions(opts...),
+	)
 	authServiceListApiClientsHandler := connect.NewUnaryHandler(
 		AuthServiceListApiClientsProcedure,
 		svc.ListApiClients,
@@ -925,6 +975,10 @@ func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption
 			authServiceGetInternalWorkingTokenHandler.ServeHTTP(w, r)
 		case AuthServiceRenewInternalExchangeTokenProcedure:
 			authServiceRenewInternalExchangeTokenHandler.ServeHTTP(w, r)
+		case AuthServiceListMcpOAuthGrantsProcedure:
+			authServiceListMcpOAuthGrantsHandler.ServeHTTP(w, r)
+		case AuthServiceRevokeMcpOAuthGrantProcedure:
+			authServiceRevokeMcpOAuthGrantHandler.ServeHTTP(w, r)
 		case AuthServiceListApiClientsProcedure:
 			authServiceListApiClientsHandler.ServeHTTP(w, r)
 		case AuthServiceRevokeApiClientProcedure:
@@ -1052,6 +1106,14 @@ func (UnimplementedAuthServiceHandler) GetInternalWorkingToken(context.Context, 
 
 func (UnimplementedAuthServiceHandler) RenewInternalExchangeToken(context.Context, *connect.Request[v1.RenewInternalExchangeTokenRequest]) (*connect.Response[v1.RenewInternalExchangeTokenResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.AuthService.RenewInternalExchangeToken is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) ListMcpOAuthGrants(context.Context, *connect.Request[v1.ListMcpOAuthGrantsRequest]) (*connect.Response[v1.ListMcpOAuthGrantsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.AuthService.ListMcpOAuthGrants is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) RevokeMcpOAuthGrant(context.Context, *connect.Request[v1.RevokeMcpOAuthGrantRequest]) (*connect.Response[v1.RevokeMcpOAuthGrantResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.AuthService.RevokeMcpOAuthGrant is not implemented"))
 }
 
 func (UnimplementedAuthServiceHandler) ListApiClients(context.Context, *connect.Request[v1.ListApiClientsRequest]) (*connect.Response[v1.ListApiClientsResponse], error) {

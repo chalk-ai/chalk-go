@@ -4236,7 +4236,10 @@ type PlannerOptions struct {
 	UseNativeRedshiftOperators  *bool `protobuf:"varint,33,opt,name=use_native_redshift_operators,json=useNativeRedshiftOperators,proto3,oneof" json:"use_native_redshift_operators,omitempty"`
 	UseNativeSnowflakeOperators *bool `protobuf:"varint,34,opt,name=use_native_snowflake_operators,json=useNativeSnowflakeOperators,proto3,oneof" json:"use_native_snowflake_operators,omitempty"`
 	// Athena plans through the native UNLOAD driver only when this is set; it ignores use_native_sql_operators.
-	UseNativeAthenaOperators                             *bool                      `protobuf:"varint,136,opt,name=use_native_athena_operators,json=useNativeAthenaOperators,proto3,oneof" json:"use_native_athena_operators,omitempty"`
+	UseNativeAthenaOperators *bool `protobuf:"varint,136,opt,name=use_native_athena_operators,json=useNativeAthenaOperators,proto3,oneof" json:"use_native_athena_operators,omitempty"`
+	// Databricks plans through the native Statement Execution API driver only when this is set; it ignores
+	// use_native_sql_operators.
+	UseNativeDatabricksOperators                         *bool                      `protobuf:"varint,163,opt,name=use_native_databricks_operators,json=useNativeDatabricksOperators,proto3,oneof" json:"use_native_databricks_operators,omitempty"`
 	SqlApplyRewritersToResolversWithoutStaticDataSources *bool                      `protobuf:"varint,35,opt,name=sql_apply_rewriters_to_resolvers_without_static_data_sources,json=sqlApplyRewritersToResolversWithoutStaticDataSources,proto3,oneof" json:"sql_apply_rewriters_to_resolvers_without_static_data_sources,omitempty"`
 	SqlOperatorAllowPostgresParams                       *bool                      `protobuf:"varint,36,opt,name=sql_operator_allow_postgres_params,json=sqlOperatorAllowPostgresParams,proto3,oneof" json:"sql_operator_allow_postgres_params,omitempty"`
 	SqlOperatorRetryAttempts                             *int64                     `protobuf:"varint,37,opt,name=sql_operator_retry_attempts,json=sqlOperatorRetryAttempts,proto3,oneof" json:"sql_operator_retry_attempts,omitempty"`
@@ -4747,6 +4750,13 @@ func (x *PlannerOptions) GetUseNativeSnowflakeOperators() bool {
 func (x *PlannerOptions) GetUseNativeAthenaOperators() bool {
 	if x != nil && x.UseNativeAthenaOperators != nil {
 		return *x.UseNativeAthenaOperators
+	}
+	return false
+}
+
+func (x *PlannerOptions) GetUseNativeDatabricksOperators() bool {
+	if x != nil && x.UseNativeDatabricksOperators != nil {
+		return *x.UseNativeDatabricksOperators
 	}
 	return false
 }
@@ -6374,7 +6384,7 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\"`\n" +
 	"\x19PlannerOptionsStringPairs\x12C\n" +
-	"\x06values\x18\x01 \x03(\v2+.chalk.jobqueue.v1.PlannerOptionsStringPairR\x06values\"\xba\x91\x01\n" +
+	"\x06values\x18\x01 \x03(\v2+.chalk.jobqueue.v1.PlannerOptionsStringPairR\x06values\"\xac\x92\x01\n" +
 	"\x0ePlannerOptions\x12B\n" +
 	"\x1bshould_auto_partition_spine\x18\x01 \x01(\bH\x00R\x18shouldAutoPartitionSpine\x88\x01\x01\x12O\n" +
 	"\"should_cache_fallback_on_recompute\x18\x02 \x01(\bH\x01R\x1eshouldCacheFallbackOnRecompute\x88\x01\x01\x12O\n" +
@@ -6412,135 +6422,136 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"\x1ause_native_mssql_operators\x18  \x01(\bB\x02\x18\x01H\x1fR\x17useNativeMssqlOperators\x88\x01\x01\x12F\n" +
 	"\x1duse_native_redshift_operators\x18! \x01(\bH R\x1auseNativeRedshiftOperators\x88\x01\x01\x12H\n" +
 	"\x1euse_native_snowflake_operators\x18\" \x01(\bH!R\x1buseNativeSnowflakeOperators\x88\x01\x01\x12C\n" +
-	"\x1buse_native_athena_operators\x18\x88\x01 \x01(\bH\"R\x18useNativeAthenaOperators\x88\x01\x01\x12\x7f\n" +
-	"<sql_apply_rewriters_to_resolvers_without_static_data_sources\x18# \x01(\bH#R4sqlApplyRewritersToResolversWithoutStaticDataSources\x88\x01\x01\x12O\n" +
-	"\"sql_operator_allow_postgres_params\x18$ \x01(\bH$R\x1esqlOperatorAllowPostgresParams\x88\x01\x01\x12B\n" +
-	"\x1bsql_operator_retry_attempts\x18% \x01(\x03H%R\x18sqlOperatorRetryAttempts\x88\x01\x01\x12A\n" +
-	"\x1bsql_operator_retry_delay_ms\x18& \x01(\x03H&R\x17sqlOperatorRetryDelayMs\x88\x01\x01\x12G\n" +
-	"\x1esql_operator_retry_exp_backoff\x18' \x01(\x01H'R\x1asqlOperatorRetryExpBackoff\x88\x01\x01\x12f\n" +
-	".sql_operator_connection_acquisition_timeout_ms\x18( \x01(\x03H(R)sqlOperatorConnectionAcquisitionTimeoutMs\x88\x01\x01\x12a\n" +
-	"-sql_operator_emit_valid_nulls_for_one_or_none\x18) \x01(\bH)R%sqlOperatorEmitValidNullsForOneOrNone\x88\x01\x01\x12P\n" +
-	"#sql_operator_use_microbatch_sql_udf\x18* \x01(\bH*R\x1esqlOperatorUseMicrobatchSqlUdf\x88\x01\x01\x12V\n" +
-	"&target_offline_store_lookup_batch_size\x18+ \x01(\x03H+R!targetOfflineStoreLookupBatchSize\x88\x01\x01\x12N\n" +
-	"\"velox_max_output_buffer_size_bytes\x18, \x01(\x03H,R\x1dveloxMaxOutputBufferSizeBytes\x88\x01\x01\x12O\n" +
-	"\"velox_preferred_output_batch_bytes\x18- \x01(\x03H-R\x1eveloxPreferredOutputBatchBytes\x88\x01\x01\x12M\n" +
-	"!velox_preferred_output_batch_rows\x18. \x01(\x03H.R\x1dveloxPreferredOutputBatchRows\x88\x01\x01\x12A\n" +
-	"\x1bvelox_max_output_batch_rows\x18/ \x01(\x03H/R\x17veloxMaxOutputBatchRows\x88\x01\x01\x12<\n" +
-	"\x18velox_use_filtered_joins\x180 \x01(\bH0R\x15veloxUseFilteredJoins\x88\x01\x01\x128\n" +
-	"\x16velox_use_pre_grouping\x181 \x01(\bH1R\x13veloxUsePreGrouping\x88\x01\x01\x12D\n" +
-	"\x1dvelox_use_zero_copy_hash_join\x182 \x01(\bH2R\x18veloxUseZeroCopyHashJoin\x88\x01\x01\x12<\n" +
-	"\x18use_velox_parquet_reader\x183 \x01(\bH3R\x15useVeloxParquetReader\x88\x01\x01\x12<\n" +
-	"\x18use_window_temporal_join\x184 \x01(\bH4R\x15useWindowTemporalJoin\x88\x01\x01\x12Z\n" +
-	"'enable_combine_aggregation_optimization\x185 \x01(\bH5R$enableCombineAggregationOptimization\x88\x01\x01\x127\n" +
-	"\x15publish_value_metrics\x186 \x01(\bH6R\x13publishValueMetrics\x88\x01\x01\x12J\n" +
-	"\x1fvalue_metrics_relative_accuracy\x187 \x01(\x01H7R\x1cvalueMetricsRelativeAccuracy\x88\x01\x01\x12Q\n" +
-	"#value_metrics_aggregation_window_ms\x188 \x01(\x03H8R\x1fvalueMetricsAggregationWindowMs\x88\x01\x01\x12B\n" +
-	"\x1balways_union_static_filters\x189 \x01(\bH9R\x18alwaysUnionStaticFilters\x88\x01\x01\x12]\n" +
-	"*skip_rewriter_inputs_for_non_sql_resolvers\x18: \x01(\bH:R$skipRewriterInputsForNonSqlResolvers\x88\x01\x01\x12\x8d\x01\n" +
-	"+skip_rewriter_inputs_for_resolvers_override\x18; \x01(\v2+.chalk.jobqueue.v1.PlannerOptionsStringListH;R&skipRewriterInputsForResolversOverride\x88\x01\x01\x12j\n" +
-	"1skip_has_one_cache_short_circuiting_rewrite_rules\x18< \x01(\bH<R*skipHasOneCacheShortCircuitingRewriteRules\x88\x01\x01\x12R\n" +
-	"$coalesce_has_one_spine_query_lookups\x18= \x01(\bH=R\x1fcoalesceHasOneSpineQueryLookups\x88\x01\x01\x12c\n" +
-	"-parquet_writer_buffer_size_batches_per_driver\x18> \x01(\x03H>R'parquetWriterBufferSizeBatchesPerDriver\x88\x01\x01\x126\n" +
-	"\x15io_prefetch_num_files\x18? \x01(\x03H?R\x12ioPrefetchNumFiles\x88\x01\x01\x125\n" +
-	"\x14persist_values_async\x18@ \x01(\bH@R\x12persistValuesAsync\x88\x01\x01\x12D\n" +
-	"\x1cpersist_values_offline_store\x18A \x01(\bHAR\x19persistValuesOfflineStore\x88\x01\x01\x12L\n" +
-	" persist_statistics_offline_query\x18B \x01(\bHBR\x1dpersistStatisticsOfflineQuery\x88\x01\x01\x129\n" +
-	"\x16persist_values_parquet\x18C \x01(\bHCR\x14persistValuesParquet\x88\x01\x01\x12@\n" +
-	"\x1apersist_givens_inside_plan\x18D \x01(\bHDR\x17persistGivensInsidePlan\x88\x01\x01\x12c\n" +
-	"-write_offline_storage_files_prefixed_by_table\x18E \x01(\bHER'writeOfflineStorageFilesPrefixedByTable\x88\x01\x01\x12I\n" +
-	"\x1fscope_feature_time_to_namespace\x18F \x01(\bHFR\x1bscopeFeatureTimeToNamespace\x88\x01\x01\x12V\n" +
-	"&use_execution_ts_as_output_featuretime\x18G \x01(\bHGR!useExecutionTsAsOutputFeaturetime\x88\x01\x01\x12=\n" +
-	"\x18report_operator_progress\x18H \x01(\bHHR\x16reportOperatorProgress\x88\x01\x01\x12;\n" +
-	"\x17skip_runtime_validation\x18I \x01(\bHIR\x15skipRuntimeValidation\x88\x01\x01\x12.\n" +
-	"\x10invoker_strategy\x18J \x01(\tHJR\x0finvokerStrategy\x88\x01\x01\x12I\n" +
-	"\x1fdataset_scan_rechunk_batch_size\x18K \x01(\x03HKR\x1bdatasetScanRechunkBatchSize\x88\x01\x01\x12~\n" +
-	"#persist_values_parquet_partition_by\x18L \x01(\v2+.chalk.jobqueue.v1.PlannerOptionsStringListHLR\x1fpersistValuesParquetPartitionBy\x88\x01\x01\x12h\n" +
-	"0persist_values_parquet_target_per_file_row_count\x18M \x01(\x03HMR)persistValuesParquetTargetPerFileRowCount\x88\x01\x01\x126\n" +
-	"\x14resolver_parallelism\x18N \x01(\x03HNR\x13resolverParallelism\x88\x01\x01\x12@\n" +
-	"\x1aauto_static_convert_python\x18O \x01(\bHOR\x17autoStaticConvertPython\x88\x01\x01\x12M\n" +
-	"!auto_static_convert_python_unsafe\x18P \x01(\bHPR\x1dautoStaticConvertPythonUnsafe\x88\x01\x01\x127\n" +
-	"\x15store_timeline_traces\x18Q \x01(\bHQR\x13storeTimelineTraces\x88\x01\x01\x12F\n" +
-	"\x1dexplain_include_physical_plan\x18R \x01(\bHRR\x1aexplainIncludePhysicalPlan\x88\x01\x01\x12.\n" +
-	"\x10disable_spooling\x18S \x01(\bHSR\x0fdisableSpooling\x88\x01\x01\x123\n" +
-	"\x14oom_slim_hm_by_dates\x18T \x01(\bHTR\x10oomSlimHmByDates\x88\x01\x01\x123\n" +
-	"\x13eager_join_matching\x18U \x01(\bHUR\x11eagerJoinMatching\x88\x01\x01\x12?\n" +
-	"\x1ause_pa_for_vectorized_args\x18V \x01(\bHVR\x16usePaForVectorizedArgs\x88\x01\x01\x12P\n" +
-	"#needs_pkey_feature_values_in_inputs\x18W \x01(\bHWR\x1eneedsPkeyFeatureValuesInInputs\x88\x01\x01\x12:\n" +
-	"\x18oom_slim_hm_by_join_keys\x18X \x01(\bHXR\x13oomSlimHmByJoinKeys\x88\x01\x01\x12@\n" +
-	"\x1bshort_circuit_on_no_hm_rows\x18Y \x01(\bHYR\x16shortCircuitOnNoHmRows\x88\x01\x01\x12I\n" +
-	" oom_max_num_inputs_per_hm_sample\x18Z \x01(\x03HZR\x1aoomMaxNumInputsPerHmSample\x88\x01\x01\x12S\n" +
-	"$skip_batch_filter_partitioning_logic\x18[ \x01(\bH[R skipBatchFilterPartitioningLogic\x88\x01\x01\x12A\n" +
-	"\x1askip_relationship_distinct\x18\\ \x01(\bH\\R\x18skipRelationshipDistinct\x88\x01\x01\x127\n" +
-	"\x15update_streaming_aggs\x18] \x01(\bH]R\x13updateStreamingAggs\x88\x01\x01\x12<\n" +
-	"\x18pack_groups_into_structs\x18^ \x01(\bH^R\x15packGroupsIntoStructs\x88\x01\x01\x12C\n" +
-	"\x1cpack_groups_avoid_large_list\x18_ \x01(\bH_R\x18packGroupsAvoidLargeList\x88\x01\x01\x12a\n" +
-	"+update_performance_summary_interval_seconds\x18` \x01(\x01H`R'updatePerformanceSummaryIntervalSeconds\x88\x01\x01\x12h\n" +
-	"/align_offline_chalk_window_with_materialization\x18a \x01(\bHaR*alignOfflineChalkWindowWithMaterialization\x88\x01\x01\x12\x8d\x01\n" +
-	"+use_materialized_offline_query_for_features\x18b \x01(\v2+.chalk.jobqueue.v1.PlannerOptionsStringListHbR&useMaterializedOfflineQueryForFeatures\x88\x01\x01\x12H\n" +
-	"\x1euse_materialized_offline_query\x18c \x01(\bHcR\x1buseMaterializedOfflineQuery\x88\x01\x01\x12)\n" +
-	"\x0euse_tile_store\x18d \x01(\bHdR\fuseTileStore\x88\x01\x01\x12\x86\x01\n" +
-	"'disable_continuous_queries_for_features\x18e \x01(\v2+.chalk.jobqueue.v1.PlannerOptionsStringListHeR#disableContinuousQueriesForFeatures\x88\x01\x01\x12A\n" +
-	"\x1adisable_continuous_queries\x18f \x01(\bHfR\x18disableContinuousQueries\x88\x01\x01\x12I\n" +
-	"\x1fdefer_non_bus_persist_operators\x18g \x01(\bHgR\x1bdeferNonBusPersistOperators\x88\x01\x01\x12;\n" +
-	"\x17static_bulk_persistence\x18h \x01(\bHhR\x15staticBulkPersistence\x88\x01\x01\x12R\n" +
-	"#record_intermediate_feature_metrics\x18i \x01(\bHiR recordIntermediateFeatureMetrics\x88\x01\x01\x123\n" +
-	"\x13logical_rule_string\x18j \x01(\tHjR\x11logicalRuleString\x88\x01\x01\x12m\n" +
-	"\x19extra_compilation_options\x18k \x01(\v2,.chalk.jobqueue.v1.PlannerOptionsStringPairsHkR\x17extraCompilationOptions\x88\x01\x01\x12P\n" +
-	"\"render_symbolic_python_expressions\x18l \x01(\bHlR\x1frenderSymbolicPythonExpressions\x88\x01\x01\x12\x84\x01\n" +
-	"&excluded_offline_store_operation_kinds\x18m \x01(\v2+.chalk.jobqueue.v1.PlannerOptionsStringListHmR\"excludedOfflineStoreOperationKinds\x88\x01\x01\x12C\n" +
-	"\x1cuse_chalkdf_has_many_sampler\x18n \x01(\bHnR\x18useChalkdfHasManySampler\x88\x01\x01\x12h\n" +
-	"/preserve_filters_after_df_resolver_assimilation\x18o \x01(\bHoR*preserveFiltersAfterDfResolverAssimilation\x88\x01\x01\x123\n" +
-	"\x13skip_online_storage\x18p \x01(\bHpR\x11skipOnlineStorage\x88\x01\x01\x12?\n" +
-	"\x19include_offline_resolvers\x18q \x01(\bHqR\x17includeOfflineResolvers\x88\x01\x01\x12D\n" +
-	"\x1cinvoker_uses_strict_timeouts\x18r \x01(\bHrR\x19invokerUsesStrictTimeouts\x88\x01\x01\x12j\n" +
-	"1sql_use_postgres_array_params_for_givens_pushdown\x18s \x01(\bHsR*sqlUsePostgresArrayParamsForGivensPushdown\x88\x01\x01\x12Y\n" +
-	"'omit_replay_during_combine_aggregations\x18t \x01(\bHtR#omitReplayDuringCombineAggregations\x88\x01\x01\x12J\n" +
-	"\x1fdistinct_event_ties_arbitrarily\x18u \x01(\bHuR\x1cdistinctEventTiesArbitrarily\x88\x01\x01\x12H\n" +
-	"\x1eunify_tile_window_aggregations\x18v \x01(\bHvR\x1bunifyTileWindowAggregations\x88\x01\x01\x12^\n" +
-	"*exclude_overlapping_input_events_from_aggs\x18w \x01(\bHwR%excludeOverlappingInputEventsFromAggs\x88\x01\x01\x123\n" +
-	"\x13stream_resolver_fqn\x18x \x01(\tHxR\x11streamResolverFqn\x88\x01\x01\x12J\n" +
-	"\x1fskip_incremental_query_distinct\x18y \x01(\bHyR\x1cskipIncrementalQueryDistinct\x88\x01\x01\x12l\n" +
-	"1use_streaming_distinct_for_incremental_population\x18z \x01(\bHzR,useStreamingDistinctForIncrementalPopulation\x88\x01\x01\x123\n" +
-	"\x13static_dataset_scan\x18{ \x01(\bH{R\x11staticDatasetScan\x88\x01\x01\x12T\n" +
-	"&copy_has_many_inputs_based_on_join_key\x18| \x01(\bH|R\x1fcopyHasManyInputsBasedOnJoinKey\x88\x01\x01\x129\n" +
-	"\x16native_offline_persist\x18} \x01(\bH}R\x14nativeOfflinePersist\x88\x01\x01\x12N\n" +
-	"\"df_resolver_default_max_batch_size\x18~ \x01(\x03H~R\x1ddfResolverDefaultMaxBatchSize\x88\x01\x01\x12:\n" +
-	"\x17offline_store_wide_read\x18\x7f \x01(\tH\x7fR\x14offlineStoreWideRead\x88\x01\x01\x12Z\n" +
-	"\x12execution_strategy\x18\x80\x01 \x01(\x0e2$.chalk.jobqueue.v1.ExecutionStrategyH\x80\x01R\x11executionStrategy\x88\x01\x01\x12=\n" +
-	"\x18sub_plan_join_build_side\x18\x81\x01 \x01(\tH\x81\x01R\x14subPlanJoinBuildSide\x88\x01\x01\x12`\n" +
-	"*allow_missing_tile_store_trailing_coverage\x18\x82\x01 \x01(\bH\x82\x01R%allowMissingTileStoreTrailingCoverage\x88\x01\x01\x12D\n" +
-	"\x1bdefer_bus_persist_operators\x18\x83\x01 \x01(\bH\x83\x01R\x18deferBusPersistOperators\x88\x01\x01\x12B\n" +
-	"\x1aoffline_query_table_writer\x18\x84\x01 \x01(\bH\x84\x01R\x17offlineQueryTableWriter\x88\x01\x01\x12B\n" +
-	"\x1askip_pure_optimistic_loads\x18\x85\x01 \x01(\bH\x85\x01R\x17skipPureOptimisticLoads\x88\x01\x01\x12d\n" +
-	",force_offline_store_recent_observations_read\x18\x86\x01 \x01(\bH\x86\x01R'forceOfflineStoreRecentObservationsRead\x88\x01\x01\x12&\n" +
-	"\vfetch_stats\x18\x87\x01 \x01(\bH\x87\x01R\n" +
+	"\x1buse_native_athena_operators\x18\x88\x01 \x01(\bH\"R\x18useNativeAthenaOperators\x88\x01\x01\x12K\n" +
+	"\x1fuse_native_databricks_operators\x18\xa3\x01 \x01(\bH#R\x1cuseNativeDatabricksOperators\x88\x01\x01\x12\x7f\n" +
+	"<sql_apply_rewriters_to_resolvers_without_static_data_sources\x18# \x01(\bH$R4sqlApplyRewritersToResolversWithoutStaticDataSources\x88\x01\x01\x12O\n" +
+	"\"sql_operator_allow_postgres_params\x18$ \x01(\bH%R\x1esqlOperatorAllowPostgresParams\x88\x01\x01\x12B\n" +
+	"\x1bsql_operator_retry_attempts\x18% \x01(\x03H&R\x18sqlOperatorRetryAttempts\x88\x01\x01\x12A\n" +
+	"\x1bsql_operator_retry_delay_ms\x18& \x01(\x03H'R\x17sqlOperatorRetryDelayMs\x88\x01\x01\x12G\n" +
+	"\x1esql_operator_retry_exp_backoff\x18' \x01(\x01H(R\x1asqlOperatorRetryExpBackoff\x88\x01\x01\x12f\n" +
+	".sql_operator_connection_acquisition_timeout_ms\x18( \x01(\x03H)R)sqlOperatorConnectionAcquisitionTimeoutMs\x88\x01\x01\x12a\n" +
+	"-sql_operator_emit_valid_nulls_for_one_or_none\x18) \x01(\bH*R%sqlOperatorEmitValidNullsForOneOrNone\x88\x01\x01\x12P\n" +
+	"#sql_operator_use_microbatch_sql_udf\x18* \x01(\bH+R\x1esqlOperatorUseMicrobatchSqlUdf\x88\x01\x01\x12V\n" +
+	"&target_offline_store_lookup_batch_size\x18+ \x01(\x03H,R!targetOfflineStoreLookupBatchSize\x88\x01\x01\x12N\n" +
+	"\"velox_max_output_buffer_size_bytes\x18, \x01(\x03H-R\x1dveloxMaxOutputBufferSizeBytes\x88\x01\x01\x12O\n" +
+	"\"velox_preferred_output_batch_bytes\x18- \x01(\x03H.R\x1eveloxPreferredOutputBatchBytes\x88\x01\x01\x12M\n" +
+	"!velox_preferred_output_batch_rows\x18. \x01(\x03H/R\x1dveloxPreferredOutputBatchRows\x88\x01\x01\x12A\n" +
+	"\x1bvelox_max_output_batch_rows\x18/ \x01(\x03H0R\x17veloxMaxOutputBatchRows\x88\x01\x01\x12<\n" +
+	"\x18velox_use_filtered_joins\x180 \x01(\bH1R\x15veloxUseFilteredJoins\x88\x01\x01\x128\n" +
+	"\x16velox_use_pre_grouping\x181 \x01(\bH2R\x13veloxUsePreGrouping\x88\x01\x01\x12D\n" +
+	"\x1dvelox_use_zero_copy_hash_join\x182 \x01(\bH3R\x18veloxUseZeroCopyHashJoin\x88\x01\x01\x12<\n" +
+	"\x18use_velox_parquet_reader\x183 \x01(\bH4R\x15useVeloxParquetReader\x88\x01\x01\x12<\n" +
+	"\x18use_window_temporal_join\x184 \x01(\bH5R\x15useWindowTemporalJoin\x88\x01\x01\x12Z\n" +
+	"'enable_combine_aggregation_optimization\x185 \x01(\bH6R$enableCombineAggregationOptimization\x88\x01\x01\x127\n" +
+	"\x15publish_value_metrics\x186 \x01(\bH7R\x13publishValueMetrics\x88\x01\x01\x12J\n" +
+	"\x1fvalue_metrics_relative_accuracy\x187 \x01(\x01H8R\x1cvalueMetricsRelativeAccuracy\x88\x01\x01\x12Q\n" +
+	"#value_metrics_aggregation_window_ms\x188 \x01(\x03H9R\x1fvalueMetricsAggregationWindowMs\x88\x01\x01\x12B\n" +
+	"\x1balways_union_static_filters\x189 \x01(\bH:R\x18alwaysUnionStaticFilters\x88\x01\x01\x12]\n" +
+	"*skip_rewriter_inputs_for_non_sql_resolvers\x18: \x01(\bH;R$skipRewriterInputsForNonSqlResolvers\x88\x01\x01\x12\x8d\x01\n" +
+	"+skip_rewriter_inputs_for_resolvers_override\x18; \x01(\v2+.chalk.jobqueue.v1.PlannerOptionsStringListH<R&skipRewriterInputsForResolversOverride\x88\x01\x01\x12j\n" +
+	"1skip_has_one_cache_short_circuiting_rewrite_rules\x18< \x01(\bH=R*skipHasOneCacheShortCircuitingRewriteRules\x88\x01\x01\x12R\n" +
+	"$coalesce_has_one_spine_query_lookups\x18= \x01(\bH>R\x1fcoalesceHasOneSpineQueryLookups\x88\x01\x01\x12c\n" +
+	"-parquet_writer_buffer_size_batches_per_driver\x18> \x01(\x03H?R'parquetWriterBufferSizeBatchesPerDriver\x88\x01\x01\x126\n" +
+	"\x15io_prefetch_num_files\x18? \x01(\x03H@R\x12ioPrefetchNumFiles\x88\x01\x01\x125\n" +
+	"\x14persist_values_async\x18@ \x01(\bHAR\x12persistValuesAsync\x88\x01\x01\x12D\n" +
+	"\x1cpersist_values_offline_store\x18A \x01(\bHBR\x19persistValuesOfflineStore\x88\x01\x01\x12L\n" +
+	" persist_statistics_offline_query\x18B \x01(\bHCR\x1dpersistStatisticsOfflineQuery\x88\x01\x01\x129\n" +
+	"\x16persist_values_parquet\x18C \x01(\bHDR\x14persistValuesParquet\x88\x01\x01\x12@\n" +
+	"\x1apersist_givens_inside_plan\x18D \x01(\bHER\x17persistGivensInsidePlan\x88\x01\x01\x12c\n" +
+	"-write_offline_storage_files_prefixed_by_table\x18E \x01(\bHFR'writeOfflineStorageFilesPrefixedByTable\x88\x01\x01\x12I\n" +
+	"\x1fscope_feature_time_to_namespace\x18F \x01(\bHGR\x1bscopeFeatureTimeToNamespace\x88\x01\x01\x12V\n" +
+	"&use_execution_ts_as_output_featuretime\x18G \x01(\bHHR!useExecutionTsAsOutputFeaturetime\x88\x01\x01\x12=\n" +
+	"\x18report_operator_progress\x18H \x01(\bHIR\x16reportOperatorProgress\x88\x01\x01\x12;\n" +
+	"\x17skip_runtime_validation\x18I \x01(\bHJR\x15skipRuntimeValidation\x88\x01\x01\x12.\n" +
+	"\x10invoker_strategy\x18J \x01(\tHKR\x0finvokerStrategy\x88\x01\x01\x12I\n" +
+	"\x1fdataset_scan_rechunk_batch_size\x18K \x01(\x03HLR\x1bdatasetScanRechunkBatchSize\x88\x01\x01\x12~\n" +
+	"#persist_values_parquet_partition_by\x18L \x01(\v2+.chalk.jobqueue.v1.PlannerOptionsStringListHMR\x1fpersistValuesParquetPartitionBy\x88\x01\x01\x12h\n" +
+	"0persist_values_parquet_target_per_file_row_count\x18M \x01(\x03HNR)persistValuesParquetTargetPerFileRowCount\x88\x01\x01\x126\n" +
+	"\x14resolver_parallelism\x18N \x01(\x03HOR\x13resolverParallelism\x88\x01\x01\x12@\n" +
+	"\x1aauto_static_convert_python\x18O \x01(\bHPR\x17autoStaticConvertPython\x88\x01\x01\x12M\n" +
+	"!auto_static_convert_python_unsafe\x18P \x01(\bHQR\x1dautoStaticConvertPythonUnsafe\x88\x01\x01\x127\n" +
+	"\x15store_timeline_traces\x18Q \x01(\bHRR\x13storeTimelineTraces\x88\x01\x01\x12F\n" +
+	"\x1dexplain_include_physical_plan\x18R \x01(\bHSR\x1aexplainIncludePhysicalPlan\x88\x01\x01\x12.\n" +
+	"\x10disable_spooling\x18S \x01(\bHTR\x0fdisableSpooling\x88\x01\x01\x123\n" +
+	"\x14oom_slim_hm_by_dates\x18T \x01(\bHUR\x10oomSlimHmByDates\x88\x01\x01\x123\n" +
+	"\x13eager_join_matching\x18U \x01(\bHVR\x11eagerJoinMatching\x88\x01\x01\x12?\n" +
+	"\x1ause_pa_for_vectorized_args\x18V \x01(\bHWR\x16usePaForVectorizedArgs\x88\x01\x01\x12P\n" +
+	"#needs_pkey_feature_values_in_inputs\x18W \x01(\bHXR\x1eneedsPkeyFeatureValuesInInputs\x88\x01\x01\x12:\n" +
+	"\x18oom_slim_hm_by_join_keys\x18X \x01(\bHYR\x13oomSlimHmByJoinKeys\x88\x01\x01\x12@\n" +
+	"\x1bshort_circuit_on_no_hm_rows\x18Y \x01(\bHZR\x16shortCircuitOnNoHmRows\x88\x01\x01\x12I\n" +
+	" oom_max_num_inputs_per_hm_sample\x18Z \x01(\x03H[R\x1aoomMaxNumInputsPerHmSample\x88\x01\x01\x12S\n" +
+	"$skip_batch_filter_partitioning_logic\x18[ \x01(\bH\\R skipBatchFilterPartitioningLogic\x88\x01\x01\x12A\n" +
+	"\x1askip_relationship_distinct\x18\\ \x01(\bH]R\x18skipRelationshipDistinct\x88\x01\x01\x127\n" +
+	"\x15update_streaming_aggs\x18] \x01(\bH^R\x13updateStreamingAggs\x88\x01\x01\x12<\n" +
+	"\x18pack_groups_into_structs\x18^ \x01(\bH_R\x15packGroupsIntoStructs\x88\x01\x01\x12C\n" +
+	"\x1cpack_groups_avoid_large_list\x18_ \x01(\bH`R\x18packGroupsAvoidLargeList\x88\x01\x01\x12a\n" +
+	"+update_performance_summary_interval_seconds\x18` \x01(\x01HaR'updatePerformanceSummaryIntervalSeconds\x88\x01\x01\x12h\n" +
+	"/align_offline_chalk_window_with_materialization\x18a \x01(\bHbR*alignOfflineChalkWindowWithMaterialization\x88\x01\x01\x12\x8d\x01\n" +
+	"+use_materialized_offline_query_for_features\x18b \x01(\v2+.chalk.jobqueue.v1.PlannerOptionsStringListHcR&useMaterializedOfflineQueryForFeatures\x88\x01\x01\x12H\n" +
+	"\x1euse_materialized_offline_query\x18c \x01(\bHdR\x1buseMaterializedOfflineQuery\x88\x01\x01\x12)\n" +
+	"\x0euse_tile_store\x18d \x01(\bHeR\fuseTileStore\x88\x01\x01\x12\x86\x01\n" +
+	"'disable_continuous_queries_for_features\x18e \x01(\v2+.chalk.jobqueue.v1.PlannerOptionsStringListHfR#disableContinuousQueriesForFeatures\x88\x01\x01\x12A\n" +
+	"\x1adisable_continuous_queries\x18f \x01(\bHgR\x18disableContinuousQueries\x88\x01\x01\x12I\n" +
+	"\x1fdefer_non_bus_persist_operators\x18g \x01(\bHhR\x1bdeferNonBusPersistOperators\x88\x01\x01\x12;\n" +
+	"\x17static_bulk_persistence\x18h \x01(\bHiR\x15staticBulkPersistence\x88\x01\x01\x12R\n" +
+	"#record_intermediate_feature_metrics\x18i \x01(\bHjR recordIntermediateFeatureMetrics\x88\x01\x01\x123\n" +
+	"\x13logical_rule_string\x18j \x01(\tHkR\x11logicalRuleString\x88\x01\x01\x12m\n" +
+	"\x19extra_compilation_options\x18k \x01(\v2,.chalk.jobqueue.v1.PlannerOptionsStringPairsHlR\x17extraCompilationOptions\x88\x01\x01\x12P\n" +
+	"\"render_symbolic_python_expressions\x18l \x01(\bHmR\x1frenderSymbolicPythonExpressions\x88\x01\x01\x12\x84\x01\n" +
+	"&excluded_offline_store_operation_kinds\x18m \x01(\v2+.chalk.jobqueue.v1.PlannerOptionsStringListHnR\"excludedOfflineStoreOperationKinds\x88\x01\x01\x12C\n" +
+	"\x1cuse_chalkdf_has_many_sampler\x18n \x01(\bHoR\x18useChalkdfHasManySampler\x88\x01\x01\x12h\n" +
+	"/preserve_filters_after_df_resolver_assimilation\x18o \x01(\bHpR*preserveFiltersAfterDfResolverAssimilation\x88\x01\x01\x123\n" +
+	"\x13skip_online_storage\x18p \x01(\bHqR\x11skipOnlineStorage\x88\x01\x01\x12?\n" +
+	"\x19include_offline_resolvers\x18q \x01(\bHrR\x17includeOfflineResolvers\x88\x01\x01\x12D\n" +
+	"\x1cinvoker_uses_strict_timeouts\x18r \x01(\bHsR\x19invokerUsesStrictTimeouts\x88\x01\x01\x12j\n" +
+	"1sql_use_postgres_array_params_for_givens_pushdown\x18s \x01(\bHtR*sqlUsePostgresArrayParamsForGivensPushdown\x88\x01\x01\x12Y\n" +
+	"'omit_replay_during_combine_aggregations\x18t \x01(\bHuR#omitReplayDuringCombineAggregations\x88\x01\x01\x12J\n" +
+	"\x1fdistinct_event_ties_arbitrarily\x18u \x01(\bHvR\x1cdistinctEventTiesArbitrarily\x88\x01\x01\x12H\n" +
+	"\x1eunify_tile_window_aggregations\x18v \x01(\bHwR\x1bunifyTileWindowAggregations\x88\x01\x01\x12^\n" +
+	"*exclude_overlapping_input_events_from_aggs\x18w \x01(\bHxR%excludeOverlappingInputEventsFromAggs\x88\x01\x01\x123\n" +
+	"\x13stream_resolver_fqn\x18x \x01(\tHyR\x11streamResolverFqn\x88\x01\x01\x12J\n" +
+	"\x1fskip_incremental_query_distinct\x18y \x01(\bHzR\x1cskipIncrementalQueryDistinct\x88\x01\x01\x12l\n" +
+	"1use_streaming_distinct_for_incremental_population\x18z \x01(\bH{R,useStreamingDistinctForIncrementalPopulation\x88\x01\x01\x123\n" +
+	"\x13static_dataset_scan\x18{ \x01(\bH|R\x11staticDatasetScan\x88\x01\x01\x12T\n" +
+	"&copy_has_many_inputs_based_on_join_key\x18| \x01(\bH}R\x1fcopyHasManyInputsBasedOnJoinKey\x88\x01\x01\x129\n" +
+	"\x16native_offline_persist\x18} \x01(\bH~R\x14nativeOfflinePersist\x88\x01\x01\x12N\n" +
+	"\"df_resolver_default_max_batch_size\x18~ \x01(\x03H\x7fR\x1ddfResolverDefaultMaxBatchSize\x88\x01\x01\x12;\n" +
+	"\x17offline_store_wide_read\x18\x7f \x01(\tH\x80\x01R\x14offlineStoreWideRead\x88\x01\x01\x12Z\n" +
+	"\x12execution_strategy\x18\x80\x01 \x01(\x0e2$.chalk.jobqueue.v1.ExecutionStrategyH\x81\x01R\x11executionStrategy\x88\x01\x01\x12=\n" +
+	"\x18sub_plan_join_build_side\x18\x81\x01 \x01(\tH\x82\x01R\x14subPlanJoinBuildSide\x88\x01\x01\x12`\n" +
+	"*allow_missing_tile_store_trailing_coverage\x18\x82\x01 \x01(\bH\x83\x01R%allowMissingTileStoreTrailingCoverage\x88\x01\x01\x12D\n" +
+	"\x1bdefer_bus_persist_operators\x18\x83\x01 \x01(\bH\x84\x01R\x18deferBusPersistOperators\x88\x01\x01\x12B\n" +
+	"\x1aoffline_query_table_writer\x18\x84\x01 \x01(\bH\x85\x01R\x17offlineQueryTableWriter\x88\x01\x01\x12B\n" +
+	"\x1askip_pure_optimistic_loads\x18\x85\x01 \x01(\bH\x86\x01R\x17skipPureOptimisticLoads\x88\x01\x01\x12d\n" +
+	",force_offline_store_recent_observations_read\x18\x86\x01 \x01(\bH\x87\x01R'forceOfflineStoreRecentObservationsRead\x88\x01\x01\x12&\n" +
+	"\vfetch_stats\x18\x87\x01 \x01(\bH\x88\x01R\n" +
 	"fetchStats\x88\x01\x01\x12V\n" +
-	"%join_all_relationships_for_input_time\x18\x89\x01 \x01(\bH\x88\x01R joinAllRelationshipsForInputTime\x88\x01\x01\x126\n" +
-	"\x14sliding_window_top_k\x18\x8a\x01 \x01(\bH\x89\x01R\x11slidingWindowTopK\x88\x01\x01\x12I\n" +
-	"\x1etemporal_join_probe_with_local\x18\x8b\x01 \x01(\bH\x8a\x01R\x1atemporalJoinProbeWithLocal\x88\x01\x01\x12B\n" +
-	"\x1aextract_sketch_before_join\x18\x8c\x01 \x01(\bH\x8b\x01R\x17extractSketchBeforeJoin\x88\x01\x01\x12k\n" +
-	"0offline_query_table_writer_declared_arrow_schema\x18\x8d\x01 \x01(\bH\x8c\x01R*offlineQueryTableWriterDeclaredArrowSchema\x88\x01\x01\x12.\n" +
-	"\x0fplanner_backend\x18\x8e\x01 \x01(\tH\x8d\x01R\x0eplannerBackend\x88\x01\x01\x12\x8c\x01\n" +
-	"Coffline_sampler_has_many_join_use_spine_strat_all_in_root_namespace\x18\x8f\x01 \x01(\bH\x8e\x01R8offlineSamplerHasManyJoinUseSpineStratAllInRootNamespace\x88\x01\x01\x12C\n" +
-	"\x1asliding_window_aggregation\x18\x90\x01 \x01(\bH\x8f\x01R\x18slidingWindowAggregation\x88\x01\x01\x12C\n" +
-	"\x1bnative_has_many_invoker_udf\x18\x91\x01 \x01(\bH\x90\x01R\x17nativeHasManyInvokerUdf\x88\x01\x01\x12D\n" +
-	"\x1buse_aggregate_summary_tiles\x18\x92\x01 \x01(\bH\x91\x01R\x18useAggregateSummaryTiles\x88\x01\x01\x12Q\n" +
-	"\"dataframe_resolver_skip_cache_hits\x18\x93\x01 \x01(\bH\x92\x01R\x1edataframeResolverSkipCacheHits\x88\x01\x01\x12;\n" +
-	"\x17sub_plan_join_hash_asof\x18\x94\x01 \x01(\bH\x93\x01R\x13subPlanJoinHashAsof\x88\x01\x01\x123\n" +
-	"\x12share_staged_spine\x18\x95\x01 \x01(\bH\x94\x01R\x10shareStagedSpine\x88\x01\x01\x12F\n" +
-	"\x1ccoalesce_summary_tile_tables\x18\x96\x01 \x01(\bH\x95\x01R\x19coalesceSummaryTileTables\x88\x01\x01\x127\n" +
-	"\x14tile_asof_correction\x18\x97\x01 \x01(\bH\x96\x01R\x12tileAsofCorrection\x88\x01\x01\x12V\n" +
-	"%tile_asof_correction_fixed_group_keys\x18\x98\x01 \x01(\bH\x97\x01R tileAsofCorrectionFixedGroupKeys\x88\x01\x01\x12S\n" +
-	"#read_change_point_relations_unkeyed\x18\x99\x01 \x01(\bH\x98\x01R\x1freadChangePointRelationsUnkeyed\x88\x01\x01\x12]\n" +
-	"(head_window_preaggregation_grain_seconds\x18\x9a\x01 \x01(\x03H\x99\x01R$headWindowPreaggregationGrainSeconds\x88\x01\x01\x12@\n" +
-	"\x19buffer_merge_join_lookups\x18\x9b\x01 \x01(\bH\x9a\x01R\x16bufferMergeJoinLookups\x88\x01\x01\x12D\n" +
-	"\x1bsummary_tile_fallback_reads\x18\x9c\x01 \x01(\bH\x9b\x01R\x18summaryTileFallbackReads\x88\x01\x01\x12S\n" +
-	"#persist_values_offline_store_filter\x18\x9d\x01 \x01(\tH\x9c\x01R\x1fpersistValuesOfflineStoreFilter\x88\x01\x01\x12b\n" +
-	"+persist_values_offline_store_sample_percent\x18\x9e\x01 \x01(\x01H\x9d\x01R&persistValuesOfflineStoreSamplePercent\x88\x01\x01\x12j\n" +
-	"0persist_values_offline_store_max_rows_per_second\x18\x9f\x01 \x01(\x01H\x9e\x01R)persistValuesOfflineStoreMaxRowsPerSecond\x88\x01\x01\x12M\n" +
-	" query_success_by_output_validity\x18\xa0\x01 \x01(\bH\x9f\x01R\x1cquerySuccessByOutputValidity\x88\x01\x01\x12V\n" +
-	"%cache_parent_resolved_has_one_outputs\x18\xa1\x01 \x01(\bH\xa0\x01R cacheParentResolvedHasOneOutputs\x88\x01\x01\x12k\n" +
-	"1join_document_style_has_many_results_to_exact_row\x18\xa2\x01 \x01(\bH\xa1\x01R)joinDocumentStyleHasManyResultsToExactRow\x88\x01\x01B\x1e\n" +
+	"%join_all_relationships_for_input_time\x18\x89\x01 \x01(\bH\x89\x01R joinAllRelationshipsForInputTime\x88\x01\x01\x126\n" +
+	"\x14sliding_window_top_k\x18\x8a\x01 \x01(\bH\x8a\x01R\x11slidingWindowTopK\x88\x01\x01\x12I\n" +
+	"\x1etemporal_join_probe_with_local\x18\x8b\x01 \x01(\bH\x8b\x01R\x1atemporalJoinProbeWithLocal\x88\x01\x01\x12B\n" +
+	"\x1aextract_sketch_before_join\x18\x8c\x01 \x01(\bH\x8c\x01R\x17extractSketchBeforeJoin\x88\x01\x01\x12k\n" +
+	"0offline_query_table_writer_declared_arrow_schema\x18\x8d\x01 \x01(\bH\x8d\x01R*offlineQueryTableWriterDeclaredArrowSchema\x88\x01\x01\x12.\n" +
+	"\x0fplanner_backend\x18\x8e\x01 \x01(\tH\x8e\x01R\x0eplannerBackend\x88\x01\x01\x12\x8c\x01\n" +
+	"Coffline_sampler_has_many_join_use_spine_strat_all_in_root_namespace\x18\x8f\x01 \x01(\bH\x8f\x01R8offlineSamplerHasManyJoinUseSpineStratAllInRootNamespace\x88\x01\x01\x12C\n" +
+	"\x1asliding_window_aggregation\x18\x90\x01 \x01(\bH\x90\x01R\x18slidingWindowAggregation\x88\x01\x01\x12C\n" +
+	"\x1bnative_has_many_invoker_udf\x18\x91\x01 \x01(\bH\x91\x01R\x17nativeHasManyInvokerUdf\x88\x01\x01\x12D\n" +
+	"\x1buse_aggregate_summary_tiles\x18\x92\x01 \x01(\bH\x92\x01R\x18useAggregateSummaryTiles\x88\x01\x01\x12Q\n" +
+	"\"dataframe_resolver_skip_cache_hits\x18\x93\x01 \x01(\bH\x93\x01R\x1edataframeResolverSkipCacheHits\x88\x01\x01\x12;\n" +
+	"\x17sub_plan_join_hash_asof\x18\x94\x01 \x01(\bH\x94\x01R\x13subPlanJoinHashAsof\x88\x01\x01\x123\n" +
+	"\x12share_staged_spine\x18\x95\x01 \x01(\bH\x95\x01R\x10shareStagedSpine\x88\x01\x01\x12F\n" +
+	"\x1ccoalesce_summary_tile_tables\x18\x96\x01 \x01(\bH\x96\x01R\x19coalesceSummaryTileTables\x88\x01\x01\x127\n" +
+	"\x14tile_asof_correction\x18\x97\x01 \x01(\bH\x97\x01R\x12tileAsofCorrection\x88\x01\x01\x12V\n" +
+	"%tile_asof_correction_fixed_group_keys\x18\x98\x01 \x01(\bH\x98\x01R tileAsofCorrectionFixedGroupKeys\x88\x01\x01\x12S\n" +
+	"#read_change_point_relations_unkeyed\x18\x99\x01 \x01(\bH\x99\x01R\x1freadChangePointRelationsUnkeyed\x88\x01\x01\x12]\n" +
+	"(head_window_preaggregation_grain_seconds\x18\x9a\x01 \x01(\x03H\x9a\x01R$headWindowPreaggregationGrainSeconds\x88\x01\x01\x12@\n" +
+	"\x19buffer_merge_join_lookups\x18\x9b\x01 \x01(\bH\x9b\x01R\x16bufferMergeJoinLookups\x88\x01\x01\x12D\n" +
+	"\x1bsummary_tile_fallback_reads\x18\x9c\x01 \x01(\bH\x9c\x01R\x18summaryTileFallbackReads\x88\x01\x01\x12S\n" +
+	"#persist_values_offline_store_filter\x18\x9d\x01 \x01(\tH\x9d\x01R\x1fpersistValuesOfflineStoreFilter\x88\x01\x01\x12b\n" +
+	"+persist_values_offline_store_sample_percent\x18\x9e\x01 \x01(\x01H\x9e\x01R&persistValuesOfflineStoreSamplePercent\x88\x01\x01\x12j\n" +
+	"0persist_values_offline_store_max_rows_per_second\x18\x9f\x01 \x01(\x01H\x9f\x01R)persistValuesOfflineStoreMaxRowsPerSecond\x88\x01\x01\x12M\n" +
+	" query_success_by_output_validity\x18\xa0\x01 \x01(\bH\xa0\x01R\x1cquerySuccessByOutputValidity\x88\x01\x01\x12V\n" +
+	"%cache_parent_resolved_has_one_outputs\x18\xa1\x01 \x01(\bH\xa1\x01R cacheParentResolvedHasOneOutputs\x88\x01\x01\x12k\n" +
+	"1join_document_style_has_many_results_to_exact_row\x18\xa2\x01 \x01(\bH\xa2\x01R)joinDocumentStyleHasManyResultsToExactRow\x88\x01\x01B\x1e\n" +
 	"\x1c_should_auto_partition_spineB%\n" +
 	"#_should_cache_fallback_on_recomputeB$\n" +
 	"\"_deduplicate_identical_underscoresB#\n" +
@@ -6575,7 +6586,8 @@ const file_chalk_jobqueue_v1_job_queue_request_proto_rawDesc = "" +
 	"\x1b_use_native_mssql_operatorsB \n" +
 	"\x1e_use_native_redshift_operatorsB!\n" +
 	"\x1f_use_native_snowflake_operatorsB\x1e\n" +
-	"\x1c_use_native_athena_operatorsB?\n" +
+	"\x1c_use_native_athena_operatorsB\"\n" +
+	" _use_native_databricks_operatorsB?\n" +
 	"=_sql_apply_rewriters_to_resolvers_without_static_data_sourcesB%\n" +
 	"#_sql_operator_allow_postgres_paramsB\x1e\n" +
 	"\x1c_sql_operator_retry_attemptsB\x1e\n" +
