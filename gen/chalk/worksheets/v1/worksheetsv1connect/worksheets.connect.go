@@ -35,64 +35,64 @@ const (
 const (
 	// WorksheetsServiceCreateWorksheetSpaceProcedure is the fully-qualified name of the
 	// WorksheetsService's CreateWorksheetSpace RPC.
-	WorksheetsServiceCreateWorksheetSpaceProcedure = "/chalk.server.v1.WorksheetsService/CreateWorksheetSpace"
+	WorksheetsServiceCreateWorksheetSpaceProcedure = "/chalk.worksheets.v1.WorksheetsService/CreateWorksheetSpace"
 	// WorksheetsServiceListWorksheetSpacesProcedure is the fully-qualified name of the
 	// WorksheetsService's ListWorksheetSpaces RPC.
-	WorksheetsServiceListWorksheetSpacesProcedure = "/chalk.server.v1.WorksheetsService/ListWorksheetSpaces"
+	WorksheetsServiceListWorksheetSpacesProcedure = "/chalk.worksheets.v1.WorksheetsService/ListWorksheetSpaces"
 	// WorksheetsServiceGetWorksheetNodeProcedure is the fully-qualified name of the WorksheetsService's
 	// GetWorksheetNode RPC.
-	WorksheetsServiceGetWorksheetNodeProcedure = "/chalk.server.v1.WorksheetsService/GetWorksheetNode"
+	WorksheetsServiceGetWorksheetNodeProcedure = "/chalk.worksheets.v1.WorksheetsService/GetWorksheetNode"
 	// WorksheetsServiceListWorksheetNodesProcedure is the fully-qualified name of the
 	// WorksheetsService's ListWorksheetNodes RPC.
-	WorksheetsServiceListWorksheetNodesProcedure = "/chalk.server.v1.WorksheetsService/ListWorksheetNodes"
+	WorksheetsServiceListWorksheetNodesProcedure = "/chalk.worksheets.v1.WorksheetsService/ListWorksheetNodes"
 	// WorksheetsServiceListWorksheetExecutionTimesProcedure is the fully-qualified name of the
 	// WorksheetsService's ListWorksheetExecutionTimes RPC.
-	WorksheetsServiceListWorksheetExecutionTimesProcedure = "/chalk.server.v1.WorksheetsService/ListWorksheetExecutionTimes"
+	WorksheetsServiceListWorksheetExecutionTimesProcedure = "/chalk.worksheets.v1.WorksheetsService/ListWorksheetExecutionTimes"
 	// WorksheetsServiceCreateWorksheetNodeProcedure is the fully-qualified name of the
 	// WorksheetsService's CreateWorksheetNode RPC.
-	WorksheetsServiceCreateWorksheetNodeProcedure = "/chalk.server.v1.WorksheetsService/CreateWorksheetNode"
+	WorksheetsServiceCreateWorksheetNodeProcedure = "/chalk.worksheets.v1.WorksheetsService/CreateWorksheetNode"
 	// WorksheetsServiceRenameWorksheetNodeProcedure is the fully-qualified name of the
 	// WorksheetsService's RenameWorksheetNode RPC.
-	WorksheetsServiceRenameWorksheetNodeProcedure = "/chalk.server.v1.WorksheetsService/RenameWorksheetNode"
+	WorksheetsServiceRenameWorksheetNodeProcedure = "/chalk.worksheets.v1.WorksheetsService/RenameWorksheetNode"
 	// WorksheetsServiceMoveWorksheetNodeProcedure is the fully-qualified name of the
 	// WorksheetsService's MoveWorksheetNode RPC.
-	WorksheetsServiceMoveWorksheetNodeProcedure = "/chalk.server.v1.WorksheetsService/MoveWorksheetNode"
+	WorksheetsServiceMoveWorksheetNodeProcedure = "/chalk.worksheets.v1.WorksheetsService/MoveWorksheetNode"
 	// WorksheetsServiceArchiveWorksheetNodeProcedure is the fully-qualified name of the
 	// WorksheetsService's ArchiveWorksheetNode RPC.
-	WorksheetsServiceArchiveWorksheetNodeProcedure = "/chalk.server.v1.WorksheetsService/ArchiveWorksheetNode"
+	WorksheetsServiceArchiveWorksheetNodeProcedure = "/chalk.worksheets.v1.WorksheetsService/ArchiveWorksheetNode"
 	// WorksheetsServiceRestoreWorksheetNodeProcedure is the fully-qualified name of the
 	// WorksheetsService's RestoreWorksheetNode RPC.
-	WorksheetsServiceRestoreWorksheetNodeProcedure = "/chalk.server.v1.WorksheetsService/RestoreWorksheetNode"
+	WorksheetsServiceRestoreWorksheetNodeProcedure = "/chalk.worksheets.v1.WorksheetsService/RestoreWorksheetNode"
 	// WorksheetsServiceAutosaveWorksheetProcedure is the fully-qualified name of the
 	// WorksheetsService's AutosaveWorksheet RPC.
-	WorksheetsServiceAutosaveWorksheetProcedure = "/chalk.server.v1.WorksheetsService/AutosaveWorksheet"
+	WorksheetsServiceAutosaveWorksheetProcedure = "/chalk.worksheets.v1.WorksheetsService/AutosaveWorksheet"
 	// WorksheetsServiceSaveWorksheetProcedure is the fully-qualified name of the WorksheetsService's
 	// SaveWorksheet RPC.
-	WorksheetsServiceSaveWorksheetProcedure = "/chalk.server.v1.WorksheetsService/SaveWorksheet"
+	WorksheetsServiceSaveWorksheetProcedure = "/chalk.worksheets.v1.WorksheetsService/SaveWorksheet"
 	// WorksheetsServiceGetWorksheetCommitProcedure is the fully-qualified name of the
 	// WorksheetsService's GetWorksheetCommit RPC.
-	WorksheetsServiceGetWorksheetCommitProcedure = "/chalk.server.v1.WorksheetsService/GetWorksheetCommit"
+	WorksheetsServiceGetWorksheetCommitProcedure = "/chalk.worksheets.v1.WorksheetsService/GetWorksheetCommit"
 	// WorksheetsServiceListWorksheetCommitsProcedure is the fully-qualified name of the
 	// WorksheetsService's ListWorksheetCommits RPC.
-	WorksheetsServiceListWorksheetCommitsProcedure = "/chalk.server.v1.WorksheetsService/ListWorksheetCommits"
+	WorksheetsServiceListWorksheetCommitsProcedure = "/chalk.worksheets.v1.WorksheetsService/ListWorksheetCommits"
 	// WorksheetsServiceRunOnlineWorksheetCommitProcedure is the fully-qualified name of the
 	// WorksheetsService's RunOnlineWorksheetCommit RPC.
-	WorksheetsServiceRunOnlineWorksheetCommitProcedure = "/chalk.server.v1.WorksheetsService/RunOnlineWorksheetCommit"
+	WorksheetsServiceRunOnlineWorksheetCommitProcedure = "/chalk.worksheets.v1.WorksheetsService/RunOnlineWorksheetCommit"
 	// WorksheetsServiceRunOfflineWorksheetCommitProcedure is the fully-qualified name of the
 	// WorksheetsService's RunOfflineWorksheetCommit RPC.
-	WorksheetsServiceRunOfflineWorksheetCommitProcedure = "/chalk.server.v1.WorksheetsService/RunOfflineWorksheetCommit"
+	WorksheetsServiceRunOfflineWorksheetCommitProcedure = "/chalk.worksheets.v1.WorksheetsService/RunOfflineWorksheetCommit"
 	// WorksheetsServiceRunSqlWorksheetCommitProcedure is the fully-qualified name of the
 	// WorksheetsService's RunSqlWorksheetCommit RPC.
-	WorksheetsServiceRunSqlWorksheetCommitProcedure = "/chalk.server.v1.WorksheetsService/RunSqlWorksheetCommit"
+	WorksheetsServiceRunSqlWorksheetCommitProcedure = "/chalk.worksheets.v1.WorksheetsService/RunSqlWorksheetCommit"
 	// WorksheetsServiceCancelWorksheetRunProcedure is the fully-qualified name of the
 	// WorksheetsService's CancelWorksheetRun RPC.
-	WorksheetsServiceCancelWorksheetRunProcedure = "/chalk.server.v1.WorksheetsService/CancelWorksheetRun"
+	WorksheetsServiceCancelWorksheetRunProcedure = "/chalk.worksheets.v1.WorksheetsService/CancelWorksheetRun"
 	// WorksheetsServiceGetWorksheetRunProcedure is the fully-qualified name of the WorksheetsService's
 	// GetWorksheetRun RPC.
-	WorksheetsServiceGetWorksheetRunProcedure = "/chalk.server.v1.WorksheetsService/GetWorksheetRun"
+	WorksheetsServiceGetWorksheetRunProcedure = "/chalk.worksheets.v1.WorksheetsService/GetWorksheetRun"
 	// WorksheetsServiceListWorksheetRunsProcedure is the fully-qualified name of the
 	// WorksheetsService's ListWorksheetRuns RPC.
-	WorksheetsServiceListWorksheetRunsProcedure = "/chalk.server.v1.WorksheetsService/ListWorksheetRuns"
+	WorksheetsServiceListWorksheetRunsProcedure = "/chalk.worksheets.v1.WorksheetsService/ListWorksheetRuns"
 )
 
 // WorksheetsServiceClient is a client for the chalk.worksheets.v1.WorksheetsService service.
@@ -546,7 +546,7 @@ func NewWorksheetsServiceHandler(svc WorksheetsServiceHandler, opts ...connect.H
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
-	return "/chalk.server.v1.WorksheetsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return "/chalk.worksheets.v1.WorksheetsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case WorksheetsServiceCreateWorksheetSpaceProcedure:
 			worksheetsServiceCreateWorksheetSpaceHandler.ServeHTTP(w, r)
