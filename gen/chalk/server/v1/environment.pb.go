@@ -2380,7 +2380,7 @@ const file_chalk_server_v1_environment_proto_rawDesc = "" +
 	"serviceUrl\x88\x01\x01\x12'\n" +
 	"\n" +
 	"branch_url\x18\b \x01(\tB\x03\xe0A\x03H\x03R\tbranchUrl\x88\x01\x01\x12:\n" +
-	"\x14offline_store_secret\x18\t \x01(\tB\x03\xe0A\x03H\x04R\x12offlineStoreSecret\x88\x01\x01\x129\n" +
+	"\x14offline_store_secret\x18\t \x01(\tB\x03\xe0A\x05H\x04R\x12offlineStoreSecret\x88\x01\x01\x129\n" +
 	"\x13online_store_secret\x18\n" +
 	" \x01(\tB\x04ء'\x01H\x05R\x11onlineStoreSecret\x88\x01\x01\x12:\n" +
 	"\x14feature_store_secret\x18\v \x01(\tB\x03\xe0A\x03H\x06R\x12featureStoreSecret\x88\x01\x01\x121\n" +

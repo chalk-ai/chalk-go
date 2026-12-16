@@ -5090,9 +5090,9 @@ const file_chalk_sandbox_v1_service_proto_rawDesc = "" +
 	"\x10TerminateSandbox\x12).chalk.sandbox.v1.TerminateSandboxRequest\x1a*.chalk.sandbox.v1.TerminateSandboxResponse\"\x03\x80}<\x12\\\n" +
 	"\n" +
 	"GetSandbox\x12#.chalk.sandbox.v1.GetSandboxRequest\x1a$.chalk.sandbox.v1.GetSandboxResponse\"\x03\x80};\x12e\n" +
-	"\rListSandboxes\x12&.chalk.sandbox.v1.ListSandboxesRequest\x1a'.chalk.sandbox.v1.ListSandboxesResponse\"\x03\x80};2\xce\x0e\n" +
-	"\x12CustomImageService\x12\xb1\x01\n" +
-	"\x17GetImagePullCredentials\x120.chalk.sandbox.v1.GetImagePullCredentialsRequest\x1a1.chalk.sandbox.v1.GetImagePullCredentialsResponse\"1\x80}N\x92}\x010\x8a\xd3\x0e&\b\x02\x12 Requested image pull credentials\x18\x01\x12\xc5\x01\n" +
+	"\rListSandboxes\x12&.chalk.sandbox.v1.ListSandboxesRequest\x1a'.chalk.sandbox.v1.ListSandboxesResponse\"\x03\x80};2\xcf\x0e\n" +
+	"\x12CustomImageService\x12\xb2\x01\n" +
+	"\x17GetImagePullCredentials\x120.chalk.sandbox.v1.GetImagePullCredentialsRequest\x1a1.chalk.sandbox.v1.GetImagePullCredentialsResponse\"2\x80}N\x92}\x020<\x8a\xd3\x0e&\b\x02\x12 Requested image pull credentials\x18\x01\x12\xc5\x01\n" +
 	"\x10BuildCustomImage\x12).chalk.sandbox.v1.BuildCustomImageRequest\x1a*.chalk.sandbox.v1.BuildCustomImageResponse\"Z\x80}1\x92\xd3\x0eS\n" +
 	"\x16scaling_groups_enabled\x129This action is not enabled. Please contact Chalk Support.\x12h\n" +
 	"\x0eGetCustomImage\x12'.chalk.sandbox.v1.GetCustomImageRequest\x1a(.chalk.sandbox.v1.GetCustomImageResponse\"\x03\x80}0\x12\xd4\x01\n" +
