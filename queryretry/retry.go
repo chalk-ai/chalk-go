@@ -1,4 +1,3 @@
-// Package queryretry handles gateway failures while an online query wakes an engine.
 package queryretry
 
 import (
@@ -11,14 +10,12 @@ import (
 	"time"
 )
 
-// Backoff belongs to one query. The zero value is ready to use.
 type Backoff struct {
 	deadline time.Time
 	delay    time.Duration
 }
 
-// IsGatewayError follows ScalingGroup.call's gateway markers. A bare 503 or
-// UNAVAILABLE can come from the application, where replay may be unsafe.
+// A bare 503 or UNAVAILABLE can come from the application.
 func IsGatewayError(message []byte) bool {
 	prefix := strings.ToLower(string(message[:min(len(message), 512)]))
 	return strings.Contains(prefix, "scaling up from zero") ||
@@ -44,7 +41,6 @@ func (b *Backoff) Wait(ctx context.Context) bool {
 	}
 }
 
-// Direct reports whether a query bypasses the API server, which owns retries for proxied calls.
 func Direct(target, api string) bool {
 	u, err := url.Parse(target)
 	a, apiErr := url.Parse(api)
@@ -63,7 +59,7 @@ func Direct(target, api string) bool {
 	return !strings.EqualFold(u.Hostname(), a.Hostname()) || port(u) != port(a)
 }
 
-// Do retries replayable online queries only. The transport may rewrite the destination.
+// Do checks the destination again after transport rewrites and redirects.
 func Do(do func(*http.Request) (*http.Response, error), req *http.Request, api string) (*http.Response, error) {
 	host := req.URL.Host
 	var b Backoff
@@ -74,7 +70,7 @@ func Do(do func(*http.Request) (*http.Response, error), req *http.Request, api s
 			req.GetBody == nil || req.Header.Get("X-Chalk-Branch-Id") != "" || req.URL.Host != host || !Direct(req.URL.String(), api) {
 			return res, err
 		}
-		if res.Request != nil && res.Request.URL.Host != host {
+		if res.Request != nil && (res.Request.URL == nil || res.Request.URL.Host != host) {
 			return res, nil
 		}
 		reader := bufio.NewReader(res.Body)

@@ -1,6 +1,7 @@
 package chalk
 
 import (
+	"cmp"
 	"context"
 	"crypto/tls"
 	"net"
@@ -641,11 +642,10 @@ func (c *grpcClientImpl) onlineQueryBulk(
 	res, err := client.OnlineQueryBulk(rpcCtx, req)
 	var backoff queryretry.Backoff
 	var rpcErr *connect.Error
-	for !hasBranch && c.directQuery && errors.As(err, &rpcErr) && rpcErr.Code() == connect.CodeUnavailable && queryretry.IsGatewayError([]byte(rpcErr.Message())) {
+	for !hasBranch && c.directQuery && errors.As(err, &rpcErr) &&
+		rpcErr.Code() == connect.CodeUnavailable && queryretry.IsGatewayError([]byte(rpcErr.Message())) {
 		if !backoff.Wait(rpcCtx) {
-			if rpcCtx.Err() != nil {
-				err = rpcCtx.Err()
-			}
+			err = cmp.Or(rpcCtx.Err(), err)
 			break
 		}
 		res, err = client.OnlineQueryBulk(rpcCtx, req)
