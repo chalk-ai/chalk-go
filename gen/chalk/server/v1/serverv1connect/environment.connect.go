@@ -48,6 +48,9 @@ const (
 	// EnvironmentServiceDeleteSelfSignupTeamProcedure is the fully-qualified name of the
 	// EnvironmentService's DeleteSelfSignupTeam RPC.
 	EnvironmentServiceDeleteSelfSignupTeamProcedure = "/chalk.server.v1.EnvironmentService/DeleteSelfSignupTeam"
+	// EnvironmentServiceDeleteSignupProberTeamProcedure is the fully-qualified name of the
+	// EnvironmentService's DeleteSignupProberTeam RPC.
+	EnvironmentServiceDeleteSignupProberTeamProcedure = "/chalk.server.v1.EnvironmentService/DeleteSignupProberTeam"
 	// EnvironmentServiceSetDefaultEnvironmentProcedure is the fully-qualified name of the
 	// EnvironmentService's SetDefaultEnvironment RPC.
 	EnvironmentServiceSetDefaultEnvironmentProcedure = "/chalk.server.v1.EnvironmentService/SetDefaultEnvironment"
@@ -75,6 +78,11 @@ type EnvironmentServiceClient interface {
 	// CreateServiceToken requires the permission to be a subset of the caller's
 	// own, and GetAvailablePermissions does not offer it in the UI.
 	DeleteSelfSignupTeam(context.Context, *connect.Request[v1.DeleteSelfSignupTeamRequest]) (*connect.Response[v1.DeleteSelfSignupTeamResponse], error)
+	// Deletes the caller's self-signup team for signup-prober cleanup. The
+	// environment.create annotation is only a floor: the handler also requires
+	// a non-empty team whose every user is a signup-prober alias.
+	// The prober's own token already carries environment.create, so cleanup needs no new permission.
+	DeleteSignupProberTeam(context.Context, *connect.Request[v1.DeleteSignupProberTeamRequest]) (*connect.Response[v1.DeleteSignupProberTeamResponse], error)
 	SetDefaultEnvironment(context.Context, *connect.Request[v1.SetDefaultEnvironmentRequest]) (*connect.Response[v1.SetDefaultEnvironmentResponse], error)
 	DiscoverEnvironmentBuckets(context.Context, *connect.Request[v1.DiscoverEnvironmentBucketsRequest]) (*connect.Response[v1.DiscoverEnvironmentBucketsResponse], error)
 	// Uploads, reads back, and deletes a temporary object, so Connect accepts only POST.
@@ -122,6 +130,12 @@ func NewEnvironmentServiceClient(httpClient connect.HTTPClient, baseURL string, 
 			connect.WithSchema(environmentServiceMethods.ByName("DeleteSelfSignupTeam")),
 			connect.WithClientOptions(opts...),
 		),
+		deleteSignupProberTeam: connect.NewClient[v1.DeleteSignupProberTeamRequest, v1.DeleteSignupProberTeamResponse](
+			httpClient,
+			baseURL+EnvironmentServiceDeleteSignupProberTeamProcedure,
+			connect.WithSchema(environmentServiceMethods.ByName("DeleteSignupProberTeam")),
+			connect.WithClientOptions(opts...),
+		),
 		setDefaultEnvironment: connect.NewClient[v1.SetDefaultEnvironmentRequest, v1.SetDefaultEnvironmentResponse](
 			httpClient,
 			baseURL+EnvironmentServiceSetDefaultEnvironmentProcedure,
@@ -151,6 +165,7 @@ type environmentServiceClient struct {
 	updateEnvironmentV2                 *connect.Client[v1.UpdateEnvironmentV2Request, v1.UpdateEnvironmentV2Response]
 	deleteEnvironment                   *connect.Client[v1.DeleteEnvironmentRequest, v1.DeleteEnvironmentResponse]
 	deleteSelfSignupTeam                *connect.Client[v1.DeleteSelfSignupTeamRequest, v1.DeleteSelfSignupTeamResponse]
+	deleteSignupProberTeam              *connect.Client[v1.DeleteSignupProberTeamRequest, v1.DeleteSignupProberTeamResponse]
 	setDefaultEnvironment               *connect.Client[v1.SetDefaultEnvironmentRequest, v1.SetDefaultEnvironmentResponse]
 	discoverEnvironmentBuckets          *connect.Client[v1.DiscoverEnvironmentBucketsRequest, v1.DiscoverEnvironmentBucketsResponse]
 	probeCloudStorage                   *connect.Client[v1.ProbeCloudStorageRequest, v1.ProbeCloudStorageResponse]
@@ -180,6 +195,11 @@ func (c *environmentServiceClient) DeleteEnvironment(ctx context.Context, req *c
 // DeleteSelfSignupTeam calls chalk.server.v1.EnvironmentService.DeleteSelfSignupTeam.
 func (c *environmentServiceClient) DeleteSelfSignupTeam(ctx context.Context, req *connect.Request[v1.DeleteSelfSignupTeamRequest]) (*connect.Response[v1.DeleteSelfSignupTeamResponse], error) {
 	return c.deleteSelfSignupTeam.CallUnary(ctx, req)
+}
+
+// DeleteSignupProberTeam calls chalk.server.v1.EnvironmentService.DeleteSignupProberTeam.
+func (c *environmentServiceClient) DeleteSignupProberTeam(ctx context.Context, req *connect.Request[v1.DeleteSignupProberTeamRequest]) (*connect.Response[v1.DeleteSignupProberTeamResponse], error) {
+	return c.deleteSignupProberTeam.CallUnary(ctx, req)
 }
 
 // SetDefaultEnvironment calls chalk.server.v1.EnvironmentService.SetDefaultEnvironment.
@@ -213,6 +233,11 @@ type EnvironmentServiceHandler interface {
 	// CreateServiceToken requires the permission to be a subset of the caller's
 	// own, and GetAvailablePermissions does not offer it in the UI.
 	DeleteSelfSignupTeam(context.Context, *connect.Request[v1.DeleteSelfSignupTeamRequest]) (*connect.Response[v1.DeleteSelfSignupTeamResponse], error)
+	// Deletes the caller's self-signup team for signup-prober cleanup. The
+	// environment.create annotation is only a floor: the handler also requires
+	// a non-empty team whose every user is a signup-prober alias.
+	// The prober's own token already carries environment.create, so cleanup needs no new permission.
+	DeleteSignupProberTeam(context.Context, *connect.Request[v1.DeleteSignupProberTeamRequest]) (*connect.Response[v1.DeleteSignupProberTeamResponse], error)
 	SetDefaultEnvironment(context.Context, *connect.Request[v1.SetDefaultEnvironmentRequest]) (*connect.Response[v1.SetDefaultEnvironmentResponse], error)
 	DiscoverEnvironmentBuckets(context.Context, *connect.Request[v1.DiscoverEnvironmentBucketsRequest]) (*connect.Response[v1.DiscoverEnvironmentBucketsResponse], error)
 	// Uploads, reads back, and deletes a temporary object, so Connect accepts only POST.
@@ -256,6 +281,12 @@ func NewEnvironmentServiceHandler(svc EnvironmentServiceHandler, opts ...connect
 		connect.WithSchema(environmentServiceMethods.ByName("DeleteSelfSignupTeam")),
 		connect.WithHandlerOptions(opts...),
 	)
+	environmentServiceDeleteSignupProberTeamHandler := connect.NewUnaryHandler(
+		EnvironmentServiceDeleteSignupProberTeamProcedure,
+		svc.DeleteSignupProberTeam,
+		connect.WithSchema(environmentServiceMethods.ByName("DeleteSignupProberTeam")),
+		connect.WithHandlerOptions(opts...),
+	)
 	environmentServiceSetDefaultEnvironmentHandler := connect.NewUnaryHandler(
 		EnvironmentServiceSetDefaultEnvironmentProcedure,
 		svc.SetDefaultEnvironment,
@@ -287,6 +318,8 @@ func NewEnvironmentServiceHandler(svc EnvironmentServiceHandler, opts ...connect
 			environmentServiceDeleteEnvironmentHandler.ServeHTTP(w, r)
 		case EnvironmentServiceDeleteSelfSignupTeamProcedure:
 			environmentServiceDeleteSelfSignupTeamHandler.ServeHTTP(w, r)
+		case EnvironmentServiceDeleteSignupProberTeamProcedure:
+			environmentServiceDeleteSignupProberTeamHandler.ServeHTTP(w, r)
 		case EnvironmentServiceSetDefaultEnvironmentProcedure:
 			environmentServiceSetDefaultEnvironmentHandler.ServeHTTP(w, r)
 		case EnvironmentServiceDiscoverEnvironmentBucketsProcedure:
@@ -320,6 +353,10 @@ func (UnimplementedEnvironmentServiceHandler) DeleteEnvironment(context.Context,
 
 func (UnimplementedEnvironmentServiceHandler) DeleteSelfSignupTeam(context.Context, *connect.Request[v1.DeleteSelfSignupTeamRequest]) (*connect.Response[v1.DeleteSelfSignupTeamResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.EnvironmentService.DeleteSelfSignupTeam is not implemented"))
+}
+
+func (UnimplementedEnvironmentServiceHandler) DeleteSignupProberTeam(context.Context, *connect.Request[v1.DeleteSignupProberTeamRequest]) (*connect.Response[v1.DeleteSignupProberTeamResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.EnvironmentService.DeleteSignupProberTeam is not implemented"))
 }
 
 func (UnimplementedEnvironmentServiceHandler) SetDefaultEnvironment(context.Context, *connect.Request[v1.SetDefaultEnvironmentRequest]) (*connect.Response[v1.SetDefaultEnvironmentResponse], error) {

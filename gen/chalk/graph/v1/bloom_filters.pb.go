@@ -157,8 +157,10 @@ type BloomFilterConfig struct {
 	// Empty is treated as unspecified (i.e. all RG's load the bloom filter)
 	ReadResourceGroups []string        `protobuf:"bytes,6,rep,name=read_resource_groups,json=readResourceGroups,proto3" json:"read_resource_groups,omitempty"`
 	Mode               BloomFilterMode `protobuf:"varint,7,opt,name=mode,proto3,enum=chalk.graph.v1.BloomFilterMode" json:"mode,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// For LSP errors
+	SourceFileReference *SourceFileReference `protobuf:"bytes,8,opt,name=source_file_reference,json=sourceFileReference,proto3,oneof" json:"source_file_reference,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *BloomFilterConfig) Reset() {
@@ -240,14 +242,120 @@ func (x *BloomFilterConfig) GetMode() BloomFilterMode {
 	return BloomFilterMode_BLOOM_FILTER_MODE_UNSPECIFIED
 }
 
+func (x *BloomFilterConfig) GetSourceFileReference() *SourceFileReference {
+	if x != nil {
+		return x.SourceFileReference
+	}
+	return nil
+}
+
+type BloomFilterDerivedInfo struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// List of stream resolvers that output pkeys that need to be persisted for this bloom filter.
+	RelevantStreamResolvers []string `protobuf:"bytes,1,rep,name=relevant_stream_resolvers,json=relevantStreamResolvers,proto3" json:"relevant_stream_resolvers,omitempty"`
+	// Size of the filter in memory. Used to estimate memory overhead.
+	FilterSizeBytes uint64 `protobuf:"varint,2,opt,name=filter_size_bytes,json=filterSizeBytes,proto3" json:"filter_size_bytes,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *BloomFilterDerivedInfo) Reset() {
+	*x = BloomFilterDerivedInfo{}
+	mi := &file_chalk_graph_v1_bloom_filters_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BloomFilterDerivedInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BloomFilterDerivedInfo) ProtoMessage() {}
+
+func (x *BloomFilterDerivedInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_graph_v1_bloom_filters_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BloomFilterDerivedInfo.ProtoReflect.Descriptor instead.
+func (*BloomFilterDerivedInfo) Descriptor() ([]byte, []int) {
+	return file_chalk_graph_v1_bloom_filters_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *BloomFilterDerivedInfo) GetRelevantStreamResolvers() []string {
+	if x != nil {
+		return x.RelevantStreamResolvers
+	}
+	return nil
+}
+
+func (x *BloomFilterDerivedInfo) GetFilterSizeBytes() uint64 {
+	if x != nil {
+		return x.FilterSizeBytes
+	}
+	return 0
+}
+
+type BloomFilterNameToDerivedInfo struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Keyed by bloom filter name
+	Infos         map[string]*BloomFilterDerivedInfo `protobuf:"bytes,1,rep,name=infos,proto3" json:"infos,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BloomFilterNameToDerivedInfo) Reset() {
+	*x = BloomFilterNameToDerivedInfo{}
+	mi := &file_chalk_graph_v1_bloom_filters_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BloomFilterNameToDerivedInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BloomFilterNameToDerivedInfo) ProtoMessage() {}
+
+func (x *BloomFilterNameToDerivedInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_graph_v1_bloom_filters_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BloomFilterNameToDerivedInfo.ProtoReflect.Descriptor instead.
+func (*BloomFilterNameToDerivedInfo) Descriptor() ([]byte, []int) {
+	return file_chalk_graph_v1_bloom_filters_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *BloomFilterNameToDerivedInfo) GetInfos() map[string]*BloomFilterDerivedInfo {
+	if x != nil {
+		return x.Infos
+	}
+	return nil
+}
+
 var File_chalk_graph_v1_bloom_filters_proto protoreflect.FileDescriptor
 
 const file_chalk_graph_v1_bloom_filters_proto_rawDesc = "" +
 	"\n" +
-	"\"chalk/graph/v1/bloom_filters.proto\x12\x0echalk.graph.v1\"L\n" +
+	"\"chalk/graph/v1/bloom_filters.proto\x12\x0echalk.graph.v1\x1a*chalk/graph/v1/source_file_reference.proto\"L\n" +
 	"\x11BloomFilterTarget\x12-\n" +
 	"\x11feature_namespace\x18\x01 \x01(\tH\x00R\x10featureNamespaceB\b\n" +
-	"\x06target\"\xc7\x02\n" +
+	"\x06target\"\xbf\x03\n" +
 	"\x11BloomFilterConfig\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12+\n" +
 	"\x11feature_namespace\x18\x02 \x01(\tR\x10featureNamespace\x129\n" +
@@ -256,7 +364,18 @@ const file_chalk_graph_v1_bloom_filters_proto_rawDesc = "" +
 	"numEntries\x12.\n" +
 	"\x13false_positive_rate\x18\x05 \x01(\x01R\x11falsePositiveRate\x120\n" +
 	"\x14read_resource_groups\x18\x06 \x03(\tR\x12readResourceGroups\x123\n" +
-	"\x04mode\x18\a \x01(\x0e2\x1f.chalk.graph.v1.BloomFilterModeR\x04mode*\x93\x01\n" +
+	"\x04mode\x18\a \x01(\x0e2\x1f.chalk.graph.v1.BloomFilterModeR\x04mode\x12\\\n" +
+	"\x15source_file_reference\x18\b \x01(\v2#.chalk.graph.v1.SourceFileReferenceH\x00R\x13sourceFileReference\x88\x01\x01B\x18\n" +
+	"\x16_source_file_reference\"\x80\x01\n" +
+	"\x16BloomFilterDerivedInfo\x12:\n" +
+	"\x19relevant_stream_resolvers\x18\x01 \x03(\tR\x17relevantStreamResolvers\x12*\n" +
+	"\x11filter_size_bytes\x18\x02 \x01(\x04R\x0ffilterSizeBytes\"\xcf\x01\n" +
+	"\x1cBloomFilterNameToDerivedInfo\x12M\n" +
+	"\x05infos\x18\x01 \x03(\v27.chalk.graph.v1.BloomFilterNameToDerivedInfo.InfosEntryR\x05infos\x1a`\n" +
+	"\n" +
+	"InfosEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12<\n" +
+	"\x05value\x18\x02 \x01(\v2&.chalk.graph.v1.BloomFilterDerivedInfoR\x05value:\x028\x01*\x93\x01\n" +
 	"\x0fBloomFilterMode\x12!\n" +
 	"\x1dBLOOM_FILTER_MODE_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19BLOOM_FILTER_MODE_SERVING\x10\x01\x12\x1c\n" +
@@ -277,20 +396,27 @@ func file_chalk_graph_v1_bloom_filters_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_graph_v1_bloom_filters_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_chalk_graph_v1_bloom_filters_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_chalk_graph_v1_bloom_filters_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_chalk_graph_v1_bloom_filters_proto_goTypes = []any{
-	(BloomFilterMode)(0),      // 0: chalk.graph.v1.BloomFilterMode
-	(*BloomFilterTarget)(nil), // 1: chalk.graph.v1.BloomFilterTarget
-	(*BloomFilterConfig)(nil), // 2: chalk.graph.v1.BloomFilterConfig
+	(BloomFilterMode)(0),                 // 0: chalk.graph.v1.BloomFilterMode
+	(*BloomFilterTarget)(nil),            // 1: chalk.graph.v1.BloomFilterTarget
+	(*BloomFilterConfig)(nil),            // 2: chalk.graph.v1.BloomFilterConfig
+	(*BloomFilterDerivedInfo)(nil),       // 3: chalk.graph.v1.BloomFilterDerivedInfo
+	(*BloomFilterNameToDerivedInfo)(nil), // 4: chalk.graph.v1.BloomFilterNameToDerivedInfo
+	nil,                                  // 5: chalk.graph.v1.BloomFilterNameToDerivedInfo.InfosEntry
+	(*SourceFileReference)(nil),          // 6: chalk.graph.v1.SourceFileReference
 }
 var file_chalk_graph_v1_bloom_filters_proto_depIdxs = []int32{
 	1, // 0: chalk.graph.v1.BloomFilterConfig.target:type_name -> chalk.graph.v1.BloomFilterTarget
 	0, // 1: chalk.graph.v1.BloomFilterConfig.mode:type_name -> chalk.graph.v1.BloomFilterMode
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	6, // 2: chalk.graph.v1.BloomFilterConfig.source_file_reference:type_name -> chalk.graph.v1.SourceFileReference
+	5, // 3: chalk.graph.v1.BloomFilterNameToDerivedInfo.infos:type_name -> chalk.graph.v1.BloomFilterNameToDerivedInfo.InfosEntry
+	3, // 4: chalk.graph.v1.BloomFilterNameToDerivedInfo.InfosEntry.value:type_name -> chalk.graph.v1.BloomFilterDerivedInfo
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_chalk_graph_v1_bloom_filters_proto_init() }
@@ -298,16 +424,18 @@ func file_chalk_graph_v1_bloom_filters_proto_init() {
 	if File_chalk_graph_v1_bloom_filters_proto != nil {
 		return
 	}
+	file_chalk_graph_v1_source_file_reference_proto_init()
 	file_chalk_graph_v1_bloom_filters_proto_msgTypes[0].OneofWrappers = []any{
 		(*BloomFilterTarget_FeatureNamespace)(nil),
 	}
+	file_chalk_graph_v1_bloom_filters_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_graph_v1_bloom_filters_proto_rawDesc), len(file_chalk_graph_v1_bloom_filters_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   2,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

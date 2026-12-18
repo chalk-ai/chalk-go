@@ -80,6 +80,78 @@ func (ExposurePolicy) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{0}
 }
 
+// Token rates in USD per million tokens for one model on one connection, such
+// as a negotiated rate. A rate left unset falls back to the public rate card's
+// rate for the model, when the card prices it. Cache rates apply to the cached
+// portion of the prompt; the input rate applies to the rest.
+type ModelTokenPrices struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	InputPerMtok      *float64               `protobuf:"fixed64,1,opt,name=input_per_mtok,json=inputPerMtok,proto3,oneof" json:"input_per_mtok,omitempty"`
+	OutputPerMtok     *float64               `protobuf:"fixed64,2,opt,name=output_per_mtok,json=outputPerMtok,proto3,oneof" json:"output_per_mtok,omitempty"`
+	CacheReadPerMtok  *float64               `protobuf:"fixed64,3,opt,name=cache_read_per_mtok,json=cacheReadPerMtok,proto3,oneof" json:"cache_read_per_mtok,omitempty"`
+	CacheWritePerMtok *float64               `protobuf:"fixed64,4,opt,name=cache_write_per_mtok,json=cacheWritePerMtok,proto3,oneof" json:"cache_write_per_mtok,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *ModelTokenPrices) Reset() {
+	*x = ModelTokenPrices{}
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ModelTokenPrices) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ModelTokenPrices) ProtoMessage() {}
+
+func (x *ModelTokenPrices) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ModelTokenPrices.ProtoReflect.Descriptor instead.
+func (*ModelTokenPrices) Descriptor() ([]byte, []int) {
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *ModelTokenPrices) GetInputPerMtok() float64 {
+	if x != nil && x.InputPerMtok != nil {
+		return *x.InputPerMtok
+	}
+	return 0
+}
+
+func (x *ModelTokenPrices) GetOutputPerMtok() float64 {
+	if x != nil && x.OutputPerMtok != nil {
+		return *x.OutputPerMtok
+	}
+	return 0
+}
+
+func (x *ModelTokenPrices) GetCacheReadPerMtok() float64 {
+	if x != nil && x.CacheReadPerMtok != nil {
+		return *x.CacheReadPerMtok
+	}
+	return 0
+}
+
+func (x *ModelTokenPrices) GetCacheWritePerMtok() float64 {
+	if x != nil && x.CacheWritePerMtok != nil {
+		return *x.CacheWritePerMtok
+	}
+	return 0
+}
+
 type ConnectionState struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Configured    bool                   `protobuf:"varint,1,opt,name=configured,proto3" json:"configured,omitempty"`
@@ -91,7 +163,7 @@ type ConnectionState struct {
 
 func (x *ConnectionState) Reset() {
 	*x = ConnectionState{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[0]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -103,7 +175,7 @@ func (x *ConnectionState) String() string {
 func (*ConnectionState) ProtoMessage() {}
 
 func (x *ConnectionState) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[0]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -116,7 +188,7 @@ func (x *ConnectionState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectionState.ProtoReflect.Descriptor instead.
 func (*ConnectionState) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{0}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *ConnectionState) GetConfigured() bool {
@@ -155,15 +227,19 @@ type ProviderConnection struct {
 	DeclaredCapabilities *structpb.Struct       `protobuf:"bytes,11,opt,name=declared_capabilities,json=declaredCapabilities,proto3" json:"declared_capabilities,omitempty"`
 	// Set once the connection is deleted; its credential is purged and the row
 	// is retained read-only.
-	ArchivedAt    *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=archived_at,json=archivedAt,proto3" json:"archived_at,omitempty"`
-	ArchivedBy    *string                `protobuf:"bytes,13,opt,name=archived_by,json=archivedBy,proto3,oneof" json:"archived_by,omitempty"`
+	ArchivedAt *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=archived_at,json=archivedAt,proto3" json:"archived_at,omitempty"`
+	ArchivedBy *string                `protobuf:"bytes,13,opt,name=archived_by,json=archivedBy,proto3,oneof" json:"archived_by,omitempty"`
+	// Prices for this connection's traffic, keyed by upstream model id (the id
+	// sent to the provider, without the connection's route prefix). They take
+	// precedence over the public rate card in trace and usage cost estimates.
+	ModelPrices   map[string]*ModelTokenPrices `protobuf:"bytes,14,rep,name=model_prices,json=modelPrices,proto3" json:"model_prices,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ProviderConnection) Reset() {
 	*x = ProviderConnection{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[1]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -175,7 +251,7 @@ func (x *ProviderConnection) String() string {
 func (*ProviderConnection) ProtoMessage() {}
 
 func (x *ProviderConnection) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[1]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -188,7 +264,7 @@ func (x *ProviderConnection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProviderConnection.ProtoReflect.Descriptor instead.
 func (*ProviderConnection) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{1}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ProviderConnection) GetId() string {
@@ -282,6 +358,13 @@ func (x *ProviderConnection) GetArchivedBy() string {
 	return ""
 }
 
+func (x *ProviderConnection) GetModelPrices() map[string]*ModelTokenPrices {
+	if x != nil {
+		return x.ModelPrices
+	}
+	return nil
+}
+
 type ProviderConnectionDraft struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ProviderKind  string                 `protobuf:"bytes,1,opt,name=provider_kind,json=providerKind,proto3" json:"provider_kind,omitempty"`
@@ -295,7 +378,7 @@ type ProviderConnectionDraft struct {
 
 func (x *ProviderConnectionDraft) Reset() {
 	*x = ProviderConnectionDraft{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[2]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -307,7 +390,7 @@ func (x *ProviderConnectionDraft) String() string {
 func (*ProviderConnectionDraft) ProtoMessage() {}
 
 func (x *ProviderConnectionDraft) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[2]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -320,7 +403,7 @@ func (x *ProviderConnectionDraft) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProviderConnectionDraft.ProtoReflect.Descriptor instead.
 func (*ProviderConnectionDraft) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{2}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ProviderConnectionDraft) GetProviderKind() string {
@@ -368,7 +451,7 @@ type GetProviderConnectionRequest struct {
 
 func (x *GetProviderConnectionRequest) Reset() {
 	*x = GetProviderConnectionRequest{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[3]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -380,7 +463,7 @@ func (x *GetProviderConnectionRequest) String() string {
 func (*GetProviderConnectionRequest) ProtoMessage() {}
 
 func (x *GetProviderConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[3]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -393,7 +476,7 @@ func (x *GetProviderConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProviderConnectionRequest.ProtoReflect.Descriptor instead.
 func (*GetProviderConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{3}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetProviderConnectionRequest) GetId() string {
@@ -412,7 +495,7 @@ type GetProviderConnectionResponse struct {
 
 func (x *GetProviderConnectionResponse) Reset() {
 	*x = GetProviderConnectionResponse{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[4]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -424,7 +507,7 @@ func (x *GetProviderConnectionResponse) String() string {
 func (*GetProviderConnectionResponse) ProtoMessage() {}
 
 func (x *GetProviderConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[4]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -437,7 +520,7 @@ func (x *GetProviderConnectionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProviderConnectionResponse.ProtoReflect.Descriptor instead.
 func (*GetProviderConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{4}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetProviderConnectionResponse) GetConnection() *ProviderConnection {
@@ -459,7 +542,7 @@ type ListProviderConnectionsRequest struct {
 
 func (x *ListProviderConnectionsRequest) Reset() {
 	*x = ListProviderConnectionsRequest{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[5]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -471,7 +554,7 @@ func (x *ListProviderConnectionsRequest) String() string {
 func (*ListProviderConnectionsRequest) ProtoMessage() {}
 
 func (x *ListProviderConnectionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[5]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -484,7 +567,7 @@ func (x *ListProviderConnectionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProviderConnectionsRequest.ProtoReflect.Descriptor instead.
 func (*ListProviderConnectionsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{5}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListProviderConnectionsRequest) GetLimit() int32 {
@@ -518,7 +601,7 @@ type ListProviderConnectionsResponse struct {
 
 func (x *ListProviderConnectionsResponse) Reset() {
 	*x = ListProviderConnectionsResponse{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[6]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -530,7 +613,7 @@ func (x *ListProviderConnectionsResponse) String() string {
 func (*ListProviderConnectionsResponse) ProtoMessage() {}
 
 func (x *ListProviderConnectionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[6]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -543,7 +626,7 @@ func (x *ListProviderConnectionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProviderConnectionsResponse.ProtoReflect.Descriptor instead.
 func (*ListProviderConnectionsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{6}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListProviderConnectionsResponse) GetConnections() []*ProviderConnection {
@@ -572,7 +655,7 @@ type ProviderConnectionModel struct {
 
 func (x *ProviderConnectionModel) Reset() {
 	*x = ProviderConnectionModel{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[7]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -584,7 +667,7 @@ func (x *ProviderConnectionModel) String() string {
 func (*ProviderConnectionModel) ProtoMessage() {}
 
 func (x *ProviderConnectionModel) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[7]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -597,7 +680,7 @@ func (x *ProviderConnectionModel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProviderConnectionModel.ProtoReflect.Descriptor instead.
 func (*ProviderConnectionModel) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{7}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ProviderConnectionModel) GetPublicModelId() string {
@@ -637,7 +720,7 @@ type ListProviderConnectionModelsFilters struct {
 
 func (x *ListProviderConnectionModelsFilters) Reset() {
 	*x = ListProviderConnectionModelsFilters{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[8]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -649,7 +732,7 @@ func (x *ListProviderConnectionModelsFilters) String() string {
 func (*ListProviderConnectionModelsFilters) ProtoMessage() {}
 
 func (x *ListProviderConnectionModelsFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[8]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -662,7 +745,7 @@ func (x *ListProviderConnectionModelsFilters) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ListProviderConnectionModelsFilters.ProtoReflect.Descriptor instead.
 func (*ListProviderConnectionModelsFilters) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{8}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListProviderConnectionModelsFilters) GetConnectionIds() []string {
@@ -681,7 +764,7 @@ type ListProviderConnectionModelsRequest struct {
 
 func (x *ListProviderConnectionModelsRequest) Reset() {
 	*x = ListProviderConnectionModelsRequest{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[9]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -693,7 +776,7 @@ func (x *ListProviderConnectionModelsRequest) String() string {
 func (*ListProviderConnectionModelsRequest) ProtoMessage() {}
 
 func (x *ListProviderConnectionModelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[9]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -706,7 +789,7 @@ func (x *ListProviderConnectionModelsRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ListProviderConnectionModelsRequest.ProtoReflect.Descriptor instead.
 func (*ListProviderConnectionModelsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{9}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListProviderConnectionModelsRequest) GetFilters() *ListProviderConnectionModelsFilters {
@@ -725,7 +808,7 @@ type ListProviderConnectionModelsResponse struct {
 
 func (x *ListProviderConnectionModelsResponse) Reset() {
 	*x = ListProviderConnectionModelsResponse{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[10]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -737,7 +820,7 @@ func (x *ListProviderConnectionModelsResponse) String() string {
 func (*ListProviderConnectionModelsResponse) ProtoMessage() {}
 
 func (x *ListProviderConnectionModelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[10]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -750,7 +833,7 @@ func (x *ListProviderConnectionModelsResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ListProviderConnectionModelsResponse.ProtoReflect.Descriptor instead.
 func (*ListProviderConnectionModelsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{10}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListProviderConnectionModelsResponse) GetModels() []*ProviderConnectionModel {
@@ -761,22 +844,23 @@ func (x *ListProviderConnectionModelsResponse) GetModels() []*ProviderConnection
 }
 
 type CreateProviderConnectionRequest struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
-	Name                 string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	ProviderKind         string                 `protobuf:"bytes,2,opt,name=provider_kind,json=providerKind,proto3" json:"provider_kind,omitempty"`
-	BaseUrl              *string                `protobuf:"bytes,3,opt,name=base_url,json=baseUrl,proto3,oneof" json:"base_url,omitempty"`
-	Prefix               *string                `protobuf:"bytes,4,opt,name=prefix,proto3,oneof" json:"prefix,omitempty"`
-	Exposure             ExposurePolicy         `protobuf:"varint,5,opt,name=exposure,proto3,enum=chalk.router.v1.ExposurePolicy" json:"exposure,omitempty"`
-	RoutingEnabled       bool                   `protobuf:"varint,6,opt,name=routing_enabled,json=routingEnabled,proto3" json:"routing_enabled,omitempty"`
-	ApiKey               string                 `protobuf:"bytes,7,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
-	DeclaredCapabilities *structpb.Struct       `protobuf:"bytes,8,opt,name=declared_capabilities,json=declaredCapabilities,proto3" json:"declared_capabilities,omitempty"`
+	state                protoimpl.MessageState       `protogen:"open.v1"`
+	Name                 string                       `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ProviderKind         string                       `protobuf:"bytes,2,opt,name=provider_kind,json=providerKind,proto3" json:"provider_kind,omitempty"`
+	BaseUrl              *string                      `protobuf:"bytes,3,opt,name=base_url,json=baseUrl,proto3,oneof" json:"base_url,omitempty"`
+	Prefix               *string                      `protobuf:"bytes,4,opt,name=prefix,proto3,oneof" json:"prefix,omitempty"`
+	Exposure             ExposurePolicy               `protobuf:"varint,5,opt,name=exposure,proto3,enum=chalk.router.v1.ExposurePolicy" json:"exposure,omitempty"`
+	RoutingEnabled       bool                         `protobuf:"varint,6,opt,name=routing_enabled,json=routingEnabled,proto3" json:"routing_enabled,omitempty"`
+	ApiKey               string                       `protobuf:"bytes,7,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	DeclaredCapabilities *structpb.Struct             `protobuf:"bytes,8,opt,name=declared_capabilities,json=declaredCapabilities,proto3" json:"declared_capabilities,omitempty"`
+	ModelPrices          map[string]*ModelTokenPrices `protobuf:"bytes,9,rep,name=model_prices,json=modelPrices,proto3" json:"model_prices,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
 
 func (x *CreateProviderConnectionRequest) Reset() {
 	*x = CreateProviderConnectionRequest{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[11]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -788,7 +872,7 @@ func (x *CreateProviderConnectionRequest) String() string {
 func (*CreateProviderConnectionRequest) ProtoMessage() {}
 
 func (x *CreateProviderConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[11]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -801,7 +885,7 @@ func (x *CreateProviderConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateProviderConnectionRequest.ProtoReflect.Descriptor instead.
 func (*CreateProviderConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{11}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CreateProviderConnectionRequest) GetName() string {
@@ -860,6 +944,13 @@ func (x *CreateProviderConnectionRequest) GetDeclaredCapabilities() *structpb.St
 	return nil
 }
 
+func (x *CreateProviderConnectionRequest) GetModelPrices() map[string]*ModelTokenPrices {
+	if x != nil {
+		return x.ModelPrices
+	}
+	return nil
+}
+
 type CreateProviderConnectionResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Connection    *ProviderConnection    `protobuf:"bytes,1,opt,name=connection,proto3" json:"connection,omitempty"`
@@ -869,7 +960,7 @@ type CreateProviderConnectionResponse struct {
 
 func (x *CreateProviderConnectionResponse) Reset() {
 	*x = CreateProviderConnectionResponse{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[12]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -881,7 +972,7 @@ func (x *CreateProviderConnectionResponse) String() string {
 func (*CreateProviderConnectionResponse) ProtoMessage() {}
 
 func (x *CreateProviderConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[12]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -894,7 +985,7 @@ func (x *CreateProviderConnectionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateProviderConnectionResponse.ProtoReflect.Descriptor instead.
 func (*CreateProviderConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{12}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CreateProviderConnectionResponse) GetConnection() *ProviderConnection {
@@ -913,13 +1004,16 @@ type UpdateProviderConnectionOperation struct {
 	RoutingEnabled       *bool                  `protobuf:"varint,5,opt,name=routing_enabled,json=routingEnabled,proto3,oneof" json:"routing_enabled,omitempty"`
 	ApiKey               *string                `protobuf:"bytes,6,opt,name=api_key,json=apiKey,proto3,oneof" json:"api_key,omitempty"`
 	DeclaredCapabilities *structpb.Struct       `protobuf:"bytes,7,opt,name=declared_capabilities,json=declaredCapabilities,proto3" json:"declared_capabilities,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Replaces the whole price sheet. Name `model_prices` in update_mask with an
+	// empty map to remove every override.
+	ModelPrices   map[string]*ModelTokenPrices `protobuf:"bytes,8,rep,name=model_prices,json=modelPrices,proto3" json:"model_prices,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateProviderConnectionOperation) Reset() {
 	*x = UpdateProviderConnectionOperation{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[13]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -931,7 +1025,7 @@ func (x *UpdateProviderConnectionOperation) String() string {
 func (*UpdateProviderConnectionOperation) ProtoMessage() {}
 
 func (x *UpdateProviderConnectionOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[13]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -944,7 +1038,7 @@ func (x *UpdateProviderConnectionOperation) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use UpdateProviderConnectionOperation.ProtoReflect.Descriptor instead.
 func (*UpdateProviderConnectionOperation) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{13}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *UpdateProviderConnectionOperation) GetName() string {
@@ -996,6 +1090,13 @@ func (x *UpdateProviderConnectionOperation) GetDeclaredCapabilities() *structpb.
 	return nil
 }
 
+func (x *UpdateProviderConnectionOperation) GetModelPrices() map[string]*ModelTokenPrices {
+	if x != nil {
+		return x.ModelPrices
+	}
+	return nil
+}
+
 type UpdateProviderConnectionRequest struct {
 	state         protoimpl.MessageState             `protogen:"open.v1"`
 	Id            string                             `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -1007,7 +1108,7 @@ type UpdateProviderConnectionRequest struct {
 
 func (x *UpdateProviderConnectionRequest) Reset() {
 	*x = UpdateProviderConnectionRequest{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[14]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1019,7 +1120,7 @@ func (x *UpdateProviderConnectionRequest) String() string {
 func (*UpdateProviderConnectionRequest) ProtoMessage() {}
 
 func (x *UpdateProviderConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[14]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1032,7 +1133,7 @@ func (x *UpdateProviderConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProviderConnectionRequest.ProtoReflect.Descriptor instead.
 func (*UpdateProviderConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{14}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *UpdateProviderConnectionRequest) GetId() string {
@@ -1065,7 +1166,7 @@ type UpdateProviderConnectionResponse struct {
 
 func (x *UpdateProviderConnectionResponse) Reset() {
 	*x = UpdateProviderConnectionResponse{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[15]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1077,7 +1178,7 @@ func (x *UpdateProviderConnectionResponse) String() string {
 func (*UpdateProviderConnectionResponse) ProtoMessage() {}
 
 func (x *UpdateProviderConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[15]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1090,7 +1191,7 @@ func (x *UpdateProviderConnectionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProviderConnectionResponse.ProtoReflect.Descriptor instead.
 func (*UpdateProviderConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{15}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *UpdateProviderConnectionResponse) GetConnection() *ProviderConnection {
@@ -1109,7 +1210,7 @@ type DeleteProviderConnectionRequest struct {
 
 func (x *DeleteProviderConnectionRequest) Reset() {
 	*x = DeleteProviderConnectionRequest{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[16]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1121,7 +1222,7 @@ func (x *DeleteProviderConnectionRequest) String() string {
 func (*DeleteProviderConnectionRequest) ProtoMessage() {}
 
 func (x *DeleteProviderConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[16]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1134,7 +1235,7 @@ func (x *DeleteProviderConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteProviderConnectionRequest.ProtoReflect.Descriptor instead.
 func (*DeleteProviderConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{16}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *DeleteProviderConnectionRequest) GetId() string {
@@ -1154,7 +1255,7 @@ type DeleteProviderConnectionResponse struct {
 
 func (x *DeleteProviderConnectionResponse) Reset() {
 	*x = DeleteProviderConnectionResponse{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[17]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1166,7 +1267,7 @@ func (x *DeleteProviderConnectionResponse) String() string {
 func (*DeleteProviderConnectionResponse) ProtoMessage() {}
 
 func (x *DeleteProviderConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[17]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1179,7 +1280,7 @@ func (x *DeleteProviderConnectionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteProviderConnectionResponse.ProtoReflect.Descriptor instead.
 func (*DeleteProviderConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{17}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DeleteProviderConnectionResponse) GetId() string {
@@ -1209,7 +1310,7 @@ type SavedProviderConnectionDraft struct {
 
 func (x *SavedProviderConnectionDraft) Reset() {
 	*x = SavedProviderConnectionDraft{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[18]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1221,7 +1322,7 @@ func (x *SavedProviderConnectionDraft) String() string {
 func (*SavedProviderConnectionDraft) ProtoMessage() {}
 
 func (x *SavedProviderConnectionDraft) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[18]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1234,7 +1335,7 @@ func (x *SavedProviderConnectionDraft) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SavedProviderConnectionDraft.ProtoReflect.Descriptor instead.
 func (*SavedProviderConnectionDraft) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{18}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *SavedProviderConnectionDraft) GetConnectionId() string {
@@ -1265,7 +1366,7 @@ type TestProviderConnectionRequest struct {
 
 func (x *TestProviderConnectionRequest) Reset() {
 	*x = TestProviderConnectionRequest{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[19]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1277,7 +1378,7 @@ func (x *TestProviderConnectionRequest) String() string {
 func (*TestProviderConnectionRequest) ProtoMessage() {}
 
 func (x *TestProviderConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[19]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1290,7 +1391,7 @@ func (x *TestProviderConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TestProviderConnectionRequest.ProtoReflect.Descriptor instead.
 func (*TestProviderConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{19}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *TestProviderConnectionRequest) GetTarget() isTestProviderConnectionRequest_Target {
@@ -1361,7 +1462,7 @@ type TestProviderConnectionResponse struct {
 
 func (x *TestProviderConnectionResponse) Reset() {
 	*x = TestProviderConnectionResponse{}
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[20]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1373,7 +1474,7 @@ func (x *TestProviderConnectionResponse) String() string {
 func (*TestProviderConnectionResponse) ProtoMessage() {}
 
 func (x *TestProviderConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[20]
+	mi := &file_chalk_router_v1_provider_connection_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1386,7 +1487,7 @@ func (x *TestProviderConnectionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TestProviderConnectionResponse.ProtoReflect.Descriptor instead.
 func (*TestProviderConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{20}
+	return file_chalk_router_v1_provider_connection_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *TestProviderConnectionResponse) GetOk() bool {
@@ -1421,7 +1522,16 @@ var File_chalk_router_v1_provider_connection_proto protoreflect.FileDescriptor
 
 const file_chalk_router_v1_provider_connection_proto_rawDesc = "" +
 	"\n" +
-	")chalk/router/v1/provider_connection.proto\x12\x0fchalk.router.v1\x1a\x19chalk/auth/v1/audit.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1achalk/flags/v1/flags.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"|\n" +
+	")chalk/router/v1/provider_connection.proto\x12\x0fchalk.router.v1\x1a\x19chalk/auth/v1/audit.proto\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1achalk/flags/v1/flags.proto\x1a\x1echalk/utils/v1/sensitive.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xac\x02\n" +
+	"\x10ModelTokenPrices\x12)\n" +
+	"\x0einput_per_mtok\x18\x01 \x01(\x01H\x00R\finputPerMtok\x88\x01\x01\x12+\n" +
+	"\x0foutput_per_mtok\x18\x02 \x01(\x01H\x01R\routputPerMtok\x88\x01\x01\x122\n" +
+	"\x13cache_read_per_mtok\x18\x03 \x01(\x01H\x02R\x10cacheReadPerMtok\x88\x01\x01\x124\n" +
+	"\x14cache_write_per_mtok\x18\x04 \x01(\x01H\x03R\x11cacheWritePerMtok\x88\x01\x01B\x11\n" +
+	"\x0f_input_per_mtokB\x12\n" +
+	"\x10_output_per_mtokB\x16\n" +
+	"\x14_cache_read_per_mtokB\x17\n" +
+	"\x15_cache_write_per_mtok\"|\n" +
 	"\x0fConnectionState\x12\x1e\n" +
 	"\n" +
 	"configured\x18\x01 \x01(\bR\n" +
@@ -1431,7 +1541,7 @@ const file_chalk_router_v1_provider_connection_proto_rawDesc = "" +
 	"unreadable\x12\x1d\n" +
 	"\ahealthy\x18\x03 \x01(\bH\x00R\ahealthy\x88\x01\x01B\n" +
 	"\n" +
-	"\b_healthy\"\x87\x05\n" +
+	"\b_healthy\"\xc3\x06\n" +
 	"\x12ProviderConnection\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
@@ -1450,7 +1560,11 @@ const file_chalk_router_v1_provider_connection_proto_rawDesc = "" +
 	"\varchived_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"archivedAt\x12$\n" +
 	"\varchived_by\x18\r \x01(\tH\x02R\n" +
-	"archivedBy\x88\x01\x01B\v\n" +
+	"archivedBy\x88\x01\x01\x12W\n" +
+	"\fmodel_prices\x18\x0e \x03(\v24.chalk.router.v1.ProviderConnection.ModelPricesEntryR\vmodelPrices\x1aa\n" +
+	"\x10ModelPricesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x127\n" +
+	"\x05value\x18\x02 \x01(\v2!.chalk.router.v1.ModelTokenPricesR\x05value:\x028\x01B\v\n" +
 	"\t_base_urlB\t\n" +
 	"\a_prefixB\x0e\n" +
 	"\f_archived_by\"\xef\x01\n" +
@@ -1490,7 +1604,7 @@ const file_chalk_router_v1_provider_connection_proto_rawDesc = "" +
 	"#ListProviderConnectionModelsRequest\x12N\n" +
 	"\afilters\x18\x01 \x01(\v24.chalk.router.v1.ListProviderConnectionModelsFiltersR\afilters\"h\n" +
 	"$ListProviderConnectionModelsResponse\x12@\n" +
-	"\x06models\x18\x01 \x03(\v2(.chalk.router.v1.ProviderConnectionModelR\x06models\"\x82\x03\n" +
+	"\x06models\x18\x01 \x03(\v2(.chalk.router.v1.ProviderConnectionModelR\x06models\"\xcb\x04\n" +
 	"\x1fCreateProviderConnectionRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
 	"\rprovider_kind\x18\x02 \x01(\tR\fproviderKind\x12\x1e\n" +
@@ -1499,13 +1613,17 @@ const file_chalk_router_v1_provider_connection_proto_rawDesc = "" +
 	"\bexposure\x18\x05 \x01(\x0e2\x1f.chalk.router.v1.ExposurePolicyR\bexposure\x12'\n" +
 	"\x0frouting_enabled\x18\x06 \x01(\bR\x0eroutingEnabled\x12\x1d\n" +
 	"\aapi_key\x18\a \x01(\tB\x04ء'\x01R\x06apiKey\x12L\n" +
-	"\x15declared_capabilities\x18\b \x01(\v2\x17.google.protobuf.StructR\x14declaredCapabilitiesB\v\n" +
+	"\x15declared_capabilities\x18\b \x01(\v2\x17.google.protobuf.StructR\x14declaredCapabilities\x12d\n" +
+	"\fmodel_prices\x18\t \x03(\v2A.chalk.router.v1.CreateProviderConnectionRequest.ModelPricesEntryR\vmodelPrices\x1aa\n" +
+	"\x10ModelPricesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x127\n" +
+	"\x05value\x18\x02 \x01(\v2!.chalk.router.v1.ModelTokenPricesR\x05value:\x028\x01B\v\n" +
 	"\t_base_urlB\t\n" +
 	"\a_prefix\"g\n" +
 	" CreateProviderConnectionResponse\x12C\n" +
 	"\n" +
 	"connection\x18\x01 \x01(\v2#.chalk.router.v1.ProviderConnectionR\n" +
-	"connection\"\xa9\x03\n" +
+	"connection\"\xf4\x04\n" +
 	"!UpdateProviderConnectionOperation\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12\x1e\n" +
 	"\bbase_url\x18\x02 \x01(\tH\x01R\abaseUrl\x88\x01\x01\x12\x1b\n" +
@@ -1513,7 +1631,11 @@ const file_chalk_router_v1_provider_connection_proto_rawDesc = "" +
 	"\bexposure\x18\x04 \x01(\x0e2\x1f.chalk.router.v1.ExposurePolicyH\x03R\bexposure\x88\x01\x01\x12,\n" +
 	"\x0frouting_enabled\x18\x05 \x01(\bH\x04R\x0eroutingEnabled\x88\x01\x01\x12\"\n" +
 	"\aapi_key\x18\x06 \x01(\tB\x04ء'\x01H\x05R\x06apiKey\x88\x01\x01\x12L\n" +
-	"\x15declared_capabilities\x18\a \x01(\v2\x17.google.protobuf.StructR\x14declaredCapabilitiesB\a\n" +
+	"\x15declared_capabilities\x18\a \x01(\v2\x17.google.protobuf.StructR\x14declaredCapabilities\x12f\n" +
+	"\fmodel_prices\x18\b \x03(\v2C.chalk.router.v1.UpdateProviderConnectionOperation.ModelPricesEntryR\vmodelPrices\x1aa\n" +
+	"\x10ModelPricesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x127\n" +
+	"\x05value\x18\x02 \x01(\v2!.chalk.router.v1.ModelTokenPricesR\x05value:\x028\x01B\a\n" +
 	"\x05_nameB\v\n" +
 	"\t_base_urlB\t\n" +
 	"\a_prefixB\v\n" +
@@ -1582,79 +1704,89 @@ func file_chalk_router_v1_provider_connection_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_router_v1_provider_connection_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_chalk_router_v1_provider_connection_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_chalk_router_v1_provider_connection_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_chalk_router_v1_provider_connection_proto_goTypes = []any{
 	(ExposurePolicy)(0),                          // 0: chalk.router.v1.ExposurePolicy
-	(*ConnectionState)(nil),                      // 1: chalk.router.v1.ConnectionState
-	(*ProviderConnection)(nil),                   // 2: chalk.router.v1.ProviderConnection
-	(*ProviderConnectionDraft)(nil),              // 3: chalk.router.v1.ProviderConnectionDraft
-	(*GetProviderConnectionRequest)(nil),         // 4: chalk.router.v1.GetProviderConnectionRequest
-	(*GetProviderConnectionResponse)(nil),        // 5: chalk.router.v1.GetProviderConnectionResponse
-	(*ListProviderConnectionsRequest)(nil),       // 6: chalk.router.v1.ListProviderConnectionsRequest
-	(*ListProviderConnectionsResponse)(nil),      // 7: chalk.router.v1.ListProviderConnectionsResponse
-	(*ProviderConnectionModel)(nil),              // 8: chalk.router.v1.ProviderConnectionModel
-	(*ListProviderConnectionModelsFilters)(nil),  // 9: chalk.router.v1.ListProviderConnectionModelsFilters
-	(*ListProviderConnectionModelsRequest)(nil),  // 10: chalk.router.v1.ListProviderConnectionModelsRequest
-	(*ListProviderConnectionModelsResponse)(nil), // 11: chalk.router.v1.ListProviderConnectionModelsResponse
-	(*CreateProviderConnectionRequest)(nil),      // 12: chalk.router.v1.CreateProviderConnectionRequest
-	(*CreateProviderConnectionResponse)(nil),     // 13: chalk.router.v1.CreateProviderConnectionResponse
-	(*UpdateProviderConnectionOperation)(nil),    // 14: chalk.router.v1.UpdateProviderConnectionOperation
-	(*UpdateProviderConnectionRequest)(nil),      // 15: chalk.router.v1.UpdateProviderConnectionRequest
-	(*UpdateProviderConnectionResponse)(nil),     // 16: chalk.router.v1.UpdateProviderConnectionResponse
-	(*DeleteProviderConnectionRequest)(nil),      // 17: chalk.router.v1.DeleteProviderConnectionRequest
-	(*DeleteProviderConnectionResponse)(nil),     // 18: chalk.router.v1.DeleteProviderConnectionResponse
-	(*SavedProviderConnectionDraft)(nil),         // 19: chalk.router.v1.SavedProviderConnectionDraft
-	(*TestProviderConnectionRequest)(nil),        // 20: chalk.router.v1.TestProviderConnectionRequest
-	(*TestProviderConnectionResponse)(nil),       // 21: chalk.router.v1.TestProviderConnectionResponse
-	(*timestamppb.Timestamp)(nil),                // 22: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),                      // 23: google.protobuf.Struct
-	(*fieldmaskpb.FieldMask)(nil),                // 24: google.protobuf.FieldMask
-	(*durationpb.Duration)(nil),                  // 25: google.protobuf.Duration
+	(*ModelTokenPrices)(nil),                     // 1: chalk.router.v1.ModelTokenPrices
+	(*ConnectionState)(nil),                      // 2: chalk.router.v1.ConnectionState
+	(*ProviderConnection)(nil),                   // 3: chalk.router.v1.ProviderConnection
+	(*ProviderConnectionDraft)(nil),              // 4: chalk.router.v1.ProviderConnectionDraft
+	(*GetProviderConnectionRequest)(nil),         // 5: chalk.router.v1.GetProviderConnectionRequest
+	(*GetProviderConnectionResponse)(nil),        // 6: chalk.router.v1.GetProviderConnectionResponse
+	(*ListProviderConnectionsRequest)(nil),       // 7: chalk.router.v1.ListProviderConnectionsRequest
+	(*ListProviderConnectionsResponse)(nil),      // 8: chalk.router.v1.ListProviderConnectionsResponse
+	(*ProviderConnectionModel)(nil),              // 9: chalk.router.v1.ProviderConnectionModel
+	(*ListProviderConnectionModelsFilters)(nil),  // 10: chalk.router.v1.ListProviderConnectionModelsFilters
+	(*ListProviderConnectionModelsRequest)(nil),  // 11: chalk.router.v1.ListProviderConnectionModelsRequest
+	(*ListProviderConnectionModelsResponse)(nil), // 12: chalk.router.v1.ListProviderConnectionModelsResponse
+	(*CreateProviderConnectionRequest)(nil),      // 13: chalk.router.v1.CreateProviderConnectionRequest
+	(*CreateProviderConnectionResponse)(nil),     // 14: chalk.router.v1.CreateProviderConnectionResponse
+	(*UpdateProviderConnectionOperation)(nil),    // 15: chalk.router.v1.UpdateProviderConnectionOperation
+	(*UpdateProviderConnectionRequest)(nil),      // 16: chalk.router.v1.UpdateProviderConnectionRequest
+	(*UpdateProviderConnectionResponse)(nil),     // 17: chalk.router.v1.UpdateProviderConnectionResponse
+	(*DeleteProviderConnectionRequest)(nil),      // 18: chalk.router.v1.DeleteProviderConnectionRequest
+	(*DeleteProviderConnectionResponse)(nil),     // 19: chalk.router.v1.DeleteProviderConnectionResponse
+	(*SavedProviderConnectionDraft)(nil),         // 20: chalk.router.v1.SavedProviderConnectionDraft
+	(*TestProviderConnectionRequest)(nil),        // 21: chalk.router.v1.TestProviderConnectionRequest
+	(*TestProviderConnectionResponse)(nil),       // 22: chalk.router.v1.TestProviderConnectionResponse
+	nil,                                          // 23: chalk.router.v1.ProviderConnection.ModelPricesEntry
+	nil,                                          // 24: chalk.router.v1.CreateProviderConnectionRequest.ModelPricesEntry
+	nil,                                          // 25: chalk.router.v1.UpdateProviderConnectionOperation.ModelPricesEntry
+	(*timestamppb.Timestamp)(nil),                // 26: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),                      // 27: google.protobuf.Struct
+	(*fieldmaskpb.FieldMask)(nil),                // 28: google.protobuf.FieldMask
+	(*durationpb.Duration)(nil),                  // 29: google.protobuf.Duration
 }
 var file_chalk_router_v1_provider_connection_proto_depIdxs = []int32{
 	0,  // 0: chalk.router.v1.ProviderConnection.exposure:type_name -> chalk.router.v1.ExposurePolicy
-	1,  // 1: chalk.router.v1.ProviderConnection.state:type_name -> chalk.router.v1.ConnectionState
-	22, // 2: chalk.router.v1.ProviderConnection.created_at:type_name -> google.protobuf.Timestamp
-	22, // 3: chalk.router.v1.ProviderConnection.updated_at:type_name -> google.protobuf.Timestamp
-	23, // 4: chalk.router.v1.ProviderConnection.declared_capabilities:type_name -> google.protobuf.Struct
-	22, // 5: chalk.router.v1.ProviderConnection.archived_at:type_name -> google.protobuf.Timestamp
-	0,  // 6: chalk.router.v1.ProviderConnectionDraft.exposure:type_name -> chalk.router.v1.ExposurePolicy
-	2,  // 7: chalk.router.v1.GetProviderConnectionResponse.connection:type_name -> chalk.router.v1.ProviderConnection
-	2,  // 8: chalk.router.v1.ListProviderConnectionsResponse.connections:type_name -> chalk.router.v1.ProviderConnection
-	23, // 9: chalk.router.v1.ProviderConnectionModel.capabilities:type_name -> google.protobuf.Struct
-	9,  // 10: chalk.router.v1.ListProviderConnectionModelsRequest.filters:type_name -> chalk.router.v1.ListProviderConnectionModelsFilters
-	8,  // 11: chalk.router.v1.ListProviderConnectionModelsResponse.models:type_name -> chalk.router.v1.ProviderConnectionModel
-	0,  // 12: chalk.router.v1.CreateProviderConnectionRequest.exposure:type_name -> chalk.router.v1.ExposurePolicy
-	23, // 13: chalk.router.v1.CreateProviderConnectionRequest.declared_capabilities:type_name -> google.protobuf.Struct
-	2,  // 14: chalk.router.v1.CreateProviderConnectionResponse.connection:type_name -> chalk.router.v1.ProviderConnection
-	0,  // 15: chalk.router.v1.UpdateProviderConnectionOperation.exposure:type_name -> chalk.router.v1.ExposurePolicy
-	23, // 16: chalk.router.v1.UpdateProviderConnectionOperation.declared_capabilities:type_name -> google.protobuf.Struct
-	14, // 17: chalk.router.v1.UpdateProviderConnectionRequest.update:type_name -> chalk.router.v1.UpdateProviderConnectionOperation
-	24, // 18: chalk.router.v1.UpdateProviderConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
-	2,  // 19: chalk.router.v1.UpdateProviderConnectionResponse.connection:type_name -> chalk.router.v1.ProviderConnection
-	3,  // 20: chalk.router.v1.SavedProviderConnectionDraft.draft:type_name -> chalk.router.v1.ProviderConnectionDraft
-	3,  // 21: chalk.router.v1.TestProviderConnectionRequest.draft:type_name -> chalk.router.v1.ProviderConnectionDraft
-	19, // 22: chalk.router.v1.TestProviderConnectionRequest.saved_draft:type_name -> chalk.router.v1.SavedProviderConnectionDraft
-	25, // 23: chalk.router.v1.TestProviderConnectionResponse.latency:type_name -> google.protobuf.Duration
-	4,  // 24: chalk.router.v1.ProviderConnectionService.GetProviderConnection:input_type -> chalk.router.v1.GetProviderConnectionRequest
-	6,  // 25: chalk.router.v1.ProviderConnectionService.ListProviderConnections:input_type -> chalk.router.v1.ListProviderConnectionsRequest
-	10, // 26: chalk.router.v1.ProviderConnectionService.ListProviderConnectionModels:input_type -> chalk.router.v1.ListProviderConnectionModelsRequest
-	12, // 27: chalk.router.v1.ProviderConnectionService.CreateProviderConnection:input_type -> chalk.router.v1.CreateProviderConnectionRequest
-	15, // 28: chalk.router.v1.ProviderConnectionService.UpdateProviderConnection:input_type -> chalk.router.v1.UpdateProviderConnectionRequest
-	17, // 29: chalk.router.v1.ProviderConnectionService.DeleteProviderConnection:input_type -> chalk.router.v1.DeleteProviderConnectionRequest
-	20, // 30: chalk.router.v1.ProviderConnectionService.TestProviderConnection:input_type -> chalk.router.v1.TestProviderConnectionRequest
-	5,  // 31: chalk.router.v1.ProviderConnectionService.GetProviderConnection:output_type -> chalk.router.v1.GetProviderConnectionResponse
-	7,  // 32: chalk.router.v1.ProviderConnectionService.ListProviderConnections:output_type -> chalk.router.v1.ListProviderConnectionsResponse
-	11, // 33: chalk.router.v1.ProviderConnectionService.ListProviderConnectionModels:output_type -> chalk.router.v1.ListProviderConnectionModelsResponse
-	13, // 34: chalk.router.v1.ProviderConnectionService.CreateProviderConnection:output_type -> chalk.router.v1.CreateProviderConnectionResponse
-	16, // 35: chalk.router.v1.ProviderConnectionService.UpdateProviderConnection:output_type -> chalk.router.v1.UpdateProviderConnectionResponse
-	18, // 36: chalk.router.v1.ProviderConnectionService.DeleteProviderConnection:output_type -> chalk.router.v1.DeleteProviderConnectionResponse
-	21, // 37: chalk.router.v1.ProviderConnectionService.TestProviderConnection:output_type -> chalk.router.v1.TestProviderConnectionResponse
-	31, // [31:38] is the sub-list for method output_type
-	24, // [24:31] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	2,  // 1: chalk.router.v1.ProviderConnection.state:type_name -> chalk.router.v1.ConnectionState
+	26, // 2: chalk.router.v1.ProviderConnection.created_at:type_name -> google.protobuf.Timestamp
+	26, // 3: chalk.router.v1.ProviderConnection.updated_at:type_name -> google.protobuf.Timestamp
+	27, // 4: chalk.router.v1.ProviderConnection.declared_capabilities:type_name -> google.protobuf.Struct
+	26, // 5: chalk.router.v1.ProviderConnection.archived_at:type_name -> google.protobuf.Timestamp
+	23, // 6: chalk.router.v1.ProviderConnection.model_prices:type_name -> chalk.router.v1.ProviderConnection.ModelPricesEntry
+	0,  // 7: chalk.router.v1.ProviderConnectionDraft.exposure:type_name -> chalk.router.v1.ExposurePolicy
+	3,  // 8: chalk.router.v1.GetProviderConnectionResponse.connection:type_name -> chalk.router.v1.ProviderConnection
+	3,  // 9: chalk.router.v1.ListProviderConnectionsResponse.connections:type_name -> chalk.router.v1.ProviderConnection
+	27, // 10: chalk.router.v1.ProviderConnectionModel.capabilities:type_name -> google.protobuf.Struct
+	10, // 11: chalk.router.v1.ListProviderConnectionModelsRequest.filters:type_name -> chalk.router.v1.ListProviderConnectionModelsFilters
+	9,  // 12: chalk.router.v1.ListProviderConnectionModelsResponse.models:type_name -> chalk.router.v1.ProviderConnectionModel
+	0,  // 13: chalk.router.v1.CreateProviderConnectionRequest.exposure:type_name -> chalk.router.v1.ExposurePolicy
+	27, // 14: chalk.router.v1.CreateProviderConnectionRequest.declared_capabilities:type_name -> google.protobuf.Struct
+	24, // 15: chalk.router.v1.CreateProviderConnectionRequest.model_prices:type_name -> chalk.router.v1.CreateProviderConnectionRequest.ModelPricesEntry
+	3,  // 16: chalk.router.v1.CreateProviderConnectionResponse.connection:type_name -> chalk.router.v1.ProviderConnection
+	0,  // 17: chalk.router.v1.UpdateProviderConnectionOperation.exposure:type_name -> chalk.router.v1.ExposurePolicy
+	27, // 18: chalk.router.v1.UpdateProviderConnectionOperation.declared_capabilities:type_name -> google.protobuf.Struct
+	25, // 19: chalk.router.v1.UpdateProviderConnectionOperation.model_prices:type_name -> chalk.router.v1.UpdateProviderConnectionOperation.ModelPricesEntry
+	15, // 20: chalk.router.v1.UpdateProviderConnectionRequest.update:type_name -> chalk.router.v1.UpdateProviderConnectionOperation
+	28, // 21: chalk.router.v1.UpdateProviderConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 22: chalk.router.v1.UpdateProviderConnectionResponse.connection:type_name -> chalk.router.v1.ProviderConnection
+	4,  // 23: chalk.router.v1.SavedProviderConnectionDraft.draft:type_name -> chalk.router.v1.ProviderConnectionDraft
+	4,  // 24: chalk.router.v1.TestProviderConnectionRequest.draft:type_name -> chalk.router.v1.ProviderConnectionDraft
+	20, // 25: chalk.router.v1.TestProviderConnectionRequest.saved_draft:type_name -> chalk.router.v1.SavedProviderConnectionDraft
+	29, // 26: chalk.router.v1.TestProviderConnectionResponse.latency:type_name -> google.protobuf.Duration
+	1,  // 27: chalk.router.v1.ProviderConnection.ModelPricesEntry.value:type_name -> chalk.router.v1.ModelTokenPrices
+	1,  // 28: chalk.router.v1.CreateProviderConnectionRequest.ModelPricesEntry.value:type_name -> chalk.router.v1.ModelTokenPrices
+	1,  // 29: chalk.router.v1.UpdateProviderConnectionOperation.ModelPricesEntry.value:type_name -> chalk.router.v1.ModelTokenPrices
+	5,  // 30: chalk.router.v1.ProviderConnectionService.GetProviderConnection:input_type -> chalk.router.v1.GetProviderConnectionRequest
+	7,  // 31: chalk.router.v1.ProviderConnectionService.ListProviderConnections:input_type -> chalk.router.v1.ListProviderConnectionsRequest
+	11, // 32: chalk.router.v1.ProviderConnectionService.ListProviderConnectionModels:input_type -> chalk.router.v1.ListProviderConnectionModelsRequest
+	13, // 33: chalk.router.v1.ProviderConnectionService.CreateProviderConnection:input_type -> chalk.router.v1.CreateProviderConnectionRequest
+	16, // 34: chalk.router.v1.ProviderConnectionService.UpdateProviderConnection:input_type -> chalk.router.v1.UpdateProviderConnectionRequest
+	18, // 35: chalk.router.v1.ProviderConnectionService.DeleteProviderConnection:input_type -> chalk.router.v1.DeleteProviderConnectionRequest
+	21, // 36: chalk.router.v1.ProviderConnectionService.TestProviderConnection:input_type -> chalk.router.v1.TestProviderConnectionRequest
+	6,  // 37: chalk.router.v1.ProviderConnectionService.GetProviderConnection:output_type -> chalk.router.v1.GetProviderConnectionResponse
+	8,  // 38: chalk.router.v1.ProviderConnectionService.ListProviderConnections:output_type -> chalk.router.v1.ListProviderConnectionsResponse
+	12, // 39: chalk.router.v1.ProviderConnectionService.ListProviderConnectionModels:output_type -> chalk.router.v1.ListProviderConnectionModelsResponse
+	14, // 40: chalk.router.v1.ProviderConnectionService.CreateProviderConnection:output_type -> chalk.router.v1.CreateProviderConnectionResponse
+	17, // 41: chalk.router.v1.ProviderConnectionService.UpdateProviderConnection:output_type -> chalk.router.v1.UpdateProviderConnectionResponse
+	19, // 42: chalk.router.v1.ProviderConnectionService.DeleteProviderConnection:output_type -> chalk.router.v1.DeleteProviderConnectionResponse
+	22, // 43: chalk.router.v1.ProviderConnectionService.TestProviderConnection:output_type -> chalk.router.v1.TestProviderConnectionResponse
+	37, // [37:44] is the sub-list for method output_type
+	30, // [30:37] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_chalk_router_v1_provider_connection_proto_init() }
@@ -1665,23 +1797,24 @@ func file_chalk_router_v1_provider_connection_proto_init() {
 	file_chalk_router_v1_provider_connection_proto_msgTypes[0].OneofWrappers = []any{}
 	file_chalk_router_v1_provider_connection_proto_msgTypes[1].OneofWrappers = []any{}
 	file_chalk_router_v1_provider_connection_proto_msgTypes[2].OneofWrappers = []any{}
-	file_chalk_router_v1_provider_connection_proto_msgTypes[5].OneofWrappers = []any{}
+	file_chalk_router_v1_provider_connection_proto_msgTypes[3].OneofWrappers = []any{}
 	file_chalk_router_v1_provider_connection_proto_msgTypes[6].OneofWrappers = []any{}
-	file_chalk_router_v1_provider_connection_proto_msgTypes[11].OneofWrappers = []any{}
-	file_chalk_router_v1_provider_connection_proto_msgTypes[13].OneofWrappers = []any{}
-	file_chalk_router_v1_provider_connection_proto_msgTypes[19].OneofWrappers = []any{
+	file_chalk_router_v1_provider_connection_proto_msgTypes[7].OneofWrappers = []any{}
+	file_chalk_router_v1_provider_connection_proto_msgTypes[12].OneofWrappers = []any{}
+	file_chalk_router_v1_provider_connection_proto_msgTypes[14].OneofWrappers = []any{}
+	file_chalk_router_v1_provider_connection_proto_msgTypes[20].OneofWrappers = []any{
 		(*TestProviderConnectionRequest_ConnectionId)(nil),
 		(*TestProviderConnectionRequest_Draft)(nil),
 		(*TestProviderConnectionRequest_SavedDraft)(nil),
 	}
-	file_chalk_router_v1_provider_connection_proto_msgTypes[20].OneofWrappers = []any{}
+	file_chalk_router_v1_provider_connection_proto_msgTypes[21].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_router_v1_provider_connection_proto_rawDesc), len(file_chalk_router_v1_provider_connection_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   21,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

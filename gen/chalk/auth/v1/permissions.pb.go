@@ -158,6 +158,7 @@ const (
 	Permission_PERMISSION_HOST_REGISTER                    Permission = 79
 	Permission_PERMISSION_BILLING_PUBLISH_USAGE            Permission = 80
 	Permission_PERMISSION_INTERNAL_FUNCTION_COMPILE        Permission = 81
+	Permission_PERMISSION_INTERNAL_ROUTER_QUOTA            Permission = 82
 )
 
 // Enum value maps for Permission.
@@ -245,6 +246,7 @@ var (
 		79: "PERMISSION_HOST_REGISTER",
 		80: "PERMISSION_BILLING_PUBLISH_USAGE",
 		81: "PERMISSION_INTERNAL_FUNCTION_COMPILE",
+		82: "PERMISSION_INTERNAL_ROUTER_QUOTA",
 	}
 	Permission_value = map[string]int32{
 		"PERMISSION_UNSPECIFIED":                      0,
@@ -329,6 +331,7 @@ var (
 		"PERMISSION_HOST_REGISTER":                    79,
 		"PERMISSION_BILLING_PUBLISH_USAGE":            80,
 		"PERMISSION_INTERNAL_FUNCTION_COMPILE":        81,
+		"PERMISSION_INTERNAL_ROUTER_QUOTA":            82,
 	}
 )
 
@@ -445,7 +448,7 @@ const file_chalk_auth_v1_permissions_proto_rawDesc = "" +
 	"\x1fchalk/auth/v1/permissions.proto\x12\rchalk.auth.v1\x1a\x1dchalk/utils/v1/encoding.proto\x1a google/protobuf/descriptor.proto*c\n" +
 	"\x13PermissionPrincipal\x12$\n" +
 	" PERMISSION_PRINCIPAL_UNSPECIFIED\x10\x00\x12&\n" +
-	"\"PERMISSION_PRINCIPAL_SERVICE_TOKEN\x10\x01*\xc5P\n" +
+	"\"PERMISSION_PRINCIPAL_SERVICE_TOKEN\x10\x01*\xfcQ\n" +
 	"\n" +
 	"Permission\x12R\n" +
 	"\x16PERMISSION_UNSPECIFIED\x10\x00\x1a6\xca>%Default value -- should never be set.\xd2>\vunspecified\x12O\n" +
@@ -522,8 +525,8 @@ const file_chalk_auth_v1_permissions_proto_rawDesc = "" +
 	"\x18PERMISSION_TRAINING_READ\x10D\x1aH\xca>1View training runs, checkpoints, and experiments.\xd2>\rtraining.read\xda>\x01\x01\x12t\n" +
 	"\x1aPERMISSION_TRAINING_MANAGE\x10E\x1aT\xca>;Start, cancel, and report on training runs and experiments.\xd2>\x0ftraining.manage\xda>\x01\x01\x12\x81\x01\n" +
 	"\x18PERMISSION_WORKFLOW_READ\x10F\x1ac\xca>LView workflows, their history and messages, and workflow schedules and runs.\xd2>\rworkflow.read\xda>\x01\x01\x12\x7f\n" +
-	"\x17PERMISSION_WORKFLOW_RUN\x10G\x1ab\xca>LStart workflow runs, send workflow messages, and trigger workflow schedules.\xd2>\fworkflow.run\xda>\x01\x01\x12g\n" +
-	"\x1aPERMISSION_WORKFLOW_MANAGE\x10H\x1aG\xca>.Create, update, and delete workflow schedules.\xd2>\x0fworkflow.manage\xda>\x01\x01\x12\x82\x01\n" +
+	"\x17PERMISSION_WORKFLOW_RUN\x10G\x1ab\xca>LStart workflow runs, send workflow messages, and trigger workflow schedules.\xd2>\fworkflow.run\xda>\x01\x01\x12}\n" +
+	"\x1aPERMISSION_WORKFLOW_MANAGE\x10H\x1a]\xca>DDeploy workflows, and create, update, and delete workflow schedules.\xd2>\x0fworkflow.manage\xda>\x01\x01\x12\x82\x01\n" +
 	"\x1bPERMISSION_MCP_GATEWAY_READ\x10I\x1aa\xca>GView MCP gateway servers, policies, agents, tool belts, and audit logs.\xd2>\x10mcp_gateway.read\xda>\x01\x01\x12\x90\x01\n" +
 	"\x1dPERMISSION_MCP_GATEWAY_MANAGE\x10J\x1am\xca>QCreate, update, and delete MCP gateway servers, policies, agents, and tool belts.\xd2>\x12mcp_gateway.manage\xda>\x01\x01\x12\x94\x01\n" +
 	"\x1dPERMISSION_MODEL_GATEWAY_READ\x10K\x1aq\xca>UView model gateway routes, connections, policies, limits, and usage, and call models.\xd2>\x12model_gateway.read\xda>\x01\x01\x12\xaa\x01\n" +
@@ -533,7 +536,8 @@ const file_chalk_auth_v1_permissions_proto_rawDesc = "" +
 	"image.pull\xda>\x01\x01\x12i\n" +
 	"\x18PERMISSION_HOST_REGISTER\x10O\x1aK\xca>4Register external hosts to provide compute capacity.\xd2>\rhost.register\xda>\x01\x01\x12y\n" +
 	" PERMISSION_BILLING_PUBLISH_USAGE\x10P\x1aS\xca>8Publish node and pod usage from a self-hosted deployment\xd2>\x15billing.publish_usage\x12\x92\x01\n" +
-	"$PERMISSION_INTERNAL_FUNCTION_COMPILE\x10Q\x1ah\xca>IRead pinned function compilation inputs and publish compiled expressions.\xd2>\x19internal.function_compile\x1a\xca\r\xe2\xa1'\xc5\r\n" +
+	"$PERMISSION_INTERNAL_FUNCTION_COMPILE\x10Q\x1ah\xca>IRead pinned function compilation inputs and publish compiled expressions.\xd2>\x19internal.function_compile\x12\x83\x01\n" +
+	" PERMISSION_INTERNAL_ROUTER_QUOTA\x10R\x1a]\xca>BOperate the data-plane quota service as a managed router workload.\xd2>\x15internal.router_quota\x1a\xe5\r\xe2\xa1'\xe0\r\n" +
 	"\x1c\b\x01\x12\x18insecure_unauthenticated\n" +
 	"\x11\b\x02\x12\rauthenticated\n" +
 	"\x10\b\x03\x12\fquery.online\n" +
@@ -618,7 +622,8 @@ const file_chalk_auth_v1_permissions_proto_rawDesc = "" +
 	"image.pull\n" +
 	"\x11\bO\x12\rhost.register\n" +
 	"\x19\bP\x12\x15billing.publish_usage\n" +
-	"\x1d\bQ\x12\x19internal.function_compile:D\n" +
+	"\x1d\bQ\x12\x19internal.function_compile\n" +
+	"\x19\bR\x12\x15internal.router_quota:D\n" +
 	"\vdescription\x12!.google.protobuf.EnumValueOptions\x18\xe9\a \x01(\tR\vdescription:6\n" +
 	"\x04slug\x12!.google.protobuf.EnumValueOptions\x18\xea\a \x01(\tR\x04slug:k\n" +
 	"\rassignable_to\x12!.google.protobuf.EnumValueOptions\x18\xeb\a \x03(\x0e2\".chalk.auth.v1.PermissionPrincipalR\fassignableTo:Z\n" +

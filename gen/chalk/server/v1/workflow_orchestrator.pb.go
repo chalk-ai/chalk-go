@@ -98,8 +98,8 @@ const (
 	WorkflowIdConflictPolicy_WORKFLOW_ID_CONFLICT_POLICY_UNSPECIFIED WorkflowIdConflictPolicy = 0
 	// Fail with ALREADY_EXISTS.
 	WorkflowIdConflictPolicy_WORKFLOW_ID_CONFLICT_POLICY_FAIL WorkflowIdConflictPolicy = 1
-	// Return the open run without starting a new one; the response's started is
-	// false.
+	// Return the open run without starting a new one; the response's
+	// already_exists is true.
 	WorkflowIdConflictPolicy_WORKFLOW_ID_CONFLICT_POLICY_USE_EXISTING WorkflowIdConflictPolicy = 2
 )
 
