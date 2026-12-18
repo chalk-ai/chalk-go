@@ -25,6 +25,59 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Controls inspection of request attachments. Failed checks still fail closed.
+type GuardrailAttachmentHandling int32
+
+const (
+	// Existing policies and callers that omit this field allow partial inspection.
+	GuardrailAttachmentHandling_GUARDRAIL_ATTACHMENT_HANDLING_UNSPECIFIED GuardrailAttachmentHandling = 0
+	// Inspect text and supported attachments. Forward uninspected attachments unchanged.
+	GuardrailAttachmentHandling_GUARDRAIL_ATTACHMENT_HANDLING_ALLOW_PARTIAL GuardrailAttachmentHandling = 1
+	// Reject if any enforced rule cannot inspect an attachment it needs.
+	GuardrailAttachmentHandling_GUARDRAIL_ATTACHMENT_HANDLING_REQUIRE_FULL GuardrailAttachmentHandling = 2
+)
+
+// Enum value maps for GuardrailAttachmentHandling.
+var (
+	GuardrailAttachmentHandling_name = map[int32]string{
+		0: "GUARDRAIL_ATTACHMENT_HANDLING_UNSPECIFIED",
+		1: "GUARDRAIL_ATTACHMENT_HANDLING_ALLOW_PARTIAL",
+		2: "GUARDRAIL_ATTACHMENT_HANDLING_REQUIRE_FULL",
+	}
+	GuardrailAttachmentHandling_value = map[string]int32{
+		"GUARDRAIL_ATTACHMENT_HANDLING_UNSPECIFIED":   0,
+		"GUARDRAIL_ATTACHMENT_HANDLING_ALLOW_PARTIAL": 1,
+		"GUARDRAIL_ATTACHMENT_HANDLING_REQUIRE_FULL":  2,
+	}
+)
+
+func (x GuardrailAttachmentHandling) Enum() *GuardrailAttachmentHandling {
+	p := new(GuardrailAttachmentHandling)
+	*p = x
+	return p
+}
+
+func (x GuardrailAttachmentHandling) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (GuardrailAttachmentHandling) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_router_v1_guardrail_policy_proto_enumTypes[0].Descriptor()
+}
+
+func (GuardrailAttachmentHandling) Type() protoreflect.EnumType {
+	return &file_chalk_router_v1_guardrail_policy_proto_enumTypes[0]
+}
+
+func (x GuardrailAttachmentHandling) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use GuardrailAttachmentHandling.Descriptor instead.
+func (GuardrailAttachmentHandling) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_router_v1_guardrail_policy_proto_rawDescGZIP(), []int{0}
+}
+
 type GuardrailMode int32
 
 const (
@@ -61,11 +114,11 @@ func (x GuardrailMode) String() string {
 }
 
 func (GuardrailMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_router_v1_guardrail_policy_proto_enumTypes[0].Descriptor()
+	return file_chalk_router_v1_guardrail_policy_proto_enumTypes[1].Descriptor()
 }
 
 func (GuardrailMode) Type() protoreflect.EnumType {
-	return &file_chalk_router_v1_guardrail_policy_proto_enumTypes[0]
+	return &file_chalk_router_v1_guardrail_policy_proto_enumTypes[1]
 }
 
 func (x GuardrailMode) Number() protoreflect.EnumNumber {
@@ -74,7 +127,7 @@ func (x GuardrailMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use GuardrailMode.Descriptor instead.
 func (GuardrailMode) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_router_v1_guardrail_policy_proto_rawDescGZIP(), []int{0}
+	return file_chalk_router_v1_guardrail_policy_proto_rawDescGZIP(), []int{1}
 }
 
 type GuardrailAction int32
@@ -110,11 +163,11 @@ func (x GuardrailAction) String() string {
 }
 
 func (GuardrailAction) Descriptor() protoreflect.EnumDescriptor {
-	return file_chalk_router_v1_guardrail_policy_proto_enumTypes[1].Descriptor()
+	return file_chalk_router_v1_guardrail_policy_proto_enumTypes[2].Descriptor()
 }
 
 func (GuardrailAction) Type() protoreflect.EnumType {
-	return &file_chalk_router_v1_guardrail_policy_proto_enumTypes[1]
+	return &file_chalk_router_v1_guardrail_policy_proto_enumTypes[2]
 }
 
 func (x GuardrailAction) Number() protoreflect.EnumNumber {
@@ -123,7 +176,7 @@ func (x GuardrailAction) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use GuardrailAction.Descriptor instead.
 func (GuardrailAction) EnumDescriptor() ([]byte, []int) {
-	return file_chalk_router_v1_guardrail_policy_proto_rawDescGZIP(), []int{1}
+	return file_chalk_router_v1_guardrail_policy_proto_rawDescGZIP(), []int{2}
 }
 
 type GuardrailScope struct {
@@ -301,14 +354,15 @@ func (x *GuardrailPolicy) GetArchivedBy() string {
 }
 
 type GuardrailPolicySpec struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Mode          GuardrailMode          `protobuf:"varint,2,opt,name=mode,proto3,enum=chalk.router.v1.GuardrailMode" json:"mode,omitempty"`
-	Detectors     []*GuardrailDetector   `protobuf:"bytes,3,rep,name=detectors,proto3" json:"detectors,omitempty"`
-	InputRules    []*GuardrailRule       `protobuf:"bytes,4,rep,name=input_rules,json=inputRules,proto3" json:"input_rules,omitempty"`
-	OutputRules   []*GuardrailRule       `protobuf:"bytes,5,rep,name=output_rules,json=outputRules,proto3" json:"output_rules,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state              protoimpl.MessageState      `protogen:"open.v1"`
+	Name               string                      `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Mode               GuardrailMode               `protobuf:"varint,2,opt,name=mode,proto3,enum=chalk.router.v1.GuardrailMode" json:"mode,omitempty"`
+	Detectors          []*GuardrailDetector        `protobuf:"bytes,3,rep,name=detectors,proto3" json:"detectors,omitempty"`
+	InputRules         []*GuardrailRule            `protobuf:"bytes,4,rep,name=input_rules,json=inputRules,proto3" json:"input_rules,omitempty"`
+	OutputRules        []*GuardrailRule            `protobuf:"bytes,5,rep,name=output_rules,json=outputRules,proto3" json:"output_rules,omitempty"`
+	AttachmentHandling GuardrailAttachmentHandling `protobuf:"varint,6,opt,name=attachment_handling,json=attachmentHandling,proto3,enum=chalk.router.v1.GuardrailAttachmentHandling" json:"attachment_handling,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GuardrailPolicySpec) Reset() {
@@ -374,6 +428,13 @@ func (x *GuardrailPolicySpec) GetOutputRules() []*GuardrailRule {
 		return x.OutputRules
 	}
 	return nil
+}
+
+func (x *GuardrailPolicySpec) GetAttachmentHandling() GuardrailAttachmentHandling {
+	if x != nil {
+		return x.AttachmentHandling
+	}
+	return GuardrailAttachmentHandling_GUARDRAIL_ATTACHMENT_HANDLING_UNSPECIFIED
 }
 
 type CreateGuardrailPolicyRequest struct {
@@ -1418,14 +1479,15 @@ const file_chalk_router_v1_guardrail_policy_proto_rawDesc = "" +
 	"archivedAt\x12$\n" +
 	"\varchived_by\x18\x05 \x01(\tH\x00R\n" +
 	"archivedBy\x88\x01\x01B\x0e\n" +
-	"\f_archived_by\"\xa3\x02\n" +
+	"\f_archived_by\"\x82\x03\n" +
 	"\x13GuardrailPolicySpec\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x122\n" +
 	"\x04mode\x18\x02 \x01(\x0e2\x1e.chalk.router.v1.GuardrailModeR\x04mode\x12@\n" +
 	"\tdetectors\x18\x03 \x03(\v2\".chalk.router.v1.GuardrailDetectorR\tdetectors\x12?\n" +
 	"\vinput_rules\x18\x04 \x03(\v2\x1e.chalk.router.v1.GuardrailRuleR\n" +
 	"inputRules\x12A\n" +
-	"\foutput_rules\x18\x05 \x03(\v2\x1e.chalk.router.v1.GuardrailRuleR\voutputRules\"\x8f\x01\n" +
+	"\foutput_rules\x18\x05 \x03(\v2\x1e.chalk.router.v1.GuardrailRuleR\voutputRules\x12]\n" +
+	"\x13attachment_handling\x18\x06 \x01(\x0e2,.chalk.router.v1.GuardrailAttachmentHandlingR\x12attachmentHandling\"\x8f\x01\n" +
 	"\x1cCreateGuardrailPolicyRequest\x125\n" +
 	"\x05scope\x18\x01 \x01(\v2\x1f.chalk.router.v1.GuardrailScopeR\x05scope\x128\n" +
 	"\x04spec\x18\x02 \x01(\v2$.chalk.router.v1.GuardrailPolicySpecR\x04spec\"Y\n" +
@@ -1495,7 +1557,11 @@ const file_chalk_router_v1_guardrail_policy_proto_rawDesc = "" +
 	"\tcriterion\x18\x02 \x01(\tR\tcriterion\x12!\n" +
 	"\tthreshold\x18\x03 \x01(\x01H\x00R\tthreshold\x88\x01\x01B\f\n" +
 	"\n" +
-	"_threshold*\x83\x01\n" +
+	"_threshold*\xad\x01\n" +
+	"\x1bGuardrailAttachmentHandling\x12-\n" +
+	")GUARDRAIL_ATTACHMENT_HANDLING_UNSPECIFIED\x10\x00\x12/\n" +
+	"+GUARDRAIL_ATTACHMENT_HANDLING_ALLOW_PARTIAL\x10\x01\x12.\n" +
+	"*GUARDRAIL_ATTACHMENT_HANDLING_REQUIRE_FULL\x10\x02*\x83\x01\n" +
 	"\rGuardrailMode\x12\x1e\n" +
 	"\x1aGUARDRAIL_MODE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17GUARDRAIL_MODE_DISABLED\x10\x01\x12\x19\n" +
@@ -1525,78 +1591,80 @@ func file_chalk_router_v1_guardrail_policy_proto_rawDescGZIP() []byte {
 	return file_chalk_router_v1_guardrail_policy_proto_rawDescData
 }
 
-var file_chalk_router_v1_guardrail_policy_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_chalk_router_v1_guardrail_policy_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
 var file_chalk_router_v1_guardrail_policy_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_chalk_router_v1_guardrail_policy_proto_goTypes = []any{
-	(GuardrailMode)(0),                    // 0: chalk.router.v1.GuardrailMode
-	(GuardrailAction)(0),                  // 1: chalk.router.v1.GuardrailAction
-	(*GuardrailScope)(nil),                // 2: chalk.router.v1.GuardrailScope
-	(*GuardrailPolicy)(nil),               // 3: chalk.router.v1.GuardrailPolicy
-	(*GuardrailPolicySpec)(nil),           // 4: chalk.router.v1.GuardrailPolicySpec
-	(*CreateGuardrailPolicyRequest)(nil),  // 5: chalk.router.v1.CreateGuardrailPolicyRequest
-	(*CreateGuardrailPolicyResponse)(nil), // 6: chalk.router.v1.CreateGuardrailPolicyResponse
-	(*GetGuardrailPolicyRequest)(nil),     // 7: chalk.router.v1.GetGuardrailPolicyRequest
-	(*GetGuardrailPolicyResponse)(nil),    // 8: chalk.router.v1.GetGuardrailPolicyResponse
-	(*ListGuardrailPoliciesRequest)(nil),  // 9: chalk.router.v1.ListGuardrailPoliciesRequest
-	(*ListGuardrailPoliciesResponse)(nil), // 10: chalk.router.v1.ListGuardrailPoliciesResponse
-	(*UpdateGuardrailPolicyRequest)(nil),  // 11: chalk.router.v1.UpdateGuardrailPolicyRequest
-	(*UpdateGuardrailPolicyResponse)(nil), // 12: chalk.router.v1.UpdateGuardrailPolicyResponse
-	(*DeleteGuardrailPolicyRequest)(nil),  // 13: chalk.router.v1.DeleteGuardrailPolicyRequest
-	(*DeleteGuardrailPolicyResponse)(nil), // 14: chalk.router.v1.DeleteGuardrailPolicyResponse
-	(*GuardrailRule)(nil),                 // 15: chalk.router.v1.GuardrailRule
-	(*GuardrailDetector)(nil),             // 16: chalk.router.v1.GuardrailDetector
-	(*ModelPresetDetector)(nil),           // 17: chalk.router.v1.ModelPresetDetector
-	(*GuardrailClassifierBackend)(nil),    // 18: chalk.router.v1.GuardrailClassifierBackend
-	(*ChalkFunctionTarget)(nil),           // 19: chalk.router.v1.ChalkFunctionTarget
-	(*RegexDetector)(nil),                 // 20: chalk.router.v1.RegexDetector
-	(*DecisionModelDetector)(nil),         // 21: chalk.router.v1.DecisionModelDetector
-	(*emptypb.Empty)(nil),                 // 22: google.protobuf.Empty
-	(*timestamppb.Timestamp)(nil),         // 23: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),         // 24: google.protobuf.FieldMask
-	(*RouteTarget)(nil),                   // 25: chalk.router.v1.RouteTarget
+	(GuardrailAttachmentHandling)(0),      // 0: chalk.router.v1.GuardrailAttachmentHandling
+	(GuardrailMode)(0),                    // 1: chalk.router.v1.GuardrailMode
+	(GuardrailAction)(0),                  // 2: chalk.router.v1.GuardrailAction
+	(*GuardrailScope)(nil),                // 3: chalk.router.v1.GuardrailScope
+	(*GuardrailPolicy)(nil),               // 4: chalk.router.v1.GuardrailPolicy
+	(*GuardrailPolicySpec)(nil),           // 5: chalk.router.v1.GuardrailPolicySpec
+	(*CreateGuardrailPolicyRequest)(nil),  // 6: chalk.router.v1.CreateGuardrailPolicyRequest
+	(*CreateGuardrailPolicyResponse)(nil), // 7: chalk.router.v1.CreateGuardrailPolicyResponse
+	(*GetGuardrailPolicyRequest)(nil),     // 8: chalk.router.v1.GetGuardrailPolicyRequest
+	(*GetGuardrailPolicyResponse)(nil),    // 9: chalk.router.v1.GetGuardrailPolicyResponse
+	(*ListGuardrailPoliciesRequest)(nil),  // 10: chalk.router.v1.ListGuardrailPoliciesRequest
+	(*ListGuardrailPoliciesResponse)(nil), // 11: chalk.router.v1.ListGuardrailPoliciesResponse
+	(*UpdateGuardrailPolicyRequest)(nil),  // 12: chalk.router.v1.UpdateGuardrailPolicyRequest
+	(*UpdateGuardrailPolicyResponse)(nil), // 13: chalk.router.v1.UpdateGuardrailPolicyResponse
+	(*DeleteGuardrailPolicyRequest)(nil),  // 14: chalk.router.v1.DeleteGuardrailPolicyRequest
+	(*DeleteGuardrailPolicyResponse)(nil), // 15: chalk.router.v1.DeleteGuardrailPolicyResponse
+	(*GuardrailRule)(nil),                 // 16: chalk.router.v1.GuardrailRule
+	(*GuardrailDetector)(nil),             // 17: chalk.router.v1.GuardrailDetector
+	(*ModelPresetDetector)(nil),           // 18: chalk.router.v1.ModelPresetDetector
+	(*GuardrailClassifierBackend)(nil),    // 19: chalk.router.v1.GuardrailClassifierBackend
+	(*ChalkFunctionTarget)(nil),           // 20: chalk.router.v1.ChalkFunctionTarget
+	(*RegexDetector)(nil),                 // 21: chalk.router.v1.RegexDetector
+	(*DecisionModelDetector)(nil),         // 22: chalk.router.v1.DecisionModelDetector
+	(*emptypb.Empty)(nil),                 // 23: google.protobuf.Empty
+	(*timestamppb.Timestamp)(nil),         // 24: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),         // 25: google.protobuf.FieldMask
+	(*RouteTarget)(nil),                   // 26: chalk.router.v1.RouteTarget
 }
 var file_chalk_router_v1_guardrail_policy_proto_depIdxs = []int32{
-	22, // 0: chalk.router.v1.GuardrailScope.environment:type_name -> google.protobuf.Empty
-	2,  // 1: chalk.router.v1.GuardrailPolicy.scope:type_name -> chalk.router.v1.GuardrailScope
-	4,  // 2: chalk.router.v1.GuardrailPolicy.spec:type_name -> chalk.router.v1.GuardrailPolicySpec
-	23, // 3: chalk.router.v1.GuardrailPolicy.archived_at:type_name -> google.protobuf.Timestamp
-	0,  // 4: chalk.router.v1.GuardrailPolicySpec.mode:type_name -> chalk.router.v1.GuardrailMode
-	16, // 5: chalk.router.v1.GuardrailPolicySpec.detectors:type_name -> chalk.router.v1.GuardrailDetector
-	15, // 6: chalk.router.v1.GuardrailPolicySpec.input_rules:type_name -> chalk.router.v1.GuardrailRule
-	15, // 7: chalk.router.v1.GuardrailPolicySpec.output_rules:type_name -> chalk.router.v1.GuardrailRule
-	2,  // 8: chalk.router.v1.CreateGuardrailPolicyRequest.scope:type_name -> chalk.router.v1.GuardrailScope
-	4,  // 9: chalk.router.v1.CreateGuardrailPolicyRequest.spec:type_name -> chalk.router.v1.GuardrailPolicySpec
-	3,  // 10: chalk.router.v1.CreateGuardrailPolicyResponse.policy:type_name -> chalk.router.v1.GuardrailPolicy
-	3,  // 11: chalk.router.v1.GetGuardrailPolicyResponse.policy:type_name -> chalk.router.v1.GuardrailPolicy
-	2,  // 12: chalk.router.v1.ListGuardrailPoliciesRequest.scope:type_name -> chalk.router.v1.GuardrailScope
-	3,  // 13: chalk.router.v1.ListGuardrailPoliciesResponse.policies:type_name -> chalk.router.v1.GuardrailPolicy
-	4,  // 14: chalk.router.v1.UpdateGuardrailPolicyRequest.spec:type_name -> chalk.router.v1.GuardrailPolicySpec
-	24, // 15: chalk.router.v1.UpdateGuardrailPolicyRequest.update_mask:type_name -> google.protobuf.FieldMask
-	3,  // 16: chalk.router.v1.UpdateGuardrailPolicyResponse.policy:type_name -> chalk.router.v1.GuardrailPolicy
-	1,  // 17: chalk.router.v1.GuardrailRule.action:type_name -> chalk.router.v1.GuardrailAction
-	17, // 18: chalk.router.v1.GuardrailDetector.model_preset:type_name -> chalk.router.v1.ModelPresetDetector
-	20, // 19: chalk.router.v1.GuardrailDetector.regex:type_name -> chalk.router.v1.RegexDetector
-	21, // 20: chalk.router.v1.GuardrailDetector.decision_model:type_name -> chalk.router.v1.DecisionModelDetector
-	18, // 21: chalk.router.v1.ModelPresetDetector.backend:type_name -> chalk.router.v1.GuardrailClassifierBackend
-	25, // 22: chalk.router.v1.GuardrailClassifierBackend.decisions:type_name -> chalk.router.v1.RouteTarget
-	19, // 23: chalk.router.v1.GuardrailClassifierBackend.chalk_function:type_name -> chalk.router.v1.ChalkFunctionTarget
-	25, // 24: chalk.router.v1.GuardrailClassifierBackend.completion:type_name -> chalk.router.v1.RouteTarget
-	18, // 25: chalk.router.v1.DecisionModelDetector.backend:type_name -> chalk.router.v1.GuardrailClassifierBackend
-	5,  // 26: chalk.router.v1.GuardrailPolicyService.CreateGuardrailPolicy:input_type -> chalk.router.v1.CreateGuardrailPolicyRequest
-	7,  // 27: chalk.router.v1.GuardrailPolicyService.GetGuardrailPolicy:input_type -> chalk.router.v1.GetGuardrailPolicyRequest
-	9,  // 28: chalk.router.v1.GuardrailPolicyService.ListGuardrailPolicies:input_type -> chalk.router.v1.ListGuardrailPoliciesRequest
-	11, // 29: chalk.router.v1.GuardrailPolicyService.UpdateGuardrailPolicy:input_type -> chalk.router.v1.UpdateGuardrailPolicyRequest
-	13, // 30: chalk.router.v1.GuardrailPolicyService.DeleteGuardrailPolicy:input_type -> chalk.router.v1.DeleteGuardrailPolicyRequest
-	6,  // 31: chalk.router.v1.GuardrailPolicyService.CreateGuardrailPolicy:output_type -> chalk.router.v1.CreateGuardrailPolicyResponse
-	8,  // 32: chalk.router.v1.GuardrailPolicyService.GetGuardrailPolicy:output_type -> chalk.router.v1.GetGuardrailPolicyResponse
-	10, // 33: chalk.router.v1.GuardrailPolicyService.ListGuardrailPolicies:output_type -> chalk.router.v1.ListGuardrailPoliciesResponse
-	12, // 34: chalk.router.v1.GuardrailPolicyService.UpdateGuardrailPolicy:output_type -> chalk.router.v1.UpdateGuardrailPolicyResponse
-	14, // 35: chalk.router.v1.GuardrailPolicyService.DeleteGuardrailPolicy:output_type -> chalk.router.v1.DeleteGuardrailPolicyResponse
-	31, // [31:36] is the sub-list for method output_type
-	26, // [26:31] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	23, // 0: chalk.router.v1.GuardrailScope.environment:type_name -> google.protobuf.Empty
+	3,  // 1: chalk.router.v1.GuardrailPolicy.scope:type_name -> chalk.router.v1.GuardrailScope
+	5,  // 2: chalk.router.v1.GuardrailPolicy.spec:type_name -> chalk.router.v1.GuardrailPolicySpec
+	24, // 3: chalk.router.v1.GuardrailPolicy.archived_at:type_name -> google.protobuf.Timestamp
+	1,  // 4: chalk.router.v1.GuardrailPolicySpec.mode:type_name -> chalk.router.v1.GuardrailMode
+	17, // 5: chalk.router.v1.GuardrailPolicySpec.detectors:type_name -> chalk.router.v1.GuardrailDetector
+	16, // 6: chalk.router.v1.GuardrailPolicySpec.input_rules:type_name -> chalk.router.v1.GuardrailRule
+	16, // 7: chalk.router.v1.GuardrailPolicySpec.output_rules:type_name -> chalk.router.v1.GuardrailRule
+	0,  // 8: chalk.router.v1.GuardrailPolicySpec.attachment_handling:type_name -> chalk.router.v1.GuardrailAttachmentHandling
+	3,  // 9: chalk.router.v1.CreateGuardrailPolicyRequest.scope:type_name -> chalk.router.v1.GuardrailScope
+	5,  // 10: chalk.router.v1.CreateGuardrailPolicyRequest.spec:type_name -> chalk.router.v1.GuardrailPolicySpec
+	4,  // 11: chalk.router.v1.CreateGuardrailPolicyResponse.policy:type_name -> chalk.router.v1.GuardrailPolicy
+	4,  // 12: chalk.router.v1.GetGuardrailPolicyResponse.policy:type_name -> chalk.router.v1.GuardrailPolicy
+	3,  // 13: chalk.router.v1.ListGuardrailPoliciesRequest.scope:type_name -> chalk.router.v1.GuardrailScope
+	4,  // 14: chalk.router.v1.ListGuardrailPoliciesResponse.policies:type_name -> chalk.router.v1.GuardrailPolicy
+	5,  // 15: chalk.router.v1.UpdateGuardrailPolicyRequest.spec:type_name -> chalk.router.v1.GuardrailPolicySpec
+	25, // 16: chalk.router.v1.UpdateGuardrailPolicyRequest.update_mask:type_name -> google.protobuf.FieldMask
+	4,  // 17: chalk.router.v1.UpdateGuardrailPolicyResponse.policy:type_name -> chalk.router.v1.GuardrailPolicy
+	2,  // 18: chalk.router.v1.GuardrailRule.action:type_name -> chalk.router.v1.GuardrailAction
+	18, // 19: chalk.router.v1.GuardrailDetector.model_preset:type_name -> chalk.router.v1.ModelPresetDetector
+	21, // 20: chalk.router.v1.GuardrailDetector.regex:type_name -> chalk.router.v1.RegexDetector
+	22, // 21: chalk.router.v1.GuardrailDetector.decision_model:type_name -> chalk.router.v1.DecisionModelDetector
+	19, // 22: chalk.router.v1.ModelPresetDetector.backend:type_name -> chalk.router.v1.GuardrailClassifierBackend
+	26, // 23: chalk.router.v1.GuardrailClassifierBackend.decisions:type_name -> chalk.router.v1.RouteTarget
+	20, // 24: chalk.router.v1.GuardrailClassifierBackend.chalk_function:type_name -> chalk.router.v1.ChalkFunctionTarget
+	26, // 25: chalk.router.v1.GuardrailClassifierBackend.completion:type_name -> chalk.router.v1.RouteTarget
+	19, // 26: chalk.router.v1.DecisionModelDetector.backend:type_name -> chalk.router.v1.GuardrailClassifierBackend
+	6,  // 27: chalk.router.v1.GuardrailPolicyService.CreateGuardrailPolicy:input_type -> chalk.router.v1.CreateGuardrailPolicyRequest
+	8,  // 28: chalk.router.v1.GuardrailPolicyService.GetGuardrailPolicy:input_type -> chalk.router.v1.GetGuardrailPolicyRequest
+	10, // 29: chalk.router.v1.GuardrailPolicyService.ListGuardrailPolicies:input_type -> chalk.router.v1.ListGuardrailPoliciesRequest
+	12, // 30: chalk.router.v1.GuardrailPolicyService.UpdateGuardrailPolicy:input_type -> chalk.router.v1.UpdateGuardrailPolicyRequest
+	14, // 31: chalk.router.v1.GuardrailPolicyService.DeleteGuardrailPolicy:input_type -> chalk.router.v1.DeleteGuardrailPolicyRequest
+	7,  // 32: chalk.router.v1.GuardrailPolicyService.CreateGuardrailPolicy:output_type -> chalk.router.v1.CreateGuardrailPolicyResponse
+	9,  // 33: chalk.router.v1.GuardrailPolicyService.GetGuardrailPolicy:output_type -> chalk.router.v1.GetGuardrailPolicyResponse
+	11, // 34: chalk.router.v1.GuardrailPolicyService.ListGuardrailPolicies:output_type -> chalk.router.v1.ListGuardrailPoliciesResponse
+	13, // 35: chalk.router.v1.GuardrailPolicyService.UpdateGuardrailPolicy:output_type -> chalk.router.v1.UpdateGuardrailPolicyResponse
+	15, // 36: chalk.router.v1.GuardrailPolicyService.DeleteGuardrailPolicy:output_type -> chalk.router.v1.DeleteGuardrailPolicyResponse
+	32, // [32:37] is the sub-list for method output_type
+	27, // [27:32] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_chalk_router_v1_guardrail_policy_proto_init() }
@@ -1633,7 +1701,7 @@ func file_chalk_router_v1_guardrail_policy_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_router_v1_guardrail_policy_proto_rawDesc), len(file_chalk_router_v1_guardrail_policy_proto_rawDesc)),
-			NumEnums:      2,
+			NumEnums:      3,
 			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,

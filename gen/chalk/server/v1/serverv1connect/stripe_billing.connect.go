@@ -42,6 +42,9 @@ const (
 	// StripeBillingServiceCreateSetupIntentProcedure is the fully-qualified name of the
 	// StripeBillingService's CreateSetupIntent RPC.
 	StripeBillingServiceCreateSetupIntentProcedure = "/chalk.server.v1.StripeBillingService/CreateSetupIntent"
+	// StripeBillingServiceCompleteSetupIntentProcedure is the fully-qualified name of the
+	// StripeBillingService's CompleteSetupIntent RPC.
+	StripeBillingServiceCompleteSetupIntentProcedure = "/chalk.server.v1.StripeBillingService/CompleteSetupIntent"
 	// StripeBillingServiceSetDefaultPaymentMethodProcedure is the fully-qualified name of the
 	// StripeBillingService's SetDefaultPaymentMethod RPC.
 	StripeBillingServiceSetDefaultPaymentMethodProcedure = "/chalk.server.v1.StripeBillingService/SetDefaultPaymentMethod"
@@ -76,6 +79,9 @@ type StripeBillingServiceClient interface {
 	GetBillingOverview(context.Context, *connect.Request[v1.GetBillingOverviewRequest]) (*connect.Response[v1.GetBillingOverviewResponse], error)
 	GetPaymentMethods(context.Context, *connect.Request[v1.GetPaymentMethodsRequest]) (*connect.Response[v1.GetPaymentMethodsResponse], error)
 	CreateSetupIntent(context.Context, *connect.Request[v1.CreateSetupIntentRequest]) (*connect.Response[v1.CreateSetupIntentResponse], error)
+	// Call after Stripe.js confirms setup. Verifies the card belongs to the Team
+	// and sets it as the invoice default if there is none.
+	CompleteSetupIntent(context.Context, *connect.Request[v1.CompleteSetupIntentRequest]) (*connect.Response[v1.CompleteSetupIntentResponse], error)
 	SetDefaultPaymentMethod(context.Context, *connect.Request[v1.SetDefaultPaymentMethodRequest]) (*connect.Response[v1.SetDefaultPaymentMethodResponse], error)
 	DeletePaymentMethod(context.Context, *connect.Request[v1.DeletePaymentMethodRequest]) (*connect.Response[v1.DeletePaymentMethodResponse], error)
 	GetBillingHistory(context.Context, *connect.Request[v1.GetBillingHistoryRequest]) (*connect.Response[v1.GetBillingHistoryResponse], error)
@@ -116,6 +122,12 @@ func NewStripeBillingServiceClient(httpClient connect.HTTPClient, baseURL string
 			httpClient,
 			baseURL+StripeBillingServiceCreateSetupIntentProcedure,
 			connect.WithSchema(stripeBillingServiceMethods.ByName("CreateSetupIntent")),
+			connect.WithClientOptions(opts...),
+		),
+		completeSetupIntent: connect.NewClient[v1.CompleteSetupIntentRequest, v1.CompleteSetupIntentResponse](
+			httpClient,
+			baseURL+StripeBillingServiceCompleteSetupIntentProcedure,
+			connect.WithSchema(stripeBillingServiceMethods.ByName("CompleteSetupIntent")),
 			connect.WithClientOptions(opts...),
 		),
 		setDefaultPaymentMethod: connect.NewClient[v1.SetDefaultPaymentMethodRequest, v1.SetDefaultPaymentMethodResponse](
@@ -182,6 +194,7 @@ type stripeBillingServiceClient struct {
 	getBillingOverview       *connect.Client[v1.GetBillingOverviewRequest, v1.GetBillingOverviewResponse]
 	getPaymentMethods        *connect.Client[v1.GetPaymentMethodsRequest, v1.GetPaymentMethodsResponse]
 	createSetupIntent        *connect.Client[v1.CreateSetupIntentRequest, v1.CreateSetupIntentResponse]
+	completeSetupIntent      *connect.Client[v1.CompleteSetupIntentRequest, v1.CompleteSetupIntentResponse]
 	setDefaultPaymentMethod  *connect.Client[v1.SetDefaultPaymentMethodRequest, v1.SetDefaultPaymentMethodResponse]
 	deletePaymentMethod      *connect.Client[v1.DeletePaymentMethodRequest, v1.DeletePaymentMethodResponse]
 	getBillingHistory        *connect.Client[v1.GetBillingHistoryRequest, v1.GetBillingHistoryResponse]
@@ -206,6 +219,11 @@ func (c *stripeBillingServiceClient) GetPaymentMethods(ctx context.Context, req 
 // CreateSetupIntent calls chalk.server.v1.StripeBillingService.CreateSetupIntent.
 func (c *stripeBillingServiceClient) CreateSetupIntent(ctx context.Context, req *connect.Request[v1.CreateSetupIntentRequest]) (*connect.Response[v1.CreateSetupIntentResponse], error) {
 	return c.createSetupIntent.CallUnary(ctx, req)
+}
+
+// CompleteSetupIntent calls chalk.server.v1.StripeBillingService.CompleteSetupIntent.
+func (c *stripeBillingServiceClient) CompleteSetupIntent(ctx context.Context, req *connect.Request[v1.CompleteSetupIntentRequest]) (*connect.Response[v1.CompleteSetupIntentResponse], error) {
+	return c.completeSetupIntent.CallUnary(ctx, req)
 }
 
 // SetDefaultPaymentMethod calls chalk.server.v1.StripeBillingService.SetDefaultPaymentMethod.
@@ -259,6 +277,9 @@ type StripeBillingServiceHandler interface {
 	GetBillingOverview(context.Context, *connect.Request[v1.GetBillingOverviewRequest]) (*connect.Response[v1.GetBillingOverviewResponse], error)
 	GetPaymentMethods(context.Context, *connect.Request[v1.GetPaymentMethodsRequest]) (*connect.Response[v1.GetPaymentMethodsResponse], error)
 	CreateSetupIntent(context.Context, *connect.Request[v1.CreateSetupIntentRequest]) (*connect.Response[v1.CreateSetupIntentResponse], error)
+	// Call after Stripe.js confirms setup. Verifies the card belongs to the Team
+	// and sets it as the invoice default if there is none.
+	CompleteSetupIntent(context.Context, *connect.Request[v1.CompleteSetupIntentRequest]) (*connect.Response[v1.CompleteSetupIntentResponse], error)
 	SetDefaultPaymentMethod(context.Context, *connect.Request[v1.SetDefaultPaymentMethodRequest]) (*connect.Response[v1.SetDefaultPaymentMethodResponse], error)
 	DeletePaymentMethod(context.Context, *connect.Request[v1.DeletePaymentMethodRequest]) (*connect.Response[v1.DeletePaymentMethodResponse], error)
 	GetBillingHistory(context.Context, *connect.Request[v1.GetBillingHistoryRequest]) (*connect.Response[v1.GetBillingHistoryResponse], error)
@@ -295,6 +316,12 @@ func NewStripeBillingServiceHandler(svc StripeBillingServiceHandler, opts ...con
 		StripeBillingServiceCreateSetupIntentProcedure,
 		svc.CreateSetupIntent,
 		connect.WithSchema(stripeBillingServiceMethods.ByName("CreateSetupIntent")),
+		connect.WithHandlerOptions(opts...),
+	)
+	stripeBillingServiceCompleteSetupIntentHandler := connect.NewUnaryHandler(
+		StripeBillingServiceCompleteSetupIntentProcedure,
+		svc.CompleteSetupIntent,
+		connect.WithSchema(stripeBillingServiceMethods.ByName("CompleteSetupIntent")),
 		connect.WithHandlerOptions(opts...),
 	)
 	stripeBillingServiceSetDefaultPaymentMethodHandler := connect.NewUnaryHandler(
@@ -361,6 +388,8 @@ func NewStripeBillingServiceHandler(svc StripeBillingServiceHandler, opts ...con
 			stripeBillingServiceGetPaymentMethodsHandler.ServeHTTP(w, r)
 		case StripeBillingServiceCreateSetupIntentProcedure:
 			stripeBillingServiceCreateSetupIntentHandler.ServeHTTP(w, r)
+		case StripeBillingServiceCompleteSetupIntentProcedure:
+			stripeBillingServiceCompleteSetupIntentHandler.ServeHTTP(w, r)
 		case StripeBillingServiceSetDefaultPaymentMethodProcedure:
 			stripeBillingServiceSetDefaultPaymentMethodHandler.ServeHTTP(w, r)
 		case StripeBillingServiceDeletePaymentMethodProcedure:
@@ -398,6 +427,10 @@ func (UnimplementedStripeBillingServiceHandler) GetPaymentMethods(context.Contex
 
 func (UnimplementedStripeBillingServiceHandler) CreateSetupIntent(context.Context, *connect.Request[v1.CreateSetupIntentRequest]) (*connect.Response[v1.CreateSetupIntentResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.StripeBillingService.CreateSetupIntent is not implemented"))
+}
+
+func (UnimplementedStripeBillingServiceHandler) CompleteSetupIntent(context.Context, *connect.Request[v1.CompleteSetupIntentRequest]) (*connect.Response[v1.CompleteSetupIntentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.server.v1.StripeBillingService.CompleteSetupIntent is not implemented"))
 }
 
 func (UnimplementedStripeBillingServiceHandler) SetDefaultPaymentMethod(context.Context, *connect.Request[v1.SetDefaultPaymentMethodRequest]) (*connect.Response[v1.SetDefaultPaymentMethodResponse], error) {

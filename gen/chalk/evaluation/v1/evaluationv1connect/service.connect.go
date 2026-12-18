@@ -108,6 +108,9 @@ const (
 	// EvaluationServiceDeleteOnlineEvaluatorProcedure is the fully-qualified name of the
 	// EvaluationService's DeleteOnlineEvaluator RPC.
 	EvaluationServiceDeleteOnlineEvaluatorProcedure = "/chalk.evaluation.v1.EvaluationService/DeleteOnlineEvaluator"
+	// EvaluationServiceInsertTrajectoryTraceProcedure is the fully-qualified name of the
+	// EvaluationService's InsertTrajectoryTrace RPC.
+	EvaluationServiceInsertTrajectoryTraceProcedure = "/chalk.evaluation.v1.EvaluationService/InsertTrajectoryTrace"
 )
 
 // EvaluationServiceClient is a client for the chalk.evaluation.v1.EvaluationService service.
@@ -145,6 +148,13 @@ type EvaluationServiceClient interface {
 	ListOnlineEvaluators(context.Context, *connect.Request[v1.ListOnlineEvaluatorsRequest]) (*connect.Response[v1.ListOnlineEvaluatorsResponse], error)
 	UpdateOnlineEvaluator(context.Context, *connect.Request[v1.UpdateOnlineEvaluatorRequest]) (*connect.Response[v1.UpdateOnlineEvaluatorResponse], error)
 	DeleteOnlineEvaluator(context.Context, *connect.Request[v1.DeleteOnlineEvaluatorRequest]) (*connect.Response[v1.DeleteOnlineEvaluatorResponse], error)
+	// Insert a pre-recorded trajectory as trace spans in a session, typically from an
+	// evaluation task that replays a recorded agent run for scoring.
+	// Only sessions of an active, unarchived run in the caller's environment are
+	// accepted, until finalization starts (see `InsertTrajectoryTraceRequest.session_id`).
+	// The handler also requires evaluation_trace_replay_enabled.
+	// The RPC does not guarantee idempotency. A retry can re-export spans.
+	InsertTrajectoryTrace(context.Context, *connect.Request[v1.InsertTrajectoryTraceRequest]) (*connect.Response[v1.InsertTrajectoryTraceResponse], error)
 }
 
 // NewEvaluationServiceClient constructs a client for the chalk.evaluation.v1.EvaluationService
@@ -326,6 +336,12 @@ func NewEvaluationServiceClient(httpClient connect.HTTPClient, baseURL string, o
 			connect.WithIdempotency(connect.IdempotencyIdempotent),
 			connect.WithClientOptions(opts...),
 		),
+		insertTrajectoryTrace: connect.NewClient[v1.InsertTrajectoryTraceRequest, v1.InsertTrajectoryTraceResponse](
+			httpClient,
+			baseURL+EvaluationServiceInsertTrajectoryTraceProcedure,
+			connect.WithSchema(evaluationServiceMethods.ByName("InsertTrajectoryTrace")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -356,6 +372,7 @@ type evaluationServiceClient struct {
 	listOnlineEvaluators              *connect.Client[v1.ListOnlineEvaluatorsRequest, v1.ListOnlineEvaluatorsResponse]
 	updateOnlineEvaluator             *connect.Client[v1.UpdateOnlineEvaluatorRequest, v1.UpdateOnlineEvaluatorResponse]
 	deleteOnlineEvaluator             *connect.Client[v1.DeleteOnlineEvaluatorRequest, v1.DeleteOnlineEvaluatorResponse]
+	insertTrajectoryTrace             *connect.Client[v1.InsertTrajectoryTraceRequest, v1.InsertTrajectoryTraceResponse]
 }
 
 // CreateEvaluationSuite calls chalk.evaluation.v1.EvaluationService.CreateEvaluationSuite.
@@ -485,6 +502,11 @@ func (c *evaluationServiceClient) DeleteOnlineEvaluator(ctx context.Context, req
 	return c.deleteOnlineEvaluator.CallUnary(ctx, req)
 }
 
+// InsertTrajectoryTrace calls chalk.evaluation.v1.EvaluationService.InsertTrajectoryTrace.
+func (c *evaluationServiceClient) InsertTrajectoryTrace(ctx context.Context, req *connect.Request[v1.InsertTrajectoryTraceRequest]) (*connect.Response[v1.InsertTrajectoryTraceResponse], error) {
+	return c.insertTrajectoryTrace.CallUnary(ctx, req)
+}
+
 // EvaluationServiceHandler is an implementation of the chalk.evaluation.v1.EvaluationService
 // service.
 type EvaluationServiceHandler interface {
@@ -521,6 +543,13 @@ type EvaluationServiceHandler interface {
 	ListOnlineEvaluators(context.Context, *connect.Request[v1.ListOnlineEvaluatorsRequest]) (*connect.Response[v1.ListOnlineEvaluatorsResponse], error)
 	UpdateOnlineEvaluator(context.Context, *connect.Request[v1.UpdateOnlineEvaluatorRequest]) (*connect.Response[v1.UpdateOnlineEvaluatorResponse], error)
 	DeleteOnlineEvaluator(context.Context, *connect.Request[v1.DeleteOnlineEvaluatorRequest]) (*connect.Response[v1.DeleteOnlineEvaluatorResponse], error)
+	// Insert a pre-recorded trajectory as trace spans in a session, typically from an
+	// evaluation task that replays a recorded agent run for scoring.
+	// Only sessions of an active, unarchived run in the caller's environment are
+	// accepted, until finalization starts (see `InsertTrajectoryTraceRequest.session_id`).
+	// The handler also requires evaluation_trace_replay_enabled.
+	// The RPC does not guarantee idempotency. A retry can re-export spans.
+	InsertTrajectoryTrace(context.Context, *connect.Request[v1.InsertTrajectoryTraceRequest]) (*connect.Response[v1.InsertTrajectoryTraceResponse], error)
 }
 
 // NewEvaluationServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -698,6 +727,12 @@ func NewEvaluationServiceHandler(svc EvaluationServiceHandler, opts ...connect.H
 		connect.WithIdempotency(connect.IdempotencyIdempotent),
 		connect.WithHandlerOptions(opts...),
 	)
+	evaluationServiceInsertTrajectoryTraceHandler := connect.NewUnaryHandler(
+		EvaluationServiceInsertTrajectoryTraceProcedure,
+		svc.InsertTrajectoryTrace,
+		connect.WithSchema(evaluationServiceMethods.ByName("InsertTrajectoryTrace")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/chalk.evaluation.v1.EvaluationService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case EvaluationServiceCreateEvaluationSuiteProcedure:
@@ -750,6 +785,8 @@ func NewEvaluationServiceHandler(svc EvaluationServiceHandler, opts ...connect.H
 			evaluationServiceUpdateOnlineEvaluatorHandler.ServeHTTP(w, r)
 		case EvaluationServiceDeleteOnlineEvaluatorProcedure:
 			evaluationServiceDeleteOnlineEvaluatorHandler.ServeHTTP(w, r)
+		case EvaluationServiceInsertTrajectoryTraceProcedure:
+			evaluationServiceInsertTrajectoryTraceHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -857,4 +894,8 @@ func (UnimplementedEvaluationServiceHandler) UpdateOnlineEvaluator(context.Conte
 
 func (UnimplementedEvaluationServiceHandler) DeleteOnlineEvaluator(context.Context, *connect.Request[v1.DeleteOnlineEvaluatorRequest]) (*connect.Response[v1.DeleteOnlineEvaluatorResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.evaluation.v1.EvaluationService.DeleteOnlineEvaluator is not implemented"))
+}
+
+func (UnimplementedEvaluationServiceHandler) InsertTrajectoryTrace(context.Context, *connect.Request[v1.InsertTrajectoryTraceRequest]) (*connect.Response[v1.InsertTrajectoryTraceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.evaluation.v1.EvaluationService.InsertTrajectoryTrace is not implemented"))
 }

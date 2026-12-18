@@ -1030,6 +1030,7 @@ type OfflineQueryRequest struct {
 	UseMetaplanner   *bool                 `protobuf:"varint,216,opt,name=use_metaplanner,json=useMetaplanner,proto3,oneof" json:"use_metaplanner,omitempty"`
 	// Optional destination to write query outputs to directly.
 	WriteTo       *OfflineQueryWriteTo `protobuf:"bytes,219,opt,name=write_to,json=writeTo,proto3,oneof" json:"write_to,omitempty"`
+	MaxRetries    *int32               `protobuf:"varint,221,opt,name=max_retries,json=maxRetries,proto3,oneof" json:"max_retries,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1322,6 +1323,13 @@ func (x *OfflineQueryRequest) GetWriteTo() *OfflineQueryWriteTo {
 		return x.WriteTo
 	}
 	return nil
+}
+
+func (x *OfflineQueryRequest) GetMaxRetries() int32 {
+	if x != nil && x.MaxRetries != nil {
+		return *x.MaxRetries
+	}
+	return 0
 }
 
 type UnloadResolverSpec struct {
@@ -1850,7 +1858,7 @@ const file_chalk_common_v1_offline_query_proto_rawDesc = "" +
 	"\aversion\x18\x02 \x01(\x05R\aversion\"8\n" +
 	"\x13OfflineQueryWriteTo\x12\x12\n" +
 	"\x03uri\x18\x01 \x01(\tH\x00R\x03uriB\r\n" +
-	"\vdestination\"\xc1\x15\n" +
+	"\vdestination\"\xf8\x15\n" +
 	"\x13OfflineQueryRequest\x12;\n" +
 	"\x06inputs\x18\x01 \x01(\v2#.chalk.common.v1.OfflineQueryInputsR\x06inputs\x12\x18\n" +
 	"\aoutputs\x18\x02 \x03(\tR\aoutputs\x12)\n" +
@@ -1893,7 +1901,9 @@ const file_chalk_common_v1_offline_query_proto_rawDesc = "" +
 	"\tresources\x18\xd6\x01 \x01(\v2!.chalk.common.v1.ResourceRequestsH\x13R\tresources\x88\x01\x01\x12O\n" +
 	"\x10unload_resolvers\x18\xd7\x01 \x03(\v2#.chalk.common.v1.UnloadResolverSpecR\x0funloadResolvers\x12-\n" +
 	"\x0fuse_metaplanner\x18\xd8\x01 \x01(\bH\x14R\x0euseMetaplanner\x88\x01\x01\x12E\n" +
-	"\bwrite_to\x18\xdb\x01 \x01(\v2$.chalk.common.v1.OfflineQueryWriteToH\x15R\awriteTo\x88\x01\x01\x1aY\n" +
+	"\bwrite_to\x18\xdb\x01 \x01(\v2$.chalk.common.v1.OfflineQueryWriteToH\x15R\awriteTo\x88\x01\x01\x12%\n" +
+	"\vmax_retries\x18\xdd\x01 \x01(\x05H\x16R\n" +
+	"maxRetries\x88\x01\x01\x1aY\n" +
 	"\x13PlannerOptionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12,\n" +
 	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value:\x028\x01\x1a?\n" +
@@ -1925,7 +1935,8 @@ const file_chalk_common_v1_offline_query_proto_rawDesc = "" +
 	"\n" +
 	"_resourcesB\x12\n" +
 	"\x10_use_metaplannerB\v\n" +
-	"\t_write_to\"I\n" +
+	"\t_write_toB\x0e\n" +
+	"\f_max_retries\"I\n" +
 	"\x12UnloadResolverSpec\x12\x10\n" +
 	"\x03fqn\x18\x01 \x01(\tR\x03fqn\x12!\n" +
 	"\fpartition_by\x18\x02 \x03(\tR\vpartitionBy\"\xce\x01\n" +

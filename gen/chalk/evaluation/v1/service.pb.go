@@ -11,6 +11,7 @@ import (
 	v1 "github.com/chalk-ai/chalk-go/gen/chalk/common/v1"
 	_ "github.com/chalk-ai/chalk-go/gen/chalk/flags/v1"
 	v11 "github.com/chalk-ai/chalk-go/gen/chalk/searchaggregates/v1"
+	v12 "github.com/chalk-ai/chalk-go/gen/chalk/server/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
@@ -5238,11 +5239,194 @@ func (x *DeleteOnlineEvaluatorResponse) GetOnlineEvaluatorId() string {
 	return ""
 }
 
+// One or more recorded traces, normalized to the Chalk telemetry span shape.
+type RecordedTrajectory struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Spans         []*v12.ChalkSpan       `protobuf:"bytes,1,rep,name=spans,proto3" json:"spans,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecordedTrajectory) Reset() {
+	*x = RecordedTrajectory{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[80]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecordedTrajectory) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecordedTrajectory) ProtoMessage() {}
+
+func (x *RecordedTrajectory) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[80]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecordedTrajectory.ProtoReflect.Descriptor instead.
+func (*RecordedTrajectory) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{80}
+}
+
+func (x *RecordedTrajectory) GetSpans() []*v12.ChalkSpan {
+	if x != nil {
+		return x.Spans
+	}
+	return nil
+}
+
+// Imports normalized spans as replay telemetry for a live evaluation run.
+type InsertTrajectoryTraceRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Destination session in the caller's environment, in the form
+	// <evaluation run id>:<nonempty suffix>. Authorization is at the run level:
+	// callers with offline query permission can select any suffix of an eligible
+	// run in their environment before the run starts finalizing.
+	SessionId string `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	// Span and parent IDs are scoped to each trace. The server derives duration
+	// from the timestamps and supplies its own resource and session attributes.
+	// Span attributes use ChalkSpan's string values, including numeric metrics.
+	// Resource attributes, events and links are unsupported on replay input.
+	Trajectory *RecordedTrajectory `protobuf:"bytes,2,opt,name=trajectory,proto3" json:"trajectory,omitempty"`
+	// The replay start for the earliest span. Unset uses the server's request
+	// time. If supplied, it must lie within the running evaluation's lifetime,
+	// with a five-minute allowance on either side for clock skew.
+	StartTime     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=start_time,json=startTime,proto3,oneof" json:"start_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InsertTrajectoryTraceRequest) Reset() {
+	*x = InsertTrajectoryTraceRequest{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[81]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InsertTrajectoryTraceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InsertTrajectoryTraceRequest) ProtoMessage() {}
+
+func (x *InsertTrajectoryTraceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[81]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InsertTrajectoryTraceRequest.ProtoReflect.Descriptor instead.
+func (*InsertTrajectoryTraceRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{81}
+}
+
+func (x *InsertTrajectoryTraceRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *InsertTrajectoryTraceRequest) GetTrajectory() *RecordedTrajectory {
+	if x != nil {
+		return x.Trajectory
+	}
+	return nil
+}
+
+func (x *InsertTrajectoryTraceRequest) GetStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartTime
+	}
+	return nil
+}
+
+type InsertTrajectoryTraceResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Number of spans the collector accepted. Absent if the acknowledgment
+	// could not be interpreted.
+	AcceptedSpanCount *int32 `protobuf:"varint,1,opt,name=accepted_span_count,json=acceptedSpanCount,proto3,oneof" json:"accepted_span_count,omitempty"`
+	// Trace IDs submitted to the collector. Partial acknowledgments report
+	// counts only, so these IDs do not identify which spans were accepted.
+	TraceIds []string `protobuf:"bytes,2,rep,name=trace_ids,json=traceIds,proto3" json:"trace_ids,omitempty"`
+	// Number of spans the collector rejected. Absent if the acknowledgment
+	// could not be interpreted. Retrying a replay can re-export accepted spans.
+	RejectedSpanCount *int32 `protobuf:"varint,3,opt,name=rejected_span_count,json=rejectedSpanCount,proto3,oneof" json:"rejected_span_count,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *InsertTrajectoryTraceResponse) Reset() {
+	*x = InsertTrajectoryTraceResponse{}
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[82]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InsertTrajectoryTraceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InsertTrajectoryTraceResponse) ProtoMessage() {}
+
+func (x *InsertTrajectoryTraceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_evaluation_v1_service_proto_msgTypes[82]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InsertTrajectoryTraceResponse.ProtoReflect.Descriptor instead.
+func (*InsertTrajectoryTraceResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_evaluation_v1_service_proto_rawDescGZIP(), []int{82}
+}
+
+func (x *InsertTrajectoryTraceResponse) GetAcceptedSpanCount() int32 {
+	if x != nil && x.AcceptedSpanCount != nil {
+		return *x.AcceptedSpanCount
+	}
+	return 0
+}
+
+func (x *InsertTrajectoryTraceResponse) GetTraceIds() []string {
+	if x != nil {
+		return x.TraceIds
+	}
+	return nil
+}
+
+func (x *InsertTrajectoryTraceResponse) GetRejectedSpanCount() int32 {
+	if x != nil && x.RejectedSpanCount != nil {
+		return *x.RejectedSpanCount
+	}
+	return 0
+}
+
 var File_chalk_evaluation_v1_service_proto protoreflect.FileDescriptor
 
 const file_chalk_evaluation_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"!chalk/evaluation/v1/service.proto\x12\x13chalk.evaluation.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1dchalk/common/v1/archive.proto\x1a\x1achalk/flags/v1/flags.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"@\n" +
+	"!chalk/evaluation/v1/service.proto\x12\x13chalk.evaluation.v1\x1a\x1fchalk/auth/v1/permissions.proto\x1a\x1dchalk/common/v1/archive.proto\x1a\x1achalk/flags/v1/flags.proto\x1a+chalk/searchaggregates/v1/aggregation.proto\x1a\x1bchalk/server/v1/trace.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"@\n" +
 	"\x0eFunctionScorer\x12.\n" +
 	"\x13function_version_id\x18\x01 \x01(\tR\x11functionVersionId\"\x1f\n" +
 	"\rBuiltinScorer\x12\x0e\n" +
@@ -5662,7 +5846,24 @@ const file_chalk_evaluation_v1_service_proto_rawDesc = "" +
 	"\x1cDeleteOnlineEvaluatorRequest\x12.\n" +
 	"\x13online_evaluator_id\x18\x01 \x01(\tR\x11onlineEvaluatorId\"O\n" +
 	"\x1dDeleteOnlineEvaluatorResponse\x12.\n" +
-	"\x13online_evaluator_id\x18\x01 \x01(\tR\x11onlineEvaluatorId*\x93\x02\n" +
+	"\x13online_evaluator_id\x18\x01 \x01(\tR\x11onlineEvaluatorId\"F\n" +
+	"\x12RecordedTrajectory\x120\n" +
+	"\x05spans\x18\x01 \x03(\v2\x1a.chalk.server.v1.ChalkSpanR\x05spans\"\xd5\x01\n" +
+	"\x1cInsertTrajectoryTraceRequest\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x12G\n" +
+	"\n" +
+	"trajectory\x18\x02 \x01(\v2'.chalk.evaluation.v1.RecordedTrajectoryR\n" +
+	"trajectory\x12>\n" +
+	"\n" +
+	"start_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tstartTime\x88\x01\x01B\r\n" +
+	"\v_start_time\"\xd6\x01\n" +
+	"\x1dInsertTrajectoryTraceResponse\x123\n" +
+	"\x13accepted_span_count\x18\x01 \x01(\x05H\x00R\x11acceptedSpanCount\x88\x01\x01\x12\x1b\n" +
+	"\ttrace_ids\x18\x02 \x03(\tR\btraceIds\x123\n" +
+	"\x13rejected_span_count\x18\x03 \x01(\x05H\x01R\x11rejectedSpanCount\x88\x01\x01B\x16\n" +
+	"\x14_accepted_span_countB\x16\n" +
+	"\x14_rejected_span_count*\x93\x02\n" +
 	"\x13EvaluationRunStatus\x12%\n" +
 	"!EVALUATION_RUN_STATUS_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dEVALUATION_RUN_STATUS_PENDING\x10\x01\x12!\n" +
@@ -5684,7 +5885,7 @@ const file_chalk_evaluation_v1_service_proto_rawDesc = "" +
 	"\x1bEVALUATOR_SCOPE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14EVALUATOR_SCOPE_SPAN\x10\x01\x12\x19\n" +
 	"\x15EVALUATOR_SCOPE_TRACE\x10\x02\x12\x1b\n" +
-	"\x17EVALUATOR_SCOPE_SESSION\x10\x032\xf0'\n" +
+	"\x17EVALUATOR_SCOPE_SESSION\x10\x032\xbb)\n" +
 	"\x11EvaluationService\x12\xc8\x01\n" +
 	"\x15CreateEvaluationSuite\x121.chalk.evaluation.v1.CreateEvaluationSuiteRequest\x1a2.chalk.evaluation.v1.CreateEvaluationSuiteResponse\"H\x80}\x04\x92\xd3\x0eA\n" +
 	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x12\xc8\x01\n" +
@@ -5735,7 +5936,9 @@ const file_chalk_evaluation_v1_service_proto_rawDesc = "" +
 	"\x15UpdateOnlineEvaluator\x121.chalk.evaluation.v1.UpdateOnlineEvaluatorRequest\x1a2.chalk.evaluation.v1.UpdateOnlineEvaluatorResponse\"H\x80}\x04\x92\xd3\x0eA\n" +
 	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x12\xcb\x01\n" +
 	"\x15DeleteOnlineEvaluator\x121.chalk.evaluation.v1.DeleteOnlineEvaluatorRequest\x1a2.chalk.evaluation.v1.DeleteOnlineEvaluatorResponse\"K\x80}\x04\x92\xd3\x0eA\n" +
-	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x90\x02\x02B\xd8\x01\n" +
+	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.\x90\x02\x02\x12\xc8\x01\n" +
+	"\x15InsertTrajectoryTrace\x121.chalk.evaluation.v1.InsertTrajectoryTraceRequest\x1a2.chalk.evaluation.v1.InsertTrajectoryTraceResponse\"H\x80}\x04\x92\xd3\x0eA\n" +
+	"\x13evaluations_enabled\x12*Enables evaluation creation and execution.B\xd8\x01\n" +
 	"\x17com.chalk.evaluation.v1B\fServiceProtoP\x01ZAgithub.com/chalk-ai/chalk-go/gen/chalk/evaluation/v1;evaluationv1\xa2\x02\x03CEX\xaa\x02\x13Chalk.Evaluation.V1\xca\x02\x13Chalk\\Evaluation\\V1\xe2\x02\x1fChalk\\Evaluation\\V1\\GPBMetadata\xea\x02\x15Chalk::Evaluation::V1b\x06proto3"
 
 var (
@@ -5751,7 +5954,7 @@ func file_chalk_evaluation_v1_service_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_evaluation_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_chalk_evaluation_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 82)
+var file_chalk_evaluation_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 85)
 var file_chalk_evaluation_v1_service_proto_goTypes = []any{
 	(EvaluationRunStatus)(0),                          // 0: chalk.evaluation.v1.EvaluationRunStatus
 	(EvaluationRunExecutionMode)(0),                   // 1: chalk.evaluation.v1.EvaluationRunExecutionMode
@@ -5837,13 +6040,17 @@ var file_chalk_evaluation_v1_service_proto_goTypes = []any{
 	(*UpdateOnlineEvaluatorResponse)(nil),             // 81: chalk.evaluation.v1.UpdateOnlineEvaluatorResponse
 	(*DeleteOnlineEvaluatorRequest)(nil),              // 82: chalk.evaluation.v1.DeleteOnlineEvaluatorRequest
 	(*DeleteOnlineEvaluatorResponse)(nil),             // 83: chalk.evaluation.v1.DeleteOnlineEvaluatorResponse
-	nil,                                               // 84: chalk.evaluation.v1.EvaluationScoreSummary.MetricsEntry
-	nil,                                               // 85: chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry
-	(*timestamppb.Timestamp)(nil),                     // 86: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),                           // 87: google.protobuf.Struct
-	(*v1.ArchiveStatus)(nil),                          // 88: chalk.common.v1.ArchiveStatus
-	(*fieldmaskpb.FieldMask)(nil),                     // 89: google.protobuf.FieldMask
-	(v11.AggregationFunction)(0),                      // 90: chalk.searchaggregates.v1.AggregationFunction
+	(*RecordedTrajectory)(nil),                        // 84: chalk.evaluation.v1.RecordedTrajectory
+	(*InsertTrajectoryTraceRequest)(nil),              // 85: chalk.evaluation.v1.InsertTrajectoryTraceRequest
+	(*InsertTrajectoryTraceResponse)(nil),             // 86: chalk.evaluation.v1.InsertTrajectoryTraceResponse
+	nil,                                               // 87: chalk.evaluation.v1.EvaluationScoreSummary.MetricsEntry
+	nil,                                               // 88: chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry
+	(*timestamppb.Timestamp)(nil),                     // 89: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),                           // 90: google.protobuf.Struct
+	(*v1.ArchiveStatus)(nil),                          // 91: chalk.common.v1.ArchiveStatus
+	(*fieldmaskpb.FieldMask)(nil),                     // 92: google.protobuf.FieldMask
+	(v11.AggregationFunction)(0),                      // 93: chalk.searchaggregates.v1.AggregationFunction
+	(*v12.ChalkSpan)(nil),                             // 94: chalk.server.v1.ChalkSpan
 }
 var file_chalk_evaluation_v1_service_proto_depIdxs = []int32{
 	4,   // 0: chalk.evaluation.v1.EvaluationScorerSpec.function:type_name -> chalk.evaluation.v1.FunctionScorer
@@ -5854,27 +6061,27 @@ var file_chalk_evaluation_v1_service_proto_depIdxs = []int32{
 	9,   // 5: chalk.evaluation.v1.EvaluationScorerScoreSummary.scorer:type_name -> chalk.evaluation.v1.EvaluationScorer
 	12,  // 6: chalk.evaluation.v1.EvaluationScorerScoreSummary.distribution:type_name -> chalk.evaluation.v1.EvaluationValueDistribution
 	11,  // 7: chalk.evaluation.v1.EvaluationScoreSummary.scorer_scores:type_name -> chalk.evaluation.v1.EvaluationScorerScoreSummary
-	86,  // 8: chalk.evaluation.v1.EvaluationScoreSummary.created_at:type_name -> google.protobuf.Timestamp
-	87,  // 9: chalk.evaluation.v1.EvaluationScoreSummary.metadata:type_name -> google.protobuf.Struct
-	84,  // 10: chalk.evaluation.v1.EvaluationScoreSummary.metrics:type_name -> chalk.evaluation.v1.EvaluationScoreSummary.MetricsEntry
+	89,  // 8: chalk.evaluation.v1.EvaluationScoreSummary.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 9: chalk.evaluation.v1.EvaluationScoreSummary.metadata:type_name -> google.protobuf.Struct
+	87,  // 10: chalk.evaluation.v1.EvaluationScoreSummary.metrics:type_name -> chalk.evaluation.v1.EvaluationScoreSummary.MetricsEntry
 	12,  // 11: chalk.evaluation.v1.EvaluationScoreSummary.score_distribution:type_name -> chalk.evaluation.v1.EvaluationValueDistribution
-	85,  // 12: chalk.evaluation.v1.EvaluationScoreSummary.metric_distributions:type_name -> chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry
+	88,  // 12: chalk.evaluation.v1.EvaluationScoreSummary.metric_distributions:type_name -> chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry
 	9,   // 13: chalk.evaluation.v1.Evaluation.scorers:type_name -> chalk.evaluation.v1.EvaluationScorer
-	87,  // 14: chalk.evaluation.v1.Evaluation.metadata:type_name -> google.protobuf.Struct
-	86,  // 15: chalk.evaluation.v1.Evaluation.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 14: chalk.evaluation.v1.Evaluation.metadata:type_name -> google.protobuf.Struct
+	89,  // 15: chalk.evaluation.v1.Evaluation.created_at:type_name -> google.protobuf.Timestamp
 	7,   // 16: chalk.evaluation.v1.Evaluation.task_sql_expression:type_name -> chalk.evaluation.v1.SqlExpressionTask
-	88,  // 17: chalk.evaluation.v1.Evaluation.archive_status:type_name -> chalk.common.v1.ArchiveStatus
+	91,  // 17: chalk.evaluation.v1.Evaluation.archive_status:type_name -> chalk.common.v1.ArchiveStatus
 	48,  // 18: chalk.evaluation.v1.Evaluation.world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
 	0,   // 19: chalk.evaluation.v1.EvaluationRun.status:type_name -> chalk.evaluation.v1.EvaluationRunStatus
-	87,  // 20: chalk.evaluation.v1.EvaluationRun.metadata:type_name -> google.protobuf.Struct
-	86,  // 21: chalk.evaluation.v1.EvaluationRun.created_at:type_name -> google.protobuf.Timestamp
-	86,  // 22: chalk.evaluation.v1.EvaluationRun.started_at:type_name -> google.protobuf.Timestamp
-	86,  // 23: chalk.evaluation.v1.EvaluationRun.completed_at:type_name -> google.protobuf.Timestamp
+	90,  // 20: chalk.evaluation.v1.EvaluationRun.metadata:type_name -> google.protobuf.Struct
+	89,  // 21: chalk.evaluation.v1.EvaluationRun.created_at:type_name -> google.protobuf.Timestamp
+	89,  // 22: chalk.evaluation.v1.EvaluationRun.started_at:type_name -> google.protobuf.Timestamp
+	89,  // 23: chalk.evaluation.v1.EvaluationRun.completed_at:type_name -> google.protobuf.Timestamp
 	1,   // 24: chalk.evaluation.v1.EvaluationRun.execution_mode:type_name -> chalk.evaluation.v1.EvaluationRunExecutionMode
 	2,   // 25: chalk.evaluation.v1.EvaluationRun.score_summary_status:type_name -> chalk.evaluation.v1.EvaluationScoreSummaryStatus
 	2,   // 26: chalk.evaluation.v1.EvaluationRun.metric_summary_status:type_name -> chalk.evaluation.v1.EvaluationScoreSummaryStatus
 	8,   // 27: chalk.evaluation.v1.CreateEvaluationRequest.scorers:type_name -> chalk.evaluation.v1.EvaluationScorerSpec
-	87,  // 28: chalk.evaluation.v1.CreateEvaluationRequest.metadata:type_name -> google.protobuf.Struct
+	90,  // 28: chalk.evaluation.v1.CreateEvaluationRequest.metadata:type_name -> google.protobuf.Struct
 	7,   // 29: chalk.evaluation.v1.CreateEvaluationRequest.task_sql_expression:type_name -> chalk.evaluation.v1.SqlExpressionTask
 	48,  // 30: chalk.evaluation.v1.CreateEvaluationRequest.world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
 	14,  // 31: chalk.evaluation.v1.CreateEvaluationResponse.evaluation:type_name -> chalk.evaluation.v1.Evaluation
@@ -5886,10 +6093,10 @@ var file_chalk_evaluation_v1_service_proto_depIdxs = []int32{
 	14,  // 37: chalk.evaluation.v1.SetEvaluationWorldViewerResponse.evaluation:type_name -> chalk.evaluation.v1.Evaluation
 	14,  // 38: chalk.evaluation.v1.ArchiveEvaluationResponse.evaluation:type_name -> chalk.evaluation.v1.Evaluation
 	14,  // 39: chalk.evaluation.v1.UnarchiveEvaluationResponse.evaluation:type_name -> chalk.evaluation.v1.Evaluation
-	87,  // 40: chalk.evaluation.v1.CreateEvaluationRunRequest.metadata:type_name -> google.protobuf.Struct
+	90,  // 40: chalk.evaluation.v1.CreateEvaluationRunRequest.metadata:type_name -> google.protobuf.Struct
 	1,   // 41: chalk.evaluation.v1.CreateEvaluationRunRequest.execution_mode:type_name -> chalk.evaluation.v1.EvaluationRunExecutionMode
 	15,  // 42: chalk.evaluation.v1.CreateEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
-	87,  // 43: chalk.evaluation.v1.RescoreEvaluationRunRequest.metadata:type_name -> google.protobuf.Struct
+	90,  // 43: chalk.evaluation.v1.RescoreEvaluationRunRequest.metadata:type_name -> google.protobuf.Struct
 	15,  // 44: chalk.evaluation.v1.RescoreEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
 	15,  // 45: chalk.evaluation.v1.CancelEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
 	15,  // 46: chalk.evaluation.v1.GetEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
@@ -5904,8 +6111,8 @@ var file_chalk_evaluation_v1_service_proto_depIdxs = []int32{
 	15,  // 55: chalk.evaluation.v1.MoveEvaluationRunResponse.evaluation_run:type_name -> chalk.evaluation.v1.EvaluationRun
 	47,  // 56: chalk.evaluation.v1.EvaluationTaskRenderer.scaling_group:type_name -> chalk.evaluation.v1.EvaluationTaskRendererScalingGroup
 	49,  // 57: chalk.evaluation.v1.EvaluationWorldViewer.scaling_group:type_name -> chalk.evaluation.v1.EvaluationWorldViewerScalingGroup
-	86,  // 58: chalk.evaluation.v1.EvaluationSuite.created_at:type_name -> google.protobuf.Timestamp
-	88,  // 59: chalk.evaluation.v1.EvaluationSuite.archive_status:type_name -> chalk.common.v1.ArchiveStatus
+	89,  // 58: chalk.evaluation.v1.EvaluationSuite.created_at:type_name -> google.protobuf.Timestamp
+	91,  // 59: chalk.evaluation.v1.EvaluationSuite.archive_status:type_name -> chalk.common.v1.ArchiveStatus
 	46,  // 60: chalk.evaluation.v1.EvaluationSuite.default_task_renderer:type_name -> chalk.evaluation.v1.EvaluationTaskRenderer
 	48,  // 61: chalk.evaluation.v1.EvaluationSuite.default_world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
 	46,  // 62: chalk.evaluation.v1.CreateEvaluationSuiteRequest.default_task_renderer:type_name -> chalk.evaluation.v1.EvaluationTaskRenderer
@@ -5914,7 +6121,7 @@ var file_chalk_evaluation_v1_service_proto_depIdxs = []int32{
 	46,  // 65: chalk.evaluation.v1.UpdateEvaluationSuiteOperation.default_task_renderer:type_name -> chalk.evaluation.v1.EvaluationTaskRenderer
 	48,  // 66: chalk.evaluation.v1.UpdateEvaluationSuiteOperation.default_world_viewer:type_name -> chalk.evaluation.v1.EvaluationWorldViewer
 	53,  // 67: chalk.evaluation.v1.UpdateEvaluationSuiteRequest.update:type_name -> chalk.evaluation.v1.UpdateEvaluationSuiteOperation
-	89,  // 68: chalk.evaluation.v1.UpdateEvaluationSuiteRequest.update_mask:type_name -> google.protobuf.FieldMask
+	92,  // 68: chalk.evaluation.v1.UpdateEvaluationSuiteRequest.update_mask:type_name -> google.protobuf.FieldMask
 	50,  // 69: chalk.evaluation.v1.UpdateEvaluationSuiteResponse.suite:type_name -> chalk.evaluation.v1.EvaluationSuite
 	50,  // 70: chalk.evaluation.v1.ArchiveEvaluationSuiteResponse.suite:type_name -> chalk.evaluation.v1.EvaluationSuite
 	59,  // 71: chalk.evaluation.v1.ListEvaluationSuitesRequest.filters:type_name -> chalk.evaluation.v1.ListEvaluationSuitesFilters
@@ -5923,84 +6130,89 @@ var file_chalk_evaluation_v1_service_proto_depIdxs = []int32{
 	62,  // 74: chalk.evaluation.v1.OnlineEvaluatorSpec.scorers:type_name -> chalk.evaluation.v1.OnlineEvaluatorScorer
 	61,  // 75: chalk.evaluation.v1.OnlineEvaluatorSpec.predicate:type_name -> chalk.evaluation.v1.OnlineEvaluatorPredicate
 	3,   // 76: chalk.evaluation.v1.OnlineEvaluatorSpec.scope:type_name -> chalk.evaluation.v1.EvaluatorScope
-	87,  // 77: chalk.evaluation.v1.OnlineEvaluatorSpec.metadata:type_name -> google.protobuf.Struct
+	90,  // 77: chalk.evaluation.v1.OnlineEvaluatorSpec.metadata:type_name -> google.protobuf.Struct
 	63,  // 78: chalk.evaluation.v1.OnlineEvaluator.spec:type_name -> chalk.evaluation.v1.OnlineEvaluatorSpec
-	86,  // 79: chalk.evaluation.v1.OnlineEvaluator.created_at:type_name -> google.protobuf.Timestamp
-	86,  // 80: chalk.evaluation.v1.OnlineEvaluator.updated_at:type_name -> google.protobuf.Timestamp
+	89,  // 79: chalk.evaluation.v1.OnlineEvaluator.created_at:type_name -> google.protobuf.Timestamp
+	89,  // 80: chalk.evaluation.v1.OnlineEvaluator.updated_at:type_name -> google.protobuf.Timestamp
 	63,  // 81: chalk.evaluation.v1.CreateOnlineEvaluatorRequest.spec:type_name -> chalk.evaluation.v1.OnlineEvaluatorSpec
 	64,  // 82: chalk.evaluation.v1.CreateOnlineEvaluatorResponse.online_evaluator:type_name -> chalk.evaluation.v1.OnlineEvaluator
 	64,  // 83: chalk.evaluation.v1.GetOnlineEvaluatorResponse.online_evaluator:type_name -> chalk.evaluation.v1.OnlineEvaluator
-	86,  // 84: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest.start_time:type_name -> google.protobuf.Timestamp
-	86,  // 85: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest.end_time:type_name -> google.protobuf.Timestamp
-	90,  // 86: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest.aggregation:type_name -> chalk.searchaggregates.v1.AggregationFunction
-	86,  // 87: chalk.evaluation.v1.OnlineEvaluatorResult.source_started_at:type_name -> google.protobuf.Timestamp
-	86,  // 88: chalk.evaluation.v1.OnlineEvaluatorResult.evaluated_at:type_name -> google.protobuf.Timestamp
+	89,  // 84: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest.start_time:type_name -> google.protobuf.Timestamp
+	89,  // 85: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest.end_time:type_name -> google.protobuf.Timestamp
+	93,  // 86: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest.aggregation:type_name -> chalk.searchaggregates.v1.AggregationFunction
+	89,  // 87: chalk.evaluation.v1.OnlineEvaluatorResult.source_started_at:type_name -> google.protobuf.Timestamp
+	89,  // 88: chalk.evaluation.v1.OnlineEvaluatorResult.evaluated_at:type_name -> google.protobuf.Timestamp
 	73,  // 89: chalk.evaluation.v1.OnlineEvaluatorResult.outputs:type_name -> chalk.evaluation.v1.OnlineEvaluatorScorerOutput
 	72,  // 90: chalk.evaluation.v1.OnlineEvaluatorScorerOutput.output_selector:type_name -> chalk.evaluation.v1.ScorerOutputSelector
 	72,  // 91: chalk.evaluation.v1.OnlineEvaluatorScorePoint.output_selector:type_name -> chalk.evaluation.v1.ScorerOutputSelector
-	86,  // 92: chalk.evaluation.v1.OnlineEvaluatorScorePoint.bucket_start:type_name -> google.protobuf.Timestamp
+	89,  // 92: chalk.evaluation.v1.OnlineEvaluatorScorePoint.bucket_start:type_name -> google.protobuf.Timestamp
 	71,  // 93: chalk.evaluation.v1.ListOnlineEvaluatorResultsResponse.results:type_name -> chalk.evaluation.v1.OnlineEvaluatorResult
 	74,  // 94: chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesResponse.points:type_name -> chalk.evaluation.v1.OnlineEvaluatorScorePoint
 	77,  // 95: chalk.evaluation.v1.ListOnlineEvaluatorsRequest.filters:type_name -> chalk.evaluation.v1.ListOnlineEvaluatorsFilters
 	64,  // 96: chalk.evaluation.v1.ListOnlineEvaluatorsResponse.online_evaluators:type_name -> chalk.evaluation.v1.OnlineEvaluator
 	63,  // 97: chalk.evaluation.v1.UpdateOnlineEvaluatorRequest.spec:type_name -> chalk.evaluation.v1.OnlineEvaluatorSpec
 	64,  // 98: chalk.evaluation.v1.UpdateOnlineEvaluatorResponse.online_evaluator:type_name -> chalk.evaluation.v1.OnlineEvaluator
-	12,  // 99: chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry.value:type_name -> chalk.evaluation.v1.EvaluationValueDistribution
-	51,  // 100: chalk.evaluation.v1.EvaluationService.CreateEvaluationSuite:input_type -> chalk.evaluation.v1.CreateEvaluationSuiteRequest
-	54,  // 101: chalk.evaluation.v1.EvaluationService.UpdateEvaluationSuite:input_type -> chalk.evaluation.v1.UpdateEvaluationSuiteRequest
-	56,  // 102: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationSuite:input_type -> chalk.evaluation.v1.ArchiveEvaluationSuiteRequest
-	58,  // 103: chalk.evaluation.v1.EvaluationService.ListEvaluationSuites:input_type -> chalk.evaluation.v1.ListEvaluationSuitesRequest
-	16,  // 104: chalk.evaluation.v1.EvaluationService.CreateEvaluation:input_type -> chalk.evaluation.v1.CreateEvaluationRequest
-	18,  // 105: chalk.evaluation.v1.EvaluationService.GetEvaluation:input_type -> chalk.evaluation.v1.GetEvaluationRequest
-	20,  // 106: chalk.evaluation.v1.EvaluationService.ListEvaluations:input_type -> chalk.evaluation.v1.ListEvaluationsRequest
-	23,  // 107: chalk.evaluation.v1.EvaluationService.SetEvaluationWorldViewer:input_type -> chalk.evaluation.v1.SetEvaluationWorldViewerRequest
-	25,  // 108: chalk.evaluation.v1.EvaluationService.ArchiveEvaluation:input_type -> chalk.evaluation.v1.ArchiveEvaluationRequest
-	27,  // 109: chalk.evaluation.v1.EvaluationService.UnarchiveEvaluation:input_type -> chalk.evaluation.v1.UnarchiveEvaluationRequest
-	29,  // 110: chalk.evaluation.v1.EvaluationService.CreateEvaluationRun:input_type -> chalk.evaluation.v1.CreateEvaluationRunRequest
-	31,  // 111: chalk.evaluation.v1.EvaluationService.RescoreEvaluationRun:input_type -> chalk.evaluation.v1.RescoreEvaluationRunRequest
-	33,  // 112: chalk.evaluation.v1.EvaluationService.CancelEvaluationRun:input_type -> chalk.evaluation.v1.CancelEvaluationRunRequest
-	35,  // 113: chalk.evaluation.v1.EvaluationService.GetEvaluationRun:input_type -> chalk.evaluation.v1.GetEvaluationRunRequest
-	37,  // 114: chalk.evaluation.v1.EvaluationService.ListEvaluationRuns:input_type -> chalk.evaluation.v1.ListEvaluationRunsRequest
-	40,  // 115: chalk.evaluation.v1.EvaluationService.SetEvaluationRunBaseline:input_type -> chalk.evaluation.v1.SetEvaluationRunBaselineRequest
-	42,  // 116: chalk.evaluation.v1.EvaluationService.MoveEvaluationRun:input_type -> chalk.evaluation.v1.MoveEvaluationRunRequest
-	44,  // 117: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationRun:input_type -> chalk.evaluation.v1.ArchiveEvaluationRunRequest
-	65,  // 118: chalk.evaluation.v1.EvaluationService.CreateOnlineEvaluator:input_type -> chalk.evaluation.v1.CreateOnlineEvaluatorRequest
-	67,  // 119: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluator:input_type -> chalk.evaluation.v1.GetOnlineEvaluatorRequest
-	69,  // 120: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluatorResults:input_type -> chalk.evaluation.v1.ListOnlineEvaluatorResultsRequest
-	70,  // 121: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluatorScoreTimeSeries:input_type -> chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest
-	78,  // 122: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluators:input_type -> chalk.evaluation.v1.ListOnlineEvaluatorsRequest
-	80,  // 123: chalk.evaluation.v1.EvaluationService.UpdateOnlineEvaluator:input_type -> chalk.evaluation.v1.UpdateOnlineEvaluatorRequest
-	82,  // 124: chalk.evaluation.v1.EvaluationService.DeleteOnlineEvaluator:input_type -> chalk.evaluation.v1.DeleteOnlineEvaluatorRequest
-	52,  // 125: chalk.evaluation.v1.EvaluationService.CreateEvaluationSuite:output_type -> chalk.evaluation.v1.CreateEvaluationSuiteResponse
-	55,  // 126: chalk.evaluation.v1.EvaluationService.UpdateEvaluationSuite:output_type -> chalk.evaluation.v1.UpdateEvaluationSuiteResponse
-	57,  // 127: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationSuite:output_type -> chalk.evaluation.v1.ArchiveEvaluationSuiteResponse
-	60,  // 128: chalk.evaluation.v1.EvaluationService.ListEvaluationSuites:output_type -> chalk.evaluation.v1.ListEvaluationSuitesResponse
-	17,  // 129: chalk.evaluation.v1.EvaluationService.CreateEvaluation:output_type -> chalk.evaluation.v1.CreateEvaluationResponse
-	19,  // 130: chalk.evaluation.v1.EvaluationService.GetEvaluation:output_type -> chalk.evaluation.v1.GetEvaluationResponse
-	22,  // 131: chalk.evaluation.v1.EvaluationService.ListEvaluations:output_type -> chalk.evaluation.v1.ListEvaluationsResponse
-	24,  // 132: chalk.evaluation.v1.EvaluationService.SetEvaluationWorldViewer:output_type -> chalk.evaluation.v1.SetEvaluationWorldViewerResponse
-	26,  // 133: chalk.evaluation.v1.EvaluationService.ArchiveEvaluation:output_type -> chalk.evaluation.v1.ArchiveEvaluationResponse
-	28,  // 134: chalk.evaluation.v1.EvaluationService.UnarchiveEvaluation:output_type -> chalk.evaluation.v1.UnarchiveEvaluationResponse
-	30,  // 135: chalk.evaluation.v1.EvaluationService.CreateEvaluationRun:output_type -> chalk.evaluation.v1.CreateEvaluationRunResponse
-	32,  // 136: chalk.evaluation.v1.EvaluationService.RescoreEvaluationRun:output_type -> chalk.evaluation.v1.RescoreEvaluationRunResponse
-	34,  // 137: chalk.evaluation.v1.EvaluationService.CancelEvaluationRun:output_type -> chalk.evaluation.v1.CancelEvaluationRunResponse
-	36,  // 138: chalk.evaluation.v1.EvaluationService.GetEvaluationRun:output_type -> chalk.evaluation.v1.GetEvaluationRunResponse
-	39,  // 139: chalk.evaluation.v1.EvaluationService.ListEvaluationRuns:output_type -> chalk.evaluation.v1.ListEvaluationRunsResponse
-	41,  // 140: chalk.evaluation.v1.EvaluationService.SetEvaluationRunBaseline:output_type -> chalk.evaluation.v1.SetEvaluationRunBaselineResponse
-	43,  // 141: chalk.evaluation.v1.EvaluationService.MoveEvaluationRun:output_type -> chalk.evaluation.v1.MoveEvaluationRunResponse
-	45,  // 142: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationRun:output_type -> chalk.evaluation.v1.ArchiveEvaluationRunResponse
-	66,  // 143: chalk.evaluation.v1.EvaluationService.CreateOnlineEvaluator:output_type -> chalk.evaluation.v1.CreateOnlineEvaluatorResponse
-	68,  // 144: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluator:output_type -> chalk.evaluation.v1.GetOnlineEvaluatorResponse
-	75,  // 145: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluatorResults:output_type -> chalk.evaluation.v1.ListOnlineEvaluatorResultsResponse
-	76,  // 146: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluatorScoreTimeSeries:output_type -> chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesResponse
-	79,  // 147: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluators:output_type -> chalk.evaluation.v1.ListOnlineEvaluatorsResponse
-	81,  // 148: chalk.evaluation.v1.EvaluationService.UpdateOnlineEvaluator:output_type -> chalk.evaluation.v1.UpdateOnlineEvaluatorResponse
-	83,  // 149: chalk.evaluation.v1.EvaluationService.DeleteOnlineEvaluator:output_type -> chalk.evaluation.v1.DeleteOnlineEvaluatorResponse
-	125, // [125:150] is the sub-list for method output_type
-	100, // [100:125] is the sub-list for method input_type
-	100, // [100:100] is the sub-list for extension type_name
-	100, // [100:100] is the sub-list for extension extendee
-	0,   // [0:100] is the sub-list for field type_name
+	94,  // 99: chalk.evaluation.v1.RecordedTrajectory.spans:type_name -> chalk.server.v1.ChalkSpan
+	84,  // 100: chalk.evaluation.v1.InsertTrajectoryTraceRequest.trajectory:type_name -> chalk.evaluation.v1.RecordedTrajectory
+	89,  // 101: chalk.evaluation.v1.InsertTrajectoryTraceRequest.start_time:type_name -> google.protobuf.Timestamp
+	12,  // 102: chalk.evaluation.v1.EvaluationScoreSummary.MetricDistributionsEntry.value:type_name -> chalk.evaluation.v1.EvaluationValueDistribution
+	51,  // 103: chalk.evaluation.v1.EvaluationService.CreateEvaluationSuite:input_type -> chalk.evaluation.v1.CreateEvaluationSuiteRequest
+	54,  // 104: chalk.evaluation.v1.EvaluationService.UpdateEvaluationSuite:input_type -> chalk.evaluation.v1.UpdateEvaluationSuiteRequest
+	56,  // 105: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationSuite:input_type -> chalk.evaluation.v1.ArchiveEvaluationSuiteRequest
+	58,  // 106: chalk.evaluation.v1.EvaluationService.ListEvaluationSuites:input_type -> chalk.evaluation.v1.ListEvaluationSuitesRequest
+	16,  // 107: chalk.evaluation.v1.EvaluationService.CreateEvaluation:input_type -> chalk.evaluation.v1.CreateEvaluationRequest
+	18,  // 108: chalk.evaluation.v1.EvaluationService.GetEvaluation:input_type -> chalk.evaluation.v1.GetEvaluationRequest
+	20,  // 109: chalk.evaluation.v1.EvaluationService.ListEvaluations:input_type -> chalk.evaluation.v1.ListEvaluationsRequest
+	23,  // 110: chalk.evaluation.v1.EvaluationService.SetEvaluationWorldViewer:input_type -> chalk.evaluation.v1.SetEvaluationWorldViewerRequest
+	25,  // 111: chalk.evaluation.v1.EvaluationService.ArchiveEvaluation:input_type -> chalk.evaluation.v1.ArchiveEvaluationRequest
+	27,  // 112: chalk.evaluation.v1.EvaluationService.UnarchiveEvaluation:input_type -> chalk.evaluation.v1.UnarchiveEvaluationRequest
+	29,  // 113: chalk.evaluation.v1.EvaluationService.CreateEvaluationRun:input_type -> chalk.evaluation.v1.CreateEvaluationRunRequest
+	31,  // 114: chalk.evaluation.v1.EvaluationService.RescoreEvaluationRun:input_type -> chalk.evaluation.v1.RescoreEvaluationRunRequest
+	33,  // 115: chalk.evaluation.v1.EvaluationService.CancelEvaluationRun:input_type -> chalk.evaluation.v1.CancelEvaluationRunRequest
+	35,  // 116: chalk.evaluation.v1.EvaluationService.GetEvaluationRun:input_type -> chalk.evaluation.v1.GetEvaluationRunRequest
+	37,  // 117: chalk.evaluation.v1.EvaluationService.ListEvaluationRuns:input_type -> chalk.evaluation.v1.ListEvaluationRunsRequest
+	40,  // 118: chalk.evaluation.v1.EvaluationService.SetEvaluationRunBaseline:input_type -> chalk.evaluation.v1.SetEvaluationRunBaselineRequest
+	42,  // 119: chalk.evaluation.v1.EvaluationService.MoveEvaluationRun:input_type -> chalk.evaluation.v1.MoveEvaluationRunRequest
+	44,  // 120: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationRun:input_type -> chalk.evaluation.v1.ArchiveEvaluationRunRequest
+	65,  // 121: chalk.evaluation.v1.EvaluationService.CreateOnlineEvaluator:input_type -> chalk.evaluation.v1.CreateOnlineEvaluatorRequest
+	67,  // 122: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluator:input_type -> chalk.evaluation.v1.GetOnlineEvaluatorRequest
+	69,  // 123: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluatorResults:input_type -> chalk.evaluation.v1.ListOnlineEvaluatorResultsRequest
+	70,  // 124: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluatorScoreTimeSeries:input_type -> chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesRequest
+	78,  // 125: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluators:input_type -> chalk.evaluation.v1.ListOnlineEvaluatorsRequest
+	80,  // 126: chalk.evaluation.v1.EvaluationService.UpdateOnlineEvaluator:input_type -> chalk.evaluation.v1.UpdateOnlineEvaluatorRequest
+	82,  // 127: chalk.evaluation.v1.EvaluationService.DeleteOnlineEvaluator:input_type -> chalk.evaluation.v1.DeleteOnlineEvaluatorRequest
+	85,  // 128: chalk.evaluation.v1.EvaluationService.InsertTrajectoryTrace:input_type -> chalk.evaluation.v1.InsertTrajectoryTraceRequest
+	52,  // 129: chalk.evaluation.v1.EvaluationService.CreateEvaluationSuite:output_type -> chalk.evaluation.v1.CreateEvaluationSuiteResponse
+	55,  // 130: chalk.evaluation.v1.EvaluationService.UpdateEvaluationSuite:output_type -> chalk.evaluation.v1.UpdateEvaluationSuiteResponse
+	57,  // 131: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationSuite:output_type -> chalk.evaluation.v1.ArchiveEvaluationSuiteResponse
+	60,  // 132: chalk.evaluation.v1.EvaluationService.ListEvaluationSuites:output_type -> chalk.evaluation.v1.ListEvaluationSuitesResponse
+	17,  // 133: chalk.evaluation.v1.EvaluationService.CreateEvaluation:output_type -> chalk.evaluation.v1.CreateEvaluationResponse
+	19,  // 134: chalk.evaluation.v1.EvaluationService.GetEvaluation:output_type -> chalk.evaluation.v1.GetEvaluationResponse
+	22,  // 135: chalk.evaluation.v1.EvaluationService.ListEvaluations:output_type -> chalk.evaluation.v1.ListEvaluationsResponse
+	24,  // 136: chalk.evaluation.v1.EvaluationService.SetEvaluationWorldViewer:output_type -> chalk.evaluation.v1.SetEvaluationWorldViewerResponse
+	26,  // 137: chalk.evaluation.v1.EvaluationService.ArchiveEvaluation:output_type -> chalk.evaluation.v1.ArchiveEvaluationResponse
+	28,  // 138: chalk.evaluation.v1.EvaluationService.UnarchiveEvaluation:output_type -> chalk.evaluation.v1.UnarchiveEvaluationResponse
+	30,  // 139: chalk.evaluation.v1.EvaluationService.CreateEvaluationRun:output_type -> chalk.evaluation.v1.CreateEvaluationRunResponse
+	32,  // 140: chalk.evaluation.v1.EvaluationService.RescoreEvaluationRun:output_type -> chalk.evaluation.v1.RescoreEvaluationRunResponse
+	34,  // 141: chalk.evaluation.v1.EvaluationService.CancelEvaluationRun:output_type -> chalk.evaluation.v1.CancelEvaluationRunResponse
+	36,  // 142: chalk.evaluation.v1.EvaluationService.GetEvaluationRun:output_type -> chalk.evaluation.v1.GetEvaluationRunResponse
+	39,  // 143: chalk.evaluation.v1.EvaluationService.ListEvaluationRuns:output_type -> chalk.evaluation.v1.ListEvaluationRunsResponse
+	41,  // 144: chalk.evaluation.v1.EvaluationService.SetEvaluationRunBaseline:output_type -> chalk.evaluation.v1.SetEvaluationRunBaselineResponse
+	43,  // 145: chalk.evaluation.v1.EvaluationService.MoveEvaluationRun:output_type -> chalk.evaluation.v1.MoveEvaluationRunResponse
+	45,  // 146: chalk.evaluation.v1.EvaluationService.ArchiveEvaluationRun:output_type -> chalk.evaluation.v1.ArchiveEvaluationRunResponse
+	66,  // 147: chalk.evaluation.v1.EvaluationService.CreateOnlineEvaluator:output_type -> chalk.evaluation.v1.CreateOnlineEvaluatorResponse
+	68,  // 148: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluator:output_type -> chalk.evaluation.v1.GetOnlineEvaluatorResponse
+	75,  // 149: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluatorResults:output_type -> chalk.evaluation.v1.ListOnlineEvaluatorResultsResponse
+	76,  // 150: chalk.evaluation.v1.EvaluationService.GetOnlineEvaluatorScoreTimeSeries:output_type -> chalk.evaluation.v1.GetOnlineEvaluatorScoreTimeSeriesResponse
+	79,  // 151: chalk.evaluation.v1.EvaluationService.ListOnlineEvaluators:output_type -> chalk.evaluation.v1.ListOnlineEvaluatorsResponse
+	81,  // 152: chalk.evaluation.v1.EvaluationService.UpdateOnlineEvaluator:output_type -> chalk.evaluation.v1.UpdateOnlineEvaluatorResponse
+	83,  // 153: chalk.evaluation.v1.EvaluationService.DeleteOnlineEvaluator:output_type -> chalk.evaluation.v1.DeleteOnlineEvaluatorResponse
+	86,  // 154: chalk.evaluation.v1.EvaluationService.InsertTrajectoryTrace:output_type -> chalk.evaluation.v1.InsertTrajectoryTraceResponse
+	129, // [129:155] is the sub-list for method output_type
+	103, // [103:129] is the sub-list for method input_type
+	103, // [103:103] is the sub-list for extension type_name
+	103, // [103:103] is the sub-list for extension extendee
+	0,   // [0:103] is the sub-list for field type_name
 }
 
 func init() { file_chalk_evaluation_v1_service_proto_init() }
@@ -6049,13 +6261,15 @@ func file_chalk_evaluation_v1_service_proto_init() {
 	file_chalk_evaluation_v1_service_proto_msgTypes[74].OneofWrappers = []any{}
 	file_chalk_evaluation_v1_service_proto_msgTypes[75].OneofWrappers = []any{}
 	file_chalk_evaluation_v1_service_proto_msgTypes[76].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[81].OneofWrappers = []any{}
+	file_chalk_evaluation_v1_service_proto_msgTypes[82].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_evaluation_v1_service_proto_rawDesc), len(file_chalk_evaluation_v1_service_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   82,
+			NumMessages:   85,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

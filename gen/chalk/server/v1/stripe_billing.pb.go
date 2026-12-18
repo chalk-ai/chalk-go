@@ -752,6 +752,86 @@ func (x *CreateSetupIntentResponse) GetClientSecret() string {
 	return ""
 }
 
+type CompleteSetupIntentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SetupIntentId string                 `protobuf:"bytes,1,opt,name=setup_intent_id,json=setupIntentId,proto3" json:"setup_intent_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompleteSetupIntentRequest) Reset() {
+	*x = CompleteSetupIntentRequest{}
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompleteSetupIntentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompleteSetupIntentRequest) ProtoMessage() {}
+
+func (x *CompleteSetupIntentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompleteSetupIntentRequest.ProtoReflect.Descriptor instead.
+func (*CompleteSetupIntentRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *CompleteSetupIntentRequest) GetSetupIntentId() string {
+	if x != nil {
+		return x.SetupIntentId
+	}
+	return ""
+}
+
+type CompleteSetupIntentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompleteSetupIntentResponse) Reset() {
+	*x = CompleteSetupIntentResponse{}
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompleteSetupIntentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompleteSetupIntentResponse) ProtoMessage() {}
+
+func (x *CompleteSetupIntentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompleteSetupIntentResponse.ProtoReflect.Descriptor instead.
+func (*CompleteSetupIntentResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{13}
+}
+
 type SetDefaultPaymentMethodRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	PaymentMethodId string                 `protobuf:"bytes,1,opt,name=payment_method_id,json=paymentMethodId,proto3" json:"payment_method_id,omitempty"`
@@ -761,7 +841,7 @@ type SetDefaultPaymentMethodRequest struct {
 
 func (x *SetDefaultPaymentMethodRequest) Reset() {
 	*x = SetDefaultPaymentMethodRequest{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[12]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -773,7 +853,7 @@ func (x *SetDefaultPaymentMethodRequest) String() string {
 func (*SetDefaultPaymentMethodRequest) ProtoMessage() {}
 
 func (x *SetDefaultPaymentMethodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[12]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -786,7 +866,7 @@ func (x *SetDefaultPaymentMethodRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetDefaultPaymentMethodRequest.ProtoReflect.Descriptor instead.
 func (*SetDefaultPaymentMethodRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{12}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SetDefaultPaymentMethodRequest) GetPaymentMethodId() string {
@@ -804,7 +884,7 @@ type SetDefaultPaymentMethodResponse struct {
 
 func (x *SetDefaultPaymentMethodResponse) Reset() {
 	*x = SetDefaultPaymentMethodResponse{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[13]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -816,7 +896,7 @@ func (x *SetDefaultPaymentMethodResponse) String() string {
 func (*SetDefaultPaymentMethodResponse) ProtoMessage() {}
 
 func (x *SetDefaultPaymentMethodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[13]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -829,7 +909,7 @@ func (x *SetDefaultPaymentMethodResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetDefaultPaymentMethodResponse.ProtoReflect.Descriptor instead.
 func (*SetDefaultPaymentMethodResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{13}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{15}
 }
 
 type DeletePaymentMethodRequest struct {
@@ -841,7 +921,7 @@ type DeletePaymentMethodRequest struct {
 
 func (x *DeletePaymentMethodRequest) Reset() {
 	*x = DeletePaymentMethodRequest{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[14]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -853,7 +933,7 @@ func (x *DeletePaymentMethodRequest) String() string {
 func (*DeletePaymentMethodRequest) ProtoMessage() {}
 
 func (x *DeletePaymentMethodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[14]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -866,7 +946,7 @@ func (x *DeletePaymentMethodRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePaymentMethodRequest.ProtoReflect.Descriptor instead.
 func (*DeletePaymentMethodRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{14}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *DeletePaymentMethodRequest) GetPaymentMethodId() string {
@@ -884,7 +964,7 @@ type DeletePaymentMethodResponse struct {
 
 func (x *DeletePaymentMethodResponse) Reset() {
 	*x = DeletePaymentMethodResponse{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[15]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -896,7 +976,7 @@ func (x *DeletePaymentMethodResponse) String() string {
 func (*DeletePaymentMethodResponse) ProtoMessage() {}
 
 func (x *DeletePaymentMethodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[15]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -909,7 +989,7 @@ func (x *DeletePaymentMethodResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePaymentMethodResponse.ProtoReflect.Descriptor instead.
 func (*DeletePaymentMethodResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{15}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{17}
 }
 
 type GetBillingHistoryRequest struct {
@@ -922,7 +1002,7 @@ type GetBillingHistoryRequest struct {
 
 func (x *GetBillingHistoryRequest) Reset() {
 	*x = GetBillingHistoryRequest{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[16]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -934,7 +1014,7 @@ func (x *GetBillingHistoryRequest) String() string {
 func (*GetBillingHistoryRequest) ProtoMessage() {}
 
 func (x *GetBillingHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[16]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -947,7 +1027,7 @@ func (x *GetBillingHistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBillingHistoryRequest.ProtoReflect.Descriptor instead.
 func (*GetBillingHistoryRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{16}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetBillingHistoryRequest) GetLimit() int32 {
@@ -974,7 +1054,7 @@ type GetBillingHistoryResponse struct {
 
 func (x *GetBillingHistoryResponse) Reset() {
 	*x = GetBillingHistoryResponse{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[17]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -986,7 +1066,7 @@ func (x *GetBillingHistoryResponse) String() string {
 func (*GetBillingHistoryResponse) ProtoMessage() {}
 
 func (x *GetBillingHistoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[17]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -999,7 +1079,7 @@ func (x *GetBillingHistoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBillingHistoryResponse.ProtoReflect.Descriptor instead.
 func (*GetBillingHistoryResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{17}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetBillingHistoryResponse) GetInvoices() []*StripeInvoice {
@@ -1025,7 +1105,7 @@ type PurchaseCreditsRequest struct {
 
 func (x *PurchaseCreditsRequest) Reset() {
 	*x = PurchaseCreditsRequest{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[18]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1037,7 +1117,7 @@ func (x *PurchaseCreditsRequest) String() string {
 func (*PurchaseCreditsRequest) ProtoMessage() {}
 
 func (x *PurchaseCreditsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[18]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1050,7 +1130,7 @@ func (x *PurchaseCreditsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PurchaseCreditsRequest.ProtoReflect.Descriptor instead.
 func (*PurchaseCreditsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{18}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *PurchaseCreditsRequest) GetAmountCents() int64 {
@@ -1070,7 +1150,7 @@ type PurchaseCreditsResponse struct {
 
 func (x *PurchaseCreditsResponse) Reset() {
 	*x = PurchaseCreditsResponse{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[19]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1082,7 +1162,7 @@ func (x *PurchaseCreditsResponse) String() string {
 func (*PurchaseCreditsResponse) ProtoMessage() {}
 
 func (x *PurchaseCreditsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[19]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1095,7 +1175,7 @@ func (x *PurchaseCreditsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PurchaseCreditsResponse.ProtoReflect.Descriptor instead.
 func (*PurchaseCreditsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{19}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *PurchaseCreditsResponse) GetInvoiceId() string {
@@ -1121,7 +1201,7 @@ type UpdateAutoRechargeRequest struct {
 
 func (x *UpdateAutoRechargeRequest) Reset() {
 	*x = UpdateAutoRechargeRequest{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[20]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1133,7 +1213,7 @@ func (x *UpdateAutoRechargeRequest) String() string {
 func (*UpdateAutoRechargeRequest) ProtoMessage() {}
 
 func (x *UpdateAutoRechargeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[20]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1146,7 +1226,7 @@ func (x *UpdateAutoRechargeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAutoRechargeRequest.ProtoReflect.Descriptor instead.
 func (*UpdateAutoRechargeRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{20}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *UpdateAutoRechargeRequest) GetConfig() *AutoRechargeConfig {
@@ -1164,7 +1244,7 @@ type UpdateAutoRechargeResponse struct {
 
 func (x *UpdateAutoRechargeResponse) Reset() {
 	*x = UpdateAutoRechargeResponse{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[21]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1176,7 +1256,7 @@ func (x *UpdateAutoRechargeResponse) String() string {
 func (*UpdateAutoRechargeResponse) ProtoMessage() {}
 
 func (x *UpdateAutoRechargeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[21]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1189,7 +1269,7 @@ func (x *UpdateAutoRechargeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAutoRechargeResponse.ProtoReflect.Descriptor instead.
 func (*UpdateAutoRechargeResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{21}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{23}
 }
 
 type UpdateSpendLimitRequest struct {
@@ -1201,7 +1281,7 @@ type UpdateSpendLimitRequest struct {
 
 func (x *UpdateSpendLimitRequest) Reset() {
 	*x = UpdateSpendLimitRequest{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[22]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1213,7 +1293,7 @@ func (x *UpdateSpendLimitRequest) String() string {
 func (*UpdateSpendLimitRequest) ProtoMessage() {}
 
 func (x *UpdateSpendLimitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[22]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1226,7 +1306,7 @@ func (x *UpdateSpendLimitRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSpendLimitRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSpendLimitRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{22}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *UpdateSpendLimitRequest) GetMonthlyLimitCredits() int64 {
@@ -1244,7 +1324,7 @@ type UpdateSpendLimitResponse struct {
 
 func (x *UpdateSpendLimitResponse) Reset() {
 	*x = UpdateSpendLimitResponse{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[23]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1256,7 +1336,7 @@ func (x *UpdateSpendLimitResponse) String() string {
 func (*UpdateSpendLimitResponse) ProtoMessage() {}
 
 func (x *UpdateSpendLimitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[23]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1269,7 +1349,7 @@ func (x *UpdateSpendLimitResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSpendLimitResponse.ProtoReflect.Descriptor instead.
 func (*UpdateSpendLimitResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{23}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{25}
 }
 
 type GetBillingPreferencesRequest struct {
@@ -1280,7 +1360,7 @@ type GetBillingPreferencesRequest struct {
 
 func (x *GetBillingPreferencesRequest) Reset() {
 	*x = GetBillingPreferencesRequest{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[24]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1292,7 +1372,7 @@ func (x *GetBillingPreferencesRequest) String() string {
 func (*GetBillingPreferencesRequest) ProtoMessage() {}
 
 func (x *GetBillingPreferencesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[24]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1305,7 +1385,7 @@ func (x *GetBillingPreferencesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBillingPreferencesRequest.ProtoReflect.Descriptor instead.
 func (*GetBillingPreferencesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{24}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{26}
 }
 
 type GetBillingPreferencesResponse struct {
@@ -1317,7 +1397,7 @@ type GetBillingPreferencesResponse struct {
 
 func (x *GetBillingPreferencesResponse) Reset() {
 	*x = GetBillingPreferencesResponse{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[25]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1329,7 +1409,7 @@ func (x *GetBillingPreferencesResponse) String() string {
 func (*GetBillingPreferencesResponse) ProtoMessage() {}
 
 func (x *GetBillingPreferencesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[25]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1342,7 +1422,7 @@ func (x *GetBillingPreferencesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBillingPreferencesResponse.ProtoReflect.Descriptor instead.
 func (*GetBillingPreferencesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{25}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetBillingPreferencesResponse) GetPreferences() *BillingPreferences {
@@ -1361,7 +1441,7 @@ type UpdateBillingPreferencesRequest struct {
 
 func (x *UpdateBillingPreferencesRequest) Reset() {
 	*x = UpdateBillingPreferencesRequest{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[26]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1373,7 +1453,7 @@ func (x *UpdateBillingPreferencesRequest) String() string {
 func (*UpdateBillingPreferencesRequest) ProtoMessage() {}
 
 func (x *UpdateBillingPreferencesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[26]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1386,7 +1466,7 @@ func (x *UpdateBillingPreferencesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateBillingPreferencesRequest.ProtoReflect.Descriptor instead.
 func (*UpdateBillingPreferencesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{26}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *UpdateBillingPreferencesRequest) GetPreferences() *BillingPreferences {
@@ -1404,7 +1484,7 @@ type UpdateBillingPreferencesResponse struct {
 
 func (x *UpdateBillingPreferencesResponse) Reset() {
 	*x = UpdateBillingPreferencesResponse{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[27]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1416,7 +1496,7 @@ func (x *UpdateBillingPreferencesResponse) String() string {
 func (*UpdateBillingPreferencesResponse) ProtoMessage() {}
 
 func (x *UpdateBillingPreferencesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[27]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1429,7 +1509,7 @@ func (x *UpdateBillingPreferencesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateBillingPreferencesResponse.ProtoReflect.Descriptor instead.
 func (*UpdateBillingPreferencesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{27}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{29}
 }
 
 type CancelPlanRequest struct {
@@ -1440,7 +1520,7 @@ type CancelPlanRequest struct {
 
 func (x *CancelPlanRequest) Reset() {
 	*x = CancelPlanRequest{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[28]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1452,7 +1532,7 @@ func (x *CancelPlanRequest) String() string {
 func (*CancelPlanRequest) ProtoMessage() {}
 
 func (x *CancelPlanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[28]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1465,7 +1545,7 @@ func (x *CancelPlanRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelPlanRequest.ProtoReflect.Descriptor instead.
 func (*CancelPlanRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{28}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{30}
 }
 
 type CancelPlanResponse struct {
@@ -1476,7 +1556,7 @@ type CancelPlanResponse struct {
 
 func (x *CancelPlanResponse) Reset() {
 	*x = CancelPlanResponse{}
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[29]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1488,7 +1568,7 @@ func (x *CancelPlanResponse) String() string {
 func (*CancelPlanResponse) ProtoMessage() {}
 
 func (x *CancelPlanResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[29]
+	mi := &file_chalk_server_v1_stripe_billing_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1501,7 +1581,7 @@ func (x *CancelPlanResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelPlanResponse.ProtoReflect.Descriptor instead.
 func (*CancelPlanResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{29}
+	return file_chalk_server_v1_stripe_billing_proto_rawDescGZIP(), []int{31}
 }
 
 var File_chalk_server_v1_stripe_billing_proto protoreflect.FileDescriptor
@@ -1572,7 +1652,10 @@ const file_chalk_server_v1_stripe_billing_proto_rawDesc = "" +
 	"\x0fpayment_methods\x18\x01 \x03(\v2\x1e.chalk.server.v1.PaymentMethodR\x0epaymentMethods\"\x1a\n" +
 	"\x18CreateSetupIntentRequest\"F\n" +
 	"\x19CreateSetupIntentResponse\x12)\n" +
-	"\rclient_secret\x18\x01 \x01(\tB\x04ء'\x01R\fclientSecret\"L\n" +
+	"\rclient_secret\x18\x01 \x01(\tB\x04ء'\x01R\fclientSecret\"D\n" +
+	"\x1aCompleteSetupIntentRequest\x12&\n" +
+	"\x0fsetup_intent_id\x18\x01 \x01(\tR\rsetupIntentId\"\x1d\n" +
+	"\x1bCompleteSetupIntentResponse\"L\n" +
 	"\x1eSetDefaultPaymentMethodRequest\x12*\n" +
 	"\x11payment_method_id\x18\x01 \x01(\tR\x0fpaymentMethodId\"!\n" +
 	"\x1fSetDefaultPaymentMethodResponse\"H\n" +
@@ -1607,11 +1690,12 @@ const file_chalk_server_v1_stripe_billing_proto_rawDesc = "" +
 	"\vpreferences\x18\x01 \x01(\v2#.chalk.server.v1.BillingPreferencesR\vpreferences\"\"\n" +
 	" UpdateBillingPreferencesResponse\"\x13\n" +
 	"\x11CancelPlanRequest\"\x14\n" +
-	"\x12CancelPlanResponse2\x91\v\n" +
+	"\x12CancelPlanResponse2\x88\f\n" +
 	"\x14StripeBillingService\x12u\n" +
 	"\x12GetBillingOverview\x12*.chalk.server.v1.GetBillingOverviewRequest\x1a+.chalk.server.v1.GetBillingOverviewResponse\"\x06\x80}\x1c\x90\x02\x01\x12r\n" +
 	"\x11GetPaymentMethods\x12).chalk.server.v1.GetPaymentMethodsRequest\x1a*.chalk.server.v1.GetPaymentMethodsResponse\"\x06\x80}\x1c\x90\x02\x01\x12o\n" +
-	"\x11CreateSetupIntent\x12).chalk.server.v1.CreateSetupIntentRequest\x1a*.chalk.server.v1.CreateSetupIntentResponse\"\x03\x80}#\x12\x81\x01\n" +
+	"\x11CreateSetupIntent\x12).chalk.server.v1.CreateSetupIntentRequest\x1a*.chalk.server.v1.CreateSetupIntentResponse\"\x03\x80}#\x12u\n" +
+	"\x13CompleteSetupIntent\x12+.chalk.server.v1.CompleteSetupIntentRequest\x1a,.chalk.server.v1.CompleteSetupIntentResponse\"\x03\x80}#\x12\x81\x01\n" +
 	"\x17SetDefaultPaymentMethod\x12/.chalk.server.v1.SetDefaultPaymentMethodRequest\x1a0.chalk.server.v1.SetDefaultPaymentMethodResponse\"\x03\x80}#\x12u\n" +
 	"\x13DeletePaymentMethod\x12+.chalk.server.v1.DeletePaymentMethodRequest\x1a,.chalk.server.v1.DeletePaymentMethodResponse\"\x03\x80}#\x12r\n" +
 	"\x11GetBillingHistory\x12).chalk.server.v1.GetBillingHistoryRequest\x1a*.chalk.server.v1.GetBillingHistoryResponse\"\x06\x80}\x1c\x90\x02\x01\x12i\n" +
@@ -1636,7 +1720,7 @@ func file_chalk_server_v1_stripe_billing_proto_rawDescGZIP() []byte {
 	return file_chalk_server_v1_stripe_billing_proto_rawDescData
 }
 
-var file_chalk_server_v1_stripe_billing_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_chalk_server_v1_stripe_billing_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
 var file_chalk_server_v1_stripe_billing_proto_goTypes = []any{
 	(*PaymentMethod)(nil),                    // 0: chalk.server.v1.PaymentMethod
 	(*StripeInvoice)(nil),                    // 1: chalk.server.v1.StripeInvoice
@@ -1650,29 +1734,31 @@ var file_chalk_server_v1_stripe_billing_proto_goTypes = []any{
 	(*GetPaymentMethodsResponse)(nil),        // 9: chalk.server.v1.GetPaymentMethodsResponse
 	(*CreateSetupIntentRequest)(nil),         // 10: chalk.server.v1.CreateSetupIntentRequest
 	(*CreateSetupIntentResponse)(nil),        // 11: chalk.server.v1.CreateSetupIntentResponse
-	(*SetDefaultPaymentMethodRequest)(nil),   // 12: chalk.server.v1.SetDefaultPaymentMethodRequest
-	(*SetDefaultPaymentMethodResponse)(nil),  // 13: chalk.server.v1.SetDefaultPaymentMethodResponse
-	(*DeletePaymentMethodRequest)(nil),       // 14: chalk.server.v1.DeletePaymentMethodRequest
-	(*DeletePaymentMethodResponse)(nil),      // 15: chalk.server.v1.DeletePaymentMethodResponse
-	(*GetBillingHistoryRequest)(nil),         // 16: chalk.server.v1.GetBillingHistoryRequest
-	(*GetBillingHistoryResponse)(nil),        // 17: chalk.server.v1.GetBillingHistoryResponse
-	(*PurchaseCreditsRequest)(nil),           // 18: chalk.server.v1.PurchaseCreditsRequest
-	(*PurchaseCreditsResponse)(nil),          // 19: chalk.server.v1.PurchaseCreditsResponse
-	(*UpdateAutoRechargeRequest)(nil),        // 20: chalk.server.v1.UpdateAutoRechargeRequest
-	(*UpdateAutoRechargeResponse)(nil),       // 21: chalk.server.v1.UpdateAutoRechargeResponse
-	(*UpdateSpendLimitRequest)(nil),          // 22: chalk.server.v1.UpdateSpendLimitRequest
-	(*UpdateSpendLimitResponse)(nil),         // 23: chalk.server.v1.UpdateSpendLimitResponse
-	(*GetBillingPreferencesRequest)(nil),     // 24: chalk.server.v1.GetBillingPreferencesRequest
-	(*GetBillingPreferencesResponse)(nil),    // 25: chalk.server.v1.GetBillingPreferencesResponse
-	(*UpdateBillingPreferencesRequest)(nil),  // 26: chalk.server.v1.UpdateBillingPreferencesRequest
-	(*UpdateBillingPreferencesResponse)(nil), // 27: chalk.server.v1.UpdateBillingPreferencesResponse
-	(*CancelPlanRequest)(nil),                // 28: chalk.server.v1.CancelPlanRequest
-	(*CancelPlanResponse)(nil),               // 29: chalk.server.v1.CancelPlanResponse
-	(*timestamppb.Timestamp)(nil),            // 30: google.protobuf.Timestamp
+	(*CompleteSetupIntentRequest)(nil),       // 12: chalk.server.v1.CompleteSetupIntentRequest
+	(*CompleteSetupIntentResponse)(nil),      // 13: chalk.server.v1.CompleteSetupIntentResponse
+	(*SetDefaultPaymentMethodRequest)(nil),   // 14: chalk.server.v1.SetDefaultPaymentMethodRequest
+	(*SetDefaultPaymentMethodResponse)(nil),  // 15: chalk.server.v1.SetDefaultPaymentMethodResponse
+	(*DeletePaymentMethodRequest)(nil),       // 16: chalk.server.v1.DeletePaymentMethodRequest
+	(*DeletePaymentMethodResponse)(nil),      // 17: chalk.server.v1.DeletePaymentMethodResponse
+	(*GetBillingHistoryRequest)(nil),         // 18: chalk.server.v1.GetBillingHistoryRequest
+	(*GetBillingHistoryResponse)(nil),        // 19: chalk.server.v1.GetBillingHistoryResponse
+	(*PurchaseCreditsRequest)(nil),           // 20: chalk.server.v1.PurchaseCreditsRequest
+	(*PurchaseCreditsResponse)(nil),          // 21: chalk.server.v1.PurchaseCreditsResponse
+	(*UpdateAutoRechargeRequest)(nil),        // 22: chalk.server.v1.UpdateAutoRechargeRequest
+	(*UpdateAutoRechargeResponse)(nil),       // 23: chalk.server.v1.UpdateAutoRechargeResponse
+	(*UpdateSpendLimitRequest)(nil),          // 24: chalk.server.v1.UpdateSpendLimitRequest
+	(*UpdateSpendLimitResponse)(nil),         // 25: chalk.server.v1.UpdateSpendLimitResponse
+	(*GetBillingPreferencesRequest)(nil),     // 26: chalk.server.v1.GetBillingPreferencesRequest
+	(*GetBillingPreferencesResponse)(nil),    // 27: chalk.server.v1.GetBillingPreferencesResponse
+	(*UpdateBillingPreferencesRequest)(nil),  // 28: chalk.server.v1.UpdateBillingPreferencesRequest
+	(*UpdateBillingPreferencesResponse)(nil), // 29: chalk.server.v1.UpdateBillingPreferencesResponse
+	(*CancelPlanRequest)(nil),                // 30: chalk.server.v1.CancelPlanRequest
+	(*CancelPlanResponse)(nil),               // 31: chalk.server.v1.CancelPlanResponse
+	(*timestamppb.Timestamp)(nil),            // 32: google.protobuf.Timestamp
 }
 var file_chalk_server_v1_stripe_billing_proto_depIdxs = []int32{
-	30, // 0: chalk.server.v1.StripeInvoice.created_at:type_name -> google.protobuf.Timestamp
-	30, // 1: chalk.server.v1.StripeInvoice.paid_at:type_name -> google.protobuf.Timestamp
+	32, // 0: chalk.server.v1.StripeInvoice.created_at:type_name -> google.protobuf.Timestamp
+	32, // 1: chalk.server.v1.StripeInvoice.paid_at:type_name -> google.protobuf.Timestamp
 	2,  // 2: chalk.server.v1.GetBillingOverviewResponse.credit_balance:type_name -> chalk.server.v1.CreditBalance
 	3,  // 3: chalk.server.v1.GetBillingOverviewResponse.auto_recharge:type_name -> chalk.server.v1.AutoRechargeConfig
 	4,  // 4: chalk.server.v1.GetBillingOverviewResponse.spend_limit:type_name -> chalk.server.v1.SpendLimit
@@ -1684,29 +1770,31 @@ var file_chalk_server_v1_stripe_billing_proto_depIdxs = []int32{
 	6,  // 10: chalk.server.v1.StripeBillingService.GetBillingOverview:input_type -> chalk.server.v1.GetBillingOverviewRequest
 	8,  // 11: chalk.server.v1.StripeBillingService.GetPaymentMethods:input_type -> chalk.server.v1.GetPaymentMethodsRequest
 	10, // 12: chalk.server.v1.StripeBillingService.CreateSetupIntent:input_type -> chalk.server.v1.CreateSetupIntentRequest
-	12, // 13: chalk.server.v1.StripeBillingService.SetDefaultPaymentMethod:input_type -> chalk.server.v1.SetDefaultPaymentMethodRequest
-	14, // 14: chalk.server.v1.StripeBillingService.DeletePaymentMethod:input_type -> chalk.server.v1.DeletePaymentMethodRequest
-	16, // 15: chalk.server.v1.StripeBillingService.GetBillingHistory:input_type -> chalk.server.v1.GetBillingHistoryRequest
-	18, // 16: chalk.server.v1.StripeBillingService.PurchaseCredits:input_type -> chalk.server.v1.PurchaseCreditsRequest
-	20, // 17: chalk.server.v1.StripeBillingService.UpdateAutoRecharge:input_type -> chalk.server.v1.UpdateAutoRechargeRequest
-	22, // 18: chalk.server.v1.StripeBillingService.UpdateSpendLimit:input_type -> chalk.server.v1.UpdateSpendLimitRequest
-	24, // 19: chalk.server.v1.StripeBillingService.GetBillingPreferences:input_type -> chalk.server.v1.GetBillingPreferencesRequest
-	26, // 20: chalk.server.v1.StripeBillingService.UpdateBillingPreferences:input_type -> chalk.server.v1.UpdateBillingPreferencesRequest
-	28, // 21: chalk.server.v1.StripeBillingService.CancelPlan:input_type -> chalk.server.v1.CancelPlanRequest
-	7,  // 22: chalk.server.v1.StripeBillingService.GetBillingOverview:output_type -> chalk.server.v1.GetBillingOverviewResponse
-	9,  // 23: chalk.server.v1.StripeBillingService.GetPaymentMethods:output_type -> chalk.server.v1.GetPaymentMethodsResponse
-	11, // 24: chalk.server.v1.StripeBillingService.CreateSetupIntent:output_type -> chalk.server.v1.CreateSetupIntentResponse
-	13, // 25: chalk.server.v1.StripeBillingService.SetDefaultPaymentMethod:output_type -> chalk.server.v1.SetDefaultPaymentMethodResponse
-	15, // 26: chalk.server.v1.StripeBillingService.DeletePaymentMethod:output_type -> chalk.server.v1.DeletePaymentMethodResponse
-	17, // 27: chalk.server.v1.StripeBillingService.GetBillingHistory:output_type -> chalk.server.v1.GetBillingHistoryResponse
-	19, // 28: chalk.server.v1.StripeBillingService.PurchaseCredits:output_type -> chalk.server.v1.PurchaseCreditsResponse
-	21, // 29: chalk.server.v1.StripeBillingService.UpdateAutoRecharge:output_type -> chalk.server.v1.UpdateAutoRechargeResponse
-	23, // 30: chalk.server.v1.StripeBillingService.UpdateSpendLimit:output_type -> chalk.server.v1.UpdateSpendLimitResponse
-	25, // 31: chalk.server.v1.StripeBillingService.GetBillingPreferences:output_type -> chalk.server.v1.GetBillingPreferencesResponse
-	27, // 32: chalk.server.v1.StripeBillingService.UpdateBillingPreferences:output_type -> chalk.server.v1.UpdateBillingPreferencesResponse
-	29, // 33: chalk.server.v1.StripeBillingService.CancelPlan:output_type -> chalk.server.v1.CancelPlanResponse
-	22, // [22:34] is the sub-list for method output_type
-	10, // [10:22] is the sub-list for method input_type
+	12, // 13: chalk.server.v1.StripeBillingService.CompleteSetupIntent:input_type -> chalk.server.v1.CompleteSetupIntentRequest
+	14, // 14: chalk.server.v1.StripeBillingService.SetDefaultPaymentMethod:input_type -> chalk.server.v1.SetDefaultPaymentMethodRequest
+	16, // 15: chalk.server.v1.StripeBillingService.DeletePaymentMethod:input_type -> chalk.server.v1.DeletePaymentMethodRequest
+	18, // 16: chalk.server.v1.StripeBillingService.GetBillingHistory:input_type -> chalk.server.v1.GetBillingHistoryRequest
+	20, // 17: chalk.server.v1.StripeBillingService.PurchaseCredits:input_type -> chalk.server.v1.PurchaseCreditsRequest
+	22, // 18: chalk.server.v1.StripeBillingService.UpdateAutoRecharge:input_type -> chalk.server.v1.UpdateAutoRechargeRequest
+	24, // 19: chalk.server.v1.StripeBillingService.UpdateSpendLimit:input_type -> chalk.server.v1.UpdateSpendLimitRequest
+	26, // 20: chalk.server.v1.StripeBillingService.GetBillingPreferences:input_type -> chalk.server.v1.GetBillingPreferencesRequest
+	28, // 21: chalk.server.v1.StripeBillingService.UpdateBillingPreferences:input_type -> chalk.server.v1.UpdateBillingPreferencesRequest
+	30, // 22: chalk.server.v1.StripeBillingService.CancelPlan:input_type -> chalk.server.v1.CancelPlanRequest
+	7,  // 23: chalk.server.v1.StripeBillingService.GetBillingOverview:output_type -> chalk.server.v1.GetBillingOverviewResponse
+	9,  // 24: chalk.server.v1.StripeBillingService.GetPaymentMethods:output_type -> chalk.server.v1.GetPaymentMethodsResponse
+	11, // 25: chalk.server.v1.StripeBillingService.CreateSetupIntent:output_type -> chalk.server.v1.CreateSetupIntentResponse
+	13, // 26: chalk.server.v1.StripeBillingService.CompleteSetupIntent:output_type -> chalk.server.v1.CompleteSetupIntentResponse
+	15, // 27: chalk.server.v1.StripeBillingService.SetDefaultPaymentMethod:output_type -> chalk.server.v1.SetDefaultPaymentMethodResponse
+	17, // 28: chalk.server.v1.StripeBillingService.DeletePaymentMethod:output_type -> chalk.server.v1.DeletePaymentMethodResponse
+	19, // 29: chalk.server.v1.StripeBillingService.GetBillingHistory:output_type -> chalk.server.v1.GetBillingHistoryResponse
+	21, // 30: chalk.server.v1.StripeBillingService.PurchaseCredits:output_type -> chalk.server.v1.PurchaseCreditsResponse
+	23, // 31: chalk.server.v1.StripeBillingService.UpdateAutoRecharge:output_type -> chalk.server.v1.UpdateAutoRechargeResponse
+	25, // 32: chalk.server.v1.StripeBillingService.UpdateSpendLimit:output_type -> chalk.server.v1.UpdateSpendLimitResponse
+	27, // 33: chalk.server.v1.StripeBillingService.GetBillingPreferences:output_type -> chalk.server.v1.GetBillingPreferencesResponse
+	29, // 34: chalk.server.v1.StripeBillingService.UpdateBillingPreferences:output_type -> chalk.server.v1.UpdateBillingPreferencesResponse
+	31, // 35: chalk.server.v1.StripeBillingService.CancelPlan:output_type -> chalk.server.v1.CancelPlanResponse
+	23, // [23:36] is the sub-list for method output_type
+	10, // [10:23] is the sub-list for method input_type
 	10, // [10:10] is the sub-list for extension type_name
 	10, // [10:10] is the sub-list for extension extendee
 	0,  // [0:10] is the sub-list for field type_name
@@ -1720,15 +1808,15 @@ func file_chalk_server_v1_stripe_billing_proto_init() {
 	file_chalk_server_v1_stripe_billing_proto_msgTypes[1].OneofWrappers = []any{}
 	file_chalk_server_v1_stripe_billing_proto_msgTypes[4].OneofWrappers = []any{}
 	file_chalk_server_v1_stripe_billing_proto_msgTypes[5].OneofWrappers = []any{}
-	file_chalk_server_v1_stripe_billing_proto_msgTypes[16].OneofWrappers = []any{}
-	file_chalk_server_v1_stripe_billing_proto_msgTypes[22].OneofWrappers = []any{}
+	file_chalk_server_v1_stripe_billing_proto_msgTypes[18].OneofWrappers = []any{}
+	file_chalk_server_v1_stripe_billing_proto_msgTypes[24].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_stripe_billing_proto_rawDesc), len(file_chalk_server_v1_stripe_billing_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   30,
+			NumMessages:   32,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
