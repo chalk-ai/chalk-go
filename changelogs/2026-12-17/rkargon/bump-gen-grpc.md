@@ -1,0 +1,1 @@
+- Bump `gen` module dependencies (grpc v1.84.0, googleapis genproto, golang.org/x/net, x/sys and x/text) to match `go-protos` in chalk-private, so proto generation stops downgrading them.
