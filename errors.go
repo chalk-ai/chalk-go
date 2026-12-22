@@ -49,3 +49,10 @@ func (e *HTTPError) Error() string {
 	return fmt.Sprintf("HTTP Error: path=%q, message=%q, status=%d, content-length=%d",
 		e.Path, e.Message, e.StatusCode, e.ContentLength)
 }
+
+const engineStartupHint = "This query engine is scaling up from zero. Please retry in a moment."
+
+func isQueryGatewayError(message string) bool {
+	prefix := strings.ToLower(message[:min(len(message), 512)])
+	return strings.Contains(prefix, "upstream connect error") || strings.Contains(prefix, "no healthy upstream")
+}

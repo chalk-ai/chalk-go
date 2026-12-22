@@ -704,6 +704,11 @@ func getHttpError(logger LeveledLogger, res http.Response, req http.Request) (*H
 		clientError.Message = string(errDetailJson)
 	}
 
+	if res.StatusCode == http.StatusServiceUnavailable && req.Method == http.MethodPost &&
+		(req.URL.Path == "/v1/query/online" || req.URL.Path == "/v1/query/feather") &&
+		req.Header.Get("X-Chalk-Branch-Id") == "" && isQueryGatewayError(string(out)) {
+		clientError.Message = engineStartupHint
+	}
 	return &clientError, nil
 }
 

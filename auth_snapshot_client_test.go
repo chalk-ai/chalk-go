@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -391,4 +392,37 @@ func TestVolumeHTTPRefreshesRejectedFreshAuth(t *testing.T) {
 	require.Equal(t, "Bearer token-initial", headers[0].Get("Authorization"))
 	require.Equal(t, "Bearer token-rotated", headers[1].Get("Authorization"))
 	require.Equal(t, 1, invalidatorCalls)
+}
+
+func TestOnlineQueryPreservesAuthUnavailable(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		token     *serverv1.GetTokenResponse
+		wantCalls int32
+	}{
+		{"before query", staleAuthToken(), 0},
+		{"after rejection", freshAuthToken(), 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var calls atomic.Int32
+			server := startUnencryptedHTTP2Server(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls.Add(1)
+				_ = connect.NewErrorWriter().Write(w, r, connect.NewError(connect.CodeUnauthenticated, errors.New("rejected")))
+			}))
+			authErr := connect.NewError(connect.CodeUnavailable, errors.New("no healthy upstream"))
+			client, err := NewGRPCClient(t.Context(), &GRPCClientConfig{
+				ApiServer:                  "https://api.chalk.ai",
+				QueryServer:                server.URL,
+				EnvironmentId:              "env-initial",
+				JWT:                        tc.token,
+				AuthProvider:               func(context.Context) (*auth.AuthSnapshot, error) { return nil, authErr },
+				SkipEnvironmentNameMapping: true,
+				SkipEngineMapping:          true,
+			})
+			require.NoError(t, err)
+			_, err = client.OnlineQueryBulk(t.Context(), OnlineQueryParamsComplete{})
+			require.ErrorIs(t, err, authErr)
+			require.Equal(t, tc.wantCalls, calls.Load())
+		})
+	}
 }
