@@ -13,6 +13,8 @@ import (
 
 const authRefreshHeadroom = time.Minute
 
+var errAuthRefresh = errors.New("authentication refresh failed")
+
 func setAuthHeaders(header http.Header, snapshot *auth.AuthSnapshot) {
 	header.Set("x-chalk-env-id", snapshot.EnvironmentID)
 	header.Set("Authorization", fmt.Sprintf("Bearer %s", snapshot.Token.AccessToken))
@@ -29,7 +31,7 @@ func sendAuthenticatedUnary(
 ) (connect.AnyResponse, error) {
 	snapshot, err := tokenManager.GetAuth(ctx, time.Now().Add(authRefreshHeadroom))
 	if err != nil {
-		return nil, errors.Wrap(err, "refreshing authentication")
+		return nil, errors.Mark(errors.Wrap(err, "refreshing authentication"), errAuthRefresh)
 	}
 	setAuthHeaders(req.Header(), snapshot)
 
@@ -44,7 +46,7 @@ func sendAuthenticatedUnary(
 		time.Now().Add(authRefreshHeadroom),
 	)
 	if refreshErr != nil {
-		return res, errors.Wrap(refreshErr, "refreshing authentication after rejection")
+		return res, errors.Mark(errors.Wrap(refreshErr, "refreshing authentication after rejection"), errAuthRefresh)
 	}
 	setAuthHeaders(req.Header(), refreshed)
 	return next(ctx, req)
