@@ -50,11 +50,9 @@ func (e *HTTPError) Error() string {
 		e.Path, e.Message, e.StatusCode, e.ContentLength)
 }
 
-const engineStartupHint = "The query engine is temporarily unavailable. It may be scaling back up after a period of inactivity. Retry your query in a few seconds."
+const engineStartupHint = "This query engine is scaling up from zero. Please retry in a moment."
 
-// Envoy can return the same errors during an outage, so keep the original message.
 func isQueryGatewayError(message string) bool {
 	prefix := strings.ToLower(message[:min(len(message), 512)])
-	return !strings.Contains(prefix, strings.ToLower(engineStartupHint)) &&
-		(strings.Contains(prefix, "upstream connect error") || strings.Contains(prefix, "no healthy upstream"))
+	return strings.Contains(prefix, "upstream connect error") || strings.Contains(prefix, "no healthy upstream")
 }

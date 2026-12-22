@@ -337,7 +337,22 @@ func TestQueryGatewayError(t *testing.T) {
 		assert.Equal(t, tc.status, e.StatusCode)
 		assert.Equal(t, tc.hint, strings.Contains(e.Message, engineStartupHint))
 	}
-	assert.False(t, isQueryGatewayError(engineStartupHint+" no healthy upstream"))
+	req := httptest.NewRequest(http.MethodPost, "/v1/query/online", nil)
+	body := "{\"message\":\"Older wording\",\"detail\":\"Older wording\"}"
+	e, err := getHttpError(&StdOutLeveledLogger{}, http.Response{StatusCode: 503, Body: io.NopCloser(strings.NewReader(body))}, *req)
+	assert.NoError(t, err)
+	assert.Equal(t, "Older wording", e.Message)
+	for _, body := range []string{
+		"{\"detail\":\"no healthy upstream\"}",
+		"prefix: no healthy upstream",
+		engineStartupHint + " no healthy upstream",
+		"{\"message\":\"" + engineStartupHint + "\",\"status\":503}",
+	} {
+		req := httptest.NewRequest(http.MethodPost, "/v1/query/online", nil)
+		e, err := getHttpError(&StdOutLeveledLogger{}, http.Response{StatusCode: 503, Body: io.NopCloser(strings.NewReader(body))}, *req)
+		assert.NoError(t, err)
+		assert.Equal(t, engineStartupHint, e.Message)
+	}
 }
 
 func TestOnlineQueryUnavailable(t *testing.T) {
@@ -350,6 +365,8 @@ func TestOnlineQueryUnavailable(t *testing.T) {
 	_, err := client.OnlineQueryBulk(t.Context(), OnlineQueryParamsComplete{})
 	assert.Error(t, err)
 	assert.Equal(t, connect.CodeUnavailable, connect.CodeOf(err))
-	assert.True(t, strings.Contains(err.Error(), engineStartupHint))
+	var rpcErr *connect.Error
+	assert.ErrorAs(t, err, &rpcErr)
+	assert.Equal(t, engineStartupHint, rpcErr.Message())
 	assert.Equal(t, int32(1), calls.Load())
 }

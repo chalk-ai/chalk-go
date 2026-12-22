@@ -638,7 +638,14 @@ func (c *grpcClientImpl) onlineQueryBulk(
 		endSpan(rpcSpan, err)
 		var rpcErr *connect.Error
 		if !hasBranch && errors.As(err, &rpcErr) && rpcErr.Code() == connect.CodeUnavailable && isQueryGatewayError(rpcErr.Message()) {
-			return nil, errors.Wrap(err, engineStartupHint)
+			startup := connect.NewError(rpcErr.Code(), errors.New(engineStartupHint))
+			for key, values := range rpcErr.Meta() {
+				startup.Meta()[key] = values
+			}
+			for _, detail := range rpcErr.Details() {
+				startup.AddDetail(detail)
+			}
+			return nil, startup
 		}
 		return nil, errors.Wrap(err, "executing online query")
 	}
