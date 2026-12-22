@@ -636,6 +636,10 @@ func (c *grpcClientImpl) onlineQueryBulk(
 	transportTrace.finish(rpcSpan)
 	if err != nil {
 		endSpan(rpcSpan, err)
+		var rpcErr *connect.Error
+		if !hasBranch && errors.As(err, &rpcErr) && rpcErr.Code() == connect.CodeUnavailable && isQueryGatewayError(rpcErr.Message()) {
+			return nil, errors.Wrap(err, engineStartupHint)
+		}
 		return nil, errors.Wrap(err, "executing online query")
 	}
 	if rpcSpan.IsRecording() {

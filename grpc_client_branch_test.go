@@ -2,9 +2,13 @@ package chalk
 
 import (
 	"context"
+	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"connectrpc.com/connect"
@@ -311,4 +315,41 @@ func TestGRPCBranchHeadersPersistAcrossCalls(t *testing.T) {
 
 	assert.Equal(t, 0, engineCaptured.count())
 	assert.Equal(t, 2, apiCaptured.count())
+}
+
+func TestQueryGatewayError(t *testing.T) {
+	for _, tc := range []struct {
+		path   string
+		status int
+		body   string
+		hint   bool
+	}{
+		{"/v1/query/online", 503, "NO HEALTHY UPSTREAM", true},
+		{"/v1/query/feather", 503, "upstream connect error or disconnect", true},
+		{"/v1/upload_features/multi", 503, "no healthy upstream", false},
+		{"/v1/query/online", 502, "no healthy upstream", false},
+		{"/v1/query/online", 503, "unavailable", false},
+		{"/v1/query/online", 503, strings.Repeat("x", 512) + "no healthy upstream", false},
+	} {
+		req := httptest.NewRequest(http.MethodPost, tc.path, nil)
+		e, err := getHttpError(&StdOutLeveledLogger{}, http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body))}, *req)
+		assert.NoError(t, err)
+		assert.Equal(t, tc.status, e.StatusCode)
+		assert.Equal(t, tc.hint, strings.Contains(e.Message, engineStartupHint))
+	}
+	assert.False(t, isQueryGatewayError(engineStartupHint+" no healthy upstream"))
+}
+
+func TestOnlineQueryUnavailable(t *testing.T) {
+	var calls atomic.Int32
+	server := startUnencryptedHTTP2Server(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		_ = connect.NewErrorWriter().Write(w, r, connect.NewError(connect.CodeUnavailable, errors.New("upstream connect error")))
+	}))
+	client := newTestGRPCClient(t, startAPIServer(t, &capturedHeaders{}).URL, server.URL, "")
+	_, err := client.OnlineQueryBulk(t.Context(), OnlineQueryParamsComplete{})
+	assert.Error(t, err)
+	assert.Equal(t, connect.CodeUnavailable, connect.CodeOf(err))
+	assert.True(t, strings.Contains(err.Error(), engineStartupHint))
+	assert.Equal(t, int32(1), calls.Load())
 }
