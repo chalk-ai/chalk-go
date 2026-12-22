@@ -338,21 +338,19 @@ func TestQueryGatewayError(t *testing.T) {
 		assert.Equal(t, tc.hint, strings.Contains(e.Message, engineStartupHint))
 	}
 	req := httptest.NewRequest(http.MethodPost, "/v1/query/online", nil)
-	body := "{\"message\":\"Older wording\",\"detail\":\"Older wording\"}"
-	e, err := getHttpError(&StdOutLeveledLogger{}, http.Response{StatusCode: 503, Body: io.NopCloser(strings.NewReader(body))}, *req)
-	assert.NoError(t, err)
-	assert.Equal(t, "Older wording", e.Message)
 	for _, body := range []string{
 		"{\"detail\":\"no healthy upstream\"}",
 		"prefix: no healthy upstream",
 		engineStartupHint + " no healthy upstream",
-		"{\"message\":\"" + engineStartupHint + "\",\"status\":503}",
 	} {
-		req := httptest.NewRequest(http.MethodPost, "/v1/query/online", nil)
 		e, err := getHttpError(&StdOutLeveledLogger{}, http.Response{StatusCode: 503, Body: io.NopCloser(strings.NewReader(body))}, *req)
 		assert.NoError(t, err)
 		assert.Equal(t, engineStartupHint, e.Message)
 	}
+	body := `{"detail":"suspended","message":"suspended"}`
+	e, err := getHttpError(&StdOutLeveledLogger{}, http.Response{StatusCode: 503, Body: io.NopCloser(strings.NewReader(body))}, *req)
+	assert.NoError(t, err)
+	assert.Equal(t, `"suspended"`, e.Message)
 }
 
 func TestOnlineQueryUnavailable(t *testing.T) {

@@ -679,10 +679,7 @@ func (c *clientImpl) getHeaders(
 }
 
 func getHttpError(logger LeveledLogger, res http.Response, req http.Request) (*HTTPError, error) {
-	var errorResponse struct {
-		chalkHttpException
-		Message string
-	}
+	var errorResponse chalkHttpException
 	out, _ := io.ReadAll(res.Body)
 	err := json.Unmarshal(out, &errorResponse)
 	logger.Errorf("API error response", err, errorResponse, string(out))
@@ -709,14 +706,8 @@ func getHttpError(logger LeveledLogger, res http.Response, req http.Request) (*H
 
 	if res.StatusCode == http.StatusServiceUnavailable && req.Method == http.MethodPost &&
 		(req.URL.Path == "/v1/query/online" || req.URL.Path == "/v1/query/feather") &&
-		req.Header.Get("X-Chalk-Branch-Id") == "" {
-		if isQueryGatewayError(string(out)) {
-			clientError.Message = engineStartupHint
-		} else if detail, ok := errorResponse.Detail.(string); ok && detail != "" {
-			clientError.Message = detail
-		} else if errorResponse.Message != "" {
-			clientError.Message = errorResponse.Message
-		}
+		req.Header.Get("X-Chalk-Branch-Id") == "" && isQueryGatewayError(string(out)) {
+		clientError.Message = engineStartupHint
 	}
 	return &clientError, nil
 }
