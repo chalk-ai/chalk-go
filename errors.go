@@ -50,7 +50,7 @@ func (e *HTTPError) Error() string {
 		e.Path, e.Message, e.StatusCode, e.ContentLength)
 }
 
-const engineStartupHint = "The Chalk engine may be starting up after inactivity. Retry your query with exponential backoff for up to 2 minutes."
+const engineStartupHint = "The query engine is temporarily unavailable. It may be scaling back up after a period of inactivity. Retry your query in a few seconds."
 
 // Envoy can return the same errors during an outage, so keep the original message.
 func isQueryGatewayError(message string) bool {
