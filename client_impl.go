@@ -776,6 +776,7 @@ func (c *clientImpl) ListDatasets(ctx context.Context, params ListDatasetsParams
 	res, err := c.datasetMetadataClient.ListDatasets(ctx, connect.NewRequest(&serverv1.ListDatasetsRequest{
 		Cursor: ptr.OrNil(params.Cursor),
 		Limit:  ptr.OrNil(params.Limit),
+		//lint:ignore SA1019 this client's public API still exposes the deprecated field
 		Search: ptr.OrNil(params.Search),
 	}))
 	if err != nil {

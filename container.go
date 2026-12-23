@@ -333,9 +333,10 @@ func (c Container) toProto() (*containerv1.ChalkContainerSpec, error) {
 		Entrypoint: append([]string(nil), c.entrypoint...),
 		Tags:       cloneStringMap(c.tags),
 		Resources:  c.resources.toProto(),
-		EnableSsh:  c.enableSSH,
-		EnvVars:    cloneStringMap(c.env),
-		Volumes:    make([]*containerv1.VolumeMount, 0, len(c.volumes)),
+		//lint:ignore SA1019 this client's public API still exposes the deprecated field
+		EnableSsh: c.enableSSH,
+		EnvVars:   cloneStringMap(c.env),
+		Volumes:   make([]*containerv1.VolumeMount, 0, len(c.volumes)),
 	}
 	for _, volume := range c.volumes {
 		spec.Volumes = append(spec.Volumes, volume.toProto())
@@ -425,10 +426,14 @@ func containerInfoFromProto(proto *containerv1.ContainerResponse) ContainerInfo 
 		Spec:          containerFromProto(proto.GetSpec()),
 		PodName:       proto.GetPodName(),
 		WebURL:        proto.GetWebUrl(),
+		//lint:ignore SA1019 this client's public API still exposes the deprecated field
 		SSHPrivateKey: proto.GetSshPrivateKey(),
-		SSHUsername:   proto.GetSshUsername(),
-		SSHHost:       proto.GetSshHost(),
-		SSHPort:       proto.SshPort,
+		//lint:ignore SA1019 ditto
+		SSHUsername: proto.GetSshUsername(),
+		//lint:ignore SA1019 ditto
+		SSHHost: proto.GetSshHost(),
+		//lint:ignore SA1019 ditto
+		SSHPort: proto.SshPort,
 	}
 	if proto.GetCreatedAt() != nil {
 		createdAt := proto.GetCreatedAt().AsTime()
@@ -470,7 +475,9 @@ func containerFromProto(proto *containerv1.ChalkContainerSpec) Container {
 			GPU:    proto.GetResources().GetGpu(),
 		})
 	}
+	//lint:ignore SA1019 this client's public API still exposes the deprecated field
 	if proto.EnableSsh != nil {
+		//lint:ignore SA1019 ditto
 		container = container.WithSSH(proto.GetEnableSsh())
 	}
 	for _, volume := range proto.GetVolumes() {

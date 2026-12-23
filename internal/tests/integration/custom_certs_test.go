@@ -35,7 +35,9 @@ func TestCustomCerts(t *testing.T) {
 		t.Run(fmt.Sprintf("grpc=%v, shouldFail=%v", fixture.useGrpc, fixture.shouldFail), func(t *testing.T) {
 			t.Parallel()
 			httpClient := http.Client{
+				//lint:ignore SA1019 x/net/http2.Transport still works; moving to http.Transport is a separate change
 				Transport: &http2.Transport{
+					//lint:ignore SA1019 ditto
 					TLSClientConfig: &tls.Config{
 						RootCAs: fixture.certPool,
 					},

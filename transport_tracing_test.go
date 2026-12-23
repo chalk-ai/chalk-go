@@ -130,11 +130,11 @@ func TestTransportTracingTimingsAndBodyLifetime(t *testing.T) {
 		assert.Equal(t, "private-cookie", res.Header.Get("Set-Cookie"), "response metadata must remain usable")
 		for _, span := range recorder.Ended() {
 			for _, attr := range span.Attributes() {
-				assert.NotContains(t, attr.Value.Emit(), "private-")
+				assert.NotContains(t, attr.Value.String(), "private-")
 			}
 			for _, event := range span.Events() {
 				for _, attr := range event.Attributes {
-					assert.NotContains(t, attr.Value.Emit(), "private-")
+					assert.NotContains(t, attr.Value.String(), "private-")
 				}
 			}
 		}

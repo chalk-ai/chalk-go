@@ -151,8 +151,11 @@ func newGrpcClient(ctx context.Context, configs ...*GRPCClientConfig) (*grpcClie
 		// Unsecured client
 		// From https://connectrpc.com/docs/go/deployment#h2c
 		cfg.HTTPClient = &http.Client{
+			//lint:ignore SA1019 x/net/http2.Transport still works; moving to http.Transport is a separate change
 			Transport: &http2.Transport{
+				//lint:ignore SA1019 ditto
 				AllowHTTP: true,
+				//lint:ignore SA1019 ditto
 				DialTLSContext: func(ctx context.Context, network, addr string, tlsConfig *tls.Config) (net.Conn, error) {
 					return (&net.Dialer{}).DialContext(ctx, network, addr)
 				},
@@ -161,7 +164,9 @@ func newGrpcClient(ctx context.Context, configs ...*GRPCClientConfig) (*grpcClie
 	} else if cfg.InsecureSkipVerify {
 		// For HTTPS with InsecureSkipVerify, we need HTTP/2 support
 		cfg.HTTPClient = &http.Client{
+			//lint:ignore SA1019 x/net/http2.Transport still works; moving to http.Transport is a separate change
 			Transport: &http2.Transport{
+				//lint:ignore SA1019 ditto
 				TLSClientConfig: &tls.Config{
 					InsecureSkipVerify: true,
 				},
@@ -907,6 +912,7 @@ func (c *grpcClientImpl) ListDatasets(ctx context.Context, params ListDatasetsPa
 	req := connect.NewRequest(&serverv1.ListDatasetsRequest{
 		Cursor: ptr.OrNil(params.Cursor),
 		Limit:  ptr.OrNil(params.Limit),
+		//lint:ignore SA1019 this client's public API still exposes the deprecated field
 		Search: ptr.OrNil(params.Search),
 	})
 

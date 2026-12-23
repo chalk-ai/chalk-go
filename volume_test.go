@@ -18,6 +18,7 @@ import (
 	"connectrpc.com/connect"
 	serverv1 "github.com/chalk-ai/chalk-go/gen/chalk/server/v1"
 	volumev2 "github.com/chalk-ai/chalk-go/gen/chalk/volume/v2"
+	"github.com/chalk-ai/chalk-go/gen/chalk/volume/v2/volumev2connect"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/encoding/protodelim"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -1734,7 +1735,9 @@ func TestVolumeCRUDPassthrough(t *testing.T) {
 			listVolumes: func(_ context.Context, req *connect.Request[volumev2.ListVolumesRequest]) (*connect.Response[volumev2.ListVolumesResponse], error) {
 				require.Equal(t, int32(10), req.Msg.GetLimit())
 				require.Equal(t, "cursor1", req.Msg.GetCursor())
+				//lint:ignore SA1019 this client's public API still exposes the deprecated field
 				require.Equal(t, "my-", req.Msg.GetNamePrefix())
+				//lint:ignore SA1019 ditto
 				require.Equal(t, volumev2.VolumeKind_VOLUME_KIND_SOURCE_CODE, req.Msg.GetVolumeKind())
 				return connect.NewResponse(&volumev2.ListVolumesResponse{}), nil
 			},
@@ -1924,6 +1927,7 @@ func packedGetFileResponse(url string, offset, size uint64, fileHash string) *co
 }
 
 type fakeVolumeRPC struct {
+	volumev2connect.VolumeServiceClient
 	createVolume       func(context.Context, *connect.Request[volumev2.CreateVolumeRequest]) (*connect.Response[volumev2.CreateVolumeResponse], error)
 	getVolume          func(context.Context, *connect.Request[volumev2.GetVolumeRequest]) (*connect.Response[volumev2.GetVolumeResponse], error)
 	listVolumes        func(context.Context, *connect.Request[volumev2.ListVolumesRequest]) (*connect.Response[volumev2.ListVolumesResponse], error)
