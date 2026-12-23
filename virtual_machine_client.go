@@ -57,25 +57,37 @@ type VirtualMachineClient interface {
 	// SetVirtualMachinePorts sets which of a VM's ports are public. Each call
 	// replaces both Ports and SSHClosed, so leaving one unset resets it: no Ports
 	// closes them all, and SSHClosed false opens SSH. The host applies the change
-	// shortly after this returns, and the VM's message says so if it could not open
-	// a port.
+	// shortly after this returns, all of it or nothing. Poll the VM's PortStatus to
+	// see which ports are open and why others are not.
 	SetVirtualMachinePorts(ctx context.Context, params SetVirtualMachinePortsParams) (*directvmv1.VirtualMachine, error)
+
+	// StopVirtualMachine starts shutting a VM down, and keeps its disk, addresses
+	// and ports. A guest that is still running after 90 seconds loses power. The VM
+	// is STOPPING, then STOPPED, and holds its GPUs until it is deleted. The error
+	// has code connect.CodeFailedPrecondition if the VM has not launched.
+	StopVirtualMachine(ctx context.Context, id string) (*directvmv1.VirtualMachine, error)
+
+	// StartVirtualMachine boots a STOPPED VM from its disk. The VM is STARTING, then
+	// RUNNING, which is before it answers SSH. If it cannot start it is STOPPED
+	// again, with a message. To restart a VM, wait until it is STOPPED first.
+	StartVirtualMachine(ctx context.Context, id string) (*directvmv1.VirtualMachine, error)
 
 	// DeleteVirtualMachine starts destroying a VM and its disk. The VM is DELETING
 	// until that finishes. After that, every call for it, including another
 	// delete, returns connect.CodeNotFound.
 	DeleteVirtualMachine(ctx context.Context, id string) error
 
-	// WaitForVirtualMachine polls until a VM is no longer PROVISIONING. It returns
-	// an error if the VM is FAILED or the wait times out, along with the last VM it
-	// saw. A VM that was stopped or deleted meanwhile is not an error, so check the
-	// status before you connect.
+	// WaitForVirtualMachine polls until a VM is no longer PROVISIONING, STOPPING or
+	// STARTING. It returns an error if the VM is FAILED or the wait times out, along
+	// with the last VM it saw. A VM that is STOPPED or DELETING is not an error, so
+	// check the status before you connect.
 	WaitForVirtualMachine(ctx context.Context, params WaitForVirtualMachineParams) (*directvmv1.VirtualMachine, error)
 }
 
 // LaunchVirtualMachineParams configures LaunchVirtualMachine.
 type LaunchVirtualMachineParams struct {
-	// Spec describes the VM. GpuCount is required: 0, or every GPU on the host.
+	// Spec describes the VM. GpuCount is required: 0, or every GPU on the host. Set
+	// either Image or CustomImage.
 	Spec *directvmv1.VirtualMachineSpec
 
 	// RequestID makes the launch idempotent: launching again with the same
@@ -218,6 +230,26 @@ func (c *clientImpl) SetVirtualMachinePorts(
 	return res.Msg.GetVirtualMachine(), nil
 }
 
+func (c *clientImpl) StopVirtualMachine(ctx context.Context, id string) (*directvmv1.VirtualMachine, error) {
+	res, err := c.virtualMachineClient.StopVirtualMachine(ctx, connect.NewRequest(&directvmv1.StopVirtualMachineRequest{
+		Id: id,
+	}))
+	if err != nil {
+		return nil, errors.Wrap(err, "stopping virtual machine")
+	}
+	return res.Msg.GetVirtualMachine(), nil
+}
+
+func (c *clientImpl) StartVirtualMachine(ctx context.Context, id string) (*directvmv1.VirtualMachine, error) {
+	res, err := c.virtualMachineClient.StartVirtualMachine(ctx, connect.NewRequest(&directvmv1.StartVirtualMachineRequest{
+		Id: id,
+	}))
+	if err != nil {
+		return nil, errors.Wrap(err, "starting virtual machine")
+	}
+	return res.Msg.GetVirtualMachine(), nil
+}
+
 func (c *clientImpl) DeleteVirtualMachine(ctx context.Context, id string) error {
 	_, err := c.virtualMachineClient.DeleteVirtualMachine(ctx, connect.NewRequest(&directvmv1.DeleteVirtualMachineRequest{
 		Id: id,
@@ -246,7 +278,9 @@ func (c *clientImpl) WaitForVirtualMachine(
 		if err == nil {
 			last = vm
 			switch vm.GetStatus() {
-			case directvmv1.VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_PROVISIONING:
+			case directvmv1.VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_PROVISIONING,
+				directvmv1.VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_STOPPING,
+				directvmv1.VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_STARTING:
 			case directvmv1.VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_FAILED:
 				return vm, errors.Newf("virtual machine %s failed: %s", params.ID, vm.GetMessage())
 			default:
@@ -261,8 +295,8 @@ func (c *clientImpl) WaitForVirtualMachine(
 			if ctx.Err() != nil {
 				return last, ctx.Err()
 			}
-			return last, errors.Wrapf(waitCtx.Err(), "virtual machine %s is still provisioning after %s: %s",
-				params.ID, timeout, last.GetMessage())
+			return last, errors.Wrapf(waitCtx.Err(), "virtual machine %s is still %s after %s: %s",
+				params.ID, last.GetStatus(), timeout, last.GetMessage())
 		case <-time.After(interval):
 		}
 	}

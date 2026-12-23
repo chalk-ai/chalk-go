@@ -21,6 +21,9 @@ const (
 	vmProvisioning = directvmv1.VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_PROVISIONING
 	vmRunning      = directvmv1.VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_RUNNING
 	vmFailed       = directvmv1.VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_FAILED
+	vmStopping     = directvmv1.VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_STOPPING
+	vmStopped      = directvmv1.VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_STOPPED
+	vmStarting     = directvmv1.VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_STARTING
 )
 
 // fakeVirtualMachines returns one VM per status in turn, then repeats the last.
@@ -93,6 +96,24 @@ func (f *fakeVirtualMachines) SetVirtualMachinePorts(
 	f.ports = req.Msg
 	return connect.NewResponse(&directvmv1.SetVirtualMachinePortsResponse{
 		VirtualMachine: &directvmv1.VirtualMachine{Id: req.Msg.Id, Ports: req.Msg.Ports, SshClosed: req.Msg.SshClosed},
+	}), nil
+}
+
+func (f *fakeVirtualMachines) StopVirtualMachine(
+	_ context.Context,
+	req *connect.Request[directvmv1.StopVirtualMachineRequest],
+) (*connect.Response[directvmv1.StopVirtualMachineResponse], error) {
+	return connect.NewResponse(&directvmv1.StopVirtualMachineResponse{
+		VirtualMachine: &directvmv1.VirtualMachine{Id: req.Msg.Id, Status: vmStopping},
+	}), nil
+}
+
+func (f *fakeVirtualMachines) StartVirtualMachine(
+	_ context.Context,
+	req *connect.Request[directvmv1.StartVirtualMachineRequest],
+) (*connect.Response[directvmv1.StartVirtualMachineResponse], error) {
+	return connect.NewResponse(&directvmv1.StartVirtualMachineResponse{
+		VirtualMachine: &directvmv1.VirtualMachine{Id: req.Msg.Id, Status: vmStarting},
 	}), nil
 }
 
@@ -214,6 +235,28 @@ func TestDeleteVirtualMachineAgainReturnsNotFound(t *testing.T) {
 
 	require.NoError(t, client.DeleteVirtualMachine(t.Context(), "vm-1"))
 	require.Equal(t, connect.CodeNotFound, connect.CodeOf(client.DeleteVirtualMachine(t.Context(), "vm-1")))
+}
+
+func TestStopAndStartVirtualMachine(t *testing.T) {
+	client := newTestVirtualMachineClient(t, &fakeVirtualMachines{
+		statuses: []directvmv1.VirtualMachineStatus{vmStopping, vmStopped, vmStarting, vmRunning},
+	})
+	wait := WaitForVirtualMachineParams{ID: "vm-1", PollInterval: time.Millisecond}
+
+	vm, err := client.StopVirtualMachine(t.Context(), "vm-1")
+	require.NoError(t, err)
+	require.Equal(t, "vm-1", vm.Id)
+	require.Equal(t, vmStopping, vm.Status)
+	vm, err = client.WaitForVirtualMachine(t.Context(), wait)
+	require.NoError(t, err)
+	require.Equal(t, vmStopped, vm.Status)
+
+	vm, err = client.StartVirtualMachine(t.Context(), "vm-1")
+	require.NoError(t, err)
+	require.Equal(t, vmStarting, vm.Status)
+	vm, err = client.WaitForVirtualMachine(t.Context(), wait)
+	require.NoError(t, err)
+	require.Equal(t, vmRunning, vm.Status)
 }
 
 func TestWaitForVirtualMachine(t *testing.T) {
