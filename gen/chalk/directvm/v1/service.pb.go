@@ -449,7 +449,9 @@ type VirtualMachine struct {
 	Port     uint32 `protobuf:"varint,9,opt,name=port,proto3" json:"port,omitempty"`
 	Username string `protobuf:"bytes,10,opt,name=username,proto3" json:"username,omitempty"`
 	// The ports asked for. `message` says so if the host could not open them.
-	Ports         []*Port `protobuf:"bytes,11,rep,name=ports,proto3" json:"ports,omitempty"`
+	Ports []*Port `protobuf:"bytes,11,rep,name=ports,proto3" json:"ports,omitempty"`
+	// Whether the SSH port, `port`, is closed. It is open by default.
+	SshClosed     bool `protobuf:"varint,12,opt,name=ssh_closed,json=sshClosed,proto3" json:"ssh_closed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -559,6 +561,13 @@ func (x *VirtualMachine) GetPorts() []*Port {
 		return x.Ports
 	}
 	return nil
+}
+
+func (x *VirtualMachine) GetSshClosed() bool {
+	if x != nil {
+		return x.SshClosed
+	}
+	return false
 }
 
 type LaunchVirtualMachineRequest struct {
@@ -749,7 +758,11 @@ func (x *GetVirtualMachineResponse) GetVirtualMachine() *VirtualMachine {
 }
 
 type ListVirtualMachinesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The most VMs to return, up to 100, which is also the default.
+	Limit *uint32 `protobuf:"varint,1,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	// `next_page_token` of the page before. Unset for the first page.
+	PageToken     *string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3,oneof" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -784,11 +797,27 @@ func (*ListVirtualMachinesRequest) Descriptor() ([]byte, []int) {
 	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{8}
 }
 
+func (x *ListVirtualMachinesRequest) GetLimit() uint32 {
+	if x != nil && x.Limit != nil {
+		return *x.Limit
+	}
+	return 0
+}
+
+func (x *ListVirtualMachinesRequest) GetPageToken() string {
+	if x != nil && x.PageToken != nil {
+		return *x.PageToken
+	}
+	return ""
+}
+
 type ListVirtualMachinesResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	VirtualMachines []*VirtualMachine      `protobuf:"bytes,1,rep,name=virtual_machines,json=virtualMachines,proto3" json:"virtual_machines,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Set if there are more. It expires after a few minutes.
+	NextPageToken *string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3,oneof" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListVirtualMachinesResponse) Reset() {
@@ -828,10 +857,20 @@ func (x *ListVirtualMachinesResponse) GetVirtualMachines() []*VirtualMachine {
 	return nil
 }
 
+func (x *ListVirtualMachinesResponse) GetNextPageToken() string {
+	if x != nil && x.NextPageToken != nil {
+		return *x.NextPageToken
+	}
+	return ""
+}
+
 type SetVirtualMachinePortsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Ports         []*Port                `protobuf:"bytes,2,rep,name=ports,proto3" json:"ports,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Ports []*Port                `protobuf:"bytes,2,rep,name=ports,proto3" json:"ports,omitempty"`
+	// Closes the VM's own SSH port. Unset opens it. To move SSH instead, also open
+	// another port with `guest_port` 22.
+	SshClosed     bool `protobuf:"varint,3,opt,name=ssh_closed,json=sshClosed,proto3" json:"ssh_closed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -878,6 +917,13 @@ func (x *SetVirtualMachinePortsRequest) GetPorts() []*Port {
 		return x.Ports
 	}
 	return nil
+}
+
+func (x *SetVirtualMachinePortsRequest) GetSshClosed() bool {
+	if x != nil {
+		return x.SshClosed
+	}
+	return false
 }
 
 type SetVirtualMachinePortsResponse struct {
@@ -1033,7 +1079,7 @@ const file_chalk_directvm_v1_service_proto_rawDesc = "" +
 	"\bdisk_gib\x18\b \x01(\rR\adiskGib\x12!\n" +
 	"\tuser_data\x18\t \x01(\tB\x04ء'\x01R\buserDataB\f\n" +
 	"\n" +
-	"_gpu_count\"\xc9\x03\n" +
+	"_gpu_count\"\xe8\x03\n" +
 	"\x0eVirtualMachine\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x129\n" +
 	"\x04spec\x18\x02 \x01(\v2%.chalk.directvm.v1.VirtualMachineSpecR\x04spec\x12?\n" +
@@ -1047,7 +1093,9 @@ const file_chalk_directvm_v1_service_proto_rawDesc = "" +
 	"\x04port\x18\t \x01(\rR\x04port\x12\x1a\n" +
 	"\busername\x18\n" +
 	" \x01(\tR\busername\x12-\n" +
-	"\x05ports\x18\v \x03(\v2\x17.chalk.directvm.v1.PortR\x05ports\"w\n" +
+	"\x05ports\x18\v \x03(\v2\x17.chalk.directvm.v1.PortR\x05ports\x12\x1d\n" +
+	"\n" +
+	"ssh_closed\x18\f \x01(\bR\tsshClosed\"w\n" +
 	"\x1bLaunchVirtualMachineRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x129\n" +
@@ -1057,13 +1105,22 @@ const file_chalk_directvm_v1_service_proto_rawDesc = "" +
 	"\x18GetVirtualMachineRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"g\n" +
 	"\x19GetVirtualMachineResponse\x12J\n" +
-	"\x0fvirtual_machine\x18\x01 \x01(\v2!.chalk.directvm.v1.VirtualMachineR\x0evirtualMachine\"\x1c\n" +
-	"\x1aListVirtualMachinesRequest\"k\n" +
+	"\x0fvirtual_machine\x18\x01 \x01(\v2!.chalk.directvm.v1.VirtualMachineR\x0evirtualMachine\"t\n" +
+	"\x1aListVirtualMachinesRequest\x12\x19\n" +
+	"\x05limit\x18\x01 \x01(\rH\x00R\x05limit\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"page_token\x18\x02 \x01(\tH\x01R\tpageToken\x88\x01\x01B\b\n" +
+	"\x06_limitB\r\n" +
+	"\v_page_token\"\xac\x01\n" +
 	"\x1bListVirtualMachinesResponse\x12L\n" +
-	"\x10virtual_machines\x18\x01 \x03(\v2!.chalk.directvm.v1.VirtualMachineR\x0fvirtualMachines\"^\n" +
+	"\x10virtual_machines\x18\x01 \x03(\v2!.chalk.directvm.v1.VirtualMachineR\x0fvirtualMachines\x12+\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tH\x00R\rnextPageToken\x88\x01\x01B\x12\n" +
+	"\x10_next_page_token\"}\n" +
 	"\x1dSetVirtualMachinePortsRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12-\n" +
-	"\x05ports\x18\x02 \x03(\v2\x17.chalk.directvm.v1.PortR\x05ports\"l\n" +
+	"\x05ports\x18\x02 \x03(\v2\x17.chalk.directvm.v1.PortR\x05ports\x12\x1d\n" +
+	"\n" +
+	"ssh_closed\x18\x03 \x01(\bR\tsshClosed\"l\n" +
 	"\x1eSetVirtualMachinePortsResponse\x12J\n" +
 	"\x0fvirtual_machine\x18\x01 \x01(\v2!.chalk.directvm.v1.VirtualMachineR\x0evirtualMachine\"-\n" +
 	"\x1bDeleteVirtualMachineRequest\x12\x0e\n" +
@@ -1168,6 +1225,8 @@ func file_chalk_directvm_v1_service_proto_init() {
 		return
 	}
 	file_chalk_directvm_v1_service_proto_msgTypes[2].OneofWrappers = []any{}
+	file_chalk_directvm_v1_service_proto_msgTypes[8].OneofWrappers = []any{}
+	file_chalk_directvm_v1_service_proto_msgTypes[9].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

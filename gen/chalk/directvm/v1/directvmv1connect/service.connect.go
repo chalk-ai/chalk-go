@@ -52,11 +52,15 @@ const (
 
 // DirectVmServiceClient is a client for the chalk.directvm.v1.DirectVmService service.
 type DirectVmServiceClient interface {
-	// Returns at once with a PROVISIONING VM; poll GetVirtualMachine.
+	// Returns at once with a PROVISIONING VM; poll GetVirtualMachine. An environment
+	// can have 100 VMs, 20 of them PROVISIONING. More is RESOURCE_EXHAUSTED. A VM
+	// counts until it is deleted, even one that failed or whose host does not exist.
 	LaunchVirtualMachine(context.Context, *connect.Request[v1.LaunchVirtualMachineRequest]) (*connect.Response[v1.LaunchVirtualMachineResponse], error)
 	GetVirtualMachine(context.Context, *connect.Request[v1.GetVirtualMachineRequest]) (*connect.Response[v1.GetVirtualMachineResponse], error)
+	// Ordered by ID.
 	ListVirtualMachines(context.Context, *connect.Request[v1.ListVirtualMachinesRequest]) (*connect.Response[v1.ListVirtualMachinesResponse], error)
-	// Replaces the VM's public ports. The host opens them within about 30 seconds.
+	// Replaces the VM's public ports, with SSH's. The host applies them within about 30
+	// seconds. An opened or closed port loses its existing connections.
 	SetVirtualMachinePorts(context.Context, *connect.Request[v1.SetVirtualMachinePortsRequest]) (*connect.Response[v1.SetVirtualMachinePortsResponse], error)
 	// Destroys the VM and its disk, then resets its GPUs. The VM is DELETING until
 	// that finishes, which takes at least a minute with GPUs, then NOT_FOUND. The
@@ -146,11 +150,15 @@ func (c *directVmServiceClient) DeleteVirtualMachine(ctx context.Context, req *c
 
 // DirectVmServiceHandler is an implementation of the chalk.directvm.v1.DirectVmService service.
 type DirectVmServiceHandler interface {
-	// Returns at once with a PROVISIONING VM; poll GetVirtualMachine.
+	// Returns at once with a PROVISIONING VM; poll GetVirtualMachine. An environment
+	// can have 100 VMs, 20 of them PROVISIONING. More is RESOURCE_EXHAUSTED. A VM
+	// counts until it is deleted, even one that failed or whose host does not exist.
 	LaunchVirtualMachine(context.Context, *connect.Request[v1.LaunchVirtualMachineRequest]) (*connect.Response[v1.LaunchVirtualMachineResponse], error)
 	GetVirtualMachine(context.Context, *connect.Request[v1.GetVirtualMachineRequest]) (*connect.Response[v1.GetVirtualMachineResponse], error)
+	// Ordered by ID.
 	ListVirtualMachines(context.Context, *connect.Request[v1.ListVirtualMachinesRequest]) (*connect.Response[v1.ListVirtualMachinesResponse], error)
-	// Replaces the VM's public ports. The host opens them within about 30 seconds.
+	// Replaces the VM's public ports, with SSH's. The host applies them within about 30
+	// seconds. An opened or closed port loses its existing connections.
 	SetVirtualMachinePorts(context.Context, *connect.Request[v1.SetVirtualMachinePortsRequest]) (*connect.Response[v1.SetVirtualMachinePortsResponse], error)
 	// Destroys the VM and its disk, then resets its GPUs. The VM is DELETING until
 	// that finishes, which takes at least a minute with GPUs, then NOT_FOUND. The
