@@ -1,0 +1,1 @@
+- Connect the integration test workflow to Tailscale, so it can reach the staging API server and Envoy gateway.
