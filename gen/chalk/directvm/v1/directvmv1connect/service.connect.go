@@ -45,6 +45,12 @@ const (
 	// DirectVmServiceSetVirtualMachinePortsProcedure is the fully-qualified name of the
 	// DirectVmService's SetVirtualMachinePorts RPC.
 	DirectVmServiceSetVirtualMachinePortsProcedure = "/chalk.directvm.v1.DirectVmService/SetVirtualMachinePorts"
+	// DirectVmServiceStopVirtualMachineProcedure is the fully-qualified name of the DirectVmService's
+	// StopVirtualMachine RPC.
+	DirectVmServiceStopVirtualMachineProcedure = "/chalk.directvm.v1.DirectVmService/StopVirtualMachine"
+	// DirectVmServiceStartVirtualMachineProcedure is the fully-qualified name of the DirectVmService's
+	// StartVirtualMachine RPC.
+	DirectVmServiceStartVirtualMachineProcedure = "/chalk.directvm.v1.DirectVmService/StartVirtualMachine"
 	// DirectVmServiceDeleteVirtualMachineProcedure is the fully-qualified name of the DirectVmService's
 	// DeleteVirtualMachine RPC.
 	DirectVmServiceDeleteVirtualMachineProcedure = "/chalk.directvm.v1.DirectVmService/DeleteVirtualMachine"
@@ -60,8 +66,16 @@ type DirectVmServiceClient interface {
 	// Ordered by ID.
 	ListVirtualMachines(context.Context, *connect.Request[v1.ListVirtualMachinesRequest]) (*connect.Response[v1.ListVirtualMachinesResponse], error)
 	// Replaces the VM's public ports, with SSH's. The host applies them within about 30
-	// seconds. An opened or closed port loses its existing connections.
+	// seconds, all or none; poll `port_status`. An opened or closed port loses its existing connections.
 	SetVirtualMachinePorts(context.Context, *connect.Request[v1.SetVirtualMachinePortsRequest]) (*connect.Response[v1.SetVirtualMachinePortsResponse], error)
+	// Shuts the VM down and keeps its disk, addresses and ports. The guest gets 90 seconds
+	// to shut down, then loses power. The VM is STOPPING, then STOPPED. Does nothing to a
+	// VM that is stopped. A VM that has not finished launching is FAILED_PRECONDITION.
+	StopVirtualMachine(context.Context, *connect.Request[v1.StopVirtualMachineRequest]) (*connect.Response[v1.StopVirtualMachineResponse], error)
+	// Boots a STOPPED VM from its disk. The VM is STARTING, then RUNNING, which is before
+	// it answers SSH. Its place on the host was kept, so it does not wait for room. If it
+	// cannot start it is STOPPED again, with a `message`. Does nothing to a running VM.
+	StartVirtualMachine(context.Context, *connect.Request[v1.StartVirtualMachineRequest]) (*connect.Response[v1.StartVirtualMachineResponse], error)
 	// Destroys the VM and its disk, then resets its GPUs. The VM is DELETING until
 	// that finishes, which takes at least a minute with GPUs, then NOT_FOUND. The
 	// host waits between GPU resets, so relaunching at once also takes longer.
@@ -105,6 +119,18 @@ func NewDirectVmServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(directVmServiceMethods.ByName("SetVirtualMachinePorts")),
 			connect.WithClientOptions(opts...),
 		),
+		stopVirtualMachine: connect.NewClient[v1.StopVirtualMachineRequest, v1.StopVirtualMachineResponse](
+			httpClient,
+			baseURL+DirectVmServiceStopVirtualMachineProcedure,
+			connect.WithSchema(directVmServiceMethods.ByName("StopVirtualMachine")),
+			connect.WithClientOptions(opts...),
+		),
+		startVirtualMachine: connect.NewClient[v1.StartVirtualMachineRequest, v1.StartVirtualMachineResponse](
+			httpClient,
+			baseURL+DirectVmServiceStartVirtualMachineProcedure,
+			connect.WithSchema(directVmServiceMethods.ByName("StartVirtualMachine")),
+			connect.WithClientOptions(opts...),
+		),
 		deleteVirtualMachine: connect.NewClient[v1.DeleteVirtualMachineRequest, v1.DeleteVirtualMachineResponse](
 			httpClient,
 			baseURL+DirectVmServiceDeleteVirtualMachineProcedure,
@@ -120,6 +146,8 @@ type directVmServiceClient struct {
 	getVirtualMachine      *connect.Client[v1.GetVirtualMachineRequest, v1.GetVirtualMachineResponse]
 	listVirtualMachines    *connect.Client[v1.ListVirtualMachinesRequest, v1.ListVirtualMachinesResponse]
 	setVirtualMachinePorts *connect.Client[v1.SetVirtualMachinePortsRequest, v1.SetVirtualMachinePortsResponse]
+	stopVirtualMachine     *connect.Client[v1.StopVirtualMachineRequest, v1.StopVirtualMachineResponse]
+	startVirtualMachine    *connect.Client[v1.StartVirtualMachineRequest, v1.StartVirtualMachineResponse]
 	deleteVirtualMachine   *connect.Client[v1.DeleteVirtualMachineRequest, v1.DeleteVirtualMachineResponse]
 }
 
@@ -143,6 +171,16 @@ func (c *directVmServiceClient) SetVirtualMachinePorts(ctx context.Context, req 
 	return c.setVirtualMachinePorts.CallUnary(ctx, req)
 }
 
+// StopVirtualMachine calls chalk.directvm.v1.DirectVmService.StopVirtualMachine.
+func (c *directVmServiceClient) StopVirtualMachine(ctx context.Context, req *connect.Request[v1.StopVirtualMachineRequest]) (*connect.Response[v1.StopVirtualMachineResponse], error) {
+	return c.stopVirtualMachine.CallUnary(ctx, req)
+}
+
+// StartVirtualMachine calls chalk.directvm.v1.DirectVmService.StartVirtualMachine.
+func (c *directVmServiceClient) StartVirtualMachine(ctx context.Context, req *connect.Request[v1.StartVirtualMachineRequest]) (*connect.Response[v1.StartVirtualMachineResponse], error) {
+	return c.startVirtualMachine.CallUnary(ctx, req)
+}
+
 // DeleteVirtualMachine calls chalk.directvm.v1.DirectVmService.DeleteVirtualMachine.
 func (c *directVmServiceClient) DeleteVirtualMachine(ctx context.Context, req *connect.Request[v1.DeleteVirtualMachineRequest]) (*connect.Response[v1.DeleteVirtualMachineResponse], error) {
 	return c.deleteVirtualMachine.CallUnary(ctx, req)
@@ -158,8 +196,16 @@ type DirectVmServiceHandler interface {
 	// Ordered by ID.
 	ListVirtualMachines(context.Context, *connect.Request[v1.ListVirtualMachinesRequest]) (*connect.Response[v1.ListVirtualMachinesResponse], error)
 	// Replaces the VM's public ports, with SSH's. The host applies them within about 30
-	// seconds. An opened or closed port loses its existing connections.
+	// seconds, all or none; poll `port_status`. An opened or closed port loses its existing connections.
 	SetVirtualMachinePorts(context.Context, *connect.Request[v1.SetVirtualMachinePortsRequest]) (*connect.Response[v1.SetVirtualMachinePortsResponse], error)
+	// Shuts the VM down and keeps its disk, addresses and ports. The guest gets 90 seconds
+	// to shut down, then loses power. The VM is STOPPING, then STOPPED. Does nothing to a
+	// VM that is stopped. A VM that has not finished launching is FAILED_PRECONDITION.
+	StopVirtualMachine(context.Context, *connect.Request[v1.StopVirtualMachineRequest]) (*connect.Response[v1.StopVirtualMachineResponse], error)
+	// Boots a STOPPED VM from its disk. The VM is STARTING, then RUNNING, which is before
+	// it answers SSH. Its place on the host was kept, so it does not wait for room. If it
+	// cannot start it is STOPPED again, with a `message`. Does nothing to a running VM.
+	StartVirtualMachine(context.Context, *connect.Request[v1.StartVirtualMachineRequest]) (*connect.Response[v1.StartVirtualMachineResponse], error)
 	// Destroys the VM and its disk, then resets its GPUs. The VM is DELETING until
 	// that finishes, which takes at least a minute with GPUs, then NOT_FOUND. The
 	// host waits between GPU resets, so relaunching at once also takes longer.
@@ -199,6 +245,18 @@ func NewDirectVmServiceHandler(svc DirectVmServiceHandler, opts ...connect.Handl
 		connect.WithSchema(directVmServiceMethods.ByName("SetVirtualMachinePorts")),
 		connect.WithHandlerOptions(opts...),
 	)
+	directVmServiceStopVirtualMachineHandler := connect.NewUnaryHandler(
+		DirectVmServiceStopVirtualMachineProcedure,
+		svc.StopVirtualMachine,
+		connect.WithSchema(directVmServiceMethods.ByName("StopVirtualMachine")),
+		connect.WithHandlerOptions(opts...),
+	)
+	directVmServiceStartVirtualMachineHandler := connect.NewUnaryHandler(
+		DirectVmServiceStartVirtualMachineProcedure,
+		svc.StartVirtualMachine,
+		connect.WithSchema(directVmServiceMethods.ByName("StartVirtualMachine")),
+		connect.WithHandlerOptions(opts...),
+	)
 	directVmServiceDeleteVirtualMachineHandler := connect.NewUnaryHandler(
 		DirectVmServiceDeleteVirtualMachineProcedure,
 		svc.DeleteVirtualMachine,
@@ -215,6 +273,10 @@ func NewDirectVmServiceHandler(svc DirectVmServiceHandler, opts ...connect.Handl
 			directVmServiceListVirtualMachinesHandler.ServeHTTP(w, r)
 		case DirectVmServiceSetVirtualMachinePortsProcedure:
 			directVmServiceSetVirtualMachinePortsHandler.ServeHTTP(w, r)
+		case DirectVmServiceStopVirtualMachineProcedure:
+			directVmServiceStopVirtualMachineHandler.ServeHTTP(w, r)
+		case DirectVmServiceStartVirtualMachineProcedure:
+			directVmServiceStartVirtualMachineHandler.ServeHTTP(w, r)
 		case DirectVmServiceDeleteVirtualMachineProcedure:
 			directVmServiceDeleteVirtualMachineHandler.ServeHTTP(w, r)
 		default:
@@ -240,6 +302,14 @@ func (UnimplementedDirectVmServiceHandler) ListVirtualMachines(context.Context, 
 
 func (UnimplementedDirectVmServiceHandler) SetVirtualMachinePorts(context.Context, *connect.Request[v1.SetVirtualMachinePortsRequest]) (*connect.Response[v1.SetVirtualMachinePortsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.directvm.v1.DirectVmService.SetVirtualMachinePorts is not implemented"))
+}
+
+func (UnimplementedDirectVmServiceHandler) StopVirtualMachine(context.Context, *connect.Request[v1.StopVirtualMachineRequest]) (*connect.Response[v1.StopVirtualMachineResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.directvm.v1.DirectVmService.StopVirtualMachine is not implemented"))
+}
+
+func (UnimplementedDirectVmServiceHandler) StartVirtualMachine(context.Context, *connect.Request[v1.StartVirtualMachineRequest]) (*connect.Response[v1.StartVirtualMachineResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("chalk.directvm.v1.DirectVmService.StartVirtualMachine is not implemented"))
 }
 
 func (UnimplementedDirectVmServiceHandler) DeleteVirtualMachine(context.Context, *connect.Request[v1.DeleteVirtualMachineRequest]) (*connect.Response[v1.DeleteVirtualMachineResponse], error) {

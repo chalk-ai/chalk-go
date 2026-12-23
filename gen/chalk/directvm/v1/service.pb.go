@@ -32,8 +32,12 @@ const (
 	VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_RUNNING      VirtualMachineStatus = 2
 	VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_FAILED       VirtualMachineStatus = 3
 	VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_DELETING     VirtualMachineStatus = 4
-	// The guest powered itself off. Its disk and GPUs stay held until it is deleted.
-	VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_STOPPED VirtualMachineStatus = 5
+	// Powered off, by StopVirtualMachine or from inside. The host keeps its disk, and
+	// its GPUs, vCPUs and memory, until it is deleted.
+	VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_STOPPED  VirtualMachineStatus = 5
+	VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_STOPPING VirtualMachineStatus = 6
+	// Then RUNNING, before the guest has booted.
+	VirtualMachineStatus_VIRTUAL_MACHINE_STATUS_STARTING VirtualMachineStatus = 7
 )
 
 // Enum value maps for VirtualMachineStatus.
@@ -45,6 +49,8 @@ var (
 		3: "VIRTUAL_MACHINE_STATUS_FAILED",
 		4: "VIRTUAL_MACHINE_STATUS_DELETING",
 		5: "VIRTUAL_MACHINE_STATUS_STOPPED",
+		6: "VIRTUAL_MACHINE_STATUS_STOPPING",
+		7: "VIRTUAL_MACHINE_STATUS_STARTING",
 	}
 	VirtualMachineStatus_value = map[string]int32{
 		"VIRTUAL_MACHINE_STATUS_UNSPECIFIED":  0,
@@ -53,6 +59,8 @@ var (
 		"VIRTUAL_MACHINE_STATUS_FAILED":       3,
 		"VIRTUAL_MACHINE_STATUS_DELETING":     4,
 		"VIRTUAL_MACHINE_STATUS_STOPPED":      5,
+		"VIRTUAL_MACHINE_STATUS_STOPPING":     6,
+		"VIRTUAL_MACHINE_STATUS_STARTING":     7,
 	}
 )
 
@@ -187,6 +195,116 @@ func (PortProtocol) EnumDescriptor() ([]byte, []int) {
 	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{2}
 }
 
+type PortState int32
+
+const (
+	PortState_PORT_STATE_UNSPECIFIED PortState = 0
+	// The host has not dealt with the latest `ports` and `ssh_closed` yet.
+	PortState_PORT_STATE_PENDING PortState = 1
+	PortState_PORT_STATE_APPLIED PortState = 2
+	// See `errors`. The host keeps the rules it had, and Chalk tries again about every
+	// 30 seconds.
+	PortState_PORT_STATE_FAILED PortState = 3
+)
+
+// Enum value maps for PortState.
+var (
+	PortState_name = map[int32]string{
+		0: "PORT_STATE_UNSPECIFIED",
+		1: "PORT_STATE_PENDING",
+		2: "PORT_STATE_APPLIED",
+		3: "PORT_STATE_FAILED",
+	}
+	PortState_value = map[string]int32{
+		"PORT_STATE_UNSPECIFIED": 0,
+		"PORT_STATE_PENDING":     1,
+		"PORT_STATE_APPLIED":     2,
+		"PORT_STATE_FAILED":      3,
+	}
+)
+
+func (x PortState) Enum() *PortState {
+	p := new(PortState)
+	*p = x
+	return p
+}
+
+func (x PortState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PortState) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_directvm_v1_service_proto_enumTypes[3].Descriptor()
+}
+
+func (PortState) Type() protoreflect.EnumType {
+	return &file_chalk_directvm_v1_service_proto_enumTypes[3]
+}
+
+func (x PortState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PortState.Descriptor instead.
+func (PortState) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{3}
+}
+
+type PortErrorCode int32
+
+const (
+	PortErrorCode_PORT_ERROR_CODE_UNSPECIFIED PortErrorCode = 0
+	// Another VM on the host has the public port.
+	PortErrorCode_PORT_ERROR_CODE_IN_USE PortErrorCode = 1
+	// The host uses or reserves the public port.
+	PortErrorCode_PORT_ERROR_CODE_NOT_AVAILABLE PortErrorCode = 2
+	// The host could not change this rule. Usually temporary.
+	PortErrorCode_PORT_ERROR_CODE_HOST_ERROR PortErrorCode = 3
+)
+
+// Enum value maps for PortErrorCode.
+var (
+	PortErrorCode_name = map[int32]string{
+		0: "PORT_ERROR_CODE_UNSPECIFIED",
+		1: "PORT_ERROR_CODE_IN_USE",
+		2: "PORT_ERROR_CODE_NOT_AVAILABLE",
+		3: "PORT_ERROR_CODE_HOST_ERROR",
+	}
+	PortErrorCode_value = map[string]int32{
+		"PORT_ERROR_CODE_UNSPECIFIED":   0,
+		"PORT_ERROR_CODE_IN_USE":        1,
+		"PORT_ERROR_CODE_NOT_AVAILABLE": 2,
+		"PORT_ERROR_CODE_HOST_ERROR":    3,
+	}
+)
+
+func (x PortErrorCode) Enum() *PortErrorCode {
+	p := new(PortErrorCode)
+	*p = x
+	return p
+}
+
+func (x PortErrorCode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PortErrorCode) Descriptor() protoreflect.EnumDescriptor {
+	return file_chalk_directvm_v1_service_proto_enumTypes[4].Descriptor()
+}
+
+func (PortErrorCode) Type() protoreflect.EnumType {
+	return &file_chalk_directvm_v1_service_proto_enumTypes[4]
+}
+
+func (x PortErrorCode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PortErrorCode.Descriptor instead.
+func (PortErrorCode) EnumDescriptor() ([]byte, []int) {
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{4}
+}
+
 type Stage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// prepare_disk, prepare_gpu, start_vm or verify_readiness, in order.
@@ -319,13 +437,210 @@ func (x *Port) GetGuestPort() uint32 {
 	return 0
 }
 
+type PortError struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Protocol PortProtocol           `protobuf:"varint,1,opt,name=protocol,proto3,enum=chalk.directvm.v1.PortProtocol" json:"protocol,omitempty"`
+	// One of `ports`, one that was to be closed, or the VM's own SSH port.
+	PublicPort uint32        `protobuf:"varint,2,opt,name=public_port,json=publicPort,proto3" json:"public_port,omitempty"`
+	Code       PortErrorCode `protobuf:"varint,3,opt,name=code,proto3,enum=chalk.directvm.v1.PortErrorCode" json:"code,omitempty"`
+	// For people. It can change.
+	Message       string `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PortError) Reset() {
+	*x = PortError{}
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PortError) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PortError) ProtoMessage() {}
+
+func (x *PortError) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PortError.ProtoReflect.Descriptor instead.
+func (*PortError) Descriptor() ([]byte, []int) {
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *PortError) GetProtocol() PortProtocol {
+	if x != nil {
+		return x.Protocol
+	}
+	return PortProtocol_PORT_PROTOCOL_UNSPECIFIED
+}
+
+func (x *PortError) GetPublicPort() uint32 {
+	if x != nil {
+		return x.PublicPort
+	}
+	return 0
+}
+
+func (x *PortError) GetCode() PortErrorCode {
+	if x != nil {
+		return x.Code
+	}
+	return PortErrorCode_PORT_ERROR_CODE_UNSPECIFIED
+}
+
+func (x *PortError) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+// What the host has in place, as opposed to what was asked for.
+type PortStatus struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	State PortState              `protobuf:"varint,1,opt,name=state,proto3,enum=chalk.directvm.v1.PortState" json:"state,omitempty"`
+	// The rules that the host last reported, without the VM's own SSH port.
+	Applied []*Port `protobuf:"bytes,2,rep,name=applied,proto3" json:"applied,omitempty"`
+	// Whether the VM's own SSH port, `VirtualMachine.port`, is open.
+	SshOpen bool `protobuf:"varint,3,opt,name=ssh_open,json=sshOpen,proto3" json:"ssh_open,omitempty"`
+	// Set only when `state` is FAILED. The host applies all changes or none, so a port
+	// that is missing here and in `applied` waits for these.
+	Errors        []*PortError `protobuf:"bytes,4,rep,name=errors,proto3" json:"errors,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PortStatus) Reset() {
+	*x = PortStatus{}
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PortStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PortStatus) ProtoMessage() {}
+
+func (x *PortStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PortStatus.ProtoReflect.Descriptor instead.
+func (*PortStatus) Descriptor() ([]byte, []int) {
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *PortStatus) GetState() PortState {
+	if x != nil {
+		return x.State
+	}
+	return PortState_PORT_STATE_UNSPECIFIED
+}
+
+func (x *PortStatus) GetApplied() []*Port {
+	if x != nil {
+		return x.Applied
+	}
+	return nil
+}
+
+func (x *PortStatus) GetSshOpen() bool {
+	if x != nil {
+		return x.SshOpen
+	}
+	return false
+}
+
+func (x *PortStatus) GetErrors() []*PortError {
+	if x != nil {
+		return x.Errors
+	}
+	return nil
+}
+
+type CustomImage struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A public HTTPS URL of a qcow2 file of up to 64 GiB. Redirects are not followed.
+	Url string `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	// Of the file, as 64 lowercase hexadecimal digits.
+	Sha256        string `protobuf:"bytes,2,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CustomImage) Reset() {
+	*x = CustomImage{}
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CustomImage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CustomImage) ProtoMessage() {}
+
+func (x *CustomImage) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CustomImage.ProtoReflect.Descriptor instead.
+func (*CustomImage) Descriptor() ([]byte, []int) {
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CustomImage) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *CustomImage) GetSha256() string {
+	if x != nil {
+		return x.Sha256
+	}
+	return ""
+}
+
 type VirtualMachineSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The host to run on.
 	NodeId string `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
 	// One lowercase DNS label.
 	Hostname string `protobuf:"bytes,2,opt,name=hostname,proto3" json:"hostname,omitempty"`
-	// The name of a boot disk on the host.
+	// The name of a boot disk on the host. Leave it out with `custom_image`.
 	Image string `protobuf:"bytes,3,opt,name=image,proto3" json:"image,omitempty"`
 	// OpenSSH public keys for the `username` login. At least one.
 	SshPublicKeys []string `protobuf:"bytes,4,rep,name=ssh_public_keys,json=sshPublicKeys,proto3" json:"ssh_public_keys,omitempty"`
@@ -336,14 +651,17 @@ type VirtualMachineSpec struct {
 	MemoryGib uint32  `protobuf:"varint,7,opt,name=memory_gib,json=memoryGib,proto3" json:"memory_gib,omitempty"`
 	DiskGib   uint32  `protobuf:"varint,8,opt,name=disk_gib,json=diskGib,proto3" json:"disk_gib,omitempty"`
 	// Optional cloud-init user-data, passed through unchanged. Never returned.
-	UserData      string `protobuf:"bytes,9,opt,name=user_data,json=userData,proto3" json:"user_data,omitempty"`
+	UserData string `protobuf:"bytes,9,opt,name=user_data,json=userData,proto3" json:"user_data,omitempty"`
+	// A boot disk of your own. It must boot with UEFI and run cloud-init and an SSH
+	// server. PERMISSION_DENIED unless custom images are enabled for you.
+	CustomImage   *CustomImage `protobuf:"bytes,10,opt,name=custom_image,json=customImage,proto3" json:"custom_image,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *VirtualMachineSpec) Reset() {
 	*x = VirtualMachineSpec{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[2]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -355,7 +673,7 @@ func (x *VirtualMachineSpec) String() string {
 func (*VirtualMachineSpec) ProtoMessage() {}
 
 func (x *VirtualMachineSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[2]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -368,7 +686,7 @@ func (x *VirtualMachineSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VirtualMachineSpec.ProtoReflect.Descriptor instead.
 func (*VirtualMachineSpec) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{2}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *VirtualMachineSpec) GetNodeId() string {
@@ -434,6 +752,13 @@ func (x *VirtualMachineSpec) GetUserData() string {
 	return ""
 }
 
+func (x *VirtualMachineSpec) GetCustomImage() *CustomImage {
+	if x != nil {
+		return x.CustomImage
+	}
+	return nil
+}
+
 type VirtualMachine struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Id     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -448,17 +773,19 @@ type VirtualMachine struct {
 	Ip       string `protobuf:"bytes,8,opt,name=ip,proto3" json:"ip,omitempty"`
 	Port     uint32 `protobuf:"varint,9,opt,name=port,proto3" json:"port,omitempty"`
 	Username string `protobuf:"bytes,10,opt,name=username,proto3" json:"username,omitempty"`
-	// The ports asked for. `message` says so if the host could not open them.
+	// The ports asked for. `port_status` says which are open.
 	Ports []*Port `protobuf:"bytes,11,rep,name=ports,proto3" json:"ports,omitempty"`
-	// Whether the SSH port, `port`, is closed. It is open by default.
-	SshClosed     bool `protobuf:"varint,12,opt,name=ssh_closed,json=sshClosed,proto3" json:"ssh_closed,omitempty"`
+	// Whether the SSH port, `port`, was asked to be closed. It is open by default.
+	SshClosed bool `protobuf:"varint,12,opt,name=ssh_closed,json=sshClosed,proto3" json:"ssh_closed,omitempty"`
+	// Unset until the host accepts the VM.
+	PortStatus    *PortStatus `protobuf:"bytes,13,opt,name=port_status,json=portStatus,proto3" json:"port_status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *VirtualMachine) Reset() {
 	*x = VirtualMachine{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[3]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -470,7 +797,7 @@ func (x *VirtualMachine) String() string {
 func (*VirtualMachine) ProtoMessage() {}
 
 func (x *VirtualMachine) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[3]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -483,7 +810,7 @@ func (x *VirtualMachine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VirtualMachine.ProtoReflect.Descriptor instead.
 func (*VirtualMachine) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{3}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *VirtualMachine) GetId() string {
@@ -570,6 +897,13 @@ func (x *VirtualMachine) GetSshClosed() bool {
 	return false
 }
 
+func (x *VirtualMachine) GetPortStatus() *PortStatus {
+	if x != nil {
+		return x.PortStatus
+	}
+	return nil
+}
+
 type LaunchVirtualMachineRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Caller-chosen idempotency token. A retry with the same token and spec returns
@@ -583,7 +917,7 @@ type LaunchVirtualMachineRequest struct {
 
 func (x *LaunchVirtualMachineRequest) Reset() {
 	*x = LaunchVirtualMachineRequest{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[4]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -595,7 +929,7 @@ func (x *LaunchVirtualMachineRequest) String() string {
 func (*LaunchVirtualMachineRequest) ProtoMessage() {}
 
 func (x *LaunchVirtualMachineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[4]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -608,7 +942,7 @@ func (x *LaunchVirtualMachineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LaunchVirtualMachineRequest.ProtoReflect.Descriptor instead.
 func (*LaunchVirtualMachineRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{4}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *LaunchVirtualMachineRequest) GetRequestId() string {
@@ -634,7 +968,7 @@ type LaunchVirtualMachineResponse struct {
 
 func (x *LaunchVirtualMachineResponse) Reset() {
 	*x = LaunchVirtualMachineResponse{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[5]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -646,7 +980,7 @@ func (x *LaunchVirtualMachineResponse) String() string {
 func (*LaunchVirtualMachineResponse) ProtoMessage() {}
 
 func (x *LaunchVirtualMachineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[5]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -659,7 +993,7 @@ func (x *LaunchVirtualMachineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LaunchVirtualMachineResponse.ProtoReflect.Descriptor instead.
 func (*LaunchVirtualMachineResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{5}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *LaunchVirtualMachineResponse) GetVirtualMachine() *VirtualMachine {
@@ -678,7 +1012,7 @@ type GetVirtualMachineRequest struct {
 
 func (x *GetVirtualMachineRequest) Reset() {
 	*x = GetVirtualMachineRequest{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[6]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -690,7 +1024,7 @@ func (x *GetVirtualMachineRequest) String() string {
 func (*GetVirtualMachineRequest) ProtoMessage() {}
 
 func (x *GetVirtualMachineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[6]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -703,7 +1037,7 @@ func (x *GetVirtualMachineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVirtualMachineRequest.ProtoReflect.Descriptor instead.
 func (*GetVirtualMachineRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{6}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetVirtualMachineRequest) GetId() string {
@@ -722,7 +1056,7 @@ type GetVirtualMachineResponse struct {
 
 func (x *GetVirtualMachineResponse) Reset() {
 	*x = GetVirtualMachineResponse{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[7]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -734,7 +1068,7 @@ func (x *GetVirtualMachineResponse) String() string {
 func (*GetVirtualMachineResponse) ProtoMessage() {}
 
 func (x *GetVirtualMachineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[7]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -747,7 +1081,7 @@ func (x *GetVirtualMachineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVirtualMachineResponse.ProtoReflect.Descriptor instead.
 func (*GetVirtualMachineResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{7}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetVirtualMachineResponse) GetVirtualMachine() *VirtualMachine {
@@ -769,7 +1103,7 @@ type ListVirtualMachinesRequest struct {
 
 func (x *ListVirtualMachinesRequest) Reset() {
 	*x = ListVirtualMachinesRequest{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[8]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -781,7 +1115,7 @@ func (x *ListVirtualMachinesRequest) String() string {
 func (*ListVirtualMachinesRequest) ProtoMessage() {}
 
 func (x *ListVirtualMachinesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[8]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -794,7 +1128,7 @@ func (x *ListVirtualMachinesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVirtualMachinesRequest.ProtoReflect.Descriptor instead.
 func (*ListVirtualMachinesRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{8}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListVirtualMachinesRequest) GetLimit() uint32 {
@@ -822,7 +1156,7 @@ type ListVirtualMachinesResponse struct {
 
 func (x *ListVirtualMachinesResponse) Reset() {
 	*x = ListVirtualMachinesResponse{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[9]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -834,7 +1168,7 @@ func (x *ListVirtualMachinesResponse) String() string {
 func (*ListVirtualMachinesResponse) ProtoMessage() {}
 
 func (x *ListVirtualMachinesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[9]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -847,7 +1181,7 @@ func (x *ListVirtualMachinesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVirtualMachinesResponse.ProtoReflect.Descriptor instead.
 func (*ListVirtualMachinesResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{9}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListVirtualMachinesResponse) GetVirtualMachines() []*VirtualMachine {
@@ -877,7 +1211,7 @@ type SetVirtualMachinePortsRequest struct {
 
 func (x *SetVirtualMachinePortsRequest) Reset() {
 	*x = SetVirtualMachinePortsRequest{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[10]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -889,7 +1223,7 @@ func (x *SetVirtualMachinePortsRequest) String() string {
 func (*SetVirtualMachinePortsRequest) ProtoMessage() {}
 
 func (x *SetVirtualMachinePortsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[10]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -902,7 +1236,7 @@ func (x *SetVirtualMachinePortsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetVirtualMachinePortsRequest.ProtoReflect.Descriptor instead.
 func (*SetVirtualMachinePortsRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{10}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SetVirtualMachinePortsRequest) GetId() string {
@@ -935,7 +1269,7 @@ type SetVirtualMachinePortsResponse struct {
 
 func (x *SetVirtualMachinePortsResponse) Reset() {
 	*x = SetVirtualMachinePortsResponse{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[11]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -947,7 +1281,7 @@ func (x *SetVirtualMachinePortsResponse) String() string {
 func (*SetVirtualMachinePortsResponse) ProtoMessage() {}
 
 func (x *SetVirtualMachinePortsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[11]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -960,10 +1294,186 @@ func (x *SetVirtualMachinePortsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetVirtualMachinePortsResponse.ProtoReflect.Descriptor instead.
 func (*SetVirtualMachinePortsResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{11}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SetVirtualMachinePortsResponse) GetVirtualMachine() *VirtualMachine {
+	if x != nil {
+		return x.VirtualMachine
+	}
+	return nil
+}
+
+type StopVirtualMachineRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StopVirtualMachineRequest) Reset() {
+	*x = StopVirtualMachineRequest{}
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StopVirtualMachineRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StopVirtualMachineRequest) ProtoMessage() {}
+
+func (x *StopVirtualMachineRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StopVirtualMachineRequest.ProtoReflect.Descriptor instead.
+func (*StopVirtualMachineRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *StopVirtualMachineRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type StopVirtualMachineResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	VirtualMachine *VirtualMachine        `protobuf:"bytes,1,opt,name=virtual_machine,json=virtualMachine,proto3" json:"virtual_machine,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *StopVirtualMachineResponse) Reset() {
+	*x = StopVirtualMachineResponse{}
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StopVirtualMachineResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StopVirtualMachineResponse) ProtoMessage() {}
+
+func (x *StopVirtualMachineResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StopVirtualMachineResponse.ProtoReflect.Descriptor instead.
+func (*StopVirtualMachineResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *StopVirtualMachineResponse) GetVirtualMachine() *VirtualMachine {
+	if x != nil {
+		return x.VirtualMachine
+	}
+	return nil
+}
+
+type StartVirtualMachineRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartVirtualMachineRequest) Reset() {
+	*x = StartVirtualMachineRequest{}
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartVirtualMachineRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartVirtualMachineRequest) ProtoMessage() {}
+
+func (x *StartVirtualMachineRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartVirtualMachineRequest.ProtoReflect.Descriptor instead.
+func (*StartVirtualMachineRequest) Descriptor() ([]byte, []int) {
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *StartVirtualMachineRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type StartVirtualMachineResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	VirtualMachine *VirtualMachine        `protobuf:"bytes,1,opt,name=virtual_machine,json=virtualMachine,proto3" json:"virtual_machine,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *StartVirtualMachineResponse) Reset() {
+	*x = StartVirtualMachineResponse{}
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartVirtualMachineResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartVirtualMachineResponse) ProtoMessage() {}
+
+func (x *StartVirtualMachineResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartVirtualMachineResponse.ProtoReflect.Descriptor instead.
+func (*StartVirtualMachineResponse) Descriptor() ([]byte, []int) {
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *StartVirtualMachineResponse) GetVirtualMachine() *VirtualMachine {
 	if x != nil {
 		return x.VirtualMachine
 	}
@@ -979,7 +1489,7 @@ type DeleteVirtualMachineRequest struct {
 
 func (x *DeleteVirtualMachineRequest) Reset() {
 	*x = DeleteVirtualMachineRequest{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[12]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -991,7 +1501,7 @@ func (x *DeleteVirtualMachineRequest) String() string {
 func (*DeleteVirtualMachineRequest) ProtoMessage() {}
 
 func (x *DeleteVirtualMachineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[12]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1004,7 +1514,7 @@ func (x *DeleteVirtualMachineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteVirtualMachineRequest.ProtoReflect.Descriptor instead.
 func (*DeleteVirtualMachineRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{12}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *DeleteVirtualMachineRequest) GetId() string {
@@ -1022,7 +1532,7 @@ type DeleteVirtualMachineResponse struct {
 
 func (x *DeleteVirtualMachineResponse) Reset() {
 	*x = DeleteVirtualMachineResponse{}
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[13]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1034,7 +1544,7 @@ func (x *DeleteVirtualMachineResponse) String() string {
 func (*DeleteVirtualMachineResponse) ProtoMessage() {}
 
 func (x *DeleteVirtualMachineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_directvm_v1_service_proto_msgTypes[13]
+	mi := &file_chalk_directvm_v1_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1047,7 +1557,7 @@ func (x *DeleteVirtualMachineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteVirtualMachineResponse.ProtoReflect.Descriptor instead.
 func (*DeleteVirtualMachineResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{13}
+	return file_chalk_directvm_v1_service_proto_rawDescGZIP(), []int{20}
 }
 
 var File_chalk_directvm_v1_service_proto protoreflect.FileDescriptor
@@ -1066,7 +1576,22 @@ const file_chalk_directvm_v1_service_proto_rawDesc = "" +
 	"\vpublic_port\x18\x02 \x01(\rR\n" +
 	"publicPort\x12\x1d\n" +
 	"\n" +
-	"guest_port\x18\x03 \x01(\rR\tguestPort\"\xaa\x02\n" +
+	"guest_port\x18\x03 \x01(\rR\tguestPort\"\xb9\x01\n" +
+	"\tPortError\x12;\n" +
+	"\bprotocol\x18\x01 \x01(\x0e2\x1f.chalk.directvm.v1.PortProtocolR\bprotocol\x12\x1f\n" +
+	"\vpublic_port\x18\x02 \x01(\rR\n" +
+	"publicPort\x124\n" +
+	"\x04code\x18\x03 \x01(\x0e2 .chalk.directvm.v1.PortErrorCodeR\x04code\x12\x18\n" +
+	"\amessage\x18\x04 \x01(\tR\amessage\"\xc4\x01\n" +
+	"\n" +
+	"PortStatus\x122\n" +
+	"\x05state\x18\x01 \x01(\x0e2\x1c.chalk.directvm.v1.PortStateR\x05state\x121\n" +
+	"\aapplied\x18\x02 \x03(\v2\x17.chalk.directvm.v1.PortR\aapplied\x12\x19\n" +
+	"\bssh_open\x18\x03 \x01(\bR\asshOpen\x124\n" +
+	"\x06errors\x18\x04 \x03(\v2\x1c.chalk.directvm.v1.PortErrorR\x06errors\"7\n" +
+	"\vCustomImage\x12\x10\n" +
+	"\x03url\x18\x01 \x01(\tR\x03url\x12\x16\n" +
+	"\x06sha256\x18\x02 \x01(\tR\x06sha256\"\xed\x02\n" +
 	"\x12VirtualMachineSpec\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1a\n" +
 	"\bhostname\x18\x02 \x01(\tR\bhostname\x12\x14\n" +
@@ -1077,9 +1602,11 @@ const file_chalk_directvm_v1_service_proto_rawDesc = "" +
 	"\n" +
 	"memory_gib\x18\a \x01(\rR\tmemoryGib\x12\x19\n" +
 	"\bdisk_gib\x18\b \x01(\rR\adiskGib\x12!\n" +
-	"\tuser_data\x18\t \x01(\tB\x04ء'\x01R\buserDataB\f\n" +
+	"\tuser_data\x18\t \x01(\tB\x04ء'\x01R\buserData\x12A\n" +
+	"\fcustom_image\x18\n" +
+	" \x01(\v2\x1e.chalk.directvm.v1.CustomImageR\vcustomImageB\f\n" +
 	"\n" +
-	"_gpu_count\"\xe8\x03\n" +
+	"_gpu_count\"\xa8\x04\n" +
 	"\x0eVirtualMachine\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x129\n" +
 	"\x04spec\x18\x02 \x01(\v2%.chalk.directvm.v1.VirtualMachineSpecR\x04spec\x12?\n" +
@@ -1095,7 +1622,9 @@ const file_chalk_directvm_v1_service_proto_rawDesc = "" +
 	" \x01(\tR\busername\x12-\n" +
 	"\x05ports\x18\v \x03(\v2\x17.chalk.directvm.v1.PortR\x05ports\x12\x1d\n" +
 	"\n" +
-	"ssh_closed\x18\f \x01(\bR\tsshClosed\"w\n" +
+	"ssh_closed\x18\f \x01(\bR\tsshClosed\x12>\n" +
+	"\vport_status\x18\r \x01(\v2\x1d.chalk.directvm.v1.PortStatusR\n" +
+	"portStatus\"w\n" +
 	"\x1bLaunchVirtualMachineRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x129\n" +
@@ -1122,17 +1651,27 @@ const file_chalk_directvm_v1_service_proto_rawDesc = "" +
 	"\n" +
 	"ssh_closed\x18\x03 \x01(\bR\tsshClosed\"l\n" +
 	"\x1eSetVirtualMachinePortsResponse\x12J\n" +
+	"\x0fvirtual_machine\x18\x01 \x01(\v2!.chalk.directvm.v1.VirtualMachineR\x0evirtualMachine\"+\n" +
+	"\x19StopVirtualMachineRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"h\n" +
+	"\x1aStopVirtualMachineResponse\x12J\n" +
+	"\x0fvirtual_machine\x18\x01 \x01(\v2!.chalk.directvm.v1.VirtualMachineR\x0evirtualMachine\",\n" +
+	"\x1aStartVirtualMachineRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"i\n" +
+	"\x1bStartVirtualMachineResponse\x12J\n" +
 	"\x0fvirtual_machine\x18\x01 \x01(\v2!.chalk.directvm.v1.VirtualMachineR\x0evirtualMachine\"-\n" +
 	"\x1bDeleteVirtualMachineRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\x1e\n" +
-	"\x1cDeleteVirtualMachineResponse*\xf7\x01\n" +
+	"\x1cDeleteVirtualMachineResponse*\xc1\x02\n" +
 	"\x14VirtualMachineStatus\x12&\n" +
 	"\"VIRTUAL_MACHINE_STATUS_UNSPECIFIED\x10\x00\x12'\n" +
 	"#VIRTUAL_MACHINE_STATUS_PROVISIONING\x10\x01\x12\"\n" +
 	"\x1eVIRTUAL_MACHINE_STATUS_RUNNING\x10\x02\x12!\n" +
 	"\x1dVIRTUAL_MACHINE_STATUS_FAILED\x10\x03\x12#\n" +
 	"\x1fVIRTUAL_MACHINE_STATUS_DELETING\x10\x04\x12\"\n" +
-	"\x1eVIRTUAL_MACHINE_STATUS_STOPPED\x10\x05*\x94\x01\n" +
+	"\x1eVIRTUAL_MACHINE_STATUS_STOPPED\x10\x05\x12#\n" +
+	"\x1fVIRTUAL_MACHINE_STATUS_STOPPING\x10\x06\x12#\n" +
+	"\x1fVIRTUAL_MACHINE_STATUS_STARTING\x10\a*\x94\x01\n" +
 	"\vStageStatus\x12\x1c\n" +
 	"\x18STAGE_STATUS_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14STAGE_STATUS_PENDING\x10\x01\x12\x18\n" +
@@ -1142,13 +1681,25 @@ const file_chalk_directvm_v1_service_proto_rawDesc = "" +
 	"\fPortProtocol\x12\x1d\n" +
 	"\x19PORT_PROTOCOL_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11PORT_PROTOCOL_TCP\x10\x01\x12\x15\n" +
-	"\x11PORT_PROTOCOL_UDP\x10\x022\xfd\x05\n" +
+	"\x11PORT_PROTOCOL_UDP\x10\x02*n\n" +
+	"\tPortState\x12\x1a\n" +
+	"\x16PORT_STATE_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12PORT_STATE_PENDING\x10\x01\x12\x16\n" +
+	"\x12PORT_STATE_APPLIED\x10\x02\x12\x15\n" +
+	"\x11PORT_STATE_FAILED\x10\x03*\x8f\x01\n" +
+	"\rPortErrorCode\x12\x1f\n" +
+	"\x1bPORT_ERROR_CODE_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16PORT_ERROR_CODE_IN_USE\x10\x01\x12!\n" +
+	"\x1dPORT_ERROR_CODE_NOT_AVAILABLE\x10\x02\x12\x1e\n" +
+	"\x1aPORT_ERROR_CODE_HOST_ERROR\x10\x032\xb4\b\n" +
 	"\x0fDirectVmService\x12\x9e\x01\n" +
-	"\x14LaunchVirtualMachine\x12..chalk.directvm.v1.LaunchVirtualMachineRequest\x1a/.chalk.directvm.v1.LaunchVirtualMachineResponse\"%\x80}<\x8a\xd3\x0e\x1e\b\x02\x12\x1aLaunched a virtual machine\x12v\n" +
-	"\x11GetVirtualMachine\x12+.chalk.directvm.v1.GetVirtualMachineRequest\x1a,.chalk.directvm.v1.GetVirtualMachineResponse\"\x06\x80};\x90\x02\x01\x12|\n" +
-	"\x13ListVirtualMachines\x12-.chalk.directvm.v1.ListVirtualMachinesRequest\x1a..chalk.directvm.v1.ListVirtualMachinesResponse\"\x06\x80};\x90\x02\x01\x12\xb2\x01\n" +
-	"\x16SetVirtualMachinePorts\x120.chalk.directvm.v1.SetVirtualMachinePortsRequest\x1a1.chalk.directvm.v1.SetVirtualMachinePortsResponse\"3\x80}<\x8a\xd3\x0e,\b\x02\x12(Changed a virtual machine's public ports\x12\x9d\x01\n" +
-	"\x14DeleteVirtualMachine\x12..chalk.directvm.v1.DeleteVirtualMachineRequest\x1a/.chalk.directvm.v1.DeleteVirtualMachineResponse\"$\x80}<\x8a\xd3\x0e\x1d\b\x02\x12\x19Deleted a virtual machineB\xca\x01\n" +
+	"\x14LaunchVirtualMachine\x12..chalk.directvm.v1.LaunchVirtualMachineRequest\x1a/.chalk.directvm.v1.LaunchVirtualMachineResponse\"%\x80}U\x8a\xd3\x0e\x1e\b\x02\x12\x1aLaunched a virtual machine\x12v\n" +
+	"\x11GetVirtualMachine\x12+.chalk.directvm.v1.GetVirtualMachineRequest\x1a,.chalk.directvm.v1.GetVirtualMachineResponse\"\x06\x80}T\x90\x02\x01\x12|\n" +
+	"\x13ListVirtualMachines\x12-.chalk.directvm.v1.ListVirtualMachinesRequest\x1a..chalk.directvm.v1.ListVirtualMachinesResponse\"\x06\x80}T\x90\x02\x01\x12\xb2\x01\n" +
+	"\x16SetVirtualMachinePorts\x120.chalk.directvm.v1.SetVirtualMachinePortsRequest\x1a1.chalk.directvm.v1.SetVirtualMachinePortsResponse\"3\x80}U\x8a\xd3\x0e,\b\x02\x12(Changed a virtual machine's public ports\x12\x97\x01\n" +
+	"\x12StopVirtualMachine\x12,.chalk.directvm.v1.StopVirtualMachineRequest\x1a-.chalk.directvm.v1.StopVirtualMachineResponse\"$\x80}U\x8a\xd3\x0e\x1d\b\x02\x12\x19Stopped a virtual machine\x12\x9a\x01\n" +
+	"\x13StartVirtualMachine\x12-.chalk.directvm.v1.StartVirtualMachineRequest\x1a..chalk.directvm.v1.StartVirtualMachineResponse\"$\x80}U\x8a\xd3\x0e\x1d\b\x02\x12\x19Started a virtual machine\x12\x9d\x01\n" +
+	"\x14DeleteVirtualMachine\x12..chalk.directvm.v1.DeleteVirtualMachineRequest\x1a/.chalk.directvm.v1.DeleteVirtualMachineResponse\"$\x80}U\x8a\xd3\x0e\x1d\b\x02\x12\x19Deleted a virtual machineB\xca\x01\n" +
 	"\x15com.chalk.directvm.v1B\fServiceProtoP\x01Z=github.com/chalk-ai/chalk-go/gen/chalk/directvm/v1;directvmv1\xa2\x02\x03CDX\xaa\x02\x11Chalk.Directvm.V1\xca\x02\x11Chalk\\Directvm\\V1\xe2\x02\x1dChalk\\Directvm\\V1\\GPBMetadata\xea\x02\x13Chalk::Directvm::V1b\x06proto3"
 
 var (
@@ -1163,60 +1714,82 @@ func file_chalk_directvm_v1_service_proto_rawDescGZIP() []byte {
 	return file_chalk_directvm_v1_service_proto_rawDescData
 }
 
-var file_chalk_directvm_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_chalk_directvm_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_chalk_directvm_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_chalk_directvm_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_chalk_directvm_v1_service_proto_goTypes = []any{
 	(VirtualMachineStatus)(0),              // 0: chalk.directvm.v1.VirtualMachineStatus
 	(StageStatus)(0),                       // 1: chalk.directvm.v1.StageStatus
 	(PortProtocol)(0),                      // 2: chalk.directvm.v1.PortProtocol
-	(*Stage)(nil),                          // 3: chalk.directvm.v1.Stage
-	(*Port)(nil),                           // 4: chalk.directvm.v1.Port
-	(*VirtualMachineSpec)(nil),             // 5: chalk.directvm.v1.VirtualMachineSpec
-	(*VirtualMachine)(nil),                 // 6: chalk.directvm.v1.VirtualMachine
-	(*LaunchVirtualMachineRequest)(nil),    // 7: chalk.directvm.v1.LaunchVirtualMachineRequest
-	(*LaunchVirtualMachineResponse)(nil),   // 8: chalk.directvm.v1.LaunchVirtualMachineResponse
-	(*GetVirtualMachineRequest)(nil),       // 9: chalk.directvm.v1.GetVirtualMachineRequest
-	(*GetVirtualMachineResponse)(nil),      // 10: chalk.directvm.v1.GetVirtualMachineResponse
-	(*ListVirtualMachinesRequest)(nil),     // 11: chalk.directvm.v1.ListVirtualMachinesRequest
-	(*ListVirtualMachinesResponse)(nil),    // 12: chalk.directvm.v1.ListVirtualMachinesResponse
-	(*SetVirtualMachinePortsRequest)(nil),  // 13: chalk.directvm.v1.SetVirtualMachinePortsRequest
-	(*SetVirtualMachinePortsResponse)(nil), // 14: chalk.directvm.v1.SetVirtualMachinePortsResponse
-	(*DeleteVirtualMachineRequest)(nil),    // 15: chalk.directvm.v1.DeleteVirtualMachineRequest
-	(*DeleteVirtualMachineResponse)(nil),   // 16: chalk.directvm.v1.DeleteVirtualMachineResponse
-	(*timestamppb.Timestamp)(nil),          // 17: google.protobuf.Timestamp
+	(PortState)(0),                         // 3: chalk.directvm.v1.PortState
+	(PortErrorCode)(0),                     // 4: chalk.directvm.v1.PortErrorCode
+	(*Stage)(nil),                          // 5: chalk.directvm.v1.Stage
+	(*Port)(nil),                           // 6: chalk.directvm.v1.Port
+	(*PortError)(nil),                      // 7: chalk.directvm.v1.PortError
+	(*PortStatus)(nil),                     // 8: chalk.directvm.v1.PortStatus
+	(*CustomImage)(nil),                    // 9: chalk.directvm.v1.CustomImage
+	(*VirtualMachineSpec)(nil),             // 10: chalk.directvm.v1.VirtualMachineSpec
+	(*VirtualMachine)(nil),                 // 11: chalk.directvm.v1.VirtualMachine
+	(*LaunchVirtualMachineRequest)(nil),    // 12: chalk.directvm.v1.LaunchVirtualMachineRequest
+	(*LaunchVirtualMachineResponse)(nil),   // 13: chalk.directvm.v1.LaunchVirtualMachineResponse
+	(*GetVirtualMachineRequest)(nil),       // 14: chalk.directvm.v1.GetVirtualMachineRequest
+	(*GetVirtualMachineResponse)(nil),      // 15: chalk.directvm.v1.GetVirtualMachineResponse
+	(*ListVirtualMachinesRequest)(nil),     // 16: chalk.directvm.v1.ListVirtualMachinesRequest
+	(*ListVirtualMachinesResponse)(nil),    // 17: chalk.directvm.v1.ListVirtualMachinesResponse
+	(*SetVirtualMachinePortsRequest)(nil),  // 18: chalk.directvm.v1.SetVirtualMachinePortsRequest
+	(*SetVirtualMachinePortsResponse)(nil), // 19: chalk.directvm.v1.SetVirtualMachinePortsResponse
+	(*StopVirtualMachineRequest)(nil),      // 20: chalk.directvm.v1.StopVirtualMachineRequest
+	(*StopVirtualMachineResponse)(nil),     // 21: chalk.directvm.v1.StopVirtualMachineResponse
+	(*StartVirtualMachineRequest)(nil),     // 22: chalk.directvm.v1.StartVirtualMachineRequest
+	(*StartVirtualMachineResponse)(nil),    // 23: chalk.directvm.v1.StartVirtualMachineResponse
+	(*DeleteVirtualMachineRequest)(nil),    // 24: chalk.directvm.v1.DeleteVirtualMachineRequest
+	(*DeleteVirtualMachineResponse)(nil),   // 25: chalk.directvm.v1.DeleteVirtualMachineResponse
+	(*timestamppb.Timestamp)(nil),          // 26: google.protobuf.Timestamp
 }
 var file_chalk_directvm_v1_service_proto_depIdxs = []int32{
 	1,  // 0: chalk.directvm.v1.Stage.status:type_name -> chalk.directvm.v1.StageStatus
-	17, // 1: chalk.directvm.v1.Stage.started_at:type_name -> google.protobuf.Timestamp
-	17, // 2: chalk.directvm.v1.Stage.completed_at:type_name -> google.protobuf.Timestamp
+	26, // 1: chalk.directvm.v1.Stage.started_at:type_name -> google.protobuf.Timestamp
+	26, // 2: chalk.directvm.v1.Stage.completed_at:type_name -> google.protobuf.Timestamp
 	2,  // 3: chalk.directvm.v1.Port.protocol:type_name -> chalk.directvm.v1.PortProtocol
-	5,  // 4: chalk.directvm.v1.VirtualMachine.spec:type_name -> chalk.directvm.v1.VirtualMachineSpec
-	0,  // 5: chalk.directvm.v1.VirtualMachine.status:type_name -> chalk.directvm.v1.VirtualMachineStatus
-	3,  // 6: chalk.directvm.v1.VirtualMachine.stages:type_name -> chalk.directvm.v1.Stage
-	17, // 7: chalk.directvm.v1.VirtualMachine.created_at:type_name -> google.protobuf.Timestamp
-	17, // 8: chalk.directvm.v1.VirtualMachine.ready_at:type_name -> google.protobuf.Timestamp
-	4,  // 9: chalk.directvm.v1.VirtualMachine.ports:type_name -> chalk.directvm.v1.Port
-	5,  // 10: chalk.directvm.v1.LaunchVirtualMachineRequest.spec:type_name -> chalk.directvm.v1.VirtualMachineSpec
-	6,  // 11: chalk.directvm.v1.LaunchVirtualMachineResponse.virtual_machine:type_name -> chalk.directvm.v1.VirtualMachine
-	6,  // 12: chalk.directvm.v1.GetVirtualMachineResponse.virtual_machine:type_name -> chalk.directvm.v1.VirtualMachine
-	6,  // 13: chalk.directvm.v1.ListVirtualMachinesResponse.virtual_machines:type_name -> chalk.directvm.v1.VirtualMachine
-	4,  // 14: chalk.directvm.v1.SetVirtualMachinePortsRequest.ports:type_name -> chalk.directvm.v1.Port
-	6,  // 15: chalk.directvm.v1.SetVirtualMachinePortsResponse.virtual_machine:type_name -> chalk.directvm.v1.VirtualMachine
-	7,  // 16: chalk.directvm.v1.DirectVmService.LaunchVirtualMachine:input_type -> chalk.directvm.v1.LaunchVirtualMachineRequest
-	9,  // 17: chalk.directvm.v1.DirectVmService.GetVirtualMachine:input_type -> chalk.directvm.v1.GetVirtualMachineRequest
-	11, // 18: chalk.directvm.v1.DirectVmService.ListVirtualMachines:input_type -> chalk.directvm.v1.ListVirtualMachinesRequest
-	13, // 19: chalk.directvm.v1.DirectVmService.SetVirtualMachinePorts:input_type -> chalk.directvm.v1.SetVirtualMachinePortsRequest
-	15, // 20: chalk.directvm.v1.DirectVmService.DeleteVirtualMachine:input_type -> chalk.directvm.v1.DeleteVirtualMachineRequest
-	8,  // 21: chalk.directvm.v1.DirectVmService.LaunchVirtualMachine:output_type -> chalk.directvm.v1.LaunchVirtualMachineResponse
-	10, // 22: chalk.directvm.v1.DirectVmService.GetVirtualMachine:output_type -> chalk.directvm.v1.GetVirtualMachineResponse
-	12, // 23: chalk.directvm.v1.DirectVmService.ListVirtualMachines:output_type -> chalk.directvm.v1.ListVirtualMachinesResponse
-	14, // 24: chalk.directvm.v1.DirectVmService.SetVirtualMachinePorts:output_type -> chalk.directvm.v1.SetVirtualMachinePortsResponse
-	16, // 25: chalk.directvm.v1.DirectVmService.DeleteVirtualMachine:output_type -> chalk.directvm.v1.DeleteVirtualMachineResponse
-	21, // [21:26] is the sub-list for method output_type
-	16, // [16:21] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	2,  // 4: chalk.directvm.v1.PortError.protocol:type_name -> chalk.directvm.v1.PortProtocol
+	4,  // 5: chalk.directvm.v1.PortError.code:type_name -> chalk.directvm.v1.PortErrorCode
+	3,  // 6: chalk.directvm.v1.PortStatus.state:type_name -> chalk.directvm.v1.PortState
+	6,  // 7: chalk.directvm.v1.PortStatus.applied:type_name -> chalk.directvm.v1.Port
+	7,  // 8: chalk.directvm.v1.PortStatus.errors:type_name -> chalk.directvm.v1.PortError
+	9,  // 9: chalk.directvm.v1.VirtualMachineSpec.custom_image:type_name -> chalk.directvm.v1.CustomImage
+	10, // 10: chalk.directvm.v1.VirtualMachine.spec:type_name -> chalk.directvm.v1.VirtualMachineSpec
+	0,  // 11: chalk.directvm.v1.VirtualMachine.status:type_name -> chalk.directvm.v1.VirtualMachineStatus
+	5,  // 12: chalk.directvm.v1.VirtualMachine.stages:type_name -> chalk.directvm.v1.Stage
+	26, // 13: chalk.directvm.v1.VirtualMachine.created_at:type_name -> google.protobuf.Timestamp
+	26, // 14: chalk.directvm.v1.VirtualMachine.ready_at:type_name -> google.protobuf.Timestamp
+	6,  // 15: chalk.directvm.v1.VirtualMachine.ports:type_name -> chalk.directvm.v1.Port
+	8,  // 16: chalk.directvm.v1.VirtualMachine.port_status:type_name -> chalk.directvm.v1.PortStatus
+	10, // 17: chalk.directvm.v1.LaunchVirtualMachineRequest.spec:type_name -> chalk.directvm.v1.VirtualMachineSpec
+	11, // 18: chalk.directvm.v1.LaunchVirtualMachineResponse.virtual_machine:type_name -> chalk.directvm.v1.VirtualMachine
+	11, // 19: chalk.directvm.v1.GetVirtualMachineResponse.virtual_machine:type_name -> chalk.directvm.v1.VirtualMachine
+	11, // 20: chalk.directvm.v1.ListVirtualMachinesResponse.virtual_machines:type_name -> chalk.directvm.v1.VirtualMachine
+	6,  // 21: chalk.directvm.v1.SetVirtualMachinePortsRequest.ports:type_name -> chalk.directvm.v1.Port
+	11, // 22: chalk.directvm.v1.SetVirtualMachinePortsResponse.virtual_machine:type_name -> chalk.directvm.v1.VirtualMachine
+	11, // 23: chalk.directvm.v1.StopVirtualMachineResponse.virtual_machine:type_name -> chalk.directvm.v1.VirtualMachine
+	11, // 24: chalk.directvm.v1.StartVirtualMachineResponse.virtual_machine:type_name -> chalk.directvm.v1.VirtualMachine
+	12, // 25: chalk.directvm.v1.DirectVmService.LaunchVirtualMachine:input_type -> chalk.directvm.v1.LaunchVirtualMachineRequest
+	14, // 26: chalk.directvm.v1.DirectVmService.GetVirtualMachine:input_type -> chalk.directvm.v1.GetVirtualMachineRequest
+	16, // 27: chalk.directvm.v1.DirectVmService.ListVirtualMachines:input_type -> chalk.directvm.v1.ListVirtualMachinesRequest
+	18, // 28: chalk.directvm.v1.DirectVmService.SetVirtualMachinePorts:input_type -> chalk.directvm.v1.SetVirtualMachinePortsRequest
+	20, // 29: chalk.directvm.v1.DirectVmService.StopVirtualMachine:input_type -> chalk.directvm.v1.StopVirtualMachineRequest
+	22, // 30: chalk.directvm.v1.DirectVmService.StartVirtualMachine:input_type -> chalk.directvm.v1.StartVirtualMachineRequest
+	24, // 31: chalk.directvm.v1.DirectVmService.DeleteVirtualMachine:input_type -> chalk.directvm.v1.DeleteVirtualMachineRequest
+	13, // 32: chalk.directvm.v1.DirectVmService.LaunchVirtualMachine:output_type -> chalk.directvm.v1.LaunchVirtualMachineResponse
+	15, // 33: chalk.directvm.v1.DirectVmService.GetVirtualMachine:output_type -> chalk.directvm.v1.GetVirtualMachineResponse
+	17, // 34: chalk.directvm.v1.DirectVmService.ListVirtualMachines:output_type -> chalk.directvm.v1.ListVirtualMachinesResponse
+	19, // 35: chalk.directvm.v1.DirectVmService.SetVirtualMachinePorts:output_type -> chalk.directvm.v1.SetVirtualMachinePortsResponse
+	21, // 36: chalk.directvm.v1.DirectVmService.StopVirtualMachine:output_type -> chalk.directvm.v1.StopVirtualMachineResponse
+	23, // 37: chalk.directvm.v1.DirectVmService.StartVirtualMachine:output_type -> chalk.directvm.v1.StartVirtualMachineResponse
+	25, // 38: chalk.directvm.v1.DirectVmService.DeleteVirtualMachine:output_type -> chalk.directvm.v1.DeleteVirtualMachineResponse
+	32, // [32:39] is the sub-list for method output_type
+	25, // [25:32] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_chalk_directvm_v1_service_proto_init() }
@@ -1224,16 +1797,16 @@ func file_chalk_directvm_v1_service_proto_init() {
 	if File_chalk_directvm_v1_service_proto != nil {
 		return
 	}
-	file_chalk_directvm_v1_service_proto_msgTypes[2].OneofWrappers = []any{}
-	file_chalk_directvm_v1_service_proto_msgTypes[8].OneofWrappers = []any{}
-	file_chalk_directvm_v1_service_proto_msgTypes[9].OneofWrappers = []any{}
+	file_chalk_directvm_v1_service_proto_msgTypes[5].OneofWrappers = []any{}
+	file_chalk_directvm_v1_service_proto_msgTypes[11].OneofWrappers = []any{}
+	file_chalk_directvm_v1_service_proto_msgTypes[12].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_directvm_v1_service_proto_rawDesc), len(file_chalk_directvm_v1_service_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   14,
+			NumEnums:      5,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
