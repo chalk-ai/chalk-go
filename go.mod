@@ -5,7 +5,7 @@ go 1.26.1
 require (
 	connectrpc.com/connect v1.19.0
 	github.com/apache/arrow-go/v18 v18.7.0
-	github.com/chalk-ai/chalk-go/gen v1.3.41-0.20261223065327-27d6041ebb53
+	github.com/chalk-ai/chalk-go/gen v1.3.41-0.20261223172322-22b8e6ae3b8c
 	github.com/cockroachdb/errors v1.12.0
 	github.com/fxamacker/cbor/v2 v2.9.0
 	github.com/iancoleman/strcase v0.3.0

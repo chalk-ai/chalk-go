@@ -7,6 +7,7 @@ import (
 
 	"connectrpc.com/connect"
 	directvmv1 "github.com/chalk-ai/chalk-go/gen/chalk/directvm/v1"
+	"github.com/chalk-ai/chalk-go/internal/ptr"
 	"github.com/cockroachdb/errors"
 )
 
@@ -24,19 +25,41 @@ const (
 type VirtualMachineClient interface {
 	// LaunchVirtualMachine requests a VM and returns while it is still
 	// PROVISIONING. Use WaitForVirtualMachine to wait for it.
+	//
+	// An environment can have 100 VMs, 20 of them PROVISIONING. The error has code
+	// connect.CodeResourceExhausted if there are more. A VM counts until it is
+	// deleted, even if it failed.
 	LaunchVirtualMachine(ctx context.Context, params LaunchVirtualMachineParams) (*directvmv1.VirtualMachine, error)
 
 	// GetVirtualMachine retrieves a VM by ID. The error has code
 	// connect.CodeNotFound if the VM doesn't exist or its deletion has finished.
 	GetVirtualMachine(ctx context.Context, id string) (*directvmv1.VirtualMachine, error)
 
-	// ListVirtualMachines lists the environment's VMs, newest first.
-	ListVirtualMachines(ctx context.Context) ([]*directvmv1.VirtualMachine, error)
+	// ListVirtualMachines returns one page of the environment's VMs, ordered by ID.
+	// If the response has a NextPageToken, there are more. Pass it as PageToken to
+	// get them:
+	//
+	//	params := chalk.ListVirtualMachinesParams{}
+	//	for {
+	//		res, err := vms.ListVirtualMachines(ctx, params)
+	//		if err != nil {
+	//			return err
+	//		}
+	//		for _, vm := range res.VirtualMachines {
+	//			fmt.Println(vm.Id)
+	//		}
+	//		if params.PageToken = res.GetNextPageToken(); params.PageToken == "" {
+	//			break
+	//		}
+	//	}
+	ListVirtualMachines(ctx context.Context, params ListVirtualMachinesParams) (*directvmv1.ListVirtualMachinesResponse, error)
 
-	// SetVirtualMachinePorts replaces all of a VM's public ports. No ports closes
-	// them all. The host applies the change shortly after this returns, and the
-	// VM's message says so if it could not open a port.
-	SetVirtualMachinePorts(ctx context.Context, id string, ports ...*directvmv1.Port) (*directvmv1.VirtualMachine, error)
+	// SetVirtualMachinePorts sets which of a VM's ports are public. Each call
+	// replaces both Ports and SSHClosed, so leaving one unset resets it: no Ports
+	// closes them all, and SSHClosed false opens SSH. The host applies the change
+	// shortly after this returns, and the VM's message says so if it could not open
+	// a port.
+	SetVirtualMachinePorts(ctx context.Context, params SetVirtualMachinePortsParams) (*directvmv1.VirtualMachine, error)
 
 	// DeleteVirtualMachine starts destroying a VM and its disk. The VM is DELETING
 	// until that finishes. After that, every call for it, including another
@@ -59,6 +82,30 @@ type LaunchVirtualMachineParams struct {
 	// RequestID and Spec returns the first VM. Use a new one for every VM. If
 	// empty, one is generated, which covers only this call's own retries.
 	RequestID string
+}
+
+// ListVirtualMachinesParams configures ListVirtualMachines.
+type ListVirtualMachinesParams struct {
+	// Limit is the most VMs to return in this page. It defaults to 100, which is
+	// also the maximum.
+	Limit uint32
+
+	// PageToken is the NextPageToken of the previous page. Leave it empty for the
+	// first page. It expires after a few minutes.
+	PageToken string
+}
+
+// SetVirtualMachinePortsParams configures SetVirtualMachinePorts. Each call
+// replaces both Ports and SSHClosed.
+type SetVirtualMachinePortsParams struct {
+	ID string
+
+	// Ports are all of the VM's public ports, apart from its own SSH port.
+	Ports []*directvmv1.Port
+
+	// SSHClosed closes the VM's own SSH port, which is open by default. To move SSH
+	// instead, also open another port with GuestPort 22.
+	SSHClosed bool
 }
 
 // WaitForVirtualMachineParams configures WaitForVirtualMachine.
@@ -142,22 +189,28 @@ func (c *clientImpl) GetVirtualMachine(ctx context.Context, id string) (*directv
 	return res.Msg.GetVirtualMachine(), nil
 }
 
-func (c *clientImpl) ListVirtualMachines(ctx context.Context) ([]*directvmv1.VirtualMachine, error) {
-	res, err := c.virtualMachineClient.ListVirtualMachines(ctx, connect.NewRequest(&directvmv1.ListVirtualMachinesRequest{}))
+func (c *clientImpl) ListVirtualMachines(
+	ctx context.Context,
+	params ListVirtualMachinesParams,
+) (*directvmv1.ListVirtualMachinesResponse, error) {
+	res, err := c.virtualMachineClient.ListVirtualMachines(ctx, connect.NewRequest(&directvmv1.ListVirtualMachinesRequest{
+		Limit:     ptr.OrNil(params.Limit),
+		PageToken: ptr.OrNil(params.PageToken),
+	}))
 	if err != nil {
 		return nil, errors.Wrap(err, "listing virtual machines")
 	}
-	return res.Msg.GetVirtualMachines(), nil
+	return res.Msg, nil
 }
 
 func (c *clientImpl) SetVirtualMachinePorts(
 	ctx context.Context,
-	id string,
-	ports ...*directvmv1.Port,
+	params SetVirtualMachinePortsParams,
 ) (*directvmv1.VirtualMachine, error) {
 	res, err := c.virtualMachineClient.SetVirtualMachinePorts(ctx, connect.NewRequest(&directvmv1.SetVirtualMachinePortsRequest{
-		Id:    id,
-		Ports: ports,
+		Id:        params.ID,
+		Ports:     params.Ports,
+		SshClosed: params.SSHClosed,
 	}))
 	if err != nil {
 		return nil, errors.Wrap(err, "setting virtual machine ports")
