@@ -1265,6 +1265,9 @@ const (
 	// controller writes. One-way: the operator's storage layout has no path back
 	// to the controller's StatefulSet or the imperative deploy.
 	TelemetryManagementMode_TELEMETRY_MANAGEMENT_MODE_CLICKHOUSE_OPERATOR TelemetryManagementMode = 4
+	// Converts an existing CLICKHOUSE_OPERATOR deployment to Replicated engines
+	// with one replica. This transition is one-way. Pause writers until Complete.
+	TelemetryManagementMode_TELEMETRY_MANAGEMENT_MODE_REPLICATE_OPERATOR TelemetryManagementMode = 5
 )
 
 // Enum value maps for TelemetryManagementMode.
@@ -1275,6 +1278,7 @@ var (
 		2: "TELEMETRY_MANAGEMENT_MODE_SHADOW",
 		3: "TELEMETRY_MANAGEMENT_MODE_APPLY",
 		4: "TELEMETRY_MANAGEMENT_MODE_CLICKHOUSE_OPERATOR",
+		5: "TELEMETRY_MANAGEMENT_MODE_REPLICATE_OPERATOR",
 	}
 	TelemetryManagementMode_value = map[string]int32{
 		"TELEMETRY_MANAGEMENT_MODE_UNSPECIFIED":         0,
@@ -1282,6 +1286,7 @@ var (
 		"TELEMETRY_MANAGEMENT_MODE_SHADOW":              2,
 		"TELEMETRY_MANAGEMENT_MODE_APPLY":               3,
 		"TELEMETRY_MANAGEMENT_MODE_CLICKHOUSE_OPERATOR": 4,
+		"TELEMETRY_MANAGEMENT_MODE_REPLICATE_OPERATOR":  5,
 	}
 )
 
@@ -7438,9 +7443,13 @@ type EnvoyGatewayProviderConfig struct {
 	// DNS record configuration and explicitly supplied certificates are unchanged.
 	DisableTls bool `protobuf:"varint,17,opt,name=disable_tls,json=disableTls,proto3" json:"disable_tls,omitempty"`
 	// HTTP/2 settings for client connections to the gateway. Unset fields keep Envoy's defaults.
-	Http2         *EnvoyGatewayHTTP2Config `protobuf:"bytes,18,opt,name=http2,proto3,oneof" json:"http2,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Http2 *EnvoyGatewayHTTP2Config `protobuf:"bytes,18,opt,name=http2,proto3,oneof" json:"http2,omitempty"`
+	// Request a common name, *.<gateway DNS name>, on the certificates cert-manager provisions for
+	// the gateway. Some private CAs reject requests without one. Names longer than 64 characters,
+	// the X.509 limit, are not requested. Changing this reissues the certificates.
+	RequestCertificateCommonName bool `protobuf:"varint,19,opt,name=request_certificate_common_name,json=requestCertificateCommonName,proto3" json:"request_certificate_common_name,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *EnvoyGatewayProviderConfig) Reset() {
@@ -7598,6 +7607,13 @@ func (x *EnvoyGatewayProviderConfig) GetHttp2() *EnvoyGatewayHTTP2Config {
 		return x.Http2
 	}
 	return nil
+}
+
+func (x *EnvoyGatewayProviderConfig) GetRequestCertificateCommonName() bool {
+	if x != nil {
+		return x.RequestCertificateCommonName
+	}
+	return false
 }
 
 type EnvoyGatewayHTTP2Config struct {
@@ -12034,7 +12050,10 @@ type ClickHouseSpec struct {
 	// Scales ClickHouse and workloads that require it to zero while leaving the
 	// rest of the telemetry deployment running. Unset and false preserve the
 	// default behavior.
-	Disabled      *bool `protobuf:"varint,9,opt,name=disabled,proto3,oneof" json:"disabled,omitempty"`
+	Disabled *bool `protobuf:"varint,9,opt,name=disabled,proto3,oneof" json:"disabled,omitempty"`
+	// Desired ClickHouse servers per shard. Conversion sets this to one.
+	// Additional replicas require operator management and Replicated engines.
+	Replicas      *int32 `protobuf:"varint,10,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -12135,6 +12154,13 @@ func (x *ClickHouseSpec) GetDisabled() bool {
 	return false
 }
 
+func (x *ClickHouseSpec) GetReplicas() int32 {
+	if x != nil && x.Replicas != nil {
+		return *x.Replicas
+	}
+	return 0
+}
+
 type VictoriaMetricsSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Retention period for the VMCluster instance. Defaults to 30d.
@@ -12157,11 +12183,11 @@ type VictoriaMetricsSpec struct {
 	// Increasing this value shards newly ingested data across the added instances;
 	// historical data is not rebalanced. Decreasing it is not supported.
 	StorageReplicas *int32 `protobuf:"varint,9,opt,name=storage_replicas,json=storageReplicas,proto3,oneof" json:"storage_replicas,omitempty"`
-	// Optional resource limits for non-storage VictoriaMetrics pods. Defaults to unset.
+	// Shared limits for all VictoriaMetrics pods. Component overrides take precedence per resource.
 	Limit *KubeResourceConfig `protobuf:"bytes,10,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
 	// Resource requests for vmstorage pods. Unset values inherit from request.
 	StorageRequest *KubeResourceConfig `protobuf:"bytes,11,opt,name=storage_request,json=storageRequest,proto3,oneof" json:"storage_request,omitempty"`
-	// Resource limits for vmstorage pods. Unset values inherit from limit.
+	// Limits for vmstorage. Unset fields inherit shared limits.
 	StorageLimit *KubeResourceConfig `protobuf:"bytes,12,opt,name=storage_limit,json=storageLimit,proto3,oneof" json:"storage_limit,omitempty"`
 	// Resource requests for vminsert pods. Unset values inherit from request.
 	InsertRequest *KubeResourceConfig `protobuf:"bytes,13,opt,name=insert_request,json=insertRequest,proto3,oneof" json:"insert_request,omitempty"`
@@ -12178,6 +12204,14 @@ type VictoriaMetricsSpec struct {
 	// and exports them to Chalk's Datadog account. The pod is deployed whenever
 	// both VictoriaMetrics and the Vector telemetry runtime are active.
 	DatadogExport *VictoriaMetricsDatadogExportSpec `protobuf:"bytes,18,opt,name=datadog_export,json=datadogExport,proto3,oneof" json:"datadog_export,omitempty"`
+	// Limits for vmselect. Unset fields inherit shared limits.
+	SelectLimit *KubeResourceConfig `protobuf:"bytes,19,opt,name=select_limit,json=selectLimit,proto3,oneof" json:"select_limit,omitempty"`
+	// Limits for vminsert. Unset fields inherit shared limits.
+	InsertLimit *KubeResourceConfig `protobuf:"bytes,20,opt,name=insert_limit,json=insertLimit,proto3,oneof" json:"insert_limit,omitempty"`
+	// Limits for vmauth. Unset fields inherit shared limits.
+	AuthLimit *KubeResourceConfig `protobuf:"bytes,21,opt,name=auth_limit,json=authLimit,proto3,oneof" json:"auth_limit,omitempty"`
+	// Limits for vmagent. Unset fields inherit shared limits.
+	AgentLimit    *KubeResourceConfig `protobuf:"bytes,22,opt,name=agent_limit,json=agentLimit,proto3,oneof" json:"agent_limit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -12334,6 +12368,34 @@ func (x *VictoriaMetricsSpec) GetAuthRequest() *KubeResourceConfig {
 func (x *VictoriaMetricsSpec) GetDatadogExport() *VictoriaMetricsDatadogExportSpec {
 	if x != nil {
 		return x.DatadogExport
+	}
+	return nil
+}
+
+func (x *VictoriaMetricsSpec) GetSelectLimit() *KubeResourceConfig {
+	if x != nil {
+		return x.SelectLimit
+	}
+	return nil
+}
+
+func (x *VictoriaMetricsSpec) GetInsertLimit() *KubeResourceConfig {
+	if x != nil {
+		return x.InsertLimit
+	}
+	return nil
+}
+
+func (x *VictoriaMetricsSpec) GetAuthLimit() *KubeResourceConfig {
+	if x != nil {
+		return x.AuthLimit
+	}
+	return nil
+}
+
+func (x *VictoriaMetricsSpec) GetAgentLimit() *KubeResourceConfig {
+	if x != nil {
+		return x.AgentLimit
 	}
 	return nil
 }
@@ -19916,7 +19978,10 @@ type AiTraceExportSpec struct {
 	// omitted settings use the defaults. Namespace and runtime config come from the cluster.
 	Archive *AiTraceArchiveSpec `protobuf:"bytes,10,opt,name=archive,proto3,oneof" json:"archive,omitempty"`
 	// Disable the dedicated AI writer and retain the ordinary trace path. Defaults to false.
-	Disabled      *bool `protobuf:"varint,11,opt,name=disabled,proto3,oneof" json:"disabled,omitempty"`
+	Disabled *bool `protobuf:"varint,11,opt,name=disabled,proto3,oneof" json:"disabled,omitempty"`
+	// The cluster default telemetry deployment controls whether indexing runs.
+	// Environment eligibility is controlled by ai_trace_indexing_enabled.
+	Indexing      *AiTraceIndexSpec `protobuf:"bytes,12,opt,name=indexing,proto3,oneof" json:"indexing,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -20021,6 +20086,126 @@ func (x *AiTraceExportSpec) GetDisabled() bool {
 	return false
 }
 
+func (x *AiTraceExportSpec) GetIndexing() *AiTraceIndexSpec {
+	if x != nil {
+		return x.Indexing
+	}
+	return nil
+}
+
+type AiTraceIndexSpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Pod requests, default 500m CPU, 1Gi memory and 4Gi ephemeral storage.
+	Request *KubeResourceConfig `protobuf:"bytes,1,opt,name=request,proto3,oneof" json:"request,omitempty"`
+	// At least one replica remains available to poll. Defaults to one replica.
+	MinReplicas          *int32 `protobuf:"varint,2,opt,name=min_replicas,json=minReplicas,proto3,oneof" json:"min_replicas,omitempty"`
+	MaxReplicas          *int32 `protobuf:"varint,3,opt,name=max_replicas,json=maxReplicas,proto3,oneof" json:"max_replicas,omitempty"`
+	CpuTargetUtilization *int32 `protobuf:"varint,4,opt,name=cpu_target_utilization,json=cpuTargetUtilization,proto3,oneof" json:"cpu_target_utilization,omitempty"`
+	// Defaults to 10 seconds, 128MiB decoded payload and one download.
+	PollSeconds *uint32 `protobuf:"varint,5,opt,name=poll_seconds,json=pollSeconds,proto3,oneof" json:"poll_seconds,omitempty"`
+	BatchBytes  *uint64 `protobuf:"varint,6,opt,name=batch_bytes,json=batchBytes,proto3,oneof" json:"batch_bytes,omitempty"`
+	Downloads   *uint32 `protobuf:"varint,7,opt,name=downloads,proto3,oneof" json:"downloads,omitempty"`
+	// Defaults to 64MiB. Tantivy requires at least 15MB per indexing thread.
+	WriterMemoryBytes *uint64 `protobuf:"varint,8,opt,name=writer_memory_bytes,json=writerMemoryBytes,proto3,oneof" json:"writer_memory_bytes,omitempty"`
+	// Enable indexing on this cluster. Defaults to false.
+	Enabled       *bool `protobuf:"varint,9,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AiTraceIndexSpec) Reset() {
+	*x = AiTraceIndexSpec{}
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[264]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AiTraceIndexSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AiTraceIndexSpec) ProtoMessage() {}
+
+func (x *AiTraceIndexSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[264]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AiTraceIndexSpec.ProtoReflect.Descriptor instead.
+func (*AiTraceIndexSpec) Descriptor() ([]byte, []int) {
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{264}
+}
+
+func (x *AiTraceIndexSpec) GetRequest() *KubeResourceConfig {
+	if x != nil {
+		return x.Request
+	}
+	return nil
+}
+
+func (x *AiTraceIndexSpec) GetMinReplicas() int32 {
+	if x != nil && x.MinReplicas != nil {
+		return *x.MinReplicas
+	}
+	return 0
+}
+
+func (x *AiTraceIndexSpec) GetMaxReplicas() int32 {
+	if x != nil && x.MaxReplicas != nil {
+		return *x.MaxReplicas
+	}
+	return 0
+}
+
+func (x *AiTraceIndexSpec) GetCpuTargetUtilization() int32 {
+	if x != nil && x.CpuTargetUtilization != nil {
+		return *x.CpuTargetUtilization
+	}
+	return 0
+}
+
+func (x *AiTraceIndexSpec) GetPollSeconds() uint32 {
+	if x != nil && x.PollSeconds != nil {
+		return *x.PollSeconds
+	}
+	return 0
+}
+
+func (x *AiTraceIndexSpec) GetBatchBytes() uint64 {
+	if x != nil && x.BatchBytes != nil {
+		return *x.BatchBytes
+	}
+	return 0
+}
+
+func (x *AiTraceIndexSpec) GetDownloads() uint32 {
+	if x != nil && x.Downloads != nil {
+		return *x.Downloads
+	}
+	return 0
+}
+
+func (x *AiTraceIndexSpec) GetWriterMemoryBytes() uint64 {
+	if x != nil && x.WriterMemoryBytes != nil {
+		return *x.WriterMemoryBytes
+	}
+	return 0
+}
+
+func (x *AiTraceIndexSpec) GetEnabled() bool {
+	if x != nil && x.Enabled != nil {
+		return *x.Enabled
+	}
+	return false
+}
+
 type AiTraceArchiveSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Bounded parallel trace assembly, default 4.
@@ -20037,7 +20222,7 @@ type AiTraceArchiveSpec struct {
 
 func (x *AiTraceArchiveSpec) Reset() {
 	*x = AiTraceArchiveSpec{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[264]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[265]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20049,7 +20234,7 @@ func (x *AiTraceArchiveSpec) String() string {
 func (*AiTraceArchiveSpec) ProtoMessage() {}
 
 func (x *AiTraceArchiveSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[264]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[265]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20062,7 +20247,7 @@ func (x *AiTraceArchiveSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AiTraceArchiveSpec.ProtoReflect.Descriptor instead.
 func (*AiTraceArchiveSpec) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{264}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{265}
 }
 
 func (x *AiTraceArchiveSpec) GetWorkers() uint32 {
@@ -20096,7 +20281,7 @@ type KafkaStreamingSink struct {
 
 func (x *KafkaStreamingSink) Reset() {
 	*x = KafkaStreamingSink{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[265]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[266]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20108,7 +20293,7 @@ func (x *KafkaStreamingSink) String() string {
 func (*KafkaStreamingSink) ProtoMessage() {}
 
 func (x *KafkaStreamingSink) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[265]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[266]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20121,7 +20306,7 @@ func (x *KafkaStreamingSink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KafkaStreamingSink.ProtoReflect.Descriptor instead.
 func (*KafkaStreamingSink) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{265}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{266}
 }
 
 func (x *KafkaStreamingSink) GetBootstrapServers() []string {
@@ -20147,7 +20332,7 @@ type PubsubStreamingSink struct {
 
 func (x *PubsubStreamingSink) Reset() {
 	*x = PubsubStreamingSink{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[266]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[267]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20159,7 +20344,7 @@ func (x *PubsubStreamingSink) String() string {
 func (*PubsubStreamingSink) ProtoMessage() {}
 
 func (x *PubsubStreamingSink) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[266]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[267]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20172,7 +20357,7 @@ func (x *PubsubStreamingSink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PubsubStreamingSink.ProtoReflect.Descriptor instead.
 func (*PubsubStreamingSink) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{266}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{267}
 }
 
 func (x *PubsubStreamingSink) GetTopicName() string {
@@ -20198,7 +20383,7 @@ type StreamingSink struct {
 
 func (x *StreamingSink) Reset() {
 	*x = StreamingSink{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[267]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[268]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20210,7 +20395,7 @@ func (x *StreamingSink) String() string {
 func (*StreamingSink) ProtoMessage() {}
 
 func (x *StreamingSink) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[267]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[268]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20223,7 +20408,7 @@ func (x *StreamingSink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamingSink.ProtoReflect.Descriptor instead.
 func (*StreamingSink) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{267}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{268}
 }
 
 func (x *StreamingSink) GetConfig() isStreamingSink_Config {
@@ -20283,7 +20468,7 @@ type VectorSpanStreamingSpec struct {
 
 func (x *VectorSpanStreamingSpec) Reset() {
 	*x = VectorSpanStreamingSpec{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[268]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[269]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20295,7 +20480,7 @@ func (x *VectorSpanStreamingSpec) String() string {
 func (*VectorSpanStreamingSpec) ProtoMessage() {}
 
 func (x *VectorSpanStreamingSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[268]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[269]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20308,7 +20493,7 @@ func (x *VectorSpanStreamingSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VectorSpanStreamingSpec.ProtoReflect.Descriptor instead.
 func (*VectorSpanStreamingSpec) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{268}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{269}
 }
 
 func (x *VectorSpanStreamingSpec) GetStreamingSink() *StreamingSink {
@@ -20335,7 +20520,7 @@ type CustomerVectorAggregatorOtlpSignalExportConfig struct {
 
 func (x *CustomerVectorAggregatorOtlpSignalExportConfig) Reset() {
 	*x = CustomerVectorAggregatorOtlpSignalExportConfig{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[269]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[270]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20347,7 +20532,7 @@ func (x *CustomerVectorAggregatorOtlpSignalExportConfig) String() string {
 func (*CustomerVectorAggregatorOtlpSignalExportConfig) ProtoMessage() {}
 
 func (x *CustomerVectorAggregatorOtlpSignalExportConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[269]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[270]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20360,7 +20545,7 @@ func (x *CustomerVectorAggregatorOtlpSignalExportConfig) ProtoReflect() protoref
 
 // Deprecated: Use CustomerVectorAggregatorOtlpSignalExportConfig.ProtoReflect.Descriptor instead.
 func (*CustomerVectorAggregatorOtlpSignalExportConfig) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{269}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{270}
 }
 
 func (x *CustomerVectorAggregatorOtlpSignalExportConfig) GetEnabled() bool {
@@ -20400,7 +20585,7 @@ type DiffClusterGatewayRequest struct {
 
 func (x *DiffClusterGatewayRequest) Reset() {
 	*x = DiffClusterGatewayRequest{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[270]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[271]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20412,7 +20597,7 @@ func (x *DiffClusterGatewayRequest) String() string {
 func (*DiffClusterGatewayRequest) ProtoMessage() {}
 
 func (x *DiffClusterGatewayRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[270]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[271]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20425,7 +20610,7 @@ func (x *DiffClusterGatewayRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiffClusterGatewayRequest.ProtoReflect.Descriptor instead.
 func (*DiffClusterGatewayRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{270}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{271}
 }
 
 func (x *DiffClusterGatewayRequest) GetId() string {
@@ -20446,7 +20631,7 @@ type DiffClusterGatewayResponse struct {
 
 func (x *DiffClusterGatewayResponse) Reset() {
 	*x = DiffClusterGatewayResponse{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[271]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[272]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20458,7 +20643,7 @@ func (x *DiffClusterGatewayResponse) String() string {
 func (*DiffClusterGatewayResponse) ProtoMessage() {}
 
 func (x *DiffClusterGatewayResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[271]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[272]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20471,7 +20656,7 @@ func (x *DiffClusterGatewayResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiffClusterGatewayResponse.ProtoReflect.Descriptor instead.
 func (*DiffClusterGatewayResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{271}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{272}
 }
 
 func (x *DiffClusterGatewayResponse) GetResources() []*GatewayResourceDiff {
@@ -20495,7 +20680,7 @@ type GatewayResourceDiff struct {
 
 func (x *GatewayResourceDiff) Reset() {
 	*x = GatewayResourceDiff{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[272]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[273]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20507,7 +20692,7 @@ func (x *GatewayResourceDiff) String() string {
 func (*GatewayResourceDiff) ProtoMessage() {}
 
 func (x *GatewayResourceDiff) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[272]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[273]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20520,7 +20705,7 @@ func (x *GatewayResourceDiff) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GatewayResourceDiff.ProtoReflect.Descriptor instead.
 func (*GatewayResourceDiff) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{272}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{273}
 }
 
 func (x *GatewayResourceDiff) GetKind() string {
@@ -20574,7 +20759,7 @@ type KerberosConfig struct {
 
 func (x *KerberosConfig) Reset() {
 	*x = KerberosConfig{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[273]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[274]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20586,7 +20771,7 @@ func (x *KerberosConfig) String() string {
 func (*KerberosConfig) ProtoMessage() {}
 
 func (x *KerberosConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[273]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[274]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20599,7 +20784,7 @@ func (x *KerberosConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KerberosConfig.ProtoReflect.Descriptor instead.
 func (*KerberosConfig) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{273}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{274}
 }
 
 func (x *KerberosConfig) GetKeytabSecretName() string {
@@ -20654,7 +20839,7 @@ type KerberosServicePrincipal struct {
 
 func (x *KerberosServicePrincipal) Reset() {
 	*x = KerberosServicePrincipal{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[274]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[275]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20666,7 +20851,7 @@ func (x *KerberosServicePrincipal) String() string {
 func (*KerberosServicePrincipal) ProtoMessage() {}
 
 func (x *KerberosServicePrincipal) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[274]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[275]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20679,7 +20864,7 @@ func (x *KerberosServicePrincipal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KerberosServicePrincipal.ProtoReflect.Descriptor instead.
 func (*KerberosServicePrincipal) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{274}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{275}
 }
 
 func (x *KerberosServicePrincipal) GetHost() string {
@@ -20713,7 +20898,7 @@ type SetTelemetryDeploymentManagementModeRequest struct {
 
 func (x *SetTelemetryDeploymentManagementModeRequest) Reset() {
 	*x = SetTelemetryDeploymentManagementModeRequest{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[275]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[276]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20725,7 +20910,7 @@ func (x *SetTelemetryDeploymentManagementModeRequest) String() string {
 func (*SetTelemetryDeploymentManagementModeRequest) ProtoMessage() {}
 
 func (x *SetTelemetryDeploymentManagementModeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[275]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[276]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20738,7 +20923,7 @@ func (x *SetTelemetryDeploymentManagementModeRequest) ProtoReflect() protoreflec
 
 // Deprecated: Use SetTelemetryDeploymentManagementModeRequest.ProtoReflect.Descriptor instead.
 func (*SetTelemetryDeploymentManagementModeRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{275}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{276}
 }
 
 func (x *SetTelemetryDeploymentManagementModeRequest) GetTelemetryDeploymentId() string {
@@ -20779,7 +20964,7 @@ func (x *SetTelemetryDeploymentManagementModeRequest) GetConfirmReplacement() st
 type SetTelemetryDeploymentManagementModeResponse struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	Deployment *TelemetryDeployment   `protobuf:"bytes,1,opt,name=deployment,proto3" json:"deployment,omitempty"`
-	// Present for a controller-managed existing-volume move. Repeating the request returns its status.
+	// Present during a volume move or replication migration. Repeat the request to read its status.
 	ClickHouseMovePhase   string `protobuf:"bytes,3,opt,name=click_house_move_phase,json=clickHouseMovePhase,proto3" json:"click_house_move_phase,omitempty"`
 	ClickHouseMoveMessage string `protobuf:"bytes,4,opt,name=click_house_move_message,json=clickHouseMoveMessage,proto3" json:"click_house_move_message,omitempty"`
 	unknownFields         protoimpl.UnknownFields
@@ -20788,7 +20973,7 @@ type SetTelemetryDeploymentManagementModeResponse struct {
 
 func (x *SetTelemetryDeploymentManagementModeResponse) Reset() {
 	*x = SetTelemetryDeploymentManagementModeResponse{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[276]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[277]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20800,7 +20985,7 @@ func (x *SetTelemetryDeploymentManagementModeResponse) String() string {
 func (*SetTelemetryDeploymentManagementModeResponse) ProtoMessage() {}
 
 func (x *SetTelemetryDeploymentManagementModeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[276]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[277]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20813,7 +20998,7 @@ func (x *SetTelemetryDeploymentManagementModeResponse) ProtoReflect() protorefle
 
 // Deprecated: Use SetTelemetryDeploymentManagementModeResponse.ProtoReflect.Descriptor instead.
 func (*SetTelemetryDeploymentManagementModeResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{276}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{277}
 }
 
 func (x *SetTelemetryDeploymentManagementModeResponse) GetDeployment() *TelemetryDeployment {
@@ -20850,7 +21035,7 @@ type StartClickhouseSystemLogCleanupRequest struct {
 
 func (x *StartClickhouseSystemLogCleanupRequest) Reset() {
 	*x = StartClickhouseSystemLogCleanupRequest{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[277]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[278]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20862,7 +21047,7 @@ func (x *StartClickhouseSystemLogCleanupRequest) String() string {
 func (*StartClickhouseSystemLogCleanupRequest) ProtoMessage() {}
 
 func (x *StartClickhouseSystemLogCleanupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[277]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[278]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20875,7 +21060,7 @@ func (x *StartClickhouseSystemLogCleanupRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use StartClickhouseSystemLogCleanupRequest.ProtoReflect.Descriptor instead.
 func (*StartClickhouseSystemLogCleanupRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{277}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{278}
 }
 
 func (x *StartClickhouseSystemLogCleanupRequest) GetTelemetryDeploymentId() string {
@@ -20908,7 +21093,7 @@ type StartClickhouseSystemLogCleanupResponse struct {
 
 func (x *StartClickhouseSystemLogCleanupResponse) Reset() {
 	*x = StartClickhouseSystemLogCleanupResponse{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[278]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[279]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20920,7 +21105,7 @@ func (x *StartClickhouseSystemLogCleanupResponse) String() string {
 func (*StartClickhouseSystemLogCleanupResponse) ProtoMessage() {}
 
 func (x *StartClickhouseSystemLogCleanupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[278]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[279]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20933,7 +21118,7 @@ func (x *StartClickhouseSystemLogCleanupResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use StartClickhouseSystemLogCleanupResponse.ProtoReflect.Descriptor instead.
 func (*StartClickhouseSystemLogCleanupResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{278}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{279}
 }
 
 func (x *StartClickhouseSystemLogCleanupResponse) GetJobName() string {
@@ -20953,7 +21138,7 @@ type GetClickhouseSystemLogCleanupRequest struct {
 
 func (x *GetClickhouseSystemLogCleanupRequest) Reset() {
 	*x = GetClickhouseSystemLogCleanupRequest{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[279]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[280]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20965,7 +21150,7 @@ func (x *GetClickhouseSystemLogCleanupRequest) String() string {
 func (*GetClickhouseSystemLogCleanupRequest) ProtoMessage() {}
 
 func (x *GetClickhouseSystemLogCleanupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[279]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[280]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20978,7 +21163,7 @@ func (x *GetClickhouseSystemLogCleanupRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use GetClickhouseSystemLogCleanupRequest.ProtoReflect.Descriptor instead.
 func (*GetClickhouseSystemLogCleanupRequest) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{279}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{280}
 }
 
 func (x *GetClickhouseSystemLogCleanupRequest) GetTelemetryDeploymentId() string {
@@ -21009,7 +21194,7 @@ type GetClickhouseSystemLogCleanupResponse struct {
 
 func (x *GetClickhouseSystemLogCleanupResponse) Reset() {
 	*x = GetClickhouseSystemLogCleanupResponse{}
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[280]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[281]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21021,7 +21206,7 @@ func (x *GetClickhouseSystemLogCleanupResponse) String() string {
 func (*GetClickhouseSystemLogCleanupResponse) ProtoMessage() {}
 
 func (x *GetClickhouseSystemLogCleanupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_chalk_server_v1_builder_proto_msgTypes[280]
+	mi := &file_chalk_server_v1_builder_proto_msgTypes[281]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21034,7 +21219,7 @@ func (x *GetClickhouseSystemLogCleanupResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use GetClickhouseSystemLogCleanupResponse.ProtoReflect.Descriptor instead.
 func (*GetClickhouseSystemLogCleanupResponse) Descriptor() ([]byte, []int) {
-	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{280}
+	return file_chalk_server_v1_builder_proto_rawDescGZIP(), []int{281}
 }
 
 func (x *GetClickhouseSystemLogCleanupResponse) GetJobName() string {
@@ -21637,8 +21822,7 @@ const file_chalk_server_v1_builder_proto_rawDesc = "" +
 	"\x15GatewayProviderConfig\x12C\n" +
 	"\x05envoy\x18\x01 \x01(\v2+.chalk.server.v1.EnvoyGatewayProviderConfigH\x00R\x05envoy\x12=\n" +
 	"\x03gcp\x18\x02 \x01(\v2).chalk.server.v1.GCPGatewayProviderConfigH\x00R\x03gcpB\b\n" +
-	"\x06config\"\xbc\n" +
-	"\n" +
+	"\x06config\"\x83\v\n" +
 	"\x1aEnvoyGatewayProviderConfig\x12.\n" +
 	"\x10timeout_duration\x18\x01 \x01(\tH\x00R\x0ftimeoutDuration\x88\x01\x01\x12&\n" +
 	"\fdns_hostname\x18\x02 \x01(\tH\x01R\vdnsHostname\x88\x01\x01\x12\x1f\n" +
@@ -21659,7 +21843,8 @@ const file_chalk_server_v1_builder_proto_rawDesc = "" +
 	"\fmachine_size\x18\x10 \x01(\x0e2(.chalk.server.v1.EnvoyGatewayMachineSizeH\aR\vmachineSize\x88\x01\x01\x12\x1f\n" +
 	"\vdisable_tls\x18\x11 \x01(\bR\n" +
 	"disableTls\x12C\n" +
-	"\x05http2\x18\x12 \x01(\v2(.chalk.server.v1.EnvoyGatewayHTTP2ConfigH\bR\x05http2\x88\x01\x01\x1a?\n" +
+	"\x05http2\x18\x12 \x01(\v2(.chalk.server.v1.EnvoyGatewayHTTP2ConfigH\bR\x05http2\x88\x01\x01\x12E\n" +
+	"\x1frequest_certificate_common_name\x18\x13 \x01(\bR\x1crequestCertificateCommonName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x13\n" +
@@ -22267,7 +22452,7 @@ const file_chalk_server_v1_builder_proto_rawDesc = "" +
 	"\x06_limitB\x15\n" +
 	"\x13_runtime_class_nameB\x16\n" +
 	"\x14_host_nvidia_lib_dirB\x11\n" +
-	"\x0f_image_override\"\xe5\x04\n" +
+	"\x0f_image_override\"\x93\x05\n" +
 	"\x0eClickHouseSpec\x122\n" +
 	"\x13click_house_version\x18\x01 \x01(\tB\x02\x18\x01R\x11clickHouseVersion\x12F\n" +
 	"\arequest\x18\x02 \x01(\v2#.chalk.server.v1.KubeResourceConfigB\x02\x18\x01H\x00R\arequest\x88\x01\x01\x12B\n" +
@@ -22278,7 +22463,9 @@ const file_chalk_server_v1_builder_proto_rawDesc = "" +
 	"\rinstance_type\x18\x06 \x01(\tH\x04R\finstanceType\x88\x01\x01\x12+\n" +
 	"\x0fserve_over_http\x18\a \x01(\bH\x05R\rserveOverHttp\x88\x01\x01\x121\n" +
 	"\x12chalk_machine_type\x18\b \x01(\tH\x06R\x10chalkMachineType\x88\x01\x01\x12\x1f\n" +
-	"\bdisabled\x18\t \x01(\bH\aR\bdisabled\x88\x01\x01B\n" +
+	"\bdisabled\x18\t \x01(\bH\aR\bdisabled\x88\x01\x01\x12\x1f\n" +
+	"\breplicas\x18\n" +
+	" \x01(\x05H\bR\breplicas\x88\x01\x01B\n" +
 	"\n" +
 	"\b_requestB\b\n" +
 	"\x06_limitB\n" +
@@ -22288,7 +22475,8 @@ const file_chalk_server_v1_builder_proto_rawDesc = "" +
 	"\x0e_instance_typeB\x12\n" +
 	"\x10_serve_over_httpB\x15\n" +
 	"\x13_chalk_machine_typeB\v\n" +
-	"\t_disabled\"\x94\v\n" +
+	"\t_disabledB\v\n" +
+	"\t_replicas\"\x83\x0e\n" +
 	"\x13VictoriaMetricsSpec\x12.\n" +
 	"\x10retention_period\x18\x01 \x01(\tH\x00R\x0fretentionPeriod\x88\x01\x01\x12&\n" +
 	"\fstorage_size\x18\x02 \x01(\tH\x01R\vstorageSize\x88\x01\x01\x12-\n" +
@@ -22309,7 +22497,13 @@ const file_chalk_server_v1_builder_proto_rawDesc = "" +
 	"\x1dinsert_max_concurrent_inserts\x18\x0f \x01(\rH\x0eR\x1ainsertMaxConcurrentInserts\x88\x01\x01\x12(\n" +
 	"\rauth_replicas\x18\x10 \x01(\x05H\x0fR\fauthReplicas\x88\x01\x01\x12K\n" +
 	"\fauth_request\x18\x11 \x01(\v2#.chalk.server.v1.KubeResourceConfigH\x10R\vauthRequest\x88\x01\x01\x12]\n" +
-	"\x0edatadog_export\x18\x12 \x01(\v21.chalk.server.v1.VictoriaMetricsDatadogExportSpecH\x11R\rdatadogExport\x88\x01\x01B\x13\n" +
+	"\x0edatadog_export\x18\x12 \x01(\v21.chalk.server.v1.VictoriaMetricsDatadogExportSpecH\x11R\rdatadogExport\x88\x01\x01\x12K\n" +
+	"\fselect_limit\x18\x13 \x01(\v2#.chalk.server.v1.KubeResourceConfigH\x12R\vselectLimit\x88\x01\x01\x12K\n" +
+	"\finsert_limit\x18\x14 \x01(\v2#.chalk.server.v1.KubeResourceConfigH\x13R\vinsertLimit\x88\x01\x01\x12G\n" +
+	"\n" +
+	"auth_limit\x18\x15 \x01(\v2#.chalk.server.v1.KubeResourceConfigH\x14R\tauthLimit\x88\x01\x01\x12I\n" +
+	"\vagent_limit\x18\x16 \x01(\v2#.chalk.server.v1.KubeResourceConfigH\x15R\n" +
+	"agentLimit\x88\x01\x01B\x13\n" +
 	"\x11_retention_periodB\x0f\n" +
 	"\r_storage_sizeB\x10\n" +
 	"\x0e_storage_classB\n" +
@@ -22328,7 +22522,11 @@ const file_chalk_server_v1_builder_proto_rawDesc = "" +
 	"\x1e_insert_max_concurrent_insertsB\x10\n" +
 	"\x0e_auth_replicasB\x0f\n" +
 	"\r_auth_requestB\x11\n" +
-	"\x0f_datadog_export\"\xbd\x02\n" +
+	"\x0f_datadog_exportB\x0f\n" +
+	"\r_select_limitB\x0f\n" +
+	"\r_insert_limitB\r\n" +
+	"\v_auth_limitB\x0e\n" +
+	"\f_agent_limit\"\xbd\x02\n" +
 	" VictoriaMetricsDatadogExportSpec\x12B\n" +
 	"\arequest\x18\x01 \x01(\v2#.chalk.server.v1.KubeResourceConfigH\x00R\arequest\x88\x01\x01\x12>\n" +
 	"\x05limit\x18\x02 \x01(\v2#.chalk.server.v1.KubeResourceConfigH\x01R\x05limit\x88\x01\x01\x129\n" +
@@ -23026,7 +23224,7 @@ const file_chalk_server_v1_builder_proto_rawDesc = "" +
 	"_readiness\" \n" +
 	"\x1eGetServiceProbeDefaultsRequest\"d\n" +
 	"\x1fGetServiceProbeDefaultsResponse\x12A\n" +
-	"\bservices\x18\x01 \x03(\v2%.chalk.server.v1.ServiceProbeDefaultsR\bservices\"\x88\x06\n" +
+	"\bservices\x18\x01 \x03(\v2%.chalk.server.v1.ServiceProbeDefaultsR\bservices\"\xd9\x06\n" +
 	"\x11AiTraceExportSpec\x12,\n" +
 	"\x0ffallback_bucket\x18\x01 \x01(\tH\x00R\x0efallbackBucket\x88\x01\x01\x12&\n" +
 	"\fmin_replicas\x18\x02 \x01(\x05H\x01R\vminReplicas\x88\x01\x01\x12&\n" +
@@ -23038,7 +23236,9 @@ const file_chalk_server_v1_builder_proto_rawDesc = "" +
 	"\x18clickhouse_http_endpoint\x18\t \x01(\tH\aR\x16clickhouseHttpEndpoint\x88\x01\x01\x12B\n" +
 	"\aarchive\x18\n" +
 	" \x01(\v2#.chalk.server.v1.AiTraceArchiveSpecH\bR\aarchive\x88\x01\x01\x12\x1f\n" +
-	"\bdisabled\x18\v \x01(\bH\tR\bdisabled\x88\x01\x01B\x12\n" +
+	"\bdisabled\x18\v \x01(\bH\tR\bdisabled\x88\x01\x01\x12B\n" +
+	"\bindexing\x18\f \x01(\v2!.chalk.server.v1.AiTraceIndexSpecH\n" +
+	"R\bindexing\x88\x01\x01B\x12\n" +
 	"\x10_fallback_bucketB\x0f\n" +
 	"\r_min_replicasB\x0f\n" +
 	"\r_max_replicasB\n" +
@@ -23050,7 +23250,31 @@ const file_chalk_server_v1_builder_proto_rawDesc = "" +
 	"\x19_clickhouse_http_endpointB\n" +
 	"\n" +
 	"\b_archiveB\v\n" +
-	"\t_disabledJ\x04\b\b\x10\tR\x14service_account_name\"\xd5\x01\n" +
+	"\t_disabledB\v\n" +
+	"\t_indexingJ\x04\b\b\x10\tR\x14service_account_name\"\xc2\x04\n" +
+	"\x10AiTraceIndexSpec\x12B\n" +
+	"\arequest\x18\x01 \x01(\v2#.chalk.server.v1.KubeResourceConfigH\x00R\arequest\x88\x01\x01\x12&\n" +
+	"\fmin_replicas\x18\x02 \x01(\x05H\x01R\vminReplicas\x88\x01\x01\x12&\n" +
+	"\fmax_replicas\x18\x03 \x01(\x05H\x02R\vmaxReplicas\x88\x01\x01\x129\n" +
+	"\x16cpu_target_utilization\x18\x04 \x01(\x05H\x03R\x14cpuTargetUtilization\x88\x01\x01\x12&\n" +
+	"\fpoll_seconds\x18\x05 \x01(\rH\x04R\vpollSeconds\x88\x01\x01\x12$\n" +
+	"\vbatch_bytes\x18\x06 \x01(\x04H\x05R\n" +
+	"batchBytes\x88\x01\x01\x12!\n" +
+	"\tdownloads\x18\a \x01(\rH\x06R\tdownloads\x88\x01\x01\x123\n" +
+	"\x13writer_memory_bytes\x18\b \x01(\x04H\aR\x11writerMemoryBytes\x88\x01\x01\x12\x1d\n" +
+	"\aenabled\x18\t \x01(\bH\bR\aenabled\x88\x01\x01B\n" +
+	"\n" +
+	"\b_requestB\x0f\n" +
+	"\r_min_replicasB\x0f\n" +
+	"\r_max_replicasB\x19\n" +
+	"\x17_cpu_target_utilizationB\x0f\n" +
+	"\r_poll_secondsB\x0e\n" +
+	"\f_batch_bytesB\f\n" +
+	"\n" +
+	"_downloadsB\x16\n" +
+	"\x14_writer_memory_bytesB\n" +
+	"\n" +
+	"\b_enabled\"\xd5\x01\n" +
 	"\x12AiTraceArchiveSpec\x12\x1d\n" +
 	"\aworkers\x18\x01 \x01(\rH\x00R\aworkers\x88\x01\x01\x12B\n" +
 	"\arequest\x18\x02 \x01(\v2#.chalk.server.v1.KubeResourceConfigH\x01R\arequest\x88\x01\x01\x12.\n" +
@@ -23247,21 +23471,22 @@ const file_chalk_server_v1_builder_proto_rawDesc = "" +
 	"2TELEMETRY_DEPLOYMENT_AVAILABILITY_STATUS_SUSPENDED\x10\x03*\\\n" +
 	"\x13VectorEncodingCodec\x12%\n" +
 	"!VECTOR_ENCODING_CODEC_UNSPECIFIED\x10\x00\x12\x1e\n" +
-	"\x1aVECTOR_ENCODING_CODEC_OTLP\x10\x01*\xec\x01\n" +
+	"\x1aVECTOR_ENCODING_CODEC_OTLP\x10\x01*\x9e\x02\n" +
 	"\x17TelemetryManagementMode\x12)\n" +
 	"%TELEMETRY_MANAGEMENT_MODE_UNSPECIFIED\x10\x00\x12(\n" +
 	"$TELEMETRY_MANAGEMENT_MODE_IMPERATIVE\x10\x01\x12$\n" +
 	" TELEMETRY_MANAGEMENT_MODE_SHADOW\x10\x02\x12#\n" +
 	"\x1fTELEMETRY_MANAGEMENT_MODE_APPLY\x10\x03\x121\n" +
-	"-TELEMETRY_MANAGEMENT_MODE_CLICKHOUSE_OPERATOR\x10\x042\x9ak\n" +
+	"-TELEMETRY_MANAGEMENT_MODE_CLICKHOUSE_OPERATOR\x10\x04\x120\n" +
+	",TELEMETRY_MANAGEMENT_MODE_REPLICATE_OPERATOR\x10\x052\xack\n" +
 	"\x0eBuilderService\x12\x94\x01\n" +
 	"\x0fGetSearchConfig\x12'.chalk.server.v1.GetSearchConfigRequest\x1a(.chalk.server.v1.GetSearchConfigResponse\".\x80}\x02\x8a\xd3\x0e$\b\x02\x12\x1eRequested search configuration\x18\x01\x90\x02\x01\x12\xc0\x01\n" +
-	"\x12ActivateDeployment\x12*.chalk.server.v1.ActivateDeploymentRequest\x1a+.chalk.server.v1.ActivateDeploymentResponse\"Q\x80}\x0e\x8a\xd3\x0eJ\b\x02\x12FPromoted an existing deployment's resources into the active deployment\x12i\n" +
-	"\x0fIndexDeployment\x12'.chalk.server.v1.IndexDeploymentRequest\x1a(.chalk.server.v1.IndexDeploymentResponse\"\x03\x80}\x0e\x12{\n" +
-	"\x14ValidateNamedQueries\x12,.chalk.server.v1.ValidateNamedQueriesRequest\x1a-.chalk.server.v1.ValidateNamedQueriesResponse\"\x06\x80}\x0e\x88\x02\x01\x12~\n" +
-	"\x16RunPostIndexValidation\x12..chalk.server.v1.RunPostIndexValidationRequest\x1a/.chalk.server.v1.RunPostIndexValidationResponse\"\x03\x80}\x0e\x12\x81\x01\n" +
-	"\x17PopulateNamedQueryPlans\x12/.chalk.server.v1.PopulateNamedQueryPlansRequest\x1a0.chalk.server.v1.PopulateNamedQueryPlansResponse\"\x03\x80}\x0e\x12~\n" +
-	"\x16PrepareGraphSupplement\x12..chalk.server.v1.PrepareGraphSupplementRequest\x1a/.chalk.server.v1.PrepareGraphSupplementResponse\"\x03\x80}\x0e\x12\x96\x01\n" +
+	"\x12ActivateDeployment\x12*.chalk.server.v1.ActivateDeploymentRequest\x1a+.chalk.server.v1.ActivateDeploymentResponse\"Q\x80}\x0e\x8a\xd3\x0eJ\b\x02\x12FPromoted an existing deployment's resources into the active deployment\x12m\n" +
+	"\x0fIndexDeployment\x12'.chalk.server.v1.IndexDeploymentRequest\x1a(.chalk.server.v1.IndexDeploymentResponse\"\a\x80}\x0e\x92}\x01S\x12{\n" +
+	"\x14ValidateNamedQueries\x12,.chalk.server.v1.ValidateNamedQueriesRequest\x1a-.chalk.server.v1.ValidateNamedQueriesResponse\"\x06\x80}\x0e\x88\x02\x01\x12\x82\x01\n" +
+	"\x16RunPostIndexValidation\x12..chalk.server.v1.RunPostIndexValidationRequest\x1a/.chalk.server.v1.RunPostIndexValidationResponse\"\a\x80}\x0e\x92}\x01S\x12\x85\x01\n" +
+	"\x17PopulateNamedQueryPlans\x12/.chalk.server.v1.PopulateNamedQueryPlansRequest\x1a0.chalk.server.v1.PopulateNamedQueryPlansResponse\"\a\x80}\x0e\x92}\x01S\x12\x82\x01\n" +
+	"\x16PrepareGraphSupplement\x12..chalk.server.v1.PrepareGraphSupplementRequest\x1a/.chalk.server.v1.PrepareGraphSupplementResponse\"\a\x80}\x0e\x92}\x01S\x12\x96\x01\n" +
 	"\x1eStartShadowBuildFromDeployment\x126.chalk.server.v1.StartShadowBuildFromDeploymentRequest\x1a7.chalk.server.v1.StartShadowBuildFromDeploymentResponse\"\x03\x80}\x0e\x12\xbf\x01\n" +
 	"\x14DeployKubeComponents\x12,.chalk.server.v1.DeployKubeComponentsRequest\x1a-.chalk.server.v1.DeployKubeComponentsResponse\"J\x80}\f\x8a\xd3\x0eC\b\x02\x12?Deployed Kubernetes components as part of deployment activation\x12\xad\x01\n" +
 	"\x11RebuildDeployment\x12).chalk.server.v1.RebuildDeploymentRequest\x1a*.chalk.server.v1.RebuildDeploymentResponse\"A\x80}\x0e\x8a\xd3\x0e:\b\x02\x126Rebuilt a deployment image from an existing deployment\x12\xba\x01\n" +
@@ -23387,7 +23612,7 @@ func file_chalk_server_v1_builder_proto_rawDescGZIP() []byte {
 }
 
 var file_chalk_server_v1_builder_proto_enumTypes = make([]protoimpl.EnumInfo, 24)
-var file_chalk_server_v1_builder_proto_msgTypes = make([]protoimpl.MessageInfo, 298)
+var file_chalk_server_v1_builder_proto_msgTypes = make([]protoimpl.MessageInfo, 299)
 var file_chalk_server_v1_builder_proto_goTypes = []any{
 	(SourceMode)(0),                                             // 0: chalk.server.v1.SourceMode
 	(DeploymentBuildStatus)(0),                                  // 1: chalk.server.v1.DeploymentBuildStatus
@@ -23677,97 +23902,98 @@ var file_chalk_server_v1_builder_proto_goTypes = []any{
 	(*GetServiceProbeDefaultsRequest)(nil),                      // 285: chalk.server.v1.GetServiceProbeDefaultsRequest
 	(*GetServiceProbeDefaultsResponse)(nil),                     // 286: chalk.server.v1.GetServiceProbeDefaultsResponse
 	(*AiTraceExportSpec)(nil),                                   // 287: chalk.server.v1.AiTraceExportSpec
-	(*AiTraceArchiveSpec)(nil),                                  // 288: chalk.server.v1.AiTraceArchiveSpec
-	(*KafkaStreamingSink)(nil),                                  // 289: chalk.server.v1.KafkaStreamingSink
-	(*PubsubStreamingSink)(nil),                                 // 290: chalk.server.v1.PubsubStreamingSink
-	(*StreamingSink)(nil),                                       // 291: chalk.server.v1.StreamingSink
-	(*VectorSpanStreamingSpec)(nil),                             // 292: chalk.server.v1.VectorSpanStreamingSpec
-	(*CustomerVectorAggregatorOtlpSignalExportConfig)(nil),      // 293: chalk.server.v1.CustomerVectorAggregatorOtlpSignalExportConfig
-	(*DiffClusterGatewayRequest)(nil),                           // 294: chalk.server.v1.DiffClusterGatewayRequest
-	(*DiffClusterGatewayResponse)(nil),                          // 295: chalk.server.v1.DiffClusterGatewayResponse
-	(*GatewayResourceDiff)(nil),                                 // 296: chalk.server.v1.GatewayResourceDiff
-	(*KerberosConfig)(nil),                                      // 297: chalk.server.v1.KerberosConfig
-	(*KerberosServicePrincipal)(nil),                            // 298: chalk.server.v1.KerberosServicePrincipal
-	(*SetTelemetryDeploymentManagementModeRequest)(nil),         // 299: chalk.server.v1.SetTelemetryDeploymentManagementModeRequest
-	(*SetTelemetryDeploymentManagementModeResponse)(nil),        // 300: chalk.server.v1.SetTelemetryDeploymentManagementModeResponse
-	(*StartClickhouseSystemLogCleanupRequest)(nil),              // 301: chalk.server.v1.StartClickhouseSystemLogCleanupRequest
-	(*StartClickhouseSystemLogCleanupResponse)(nil),             // 302: chalk.server.v1.StartClickhouseSystemLogCleanupResponse
-	(*GetClickhouseSystemLogCleanupRequest)(nil),                // 303: chalk.server.v1.GetClickhouseSystemLogCleanupRequest
-	(*GetClickhouseSystemLogCleanupResponse)(nil),               // 304: chalk.server.v1.GetClickhouseSystemLogCleanupResponse
-	nil,                           // 305: chalk.server.v1.RedeployDeploymentRequest.CustomerMetadataEntry
-	nil,                           // 306: chalk.server.v1.RedeployDeploymentRequest.BuildOptionsEntry
-	nil,                           // 307: chalk.server.v1.PrepareDeploymentRequest.CustomerMetadataEntry
-	nil,                           // 308: chalk.server.v1.PrepareDeploymentRequest.BuildOptionsEntry
-	nil,                           // 309: chalk.server.v1.ClusterTimescaleSpecs.PostgresParametersEntry
-	nil,                           // 310: chalk.server.v1.ClusterTimescaleSpecs.NodeSelectorEntry
-	nil,                           // 311: chalk.server.v1.ClusterTimescaleSpecs.PgbouncerParametersEntry
-	nil,                           // 312: chalk.server.v1.ClusterWorkflowOrchestratorSpecs.NodeSelectorEntry
-	nil,                           // 313: chalk.server.v1.EnvoyGatewaySpecs.ServiceAnnotationsEntry
-	nil,                           // 314: chalk.server.v1.EnvoyGatewayProviderConfig.NodeSelectorEntry
-	nil,                           // 315: chalk.server.v1.BackgroundPersistenceWriterSpecs.NodeSelectorEntry
-	nil,                           // 316: chalk.server.v1.BackgroundPersistenceWriterSpecs.AdditionalEnvVarsEntry
-	nil,                           // 317: chalk.server.v1.NodePodMetricsFilter.NodeSelectorEntry
-	nil,                           // 318: chalk.server.v1.TraceExportDestination.HeadersEntry
-	nil,                           // 319: chalk.server.v1.GetKarpenterInstallationMetadataResponse.DeploymentLabelsEntry
-	nil,                           // 320: chalk.server.v1.CreateDeploymentRequest.CustomerMetadataEntry
-	nil,                           // 321: chalk.server.v1.CreateDeploymentRequest.BuildOptionsEntry
-	(DeploymentBuildProfile)(0),   // 322: chalk.server.v1.DeploymentBuildProfile
-	(*v1.Graph)(nil),              // 323: chalk.graph.v1.Graph
-	(*GraphMutation)(nil),         // 324: chalk.server.v1.GraphMutation
-	(*v11.ProjectSettings)(nil),   // 325: chalk.artifacts.v1.ProjectSettings
-	(*v12.LSP)(nil),               // 326: chalk.lsp.v1.LSP
-	(*timestamppb.Timestamp)(nil), // 327: google.protobuf.Timestamp
-	(*Deployment)(nil),            // 328: chalk.server.v1.Deployment
-	(*LogEntry)(nil),              // 329: chalk.server.v1.LogEntry
-	(*fieldmaskpb.FieldMask)(nil), // 330: google.protobuf.FieldMask
-	(*v13.KarpenterNodepool)(nil), // 331: chalk.nodepools.v1.KarpenterNodepool
-	(*v13.GKENodePool)(nil),       // 332: chalk.nodepools.v1.GKENodePool
-	(v14.BillingCloud)(0),         // 333: chalk.usage.v1.BillingCloud
-	(*CloudConfig)(nil),           // 334: chalk.server.v1.CloudConfig
+	(*AiTraceIndexSpec)(nil),                                    // 288: chalk.server.v1.AiTraceIndexSpec
+	(*AiTraceArchiveSpec)(nil),                                  // 289: chalk.server.v1.AiTraceArchiveSpec
+	(*KafkaStreamingSink)(nil),                                  // 290: chalk.server.v1.KafkaStreamingSink
+	(*PubsubStreamingSink)(nil),                                 // 291: chalk.server.v1.PubsubStreamingSink
+	(*StreamingSink)(nil),                                       // 292: chalk.server.v1.StreamingSink
+	(*VectorSpanStreamingSpec)(nil),                             // 293: chalk.server.v1.VectorSpanStreamingSpec
+	(*CustomerVectorAggregatorOtlpSignalExportConfig)(nil),      // 294: chalk.server.v1.CustomerVectorAggregatorOtlpSignalExportConfig
+	(*DiffClusterGatewayRequest)(nil),                           // 295: chalk.server.v1.DiffClusterGatewayRequest
+	(*DiffClusterGatewayResponse)(nil),                          // 296: chalk.server.v1.DiffClusterGatewayResponse
+	(*GatewayResourceDiff)(nil),                                 // 297: chalk.server.v1.GatewayResourceDiff
+	(*KerberosConfig)(nil),                                      // 298: chalk.server.v1.KerberosConfig
+	(*KerberosServicePrincipal)(nil),                            // 299: chalk.server.v1.KerberosServicePrincipal
+	(*SetTelemetryDeploymentManagementModeRequest)(nil),         // 300: chalk.server.v1.SetTelemetryDeploymentManagementModeRequest
+	(*SetTelemetryDeploymentManagementModeResponse)(nil),        // 301: chalk.server.v1.SetTelemetryDeploymentManagementModeResponse
+	(*StartClickhouseSystemLogCleanupRequest)(nil),              // 302: chalk.server.v1.StartClickhouseSystemLogCleanupRequest
+	(*StartClickhouseSystemLogCleanupResponse)(nil),             // 303: chalk.server.v1.StartClickhouseSystemLogCleanupResponse
+	(*GetClickhouseSystemLogCleanupRequest)(nil),                // 304: chalk.server.v1.GetClickhouseSystemLogCleanupRequest
+	(*GetClickhouseSystemLogCleanupResponse)(nil),               // 305: chalk.server.v1.GetClickhouseSystemLogCleanupResponse
+	nil,                           // 306: chalk.server.v1.RedeployDeploymentRequest.CustomerMetadataEntry
+	nil,                           // 307: chalk.server.v1.RedeployDeploymentRequest.BuildOptionsEntry
+	nil,                           // 308: chalk.server.v1.PrepareDeploymentRequest.CustomerMetadataEntry
+	nil,                           // 309: chalk.server.v1.PrepareDeploymentRequest.BuildOptionsEntry
+	nil,                           // 310: chalk.server.v1.ClusterTimescaleSpecs.PostgresParametersEntry
+	nil,                           // 311: chalk.server.v1.ClusterTimescaleSpecs.NodeSelectorEntry
+	nil,                           // 312: chalk.server.v1.ClusterTimescaleSpecs.PgbouncerParametersEntry
+	nil,                           // 313: chalk.server.v1.ClusterWorkflowOrchestratorSpecs.NodeSelectorEntry
+	nil,                           // 314: chalk.server.v1.EnvoyGatewaySpecs.ServiceAnnotationsEntry
+	nil,                           // 315: chalk.server.v1.EnvoyGatewayProviderConfig.NodeSelectorEntry
+	nil,                           // 316: chalk.server.v1.BackgroundPersistenceWriterSpecs.NodeSelectorEntry
+	nil,                           // 317: chalk.server.v1.BackgroundPersistenceWriterSpecs.AdditionalEnvVarsEntry
+	nil,                           // 318: chalk.server.v1.NodePodMetricsFilter.NodeSelectorEntry
+	nil,                           // 319: chalk.server.v1.TraceExportDestination.HeadersEntry
+	nil,                           // 320: chalk.server.v1.GetKarpenterInstallationMetadataResponse.DeploymentLabelsEntry
+	nil,                           // 321: chalk.server.v1.CreateDeploymentRequest.CustomerMetadataEntry
+	nil,                           // 322: chalk.server.v1.CreateDeploymentRequest.BuildOptionsEntry
+	(DeploymentBuildProfile)(0),   // 323: chalk.server.v1.DeploymentBuildProfile
+	(*v1.Graph)(nil),              // 324: chalk.graph.v1.Graph
+	(*GraphMutation)(nil),         // 325: chalk.server.v1.GraphMutation
+	(*v11.ProjectSettings)(nil),   // 326: chalk.artifacts.v1.ProjectSettings
+	(*v12.LSP)(nil),               // 327: chalk.lsp.v1.LSP
+	(*timestamppb.Timestamp)(nil), // 328: google.protobuf.Timestamp
+	(*Deployment)(nil),            // 329: chalk.server.v1.Deployment
+	(*LogEntry)(nil),              // 330: chalk.server.v1.LogEntry
+	(*fieldmaskpb.FieldMask)(nil), // 331: google.protobuf.FieldMask
+	(*v13.KarpenterNodepool)(nil), // 332: chalk.nodepools.v1.KarpenterNodepool
+	(*v13.GKENodePool)(nil),       // 333: chalk.nodepools.v1.GKENodePool
+	(v14.BillingCloud)(0),         // 334: chalk.usage.v1.BillingCloud
+	(*CloudConfig)(nil),           // 335: chalk.server.v1.CloudConfig
 }
 var file_chalk_server_v1_builder_proto_depIdxs = []int32{
 	24,  // 0: chalk.server.v1.ActivateDeploymentRequest.targets:type_name -> chalk.server.v1.ActivateDeploymentTarget
 	24,  // 1: chalk.server.v1.DeployKubeComponentsRequest.targets:type_name -> chalk.server.v1.ActivateDeploymentTarget
-	322, // 2: chalk.server.v1.RebuildDeploymentRequest.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
-	323, // 3: chalk.server.v1.RedeployDeploymentRequest.override_graph:type_name -> chalk.graph.v1.Graph
-	322, // 4: chalk.server.v1.RedeployDeploymentRequest.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
-	324, // 5: chalk.server.v1.RedeployDeploymentRequest.graph_mutations:type_name -> chalk.server.v1.GraphMutation
-	305, // 6: chalk.server.v1.RedeployDeploymentRequest.customer_metadata:type_name -> chalk.server.v1.RedeployDeploymentRequest.CustomerMetadataEntry
-	306, // 7: chalk.server.v1.RedeployDeploymentRequest.build_options:type_name -> chalk.server.v1.RedeployDeploymentRequest.BuildOptionsEntry
+	323, // 2: chalk.server.v1.RebuildDeploymentRequest.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
+	324, // 3: chalk.server.v1.RedeployDeploymentRequest.override_graph:type_name -> chalk.graph.v1.Graph
+	323, // 4: chalk.server.v1.RedeployDeploymentRequest.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
+	325, // 5: chalk.server.v1.RedeployDeploymentRequest.graph_mutations:type_name -> chalk.server.v1.GraphMutation
+	306, // 6: chalk.server.v1.RedeployDeploymentRequest.customer_metadata:type_name -> chalk.server.v1.RedeployDeploymentRequest.CustomerMetadataEntry
+	307, // 7: chalk.server.v1.RedeployDeploymentRequest.build_options:type_name -> chalk.server.v1.RedeployDeploymentRequest.BuildOptionsEntry
 	0,   // 8: chalk.server.v1.PrebuiltEngineImageSource.source_mode:type_name -> chalk.server.v1.SourceMode
-	322, // 9: chalk.server.v1.UploadSourceRequest.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
+	323, // 9: chalk.server.v1.UploadSourceRequest.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
 	41,  // 10: chalk.server.v1.UploadSourceRequest.prebuilt_image:type_name -> chalk.server.v1.PrebuiltEngineImageSource
 	248, // 11: chalk.server.v1.PrepareDeploymentRequest.requirements:type_name -> chalk.server.v1.RequirementsFile
-	325, // 12: chalk.server.v1.PrepareDeploymentRequest.project_settings:type_name -> chalk.artifacts.v1.ProjectSettings
-	307, // 13: chalk.server.v1.PrepareDeploymentRequest.customer_metadata:type_name -> chalk.server.v1.PrepareDeploymentRequest.CustomerMetadataEntry
-	322, // 14: chalk.server.v1.PrepareDeploymentRequest.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
-	308, // 15: chalk.server.v1.PrepareDeploymentRequest.build_options:type_name -> chalk.server.v1.PrepareDeploymentRequest.BuildOptionsEntry
-	322, // 16: chalk.server.v1.BuildImageRequest.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
-	323, // 17: chalk.server.v1.LintSourceResponse.graph:type_name -> chalk.graph.v1.Graph
-	326, // 18: chalk.server.v1.LintSourceResponse.lsp:type_name -> chalk.lsp.v1.LSP
+	326, // 12: chalk.server.v1.PrepareDeploymentRequest.project_settings:type_name -> chalk.artifacts.v1.ProjectSettings
+	308, // 13: chalk.server.v1.PrepareDeploymentRequest.customer_metadata:type_name -> chalk.server.v1.PrepareDeploymentRequest.CustomerMetadataEntry
+	323, // 14: chalk.server.v1.PrepareDeploymentRequest.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
+	309, // 15: chalk.server.v1.PrepareDeploymentRequest.build_options:type_name -> chalk.server.v1.PrepareDeploymentRequest.BuildOptionsEntry
+	323, // 16: chalk.server.v1.BuildImageRequest.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
+	324, // 17: chalk.server.v1.LintSourceResponse.graph:type_name -> chalk.graph.v1.Graph
+	327, // 18: chalk.server.v1.LintSourceResponse.lsp:type_name -> chalk.lsp.v1.LSP
 	52,  // 19: chalk.server.v1.GetMaterializedAggregateDiffResponse.diff:type_name -> chalk.server.v1.MaterializedAggregateDiff
 	1,   // 20: chalk.server.v1.DeploymentBuildStep.status:type_name -> chalk.server.v1.DeploymentBuildStatus
-	327, // 21: chalk.server.v1.DeploymentBuildStep.start_time:type_name -> google.protobuf.Timestamp
-	327, // 22: chalk.server.v1.DeploymentBuildStep.end_time:type_name -> google.protobuf.Timestamp
+	328, // 21: chalk.server.v1.DeploymentBuildStep.start_time:type_name -> google.protobuf.Timestamp
+	328, // 22: chalk.server.v1.DeploymentBuildStep.end_time:type_name -> google.protobuf.Timestamp
 	54,  // 23: chalk.server.v1.GetDeploymentStepsResponse.steps:type_name -> chalk.server.v1.DeploymentBuildStep
-	328, // 24: chalk.server.v1.GetDeploymentStepsResponse.deployment:type_name -> chalk.server.v1.Deployment
-	329, // 25: chalk.server.v1.GetDeploymentLogsResponse.logs:type_name -> chalk.server.v1.LogEntry
-	322, // 26: chalk.server.v1.GetDeploymentDependenciesResponse.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
-	327, // 27: chalk.server.v1.EngineBaseImageVariant.created_at:type_name -> google.protobuf.Timestamp
-	327, // 28: chalk.server.v1.EngineBaseImageRelease.created_at:type_name -> google.protobuf.Timestamp
+	329, // 24: chalk.server.v1.GetDeploymentStepsResponse.deployment:type_name -> chalk.server.v1.Deployment
+	330, // 25: chalk.server.v1.GetDeploymentLogsResponse.logs:type_name -> chalk.server.v1.LogEntry
+	323, // 26: chalk.server.v1.GetDeploymentDependenciesResponse.build_profile:type_name -> chalk.server.v1.DeploymentBuildProfile
+	328, // 27: chalk.server.v1.EngineBaseImageVariant.created_at:type_name -> google.protobuf.Timestamp
+	328, // 28: chalk.server.v1.EngineBaseImageRelease.created_at:type_name -> google.protobuf.Timestamp
 	63,  // 29: chalk.server.v1.EngineBaseImageRelease.variants:type_name -> chalk.server.v1.EngineBaseImageVariant
 	64,  // 30: chalk.server.v1.ListEngineBaseImagesResponse.releases:type_name -> chalk.server.v1.EngineBaseImageRelease
-	327, // 31: chalk.server.v1.GetClusterTimescaleDBResponse.created_at:type_name -> google.protobuf.Timestamp
-	327, // 32: chalk.server.v1.GetClusterTimescaleDBResponse.updated_at:type_name -> google.protobuf.Timestamp
+	328, // 31: chalk.server.v1.GetClusterTimescaleDBResponse.created_at:type_name -> google.protobuf.Timestamp
+	328, // 32: chalk.server.v1.GetClusterTimescaleDBResponse.updated_at:type_name -> google.protobuf.Timestamp
 	88,  // 33: chalk.server.v1.GetClusterTimescaleDBResponse.specs:type_name -> chalk.server.v1.ClusterTimescaleSpecs
 	67,  // 34: chalk.server.v1.ListClusterTimescaleDBsResponse.cluster_timescale_dbs:type_name -> chalk.server.v1.GetClusterTimescaleDBResponse
-	327, // 35: chalk.server.v1.GetClusterGatewayResponse.created_at:type_name -> google.protobuf.Timestamp
-	327, // 36: chalk.server.v1.GetClusterGatewayResponse.updated_at:type_name -> google.protobuf.Timestamp
+	328, // 35: chalk.server.v1.GetClusterGatewayResponse.created_at:type_name -> google.protobuf.Timestamp
+	328, // 36: chalk.server.v1.GetClusterGatewayResponse.updated_at:type_name -> google.protobuf.Timestamp
 	109, // 37: chalk.server.v1.GetClusterGatewayResponse.specs:type_name -> chalk.server.v1.EnvoyGatewaySpecs
 	71,  // 38: chalk.server.v1.ListClusterGatewaysResponse.gateways:type_name -> chalk.server.v1.GetClusterGatewayResponse
 	109, // 39: chalk.server.v1.GetClusterGatewayDefaultResponse.specs:type_name -> chalk.server.v1.EnvoyGatewaySpecs
-	327, // 40: chalk.server.v1.BackgroundPersistence.created_at:type_name -> google.protobuf.Timestamp
-	327, // 41: chalk.server.v1.BackgroundPersistence.updated_at:type_name -> google.protobuf.Timestamp
+	328, // 40: chalk.server.v1.BackgroundPersistence.created_at:type_name -> google.protobuf.Timestamp
+	328, // 41: chalk.server.v1.BackgroundPersistence.updated_at:type_name -> google.protobuf.Timestamp
 	126, // 42: chalk.server.v1.BackgroundPersistence.specs:type_name -> chalk.server.v1.BackgroundPersistenceDeploymentSpecs
 	76,  // 43: chalk.server.v1.GetClusterBackgroundPersistenceResponse.background_persistence:type_name -> chalk.server.v1.BackgroundPersistence
 	76,  // 44: chalk.server.v1.ListClusterBackgroundPersistenceDeploymentsResponse.background_persistence_deployments:type_name -> chalk.server.v1.BackgroundPersistence
@@ -23775,35 +24001,35 @@ var file_chalk_server_v1_builder_proto_depIdxs = []int32{
 	88,  // 46: chalk.server.v1.GetClusterTimescaleDefaultResponse.specs:type_name -> chalk.server.v1.ClusterTimescaleSpecs
 	86,  // 47: chalk.server.v1.ClusterTimescaleSpecs.request:type_name -> chalk.server.v1.KubeResourceConfig
 	86,  // 48: chalk.server.v1.ClusterTimescaleSpecs.limit:type_name -> chalk.server.v1.KubeResourceConfig
-	309, // 49: chalk.server.v1.ClusterTimescaleSpecs.postgres_parameters:type_name -> chalk.server.v1.ClusterTimescaleSpecs.PostgresParametersEntry
-	310, // 50: chalk.server.v1.ClusterTimescaleSpecs.node_selector:type_name -> chalk.server.v1.ClusterTimescaleSpecs.NodeSelectorEntry
-	311, // 51: chalk.server.v1.ClusterTimescaleSpecs.pgbouncer_parameters:type_name -> chalk.server.v1.ClusterTimescaleSpecs.PgbouncerParametersEntry
+	310, // 49: chalk.server.v1.ClusterTimescaleSpecs.postgres_parameters:type_name -> chalk.server.v1.ClusterTimescaleSpecs.PostgresParametersEntry
+	311, // 50: chalk.server.v1.ClusterTimescaleSpecs.node_selector:type_name -> chalk.server.v1.ClusterTimescaleSpecs.NodeSelectorEntry
+	312, // 51: chalk.server.v1.ClusterTimescaleSpecs.pgbouncer_parameters:type_name -> chalk.server.v1.ClusterTimescaleSpecs.PgbouncerParametersEntry
 	88,  // 52: chalk.server.v1.CreateClusterTimescaleDBResponse.specs:type_name -> chalk.server.v1.ClusterTimescaleSpecs
 	88,  // 53: chalk.server.v1.UpdateClusterTimescaleDBRequest.specs:type_name -> chalk.server.v1.ClusterTimescaleSpecs
-	330, // 54: chalk.server.v1.UpdateClusterTimescaleDBRequest.update_mask:type_name -> google.protobuf.FieldMask
+	331, // 54: chalk.server.v1.UpdateClusterTimescaleDBRequest.update_mask:type_name -> google.protobuf.FieldMask
 	88,  // 55: chalk.server.v1.UpdateClusterTimescaleDBResponse.specs:type_name -> chalk.server.v1.ClusterTimescaleSpecs
 	86,  // 56: chalk.server.v1.ClusterWorkflowOrchestratorSpecs.request:type_name -> chalk.server.v1.KubeResourceConfig
-	312, // 57: chalk.server.v1.ClusterWorkflowOrchestratorSpecs.node_selector:type_name -> chalk.server.v1.ClusterWorkflowOrchestratorSpecs.NodeSelectorEntry
+	313, // 57: chalk.server.v1.ClusterWorkflowOrchestratorSpecs.node_selector:type_name -> chalk.server.v1.ClusterWorkflowOrchestratorSpecs.NodeSelectorEntry
 	94,  // 58: chalk.server.v1.ClusterWorkflowOrchestratorSpecs.temporal:type_name -> chalk.server.v1.TemporalEngineSpecs
-	327, // 59: chalk.server.v1.GetClusterWorkflowOrchestratorResponse.created_at:type_name -> google.protobuf.Timestamp
-	327, // 60: chalk.server.v1.GetClusterWorkflowOrchestratorResponse.updated_at:type_name -> google.protobuf.Timestamp
+	328, // 59: chalk.server.v1.GetClusterWorkflowOrchestratorResponse.created_at:type_name -> google.protobuf.Timestamp
+	328, // 60: chalk.server.v1.GetClusterWorkflowOrchestratorResponse.updated_at:type_name -> google.protobuf.Timestamp
 	95,  // 61: chalk.server.v1.GetClusterWorkflowOrchestratorResponse.specs:type_name -> chalk.server.v1.ClusterWorkflowOrchestratorSpecs
 	95,  // 62: chalk.server.v1.CreateClusterWorkflowOrchestratorRequest.specs:type_name -> chalk.server.v1.ClusterWorkflowOrchestratorSpecs
 	95,  // 63: chalk.server.v1.CreateClusterWorkflowOrchestratorResponse.specs:type_name -> chalk.server.v1.ClusterWorkflowOrchestratorSpecs
 	95,  // 64: chalk.server.v1.UpdateClusterWorkflowOrchestratorRequest.specs:type_name -> chalk.server.v1.ClusterWorkflowOrchestratorSpecs
-	330, // 65: chalk.server.v1.UpdateClusterWorkflowOrchestratorRequest.update_mask:type_name -> google.protobuf.FieldMask
+	331, // 65: chalk.server.v1.UpdateClusterWorkflowOrchestratorRequest.update_mask:type_name -> google.protobuf.FieldMask
 	95,  // 66: chalk.server.v1.UpdateClusterWorkflowOrchestratorResponse.specs:type_name -> chalk.server.v1.ClusterWorkflowOrchestratorSpecs
 	95,  // 67: chalk.server.v1.GetClusterWorkflowOrchestratorDefaultResponse.specs:type_name -> chalk.server.v1.ClusterWorkflowOrchestratorSpecs
 	109, // 68: chalk.server.v1.CreateClusterGatewayRequest.specs:type_name -> chalk.server.v1.EnvoyGatewaySpecs
 	110, // 69: chalk.server.v1.EnvoyGatewaySpecs.listeners:type_name -> chalk.server.v1.EnvoyGatewayListener
 	113, // 70: chalk.server.v1.EnvoyGatewaySpecs.config:type_name -> chalk.server.v1.GatewayProviderConfig
 	117, // 71: chalk.server.v1.EnvoyGatewaySpecs.tls_certificate:type_name -> chalk.server.v1.TLSCertificateConfig
-	313, // 72: chalk.server.v1.EnvoyGatewaySpecs.service_annotations:type_name -> chalk.server.v1.EnvoyGatewaySpecs.ServiceAnnotationsEntry
+	314, // 72: chalk.server.v1.EnvoyGatewaySpecs.service_annotations:type_name -> chalk.server.v1.EnvoyGatewaySpecs.ServiceAnnotationsEntry
 	111, // 73: chalk.server.v1.EnvoyGatewayListener.allowed_routes:type_name -> chalk.server.v1.EnvoyGatewayAllowedRoutes
 	112, // 74: chalk.server.v1.EnvoyGatewayAllowedRoutes.namespaces:type_name -> chalk.server.v1.EnvoyGatewayAllowedNamespaces
 	114, // 75: chalk.server.v1.GatewayProviderConfig.envoy:type_name -> chalk.server.v1.EnvoyGatewayProviderConfig
 	116, // 76: chalk.server.v1.GatewayProviderConfig.gcp:type_name -> chalk.server.v1.GCPGatewayProviderConfig
-	314, // 77: chalk.server.v1.EnvoyGatewayProviderConfig.node_selector:type_name -> chalk.server.v1.EnvoyGatewayProviderConfig.NodeSelectorEntry
+	315, // 77: chalk.server.v1.EnvoyGatewayProviderConfig.node_selector:type_name -> chalk.server.v1.EnvoyGatewayProviderConfig.NodeSelectorEntry
 	277, // 78: chalk.server.v1.EnvoyGatewayProviderConfig.certificate_issuer_ref:type_name -> chalk.server.v1.CertManagerIssuerRef
 	20,  // 79: chalk.server.v1.EnvoyGatewayProviderConfig.traffic_zonal_affinity:type_name -> chalk.server.v1.TrafficZonalAffinity
 	2,   // 80: chalk.server.v1.EnvoyGatewayProviderConfig.machine_size:type_name -> chalk.server.v1.EnvoyGatewayMachineSize
@@ -23811,16 +24037,16 @@ var file_chalk_server_v1_builder_proto_depIdxs = []int32{
 	118, // 82: chalk.server.v1.TLSCertificateConfig.manual_certificate:type_name -> chalk.server.v1.TLSManualCertificateRef
 	109, // 83: chalk.server.v1.CreateClusterGatewayResponse.specs:type_name -> chalk.server.v1.EnvoyGatewaySpecs
 	126, // 84: chalk.server.v1.CreateClusterBackgroundPersistenceRequest.specs:type_name -> chalk.server.v1.BackgroundPersistenceDeploymentSpecs
-	297, // 85: chalk.server.v1.BackgroundPersistenceCommonSpecs.kerberos:type_name -> chalk.server.v1.KerberosConfig
+	298, // 85: chalk.server.v1.BackgroundPersistenceCommonSpecs.kerberos:type_name -> chalk.server.v1.KerberosConfig
 	122, // 86: chalk.server.v1.BackgroundPersistenceWriterSpecs.hpa_specs:type_name -> chalk.server.v1.BackgroundPersistenceWriterHpaSpecs
 	86,  // 87: chalk.server.v1.BackgroundPersistenceWriterSpecs.request:type_name -> chalk.server.v1.KubeResourceConfig
 	86,  // 88: chalk.server.v1.BackgroundPersistenceWriterSpecs.limit:type_name -> chalk.server.v1.KubeResourceConfig
-	315, // 89: chalk.server.v1.BackgroundPersistenceWriterSpecs.node_selector:type_name -> chalk.server.v1.BackgroundPersistenceWriterSpecs.NodeSelectorEntry
-	316, // 90: chalk.server.v1.BackgroundPersistenceWriterSpecs.additional_env_vars:type_name -> chalk.server.v1.BackgroundPersistenceWriterSpecs.AdditionalEnvVarsEntry
+	316, // 89: chalk.server.v1.BackgroundPersistenceWriterSpecs.node_selector:type_name -> chalk.server.v1.BackgroundPersistenceWriterSpecs.NodeSelectorEntry
+	317, // 90: chalk.server.v1.BackgroundPersistenceWriterSpecs.additional_env_vars:type_name -> chalk.server.v1.BackgroundPersistenceWriterSpecs.AdditionalEnvVarsEntry
 	3,   // 91: chalk.server.v1.BackgroundPersistenceWriterSpecs.chalk_queries_clickhouse_write_mode:type_name -> chalk.server.v1.BackgroundPersistenceWriterClickHouseWriteMode
 	3,   // 92: chalk.server.v1.BackgroundPersistenceWriterSpecs.chalk_errors_clickhouse_write_mode:type_name -> chalk.server.v1.BackgroundPersistenceWriterClickHouseWriteMode
 	4,   // 93: chalk.server.v1.BackgroundPersistenceWriterSpecs.metrics_emission_mode:type_name -> chalk.server.v1.BackgroundPersistenceWriterMetricsEmissionMode
-	317, // 94: chalk.server.v1.NodePodMetricsFilter.node_selector:type_name -> chalk.server.v1.NodePodMetricsFilter.NodeSelectorEntry
+	318, // 94: chalk.server.v1.NodePodMetricsFilter.node_selector:type_name -> chalk.server.v1.NodePodMetricsFilter.NodeSelectorEntry
 	124, // 95: chalk.server.v1.ClusterManagerConfig.node_pod_metrics_filters:type_name -> chalk.server.v1.NodePodMetricsFilter
 	121, // 96: chalk.server.v1.BackgroundPersistenceDeploymentSpecs.common_persistence_specs:type_name -> chalk.server.v1.BackgroundPersistenceCommonSpecs
 	123, // 97: chalk.server.v1.BackgroundPersistenceDeploymentSpecs.writers:type_name -> chalk.server.v1.BackgroundPersistenceWriterSpecs
@@ -23842,8 +24068,8 @@ var file_chalk_server_v1_builder_proto_depIdxs = []int32{
 	86,  // 113: chalk.server.v1.CustomerVectorAggregatorConfig.request:type_name -> chalk.server.v1.KubeResourceConfig
 	271, // 114: chalk.server.v1.CustomerVectorAggregatorConfig.otlp_metrics_export:type_name -> chalk.server.v1.CustomerVectorAggregatorOtlpMetricsExportConfig
 	272, // 115: chalk.server.v1.CustomerVectorAggregatorConfig.prometheus_export:type_name -> chalk.server.v1.CustomerVectorAggregatorPrometheusExportConfig
-	293, // 116: chalk.server.v1.CustomerVectorAggregatorConfig.otlp_logs_export:type_name -> chalk.server.v1.CustomerVectorAggregatorOtlpSignalExportConfig
-	293, // 117: chalk.server.v1.CustomerVectorAggregatorConfig.otlp_traces_export:type_name -> chalk.server.v1.CustomerVectorAggregatorOtlpSignalExportConfig
+	294, // 116: chalk.server.v1.CustomerVectorAggregatorConfig.otlp_logs_export:type_name -> chalk.server.v1.CustomerVectorAggregatorOtlpSignalExportConfig
+	294, // 117: chalk.server.v1.CustomerVectorAggregatorConfig.otlp_traces_export:type_name -> chalk.server.v1.CustomerVectorAggregatorOtlpSignalExportConfig
 	86,  // 118: chalk.server.v1.AggregatorSpec.request:type_name -> chalk.server.v1.KubeResourceConfig
 	86,  // 119: chalk.server.v1.AggregatorSpec.limit:type_name -> chalk.server.v1.KubeResourceConfig
 	129, // 120: chalk.server.v1.AggregatorSpec.vector_click_house_sink:type_name -> chalk.server.v1.VectorAggregatorClickHouseSinkSpec
@@ -23865,7 +24091,7 @@ var file_chalk_server_v1_builder_proto_depIdxs = []int32{
 	148, // 136: chalk.server.v1.VectorStatsdSpec.aggregator_sink:type_name -> chalk.server.v1.VectorCollectorSinkSpec
 	10,  // 137: chalk.server.v1.MetricExportDestination.format:type_name -> chalk.server.v1.MetricExportDestinationFormat
 	150, // 138: chalk.server.v1.MetricExportSpec.additional_destinations:type_name -> chalk.server.v1.MetricExportDestination
-	318, // 139: chalk.server.v1.TraceExportDestination.headers:type_name -> chalk.server.v1.TraceExportDestination.HeadersEntry
+	319, // 139: chalk.server.v1.TraceExportDestination.headers:type_name -> chalk.server.v1.TraceExportDestination.HeadersEntry
 	152, // 140: chalk.server.v1.TraceExportSpec.additional_trace_destinations:type_name -> chalk.server.v1.TraceExportDestination
 	12,  // 141: chalk.server.v1.VectorClusterMetricsShadowSpec.output:type_name -> chalk.server.v1.VectorClusterMetricsShadowOutput
 	156, // 142: chalk.server.v1.VectorClusterMetricsShadowSpec.tables:type_name -> chalk.server.v1.VectorClusterMetricsShadowTables
@@ -23889,304 +24115,310 @@ var file_chalk_server_v1_builder_proto_depIdxs = []int32{
 	86,  // 160: chalk.server.v1.VictoriaMetricsSpec.insert_request:type_name -> chalk.server.v1.KubeResourceConfig
 	86,  // 161: chalk.server.v1.VictoriaMetricsSpec.auth_request:type_name -> chalk.server.v1.KubeResourceConfig
 	161, // 162: chalk.server.v1.VictoriaMetricsSpec.datadog_export:type_name -> chalk.server.v1.VictoriaMetricsDatadogExportSpec
-	86,  // 163: chalk.server.v1.VictoriaMetricsDatadogExportSpec.request:type_name -> chalk.server.v1.KubeResourceConfig
-	86,  // 164: chalk.server.v1.VictoriaMetricsDatadogExportSpec.limit:type_name -> chalk.server.v1.KubeResourceConfig
-	13,  // 165: chalk.server.v1.PerfettoDaemonSpec.trigger:type_name -> chalk.server.v1.PerfettoTrigger
-	14,  // 166: chalk.server.v1.NetworkInspectorDaemonSpec.trigger:type_name -> chalk.server.v1.NetworkInspectorTrigger
-	86,  // 167: chalk.server.v1.ObservabilityDaemonSpec.request:type_name -> chalk.server.v1.KubeResourceConfig
-	86,  // 168: chalk.server.v1.ObservabilityDaemonSpec.limit:type_name -> chalk.server.v1.KubeResourceConfig
-	171, // 169: chalk.server.v1.ObservabilityDaemonSpec.scheduling:type_name -> chalk.server.v1.ObservabilityDaemonSchedulingSpec
-	162, // 170: chalk.server.v1.ObservabilityDaemonSpec.zombie_killer:type_name -> chalk.server.v1.ZombieKillerSpec
-	163, // 171: chalk.server.v1.ObservabilityDaemonSpec.core_dump_collector:type_name -> chalk.server.v1.CoreDumpCollectorSpec
-	164, // 172: chalk.server.v1.ObservabilityDaemonSpec.py_spy_stack_trace_collector:type_name -> chalk.server.v1.PySpyStackTraceCollectorSpec
-	165, // 173: chalk.server.v1.ObservabilityDaemonSpec.perf_collector:type_name -> chalk.server.v1.PerfCollectorSpec
-	166, // 174: chalk.server.v1.ObservabilityDaemonSpec.perfetto_daemon:type_name -> chalk.server.v1.PerfettoDaemonSpec
-	167, // 175: chalk.server.v1.ObservabilityDaemonSpec.directory_watcher:type_name -> chalk.server.v1.DirectoryWatcherSpec
-	168, // 176: chalk.server.v1.ObservabilityDaemonSpec.streamed_watcher:type_name -> chalk.server.v1.StreamedDirectoryWatcherSpec
-	169, // 177: chalk.server.v1.ObservabilityDaemonSpec.network_inspector_daemon:type_name -> chalk.server.v1.NetworkInspectorDaemonSpec
-	128, // 178: chalk.server.v1.ObservabilityDaemonSchedulingSpec.node_selectors:type_name -> chalk.server.v1.KubeNodeSelector
-	159, // 179: chalk.server.v1.TelemetryDeploymentSpec.click_house:type_name -> chalk.server.v1.ClickHouseSpec
-	157, // 180: chalk.server.v1.TelemetryDeploymentSpec.otel:type_name -> chalk.server.v1.OtelCollectorSpec
-	128, // 181: chalk.server.v1.TelemetryDeploymentSpec.node_selectors:type_name -> chalk.server.v1.KubeNodeSelector
-	142, // 182: chalk.server.v1.TelemetryDeploymentSpec.aggregator:type_name -> chalk.server.v1.AggregatorSpec
-	170, // 183: chalk.server.v1.TelemetryDeploymentSpec.observability_daemons:type_name -> chalk.server.v1.ObservabilityDaemonSpec
-	143, // 184: chalk.server.v1.TelemetryDeploymentSpec.customer_collector:type_name -> chalk.server.v1.CustomerCollectorConfig
-	158, // 185: chalk.server.v1.TelemetryDeploymentSpec.gpu_telemetry:type_name -> chalk.server.v1.GpuTelemetrySpec
-	8,   // 186: chalk.server.v1.TelemetryDeploymentSpec.telemetry_runtime:type_name -> chalk.server.v1.TelemetryRuntime
-	144, // 187: chalk.server.v1.TelemetryDeploymentSpec.vector_cluster_metrics:type_name -> chalk.server.v1.VectorClusterMetricsSpec
-	160, // 188: chalk.server.v1.TelemetryDeploymentSpec.victoria_metrics:type_name -> chalk.server.v1.VictoriaMetricsSpec
-	145, // 189: chalk.server.v1.TelemetryDeploymentSpec.ingest_metrics:type_name -> chalk.server.v1.TelemetryIngestMetricsSpec
-	149, // 190: chalk.server.v1.TelemetryDeploymentSpec.vector_statsd:type_name -> chalk.server.v1.VectorStatsdSpec
-	151, // 191: chalk.server.v1.TelemetryDeploymentSpec.metric_exports:type_name -> chalk.server.v1.MetricExportSpec
-	141, // 192: chalk.server.v1.TelemetryDeploymentSpec.customer_vector_aggregator:type_name -> chalk.server.v1.CustomerVectorAggregatorConfig
-	9,   // 193: chalk.server.v1.TelemetryDeploymentSpec.prometheus_collection_runtime:type_name -> chalk.server.v1.TelemetryPrometheusCollectionRuntime
-	270, // 194: chalk.server.v1.TelemetryDeploymentSpec.vector_pipeline_metrics:type_name -> chalk.server.v1.VectorTelemetryPipelineMetricsSpec
-	153, // 195: chalk.server.v1.TelemetryDeploymentSpec.trace_exports:type_name -> chalk.server.v1.TraceExportSpec
-	287, // 196: chalk.server.v1.TelemetryDeploymentSpec.ai_trace_export:type_name -> chalk.server.v1.AiTraceExportSpec
-	292, // 197: chalk.server.v1.TelemetryDeploymentSpec.streaming_spec:type_name -> chalk.server.v1.VectorSpanStreamingSpec
-	23,  // 198: chalk.server.v1.TelemetryDeploymentSpec.management_mode:type_name -> chalk.server.v1.TelemetryManagementMode
-	172, // 199: chalk.server.v1.TelemetryDeployment.spec:type_name -> chalk.server.v1.TelemetryDeploymentSpec
-	327, // 200: chalk.server.v1.TelemetryDeployment.created_at:type_name -> google.protobuf.Timestamp
-	327, // 201: chalk.server.v1.TelemetryDeployment.updated_at:type_name -> google.protobuf.Timestamp
-	327, // 202: chalk.server.v1.TelemetryDeployment.suspended_at:type_name -> google.protobuf.Timestamp
-	174, // 203: chalk.server.v1.GetTelemetryDeploymentRequest.cluster_identifier:type_name -> chalk.server.v1.ClusterIdentifier
-	173, // 204: chalk.server.v1.GetTelemetryDeploymentResponse.deployment:type_name -> chalk.server.v1.TelemetryDeployment
-	173, // 205: chalk.server.v1.ListTelemetryDeploymentsResponse.deployments:type_name -> chalk.server.v1.TelemetryDeployment
-	172, // 206: chalk.server.v1.CreateTelemetryDeploymentRequest.spec:type_name -> chalk.server.v1.TelemetryDeploymentSpec
-	172, // 207: chalk.server.v1.UpdateTelemetryDeploymentRequest.spec:type_name -> chalk.server.v1.TelemetryDeploymentSpec
-	330, // 208: chalk.server.v1.UpdateTelemetryDeploymentRequest.update_mask:type_name -> google.protobuf.FieldMask
-	173, // 209: chalk.server.v1.UpdateTelemetryDeploymentResponse.deployment:type_name -> chalk.server.v1.TelemetryDeployment
-	15,  // 210: chalk.server.v1.StartBranchResponse.state:type_name -> chalk.server.v1.BranchScalingState
-	15,  // 211: chalk.server.v1.ScaleBranchResponse.state:type_name -> chalk.server.v1.BranchScalingState
-	16,  // 212: chalk.server.v1.GetBranchServerStatusResponse.status:type_name -> chalk.server.v1.BranchServerStatus
-	197, // 213: chalk.server.v1.CreateKafkaTopicsRequest.topics:type_name -> chalk.server.v1.KafkaTopic
-	197, // 214: chalk.server.v1.GetKafkaTopicsResponse.topics:type_name -> chalk.server.v1.KafkaTopic
-	331, // 215: chalk.server.v1.GetNodepoolsResponse.karpenter_nodepools:type_name -> chalk.nodepools.v1.KarpenterNodepool
-	332, // 216: chalk.server.v1.GetNodepoolsResponse.gke_nodepools:type_name -> chalk.nodepools.v1.GKENodePool
-	331, // 217: chalk.server.v1.GetClusterNodepoolsResponse.karpenter_nodepools:type_name -> chalk.nodepools.v1.KarpenterNodepool
-	332, // 218: chalk.server.v1.GetClusterNodepoolsResponse.gke_nodepools:type_name -> chalk.nodepools.v1.GKENodePool
-	333, // 219: chalk.server.v1.ChalkMachineTypeMapping.cloud:type_name -> chalk.usage.v1.BillingCloud
-	206, // 220: chalk.server.v1.ChalkMachineTypeMapping.fallbacks:type_name -> chalk.server.v1.ChalkMachineTypeFallback
-	17,  // 221: chalk.server.v1.ChalkMachineTypeMapping.override_scope:type_name -> chalk.server.v1.ChalkMachineTypeOverrideScope
-	206, // 222: chalk.server.v1.ChalkMachineTypeMapping.default_fallbacks:type_name -> chalk.server.v1.ChalkMachineTypeFallback
-	207, // 223: chalk.server.v1.ChalkMachineTypeMapping.allowed_instance_types:type_name -> chalk.server.v1.ChalkMachineTypeInstanceOption
-	210, // 224: chalk.server.v1.SqlResourceGroup.sync_sizing:type_name -> chalk.server.v1.SqlResourceGroupSizing
-	210, // 225: chalk.server.v1.SqlResourceGroup.async_sizing:type_name -> chalk.server.v1.SqlResourceGroupSizing
-	211, // 226: chalk.server.v1.ListSqlResourceGroupsResponse.resource_groups:type_name -> chalk.server.v1.SqlResourceGroup
-	208, // 227: chalk.server.v1.GetAvailableChalkMachineTypesResponse.mappings:type_name -> chalk.server.v1.ChalkMachineTypeMapping
-	327, // 228: chalk.server.v1.ChalkMachineTypeOverride.created_at:type_name -> google.protobuf.Timestamp
-	327, // 229: chalk.server.v1.ChalkMachineTypeOverride.updated_at:type_name -> google.protobuf.Timestamp
-	215, // 230: chalk.server.v1.UpsertChalkMachineTypeOverrideResponse.override:type_name -> chalk.server.v1.ChalkMachineTypeOverride
-	208, // 231: chalk.server.v1.ClusterEnvironmentChalkMachineTypes.mappings:type_name -> chalk.server.v1.ChalkMachineTypeMapping
-	215, // 232: chalk.server.v1.GetClusterChalkMachineTypesResponse.overrides:type_name -> chalk.server.v1.ChalkMachineTypeOverride
-	208, // 233: chalk.server.v1.GetClusterChalkMachineTypesResponse.cluster_mappings:type_name -> chalk.server.v1.ChalkMachineTypeMapping
-	220, // 234: chalk.server.v1.GetClusterChalkMachineTypesResponse.environments:type_name -> chalk.server.v1.ClusterEnvironmentChalkMachineTypes
-	331, // 235: chalk.server.v1.AddNodepoolRequest.karpenter_nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
-	332, // 236: chalk.server.v1.AddNodepoolRequest.gke_nodepool:type_name -> chalk.nodepools.v1.GKENodePool
-	331, // 237: chalk.server.v1.AddNodepoolResponse.karpenter_nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
-	332, // 238: chalk.server.v1.AddNodepoolResponse.gke_nodepool:type_name -> chalk.nodepools.v1.GKENodePool
-	332, // 239: chalk.server.v1.UpdateNodepoolRequest.gke_nodepool:type_name -> chalk.nodepools.v1.GKENodePool
-	331, // 240: chalk.server.v1.UpdateNodepoolRequest.karpenter_nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
-	331, // 241: chalk.server.v1.UpdateNodepoolResponse.karpenter_nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
-	332, // 242: chalk.server.v1.UpdateNodepoolResponse.gke_nodepool:type_name -> chalk.nodepools.v1.GKENodePool
-	331, // 243: chalk.server.v1.GetKarpenterNodepoolsResponse.nodepools:type_name -> chalk.nodepools.v1.KarpenterNodepool
-	331, // 244: chalk.server.v1.AddKarpenterNodepoolRequest.nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
-	331, // 245: chalk.server.v1.AddKarpenterNodepoolResponse.nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
-	331, // 246: chalk.server.v1.UpdateKarpenterNodepoolRequest.nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
-	331, // 247: chalk.server.v1.UpdateKarpenterNodepoolResponse.nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
-	319, // 248: chalk.server.v1.GetKarpenterInstallationMetadataResponse.deployment_labels:type_name -> chalk.server.v1.GetKarpenterInstallationMetadataResponse.DeploymentLabelsEntry
-	243, // 249: chalk.server.v1.GetTagWeightsResponse.tags:type_name -> chalk.server.v1.DeploymentTag
-	243, // 250: chalk.server.v1.SetTagWeightsRequest.tags:type_name -> chalk.server.v1.DeploymentTag
-	243, // 251: chalk.server.v1.SetTagWeightsResponse.tags:type_name -> chalk.server.v1.DeploymentTag
-	248, // 252: chalk.server.v1.CreateDeploymentRequest.requirements:type_name -> chalk.server.v1.RequirementsFile
-	325, // 253: chalk.server.v1.CreateDeploymentRequest.project_settings:type_name -> chalk.artifacts.v1.ProjectSettings
-	320, // 254: chalk.server.v1.CreateDeploymentRequest.customer_metadata:type_name -> chalk.server.v1.CreateDeploymentRequest.CustomerMetadataEntry
-	321, // 255: chalk.server.v1.CreateDeploymentRequest.build_options:type_name -> chalk.server.v1.CreateDeploymentRequest.BuildOptionsEntry
-	334, // 256: chalk.server.v1.KubernetesCluster.cloud_credentials:type_name -> chalk.server.v1.CloudConfig
-	109, // 257: chalk.server.v1.KubernetesCluster.cluster_gateway:type_name -> chalk.server.v1.EnvoyGatewaySpecs
-	126, // 258: chalk.server.v1.KubernetesCluster.cluster_background_persistence:type_name -> chalk.server.v1.BackgroundPersistenceDeploymentSpecs
-	109, // 259: chalk.server.v1.KubernetesCluster.services_gateway:type_name -> chalk.server.v1.EnvoyGatewaySpecs
-	251, // 260: chalk.server.v1.GetEnvironmentKubeClustersResponse.clusters:type_name -> chalk.server.v1.KubernetesCluster
-	325, // 261: chalk.server.v1.ValidateProjectSettingsRequest.project_settings:type_name -> chalk.artifacts.v1.ProjectSettings
-	21,  // 262: chalk.server.v1.GetTelemetryDeploymentAvailabilityResponse.status:type_name -> chalk.server.v1.TelemetryDeploymentAvailabilityStatus
-	283, // 263: chalk.server.v1.ServiceProbeDefaults.startup:type_name -> chalk.server.v1.KubernetesProbeTimingDefaults
-	283, // 264: chalk.server.v1.ServiceProbeDefaults.liveness:type_name -> chalk.server.v1.KubernetesProbeTimingDefaults
-	283, // 265: chalk.server.v1.ServiceProbeDefaults.readiness:type_name -> chalk.server.v1.KubernetesProbeTimingDefaults
-	284, // 266: chalk.server.v1.GetServiceProbeDefaultsResponse.services:type_name -> chalk.server.v1.ServiceProbeDefaults
-	86,  // 267: chalk.server.v1.AiTraceExportSpec.request:type_name -> chalk.server.v1.KubeResourceConfig
-	288, // 268: chalk.server.v1.AiTraceExportSpec.archive:type_name -> chalk.server.v1.AiTraceArchiveSpec
-	86,  // 269: chalk.server.v1.AiTraceArchiveSpec.request:type_name -> chalk.server.v1.KubeResourceConfig
-	289, // 270: chalk.server.v1.StreamingSink.kafka:type_name -> chalk.server.v1.KafkaStreamingSink
-	290, // 271: chalk.server.v1.StreamingSink.pubsub:type_name -> chalk.server.v1.PubsubStreamingSink
-	22,  // 272: chalk.server.v1.StreamingSink.codec:type_name -> chalk.server.v1.VectorEncodingCodec
-	291, // 273: chalk.server.v1.VectorSpanStreamingSpec.streaming_sink:type_name -> chalk.server.v1.StreamingSink
-	296, // 274: chalk.server.v1.DiffClusterGatewayResponse.resources:type_name -> chalk.server.v1.GatewayResourceDiff
-	298, // 275: chalk.server.v1.KerberosConfig.service_principals:type_name -> chalk.server.v1.KerberosServicePrincipal
-	23,  // 276: chalk.server.v1.SetTelemetryDeploymentManagementModeRequest.management_mode:type_name -> chalk.server.v1.TelemetryManagementMode
-	173, // 277: chalk.server.v1.SetTelemetryDeploymentManagementModeResponse.deployment:type_name -> chalk.server.v1.TelemetryDeployment
-	187, // 278: chalk.server.v1.BuilderService.GetSearchConfig:input_type -> chalk.server.v1.GetSearchConfigRequest
-	25,  // 279: chalk.server.v1.BuilderService.ActivateDeployment:input_type -> chalk.server.v1.ActivateDeploymentRequest
-	27,  // 280: chalk.server.v1.BuilderService.IndexDeployment:input_type -> chalk.server.v1.IndexDeploymentRequest
-	29,  // 281: chalk.server.v1.BuilderService.ValidateNamedQueries:input_type -> chalk.server.v1.ValidateNamedQueriesRequest
-	31,  // 282: chalk.server.v1.BuilderService.RunPostIndexValidation:input_type -> chalk.server.v1.RunPostIndexValidationRequest
-	273, // 283: chalk.server.v1.BuilderService.PopulateNamedQueryPlans:input_type -> chalk.server.v1.PopulateNamedQueryPlansRequest
-	275, // 284: chalk.server.v1.BuilderService.PrepareGraphSupplement:input_type -> chalk.server.v1.PrepareGraphSupplementRequest
-	33,  // 285: chalk.server.v1.BuilderService.StartShadowBuildFromDeployment:input_type -> chalk.server.v1.StartShadowBuildFromDeploymentRequest
-	35,  // 286: chalk.server.v1.BuilderService.DeployKubeComponents:input_type -> chalk.server.v1.DeployKubeComponentsRequest
-	37,  // 287: chalk.server.v1.BuilderService.RebuildDeployment:input_type -> chalk.server.v1.RebuildDeploymentRequest
-	39,  // 288: chalk.server.v1.BuilderService.RedeployDeployment:input_type -> chalk.server.v1.RedeployDeploymentRequest
-	42,  // 289: chalk.server.v1.BuilderService.UploadSource:input_type -> chalk.server.v1.UploadSourceRequest
-	48,  // 290: chalk.server.v1.BuilderService.LintSource:input_type -> chalk.server.v1.LintSourceRequest
-	50,  // 291: chalk.server.v1.BuilderService.GetDeploymentSteps:input_type -> chalk.server.v1.GetDeploymentStepsRequest
-	51,  // 292: chalk.server.v1.BuilderService.GetMaterializedAggregateDiff:input_type -> chalk.server.v1.GetMaterializedAggregateDiffRequest
-	56,  // 293: chalk.server.v1.BuilderService.GetDeploymentLogs:input_type -> chalk.server.v1.GetDeploymentLogsRequest
-	58,  // 294: chalk.server.v1.BuilderService.GetDeploymentDependencies:input_type -> chalk.server.v1.GetDeploymentDependenciesRequest
-	60,  // 295: chalk.server.v1.BuilderService.ResolveEngineBaseImage:input_type -> chalk.server.v1.ResolveEngineBaseImageRequest
-	62,  // 296: chalk.server.v1.BuilderService.ListEngineBaseImages:input_type -> chalk.server.v1.ListEngineBaseImagesRequest
-	278, // 297: chalk.server.v1.BuilderService.ValidateProjectSettings:input_type -> chalk.server.v1.ValidateProjectSettingsRequest
-	66,  // 298: chalk.server.v1.BuilderService.GetClusterTimescaleDB:input_type -> chalk.server.v1.GetClusterTimescaleDBRequest
-	68,  // 299: chalk.server.v1.BuilderService.ListClusterTimescaleDBs:input_type -> chalk.server.v1.ListClusterTimescaleDBsRequest
-	70,  // 300: chalk.server.v1.BuilderService.GetClusterGateway:input_type -> chalk.server.v1.GetClusterGatewayRequest
-	294, // 301: chalk.server.v1.BuilderService.DiffClusterGateway:input_type -> chalk.server.v1.DiffClusterGatewayRequest
-	72,  // 302: chalk.server.v1.BuilderService.ListClusterGateways:input_type -> chalk.server.v1.ListClusterGatewaysRequest
-	74,  // 303: chalk.server.v1.BuilderService.GetClusterGatewayDefault:input_type -> chalk.server.v1.GetClusterGatewayDefaultRequest
-	77,  // 304: chalk.server.v1.BuilderService.GetClusterBackgroundPersistence:input_type -> chalk.server.v1.GetClusterBackgroundPersistenceRequest
-	79,  // 305: chalk.server.v1.BuilderService.ListClusterBackgroundPersistenceDeployments:input_type -> chalk.server.v1.ListClusterBackgroundPersistenceDeploymentsRequest
-	81,  // 306: chalk.server.v1.BuilderService.CreateClusterTimescaleDB:input_type -> chalk.server.v1.CreateClusterTimescaleDBRequest
-	90,  // 307: chalk.server.v1.BuilderService.UpdateClusterTimescaleDB:input_type -> chalk.server.v1.UpdateClusterTimescaleDBRequest
-	84,  // 308: chalk.server.v1.BuilderService.GetClusterTimescaleDefault:input_type -> chalk.server.v1.GetClusterTimescaleDefaultRequest
-	82,  // 309: chalk.server.v1.BuilderService.DeleteClusterTimescaleDB:input_type -> chalk.server.v1.DeleteClusterTimescaleDBRequest
-	239, // 310: chalk.server.v1.BuilderService.CreateEnvironmentCloudResources:input_type -> chalk.server.v1.CreateEnvironmentCloudResourcesRequest
-	241, // 311: chalk.server.v1.BuilderService.DeleteEnvironmentCloudResources:input_type -> chalk.server.v1.DeleteEnvironmentCloudResourcesRequest
-	92,  // 312: chalk.server.v1.BuilderService.MigrateClusterTimescaleDB:input_type -> chalk.server.v1.MigrateClusterTimescaleDBRequest
-	96,  // 313: chalk.server.v1.BuilderService.GetClusterWorkflowOrchestrator:input_type -> chalk.server.v1.GetClusterWorkflowOrchestratorRequest
-	104, // 314: chalk.server.v1.BuilderService.GetClusterWorkflowOrchestratorDefault:input_type -> chalk.server.v1.GetClusterWorkflowOrchestratorDefaultRequest
-	98,  // 315: chalk.server.v1.BuilderService.CreateClusterWorkflowOrchestrator:input_type -> chalk.server.v1.CreateClusterWorkflowOrchestratorRequest
-	100, // 316: chalk.server.v1.BuilderService.UpdateClusterWorkflowOrchestrator:input_type -> chalk.server.v1.UpdateClusterWorkflowOrchestratorRequest
-	102, // 317: chalk.server.v1.BuilderService.DeleteClusterWorkflowOrchestrator:input_type -> chalk.server.v1.DeleteClusterWorkflowOrchestratorRequest
-	106, // 318: chalk.server.v1.BuilderService.MigrateClusterWorkflowOrchestrator:input_type -> chalk.server.v1.MigrateClusterWorkflowOrchestratorRequest
-	108, // 319: chalk.server.v1.BuilderService.CreateClusterGateway:input_type -> chalk.server.v1.CreateClusterGatewayRequest
-	120, // 320: chalk.server.v1.BuilderService.CreateClusterBackgroundPersistence:input_type -> chalk.server.v1.CreateClusterBackgroundPersistenceRequest
-	189, // 321: chalk.server.v1.BuilderService.StartBranch:input_type -> chalk.server.v1.StartBranchRequest
-	191, // 322: chalk.server.v1.BuilderService.ScaleBranch:input_type -> chalk.server.v1.ScaleBranchRequest
-	193, // 323: chalk.server.v1.BuilderService.GetBranchProfile:input_type -> chalk.server.v1.GetBranchProfileRequest
-	195, // 324: chalk.server.v1.BuilderService.GetBranchServerStatus:input_type -> chalk.server.v1.GetBranchServerStatusRequest
-	202, // 325: chalk.server.v1.BuilderService.GetNodepools:input_type -> chalk.server.v1.GetNodepoolsRequest
-	285, // 326: chalk.server.v1.BuilderService.GetServiceProbeDefaults:input_type -> chalk.server.v1.GetServiceProbeDefaultsRequest
-	209, // 327: chalk.server.v1.BuilderService.ListSqlResourceGroups:input_type -> chalk.server.v1.ListSqlResourceGroupsRequest
-	213, // 328: chalk.server.v1.BuilderService.GetAvailableChalkMachineTypes:input_type -> chalk.server.v1.GetAvailableChalkMachineTypesRequest
-	216, // 329: chalk.server.v1.BuilderService.UpsertChalkMachineTypeOverride:input_type -> chalk.server.v1.UpsertChalkMachineTypeOverrideRequest
-	218, // 330: chalk.server.v1.BuilderService.DeleteChalkMachineTypeOverride:input_type -> chalk.server.v1.DeleteChalkMachineTypeOverrideRequest
-	221, // 331: chalk.server.v1.BuilderService.GetClusterChalkMachineTypes:input_type -> chalk.server.v1.GetClusterChalkMachineTypesRequest
-	223, // 332: chalk.server.v1.BuilderService.AddNodepool:input_type -> chalk.server.v1.AddNodepoolRequest
-	225, // 333: chalk.server.v1.BuilderService.UpdateNodepool:input_type -> chalk.server.v1.UpdateNodepoolRequest
-	227, // 334: chalk.server.v1.BuilderService.DeleteNodepool:input_type -> chalk.server.v1.DeleteNodepoolRequest
-	229, // 335: chalk.server.v1.BuilderService.GetKarpenterNodepools:input_type -> chalk.server.v1.GetKarpenterNodepoolsRequest
-	231, // 336: chalk.server.v1.BuilderService.AddKarpenterNodepool:input_type -> chalk.server.v1.AddKarpenterNodepoolRequest
-	233, // 337: chalk.server.v1.BuilderService.UpdateKarpenterNodepool:input_type -> chalk.server.v1.UpdateKarpenterNodepoolRequest
-	235, // 338: chalk.server.v1.BuilderService.DeleteKarpenterNodepool:input_type -> chalk.server.v1.DeleteKarpenterNodepoolRequest
-	237, // 339: chalk.server.v1.BuilderService.GetKarpenterInstallationMetadata:input_type -> chalk.server.v1.GetKarpenterInstallationMetadataRequest
-	244, // 340: chalk.server.v1.BuilderService.GetTagWeights:input_type -> chalk.server.v1.GetTagWeightsRequest
-	246, // 341: chalk.server.v1.BuilderService.SetTagWeights:input_type -> chalk.server.v1.SetTagWeightsRequest
-	249, // 342: chalk.server.v1.BuilderService.CreateDeployment:input_type -> chalk.server.v1.CreateDeploymentRequest
-	44,  // 343: chalk.server.v1.BuilderService.PrepareDeployment:input_type -> chalk.server.v1.PrepareDeploymentRequest
-	46,  // 344: chalk.server.v1.BuilderService.BuildImage:input_type -> chalk.server.v1.BuildImageRequest
-	175, // 345: chalk.server.v1.BuilderService.GetTelemetryDeployment:input_type -> chalk.server.v1.GetTelemetryDeploymentRequest
-	281, // 346: chalk.server.v1.BuilderService.GetTelemetryDeploymentAvailability:input_type -> chalk.server.v1.GetTelemetryDeploymentAvailabilityRequest
-	177, // 347: chalk.server.v1.BuilderService.ListTelemetryDeployments:input_type -> chalk.server.v1.ListTelemetryDeploymentsRequest
-	179, // 348: chalk.server.v1.BuilderService.CreateTelemetryDeployment:input_type -> chalk.server.v1.CreateTelemetryDeploymentRequest
-	183, // 349: chalk.server.v1.BuilderService.UpdateTelemetryDeployment:input_type -> chalk.server.v1.UpdateTelemetryDeploymentRequest
-	181, // 350: chalk.server.v1.BuilderService.DeleteTelemetryDeployment:input_type -> chalk.server.v1.DeleteTelemetryDeploymentRequest
-	299, // 351: chalk.server.v1.BuilderService.SetTelemetryDeploymentManagementMode:input_type -> chalk.server.v1.SetTelemetryDeploymentManagementModeRequest
-	185, // 352: chalk.server.v1.BuilderService.MigrateTelemetryDeployment:input_type -> chalk.server.v1.MigrateTelemetryDeploymentRequest
-	252, // 353: chalk.server.v1.BuilderService.GetEnvironmentKubeClusters:input_type -> chalk.server.v1.GetEnvironmentKubeClustersRequest
-	254, // 354: chalk.server.v1.BuilderService.SuspendEnvironment:input_type -> chalk.server.v1.SuspendEnvironmentRequest
-	256, // 355: chalk.server.v1.BuilderService.ResumeEnvironment:input_type -> chalk.server.v1.ResumeEnvironmentRequest
-	258, // 356: chalk.server.v1.BuilderService.SuspendClusterGateway:input_type -> chalk.server.v1.SuspendClusterGatewayRequest
-	260, // 357: chalk.server.v1.BuilderService.ResumeClusterGateway:input_type -> chalk.server.v1.ResumeClusterGatewayRequest
-	262, // 358: chalk.server.v1.BuilderService.SuspendClusterBackgroundPersistence:input_type -> chalk.server.v1.SuspendClusterBackgroundPersistenceRequest
-	264, // 359: chalk.server.v1.BuilderService.ResumeClusterBackgroundPersistence:input_type -> chalk.server.v1.ResumeClusterBackgroundPersistenceRequest
-	266, // 360: chalk.server.v1.BuilderService.DeleteClusterGateway:input_type -> chalk.server.v1.DeleteClusterGatewayRequest
-	268, // 361: chalk.server.v1.BuilderService.DeleteClusterBackgroundPersistence:input_type -> chalk.server.v1.DeleteClusterBackgroundPersistenceRequest
-	204, // 362: chalk.server.v1.BuilderService.GetClusterNodepools:input_type -> chalk.server.v1.GetClusterNodepoolsRequest
-	301, // 363: chalk.server.v1.BuilderService.StartClickhouseSystemLogCleanup:input_type -> chalk.server.v1.StartClickhouseSystemLogCleanupRequest
-	303, // 364: chalk.server.v1.BuilderService.GetClickhouseSystemLogCleanup:input_type -> chalk.server.v1.GetClickhouseSystemLogCleanupRequest
-	198, // 365: chalk.server.v1.ClusterBuilderService.CreateKafkaTopics:input_type -> chalk.server.v1.CreateKafkaTopicsRequest
-	200, // 366: chalk.server.v1.ClusterBuilderService.GetKafkaTopics:input_type -> chalk.server.v1.GetKafkaTopicsRequest
-	188, // 367: chalk.server.v1.BuilderService.GetSearchConfig:output_type -> chalk.server.v1.GetSearchConfigResponse
-	26,  // 368: chalk.server.v1.BuilderService.ActivateDeployment:output_type -> chalk.server.v1.ActivateDeploymentResponse
-	28,  // 369: chalk.server.v1.BuilderService.IndexDeployment:output_type -> chalk.server.v1.IndexDeploymentResponse
-	30,  // 370: chalk.server.v1.BuilderService.ValidateNamedQueries:output_type -> chalk.server.v1.ValidateNamedQueriesResponse
-	32,  // 371: chalk.server.v1.BuilderService.RunPostIndexValidation:output_type -> chalk.server.v1.RunPostIndexValidationResponse
-	274, // 372: chalk.server.v1.BuilderService.PopulateNamedQueryPlans:output_type -> chalk.server.v1.PopulateNamedQueryPlansResponse
-	276, // 373: chalk.server.v1.BuilderService.PrepareGraphSupplement:output_type -> chalk.server.v1.PrepareGraphSupplementResponse
-	34,  // 374: chalk.server.v1.BuilderService.StartShadowBuildFromDeployment:output_type -> chalk.server.v1.StartShadowBuildFromDeploymentResponse
-	36,  // 375: chalk.server.v1.BuilderService.DeployKubeComponents:output_type -> chalk.server.v1.DeployKubeComponentsResponse
-	38,  // 376: chalk.server.v1.BuilderService.RebuildDeployment:output_type -> chalk.server.v1.RebuildDeploymentResponse
-	40,  // 377: chalk.server.v1.BuilderService.RedeployDeployment:output_type -> chalk.server.v1.RedeployDeploymentResponse
-	43,  // 378: chalk.server.v1.BuilderService.UploadSource:output_type -> chalk.server.v1.UploadSourceResponse
-	49,  // 379: chalk.server.v1.BuilderService.LintSource:output_type -> chalk.server.v1.LintSourceResponse
-	55,  // 380: chalk.server.v1.BuilderService.GetDeploymentSteps:output_type -> chalk.server.v1.GetDeploymentStepsResponse
-	53,  // 381: chalk.server.v1.BuilderService.GetMaterializedAggregateDiff:output_type -> chalk.server.v1.GetMaterializedAggregateDiffResponse
-	57,  // 382: chalk.server.v1.BuilderService.GetDeploymentLogs:output_type -> chalk.server.v1.GetDeploymentLogsResponse
-	59,  // 383: chalk.server.v1.BuilderService.GetDeploymentDependencies:output_type -> chalk.server.v1.GetDeploymentDependenciesResponse
-	61,  // 384: chalk.server.v1.BuilderService.ResolveEngineBaseImage:output_type -> chalk.server.v1.ResolveEngineBaseImageResponse
-	65,  // 385: chalk.server.v1.BuilderService.ListEngineBaseImages:output_type -> chalk.server.v1.ListEngineBaseImagesResponse
-	279, // 386: chalk.server.v1.BuilderService.ValidateProjectSettings:output_type -> chalk.server.v1.ValidateProjectSettingsResponse
-	67,  // 387: chalk.server.v1.BuilderService.GetClusterTimescaleDB:output_type -> chalk.server.v1.GetClusterTimescaleDBResponse
-	69,  // 388: chalk.server.v1.BuilderService.ListClusterTimescaleDBs:output_type -> chalk.server.v1.ListClusterTimescaleDBsResponse
-	71,  // 389: chalk.server.v1.BuilderService.GetClusterGateway:output_type -> chalk.server.v1.GetClusterGatewayResponse
-	295, // 390: chalk.server.v1.BuilderService.DiffClusterGateway:output_type -> chalk.server.v1.DiffClusterGatewayResponse
-	73,  // 391: chalk.server.v1.BuilderService.ListClusterGateways:output_type -> chalk.server.v1.ListClusterGatewaysResponse
-	75,  // 392: chalk.server.v1.BuilderService.GetClusterGatewayDefault:output_type -> chalk.server.v1.GetClusterGatewayDefaultResponse
-	78,  // 393: chalk.server.v1.BuilderService.GetClusterBackgroundPersistence:output_type -> chalk.server.v1.GetClusterBackgroundPersistenceResponse
-	80,  // 394: chalk.server.v1.BuilderService.ListClusterBackgroundPersistenceDeployments:output_type -> chalk.server.v1.ListClusterBackgroundPersistenceDeploymentsResponse
-	89,  // 395: chalk.server.v1.BuilderService.CreateClusterTimescaleDB:output_type -> chalk.server.v1.CreateClusterTimescaleDBResponse
-	91,  // 396: chalk.server.v1.BuilderService.UpdateClusterTimescaleDB:output_type -> chalk.server.v1.UpdateClusterTimescaleDBResponse
-	85,  // 397: chalk.server.v1.BuilderService.GetClusterTimescaleDefault:output_type -> chalk.server.v1.GetClusterTimescaleDefaultResponse
-	83,  // 398: chalk.server.v1.BuilderService.DeleteClusterTimescaleDB:output_type -> chalk.server.v1.DeleteClusterTimescaleDBResponse
-	240, // 399: chalk.server.v1.BuilderService.CreateEnvironmentCloudResources:output_type -> chalk.server.v1.CreateEnvironmentCloudResourcesResponse
-	242, // 400: chalk.server.v1.BuilderService.DeleteEnvironmentCloudResources:output_type -> chalk.server.v1.DeleteEnvironmentCloudResourcesResponse
-	93,  // 401: chalk.server.v1.BuilderService.MigrateClusterTimescaleDB:output_type -> chalk.server.v1.MigrateClusterTimescaleDBResponse
-	97,  // 402: chalk.server.v1.BuilderService.GetClusterWorkflowOrchestrator:output_type -> chalk.server.v1.GetClusterWorkflowOrchestratorResponse
-	105, // 403: chalk.server.v1.BuilderService.GetClusterWorkflowOrchestratorDefault:output_type -> chalk.server.v1.GetClusterWorkflowOrchestratorDefaultResponse
-	99,  // 404: chalk.server.v1.BuilderService.CreateClusterWorkflowOrchestrator:output_type -> chalk.server.v1.CreateClusterWorkflowOrchestratorResponse
-	101, // 405: chalk.server.v1.BuilderService.UpdateClusterWorkflowOrchestrator:output_type -> chalk.server.v1.UpdateClusterWorkflowOrchestratorResponse
-	103, // 406: chalk.server.v1.BuilderService.DeleteClusterWorkflowOrchestrator:output_type -> chalk.server.v1.DeleteClusterWorkflowOrchestratorResponse
-	107, // 407: chalk.server.v1.BuilderService.MigrateClusterWorkflowOrchestrator:output_type -> chalk.server.v1.MigrateClusterWorkflowOrchestratorResponse
-	119, // 408: chalk.server.v1.BuilderService.CreateClusterGateway:output_type -> chalk.server.v1.CreateClusterGatewayResponse
-	127, // 409: chalk.server.v1.BuilderService.CreateClusterBackgroundPersistence:output_type -> chalk.server.v1.CreateClusterBackgroundPersistenceResponse
-	190, // 410: chalk.server.v1.BuilderService.StartBranch:output_type -> chalk.server.v1.StartBranchResponse
-	192, // 411: chalk.server.v1.BuilderService.ScaleBranch:output_type -> chalk.server.v1.ScaleBranchResponse
-	194, // 412: chalk.server.v1.BuilderService.GetBranchProfile:output_type -> chalk.server.v1.GetBranchProfileResponse
-	196, // 413: chalk.server.v1.BuilderService.GetBranchServerStatus:output_type -> chalk.server.v1.GetBranchServerStatusResponse
-	203, // 414: chalk.server.v1.BuilderService.GetNodepools:output_type -> chalk.server.v1.GetNodepoolsResponse
-	286, // 415: chalk.server.v1.BuilderService.GetServiceProbeDefaults:output_type -> chalk.server.v1.GetServiceProbeDefaultsResponse
-	212, // 416: chalk.server.v1.BuilderService.ListSqlResourceGroups:output_type -> chalk.server.v1.ListSqlResourceGroupsResponse
-	214, // 417: chalk.server.v1.BuilderService.GetAvailableChalkMachineTypes:output_type -> chalk.server.v1.GetAvailableChalkMachineTypesResponse
-	217, // 418: chalk.server.v1.BuilderService.UpsertChalkMachineTypeOverride:output_type -> chalk.server.v1.UpsertChalkMachineTypeOverrideResponse
-	219, // 419: chalk.server.v1.BuilderService.DeleteChalkMachineTypeOverride:output_type -> chalk.server.v1.DeleteChalkMachineTypeOverrideResponse
-	222, // 420: chalk.server.v1.BuilderService.GetClusterChalkMachineTypes:output_type -> chalk.server.v1.GetClusterChalkMachineTypesResponse
-	224, // 421: chalk.server.v1.BuilderService.AddNodepool:output_type -> chalk.server.v1.AddNodepoolResponse
-	226, // 422: chalk.server.v1.BuilderService.UpdateNodepool:output_type -> chalk.server.v1.UpdateNodepoolResponse
-	228, // 423: chalk.server.v1.BuilderService.DeleteNodepool:output_type -> chalk.server.v1.DeleteNodepoolResponse
-	230, // 424: chalk.server.v1.BuilderService.GetKarpenterNodepools:output_type -> chalk.server.v1.GetKarpenterNodepoolsResponse
-	232, // 425: chalk.server.v1.BuilderService.AddKarpenterNodepool:output_type -> chalk.server.v1.AddKarpenterNodepoolResponse
-	234, // 426: chalk.server.v1.BuilderService.UpdateKarpenterNodepool:output_type -> chalk.server.v1.UpdateKarpenterNodepoolResponse
-	236, // 427: chalk.server.v1.BuilderService.DeleteKarpenterNodepool:output_type -> chalk.server.v1.DeleteKarpenterNodepoolResponse
-	238, // 428: chalk.server.v1.BuilderService.GetKarpenterInstallationMetadata:output_type -> chalk.server.v1.GetKarpenterInstallationMetadataResponse
-	245, // 429: chalk.server.v1.BuilderService.GetTagWeights:output_type -> chalk.server.v1.GetTagWeightsResponse
-	247, // 430: chalk.server.v1.BuilderService.SetTagWeights:output_type -> chalk.server.v1.SetTagWeightsResponse
-	250, // 431: chalk.server.v1.BuilderService.CreateDeployment:output_type -> chalk.server.v1.CreateDeploymentResponse
-	45,  // 432: chalk.server.v1.BuilderService.PrepareDeployment:output_type -> chalk.server.v1.PrepareDeploymentResponse
-	47,  // 433: chalk.server.v1.BuilderService.BuildImage:output_type -> chalk.server.v1.BuildImageResponse
-	176, // 434: chalk.server.v1.BuilderService.GetTelemetryDeployment:output_type -> chalk.server.v1.GetTelemetryDeploymentResponse
-	282, // 435: chalk.server.v1.BuilderService.GetTelemetryDeploymentAvailability:output_type -> chalk.server.v1.GetTelemetryDeploymentAvailabilityResponse
-	178, // 436: chalk.server.v1.BuilderService.ListTelemetryDeployments:output_type -> chalk.server.v1.ListTelemetryDeploymentsResponse
-	180, // 437: chalk.server.v1.BuilderService.CreateTelemetryDeployment:output_type -> chalk.server.v1.CreateTelemetryDeploymentResponse
-	184, // 438: chalk.server.v1.BuilderService.UpdateTelemetryDeployment:output_type -> chalk.server.v1.UpdateTelemetryDeploymentResponse
-	182, // 439: chalk.server.v1.BuilderService.DeleteTelemetryDeployment:output_type -> chalk.server.v1.DeleteTelemetryDeploymentResponse
-	300, // 440: chalk.server.v1.BuilderService.SetTelemetryDeploymentManagementMode:output_type -> chalk.server.v1.SetTelemetryDeploymentManagementModeResponse
-	186, // 441: chalk.server.v1.BuilderService.MigrateTelemetryDeployment:output_type -> chalk.server.v1.MigrateTelemetryDeploymentResponse
-	253, // 442: chalk.server.v1.BuilderService.GetEnvironmentKubeClusters:output_type -> chalk.server.v1.GetEnvironmentKubeClustersResponse
-	255, // 443: chalk.server.v1.BuilderService.SuspendEnvironment:output_type -> chalk.server.v1.SuspendEnvironmentResponse
-	257, // 444: chalk.server.v1.BuilderService.ResumeEnvironment:output_type -> chalk.server.v1.ResumeEnvironmentResponse
-	259, // 445: chalk.server.v1.BuilderService.SuspendClusterGateway:output_type -> chalk.server.v1.SuspendClusterGatewayResponse
-	261, // 446: chalk.server.v1.BuilderService.ResumeClusterGateway:output_type -> chalk.server.v1.ResumeClusterGatewayResponse
-	263, // 447: chalk.server.v1.BuilderService.SuspendClusterBackgroundPersistence:output_type -> chalk.server.v1.SuspendClusterBackgroundPersistenceResponse
-	265, // 448: chalk.server.v1.BuilderService.ResumeClusterBackgroundPersistence:output_type -> chalk.server.v1.ResumeClusterBackgroundPersistenceResponse
-	267, // 449: chalk.server.v1.BuilderService.DeleteClusterGateway:output_type -> chalk.server.v1.DeleteClusterGatewayResponse
-	269, // 450: chalk.server.v1.BuilderService.DeleteClusterBackgroundPersistence:output_type -> chalk.server.v1.DeleteClusterBackgroundPersistenceResponse
-	205, // 451: chalk.server.v1.BuilderService.GetClusterNodepools:output_type -> chalk.server.v1.GetClusterNodepoolsResponse
-	302, // 452: chalk.server.v1.BuilderService.StartClickhouseSystemLogCleanup:output_type -> chalk.server.v1.StartClickhouseSystemLogCleanupResponse
-	304, // 453: chalk.server.v1.BuilderService.GetClickhouseSystemLogCleanup:output_type -> chalk.server.v1.GetClickhouseSystemLogCleanupResponse
-	199, // 454: chalk.server.v1.ClusterBuilderService.CreateKafkaTopics:output_type -> chalk.server.v1.CreateKafkaTopicsResponse
-	201, // 455: chalk.server.v1.ClusterBuilderService.GetKafkaTopics:output_type -> chalk.server.v1.GetKafkaTopicsResponse
-	367, // [367:456] is the sub-list for method output_type
-	278, // [278:367] is the sub-list for method input_type
-	278, // [278:278] is the sub-list for extension type_name
-	278, // [278:278] is the sub-list for extension extendee
-	0,   // [0:278] is the sub-list for field type_name
+	86,  // 163: chalk.server.v1.VictoriaMetricsSpec.select_limit:type_name -> chalk.server.v1.KubeResourceConfig
+	86,  // 164: chalk.server.v1.VictoriaMetricsSpec.insert_limit:type_name -> chalk.server.v1.KubeResourceConfig
+	86,  // 165: chalk.server.v1.VictoriaMetricsSpec.auth_limit:type_name -> chalk.server.v1.KubeResourceConfig
+	86,  // 166: chalk.server.v1.VictoriaMetricsSpec.agent_limit:type_name -> chalk.server.v1.KubeResourceConfig
+	86,  // 167: chalk.server.v1.VictoriaMetricsDatadogExportSpec.request:type_name -> chalk.server.v1.KubeResourceConfig
+	86,  // 168: chalk.server.v1.VictoriaMetricsDatadogExportSpec.limit:type_name -> chalk.server.v1.KubeResourceConfig
+	13,  // 169: chalk.server.v1.PerfettoDaemonSpec.trigger:type_name -> chalk.server.v1.PerfettoTrigger
+	14,  // 170: chalk.server.v1.NetworkInspectorDaemonSpec.trigger:type_name -> chalk.server.v1.NetworkInspectorTrigger
+	86,  // 171: chalk.server.v1.ObservabilityDaemonSpec.request:type_name -> chalk.server.v1.KubeResourceConfig
+	86,  // 172: chalk.server.v1.ObservabilityDaemonSpec.limit:type_name -> chalk.server.v1.KubeResourceConfig
+	171, // 173: chalk.server.v1.ObservabilityDaemonSpec.scheduling:type_name -> chalk.server.v1.ObservabilityDaemonSchedulingSpec
+	162, // 174: chalk.server.v1.ObservabilityDaemonSpec.zombie_killer:type_name -> chalk.server.v1.ZombieKillerSpec
+	163, // 175: chalk.server.v1.ObservabilityDaemonSpec.core_dump_collector:type_name -> chalk.server.v1.CoreDumpCollectorSpec
+	164, // 176: chalk.server.v1.ObservabilityDaemonSpec.py_spy_stack_trace_collector:type_name -> chalk.server.v1.PySpyStackTraceCollectorSpec
+	165, // 177: chalk.server.v1.ObservabilityDaemonSpec.perf_collector:type_name -> chalk.server.v1.PerfCollectorSpec
+	166, // 178: chalk.server.v1.ObservabilityDaemonSpec.perfetto_daemon:type_name -> chalk.server.v1.PerfettoDaemonSpec
+	167, // 179: chalk.server.v1.ObservabilityDaemonSpec.directory_watcher:type_name -> chalk.server.v1.DirectoryWatcherSpec
+	168, // 180: chalk.server.v1.ObservabilityDaemonSpec.streamed_watcher:type_name -> chalk.server.v1.StreamedDirectoryWatcherSpec
+	169, // 181: chalk.server.v1.ObservabilityDaemonSpec.network_inspector_daemon:type_name -> chalk.server.v1.NetworkInspectorDaemonSpec
+	128, // 182: chalk.server.v1.ObservabilityDaemonSchedulingSpec.node_selectors:type_name -> chalk.server.v1.KubeNodeSelector
+	159, // 183: chalk.server.v1.TelemetryDeploymentSpec.click_house:type_name -> chalk.server.v1.ClickHouseSpec
+	157, // 184: chalk.server.v1.TelemetryDeploymentSpec.otel:type_name -> chalk.server.v1.OtelCollectorSpec
+	128, // 185: chalk.server.v1.TelemetryDeploymentSpec.node_selectors:type_name -> chalk.server.v1.KubeNodeSelector
+	142, // 186: chalk.server.v1.TelemetryDeploymentSpec.aggregator:type_name -> chalk.server.v1.AggregatorSpec
+	170, // 187: chalk.server.v1.TelemetryDeploymentSpec.observability_daemons:type_name -> chalk.server.v1.ObservabilityDaemonSpec
+	143, // 188: chalk.server.v1.TelemetryDeploymentSpec.customer_collector:type_name -> chalk.server.v1.CustomerCollectorConfig
+	158, // 189: chalk.server.v1.TelemetryDeploymentSpec.gpu_telemetry:type_name -> chalk.server.v1.GpuTelemetrySpec
+	8,   // 190: chalk.server.v1.TelemetryDeploymentSpec.telemetry_runtime:type_name -> chalk.server.v1.TelemetryRuntime
+	144, // 191: chalk.server.v1.TelemetryDeploymentSpec.vector_cluster_metrics:type_name -> chalk.server.v1.VectorClusterMetricsSpec
+	160, // 192: chalk.server.v1.TelemetryDeploymentSpec.victoria_metrics:type_name -> chalk.server.v1.VictoriaMetricsSpec
+	145, // 193: chalk.server.v1.TelemetryDeploymentSpec.ingest_metrics:type_name -> chalk.server.v1.TelemetryIngestMetricsSpec
+	149, // 194: chalk.server.v1.TelemetryDeploymentSpec.vector_statsd:type_name -> chalk.server.v1.VectorStatsdSpec
+	151, // 195: chalk.server.v1.TelemetryDeploymentSpec.metric_exports:type_name -> chalk.server.v1.MetricExportSpec
+	141, // 196: chalk.server.v1.TelemetryDeploymentSpec.customer_vector_aggregator:type_name -> chalk.server.v1.CustomerVectorAggregatorConfig
+	9,   // 197: chalk.server.v1.TelemetryDeploymentSpec.prometheus_collection_runtime:type_name -> chalk.server.v1.TelemetryPrometheusCollectionRuntime
+	270, // 198: chalk.server.v1.TelemetryDeploymentSpec.vector_pipeline_metrics:type_name -> chalk.server.v1.VectorTelemetryPipelineMetricsSpec
+	153, // 199: chalk.server.v1.TelemetryDeploymentSpec.trace_exports:type_name -> chalk.server.v1.TraceExportSpec
+	287, // 200: chalk.server.v1.TelemetryDeploymentSpec.ai_trace_export:type_name -> chalk.server.v1.AiTraceExportSpec
+	293, // 201: chalk.server.v1.TelemetryDeploymentSpec.streaming_spec:type_name -> chalk.server.v1.VectorSpanStreamingSpec
+	23,  // 202: chalk.server.v1.TelemetryDeploymentSpec.management_mode:type_name -> chalk.server.v1.TelemetryManagementMode
+	172, // 203: chalk.server.v1.TelemetryDeployment.spec:type_name -> chalk.server.v1.TelemetryDeploymentSpec
+	328, // 204: chalk.server.v1.TelemetryDeployment.created_at:type_name -> google.protobuf.Timestamp
+	328, // 205: chalk.server.v1.TelemetryDeployment.updated_at:type_name -> google.protobuf.Timestamp
+	328, // 206: chalk.server.v1.TelemetryDeployment.suspended_at:type_name -> google.protobuf.Timestamp
+	174, // 207: chalk.server.v1.GetTelemetryDeploymentRequest.cluster_identifier:type_name -> chalk.server.v1.ClusterIdentifier
+	173, // 208: chalk.server.v1.GetTelemetryDeploymentResponse.deployment:type_name -> chalk.server.v1.TelemetryDeployment
+	173, // 209: chalk.server.v1.ListTelemetryDeploymentsResponse.deployments:type_name -> chalk.server.v1.TelemetryDeployment
+	172, // 210: chalk.server.v1.CreateTelemetryDeploymentRequest.spec:type_name -> chalk.server.v1.TelemetryDeploymentSpec
+	172, // 211: chalk.server.v1.UpdateTelemetryDeploymentRequest.spec:type_name -> chalk.server.v1.TelemetryDeploymentSpec
+	331, // 212: chalk.server.v1.UpdateTelemetryDeploymentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	173, // 213: chalk.server.v1.UpdateTelemetryDeploymentResponse.deployment:type_name -> chalk.server.v1.TelemetryDeployment
+	15,  // 214: chalk.server.v1.StartBranchResponse.state:type_name -> chalk.server.v1.BranchScalingState
+	15,  // 215: chalk.server.v1.ScaleBranchResponse.state:type_name -> chalk.server.v1.BranchScalingState
+	16,  // 216: chalk.server.v1.GetBranchServerStatusResponse.status:type_name -> chalk.server.v1.BranchServerStatus
+	197, // 217: chalk.server.v1.CreateKafkaTopicsRequest.topics:type_name -> chalk.server.v1.KafkaTopic
+	197, // 218: chalk.server.v1.GetKafkaTopicsResponse.topics:type_name -> chalk.server.v1.KafkaTopic
+	332, // 219: chalk.server.v1.GetNodepoolsResponse.karpenter_nodepools:type_name -> chalk.nodepools.v1.KarpenterNodepool
+	333, // 220: chalk.server.v1.GetNodepoolsResponse.gke_nodepools:type_name -> chalk.nodepools.v1.GKENodePool
+	332, // 221: chalk.server.v1.GetClusterNodepoolsResponse.karpenter_nodepools:type_name -> chalk.nodepools.v1.KarpenterNodepool
+	333, // 222: chalk.server.v1.GetClusterNodepoolsResponse.gke_nodepools:type_name -> chalk.nodepools.v1.GKENodePool
+	334, // 223: chalk.server.v1.ChalkMachineTypeMapping.cloud:type_name -> chalk.usage.v1.BillingCloud
+	206, // 224: chalk.server.v1.ChalkMachineTypeMapping.fallbacks:type_name -> chalk.server.v1.ChalkMachineTypeFallback
+	17,  // 225: chalk.server.v1.ChalkMachineTypeMapping.override_scope:type_name -> chalk.server.v1.ChalkMachineTypeOverrideScope
+	206, // 226: chalk.server.v1.ChalkMachineTypeMapping.default_fallbacks:type_name -> chalk.server.v1.ChalkMachineTypeFallback
+	207, // 227: chalk.server.v1.ChalkMachineTypeMapping.allowed_instance_types:type_name -> chalk.server.v1.ChalkMachineTypeInstanceOption
+	210, // 228: chalk.server.v1.SqlResourceGroup.sync_sizing:type_name -> chalk.server.v1.SqlResourceGroupSizing
+	210, // 229: chalk.server.v1.SqlResourceGroup.async_sizing:type_name -> chalk.server.v1.SqlResourceGroupSizing
+	211, // 230: chalk.server.v1.ListSqlResourceGroupsResponse.resource_groups:type_name -> chalk.server.v1.SqlResourceGroup
+	208, // 231: chalk.server.v1.GetAvailableChalkMachineTypesResponse.mappings:type_name -> chalk.server.v1.ChalkMachineTypeMapping
+	328, // 232: chalk.server.v1.ChalkMachineTypeOverride.created_at:type_name -> google.protobuf.Timestamp
+	328, // 233: chalk.server.v1.ChalkMachineTypeOverride.updated_at:type_name -> google.protobuf.Timestamp
+	215, // 234: chalk.server.v1.UpsertChalkMachineTypeOverrideResponse.override:type_name -> chalk.server.v1.ChalkMachineTypeOverride
+	208, // 235: chalk.server.v1.ClusterEnvironmentChalkMachineTypes.mappings:type_name -> chalk.server.v1.ChalkMachineTypeMapping
+	215, // 236: chalk.server.v1.GetClusterChalkMachineTypesResponse.overrides:type_name -> chalk.server.v1.ChalkMachineTypeOverride
+	208, // 237: chalk.server.v1.GetClusterChalkMachineTypesResponse.cluster_mappings:type_name -> chalk.server.v1.ChalkMachineTypeMapping
+	220, // 238: chalk.server.v1.GetClusterChalkMachineTypesResponse.environments:type_name -> chalk.server.v1.ClusterEnvironmentChalkMachineTypes
+	332, // 239: chalk.server.v1.AddNodepoolRequest.karpenter_nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
+	333, // 240: chalk.server.v1.AddNodepoolRequest.gke_nodepool:type_name -> chalk.nodepools.v1.GKENodePool
+	332, // 241: chalk.server.v1.AddNodepoolResponse.karpenter_nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
+	333, // 242: chalk.server.v1.AddNodepoolResponse.gke_nodepool:type_name -> chalk.nodepools.v1.GKENodePool
+	333, // 243: chalk.server.v1.UpdateNodepoolRequest.gke_nodepool:type_name -> chalk.nodepools.v1.GKENodePool
+	332, // 244: chalk.server.v1.UpdateNodepoolRequest.karpenter_nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
+	332, // 245: chalk.server.v1.UpdateNodepoolResponse.karpenter_nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
+	333, // 246: chalk.server.v1.UpdateNodepoolResponse.gke_nodepool:type_name -> chalk.nodepools.v1.GKENodePool
+	332, // 247: chalk.server.v1.GetKarpenterNodepoolsResponse.nodepools:type_name -> chalk.nodepools.v1.KarpenterNodepool
+	332, // 248: chalk.server.v1.AddKarpenterNodepoolRequest.nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
+	332, // 249: chalk.server.v1.AddKarpenterNodepoolResponse.nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
+	332, // 250: chalk.server.v1.UpdateKarpenterNodepoolRequest.nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
+	332, // 251: chalk.server.v1.UpdateKarpenterNodepoolResponse.nodepool:type_name -> chalk.nodepools.v1.KarpenterNodepool
+	320, // 252: chalk.server.v1.GetKarpenterInstallationMetadataResponse.deployment_labels:type_name -> chalk.server.v1.GetKarpenterInstallationMetadataResponse.DeploymentLabelsEntry
+	243, // 253: chalk.server.v1.GetTagWeightsResponse.tags:type_name -> chalk.server.v1.DeploymentTag
+	243, // 254: chalk.server.v1.SetTagWeightsRequest.tags:type_name -> chalk.server.v1.DeploymentTag
+	243, // 255: chalk.server.v1.SetTagWeightsResponse.tags:type_name -> chalk.server.v1.DeploymentTag
+	248, // 256: chalk.server.v1.CreateDeploymentRequest.requirements:type_name -> chalk.server.v1.RequirementsFile
+	326, // 257: chalk.server.v1.CreateDeploymentRequest.project_settings:type_name -> chalk.artifacts.v1.ProjectSettings
+	321, // 258: chalk.server.v1.CreateDeploymentRequest.customer_metadata:type_name -> chalk.server.v1.CreateDeploymentRequest.CustomerMetadataEntry
+	322, // 259: chalk.server.v1.CreateDeploymentRequest.build_options:type_name -> chalk.server.v1.CreateDeploymentRequest.BuildOptionsEntry
+	335, // 260: chalk.server.v1.KubernetesCluster.cloud_credentials:type_name -> chalk.server.v1.CloudConfig
+	109, // 261: chalk.server.v1.KubernetesCluster.cluster_gateway:type_name -> chalk.server.v1.EnvoyGatewaySpecs
+	126, // 262: chalk.server.v1.KubernetesCluster.cluster_background_persistence:type_name -> chalk.server.v1.BackgroundPersistenceDeploymentSpecs
+	109, // 263: chalk.server.v1.KubernetesCluster.services_gateway:type_name -> chalk.server.v1.EnvoyGatewaySpecs
+	251, // 264: chalk.server.v1.GetEnvironmentKubeClustersResponse.clusters:type_name -> chalk.server.v1.KubernetesCluster
+	326, // 265: chalk.server.v1.ValidateProjectSettingsRequest.project_settings:type_name -> chalk.artifacts.v1.ProjectSettings
+	21,  // 266: chalk.server.v1.GetTelemetryDeploymentAvailabilityResponse.status:type_name -> chalk.server.v1.TelemetryDeploymentAvailabilityStatus
+	283, // 267: chalk.server.v1.ServiceProbeDefaults.startup:type_name -> chalk.server.v1.KubernetesProbeTimingDefaults
+	283, // 268: chalk.server.v1.ServiceProbeDefaults.liveness:type_name -> chalk.server.v1.KubernetesProbeTimingDefaults
+	283, // 269: chalk.server.v1.ServiceProbeDefaults.readiness:type_name -> chalk.server.v1.KubernetesProbeTimingDefaults
+	284, // 270: chalk.server.v1.GetServiceProbeDefaultsResponse.services:type_name -> chalk.server.v1.ServiceProbeDefaults
+	86,  // 271: chalk.server.v1.AiTraceExportSpec.request:type_name -> chalk.server.v1.KubeResourceConfig
+	289, // 272: chalk.server.v1.AiTraceExportSpec.archive:type_name -> chalk.server.v1.AiTraceArchiveSpec
+	288, // 273: chalk.server.v1.AiTraceExportSpec.indexing:type_name -> chalk.server.v1.AiTraceIndexSpec
+	86,  // 274: chalk.server.v1.AiTraceIndexSpec.request:type_name -> chalk.server.v1.KubeResourceConfig
+	86,  // 275: chalk.server.v1.AiTraceArchiveSpec.request:type_name -> chalk.server.v1.KubeResourceConfig
+	290, // 276: chalk.server.v1.StreamingSink.kafka:type_name -> chalk.server.v1.KafkaStreamingSink
+	291, // 277: chalk.server.v1.StreamingSink.pubsub:type_name -> chalk.server.v1.PubsubStreamingSink
+	22,  // 278: chalk.server.v1.StreamingSink.codec:type_name -> chalk.server.v1.VectorEncodingCodec
+	292, // 279: chalk.server.v1.VectorSpanStreamingSpec.streaming_sink:type_name -> chalk.server.v1.StreamingSink
+	297, // 280: chalk.server.v1.DiffClusterGatewayResponse.resources:type_name -> chalk.server.v1.GatewayResourceDiff
+	299, // 281: chalk.server.v1.KerberosConfig.service_principals:type_name -> chalk.server.v1.KerberosServicePrincipal
+	23,  // 282: chalk.server.v1.SetTelemetryDeploymentManagementModeRequest.management_mode:type_name -> chalk.server.v1.TelemetryManagementMode
+	173, // 283: chalk.server.v1.SetTelemetryDeploymentManagementModeResponse.deployment:type_name -> chalk.server.v1.TelemetryDeployment
+	187, // 284: chalk.server.v1.BuilderService.GetSearchConfig:input_type -> chalk.server.v1.GetSearchConfigRequest
+	25,  // 285: chalk.server.v1.BuilderService.ActivateDeployment:input_type -> chalk.server.v1.ActivateDeploymentRequest
+	27,  // 286: chalk.server.v1.BuilderService.IndexDeployment:input_type -> chalk.server.v1.IndexDeploymentRequest
+	29,  // 287: chalk.server.v1.BuilderService.ValidateNamedQueries:input_type -> chalk.server.v1.ValidateNamedQueriesRequest
+	31,  // 288: chalk.server.v1.BuilderService.RunPostIndexValidation:input_type -> chalk.server.v1.RunPostIndexValidationRequest
+	273, // 289: chalk.server.v1.BuilderService.PopulateNamedQueryPlans:input_type -> chalk.server.v1.PopulateNamedQueryPlansRequest
+	275, // 290: chalk.server.v1.BuilderService.PrepareGraphSupplement:input_type -> chalk.server.v1.PrepareGraphSupplementRequest
+	33,  // 291: chalk.server.v1.BuilderService.StartShadowBuildFromDeployment:input_type -> chalk.server.v1.StartShadowBuildFromDeploymentRequest
+	35,  // 292: chalk.server.v1.BuilderService.DeployKubeComponents:input_type -> chalk.server.v1.DeployKubeComponentsRequest
+	37,  // 293: chalk.server.v1.BuilderService.RebuildDeployment:input_type -> chalk.server.v1.RebuildDeploymentRequest
+	39,  // 294: chalk.server.v1.BuilderService.RedeployDeployment:input_type -> chalk.server.v1.RedeployDeploymentRequest
+	42,  // 295: chalk.server.v1.BuilderService.UploadSource:input_type -> chalk.server.v1.UploadSourceRequest
+	48,  // 296: chalk.server.v1.BuilderService.LintSource:input_type -> chalk.server.v1.LintSourceRequest
+	50,  // 297: chalk.server.v1.BuilderService.GetDeploymentSteps:input_type -> chalk.server.v1.GetDeploymentStepsRequest
+	51,  // 298: chalk.server.v1.BuilderService.GetMaterializedAggregateDiff:input_type -> chalk.server.v1.GetMaterializedAggregateDiffRequest
+	56,  // 299: chalk.server.v1.BuilderService.GetDeploymentLogs:input_type -> chalk.server.v1.GetDeploymentLogsRequest
+	58,  // 300: chalk.server.v1.BuilderService.GetDeploymentDependencies:input_type -> chalk.server.v1.GetDeploymentDependenciesRequest
+	60,  // 301: chalk.server.v1.BuilderService.ResolveEngineBaseImage:input_type -> chalk.server.v1.ResolveEngineBaseImageRequest
+	62,  // 302: chalk.server.v1.BuilderService.ListEngineBaseImages:input_type -> chalk.server.v1.ListEngineBaseImagesRequest
+	278, // 303: chalk.server.v1.BuilderService.ValidateProjectSettings:input_type -> chalk.server.v1.ValidateProjectSettingsRequest
+	66,  // 304: chalk.server.v1.BuilderService.GetClusterTimescaleDB:input_type -> chalk.server.v1.GetClusterTimescaleDBRequest
+	68,  // 305: chalk.server.v1.BuilderService.ListClusterTimescaleDBs:input_type -> chalk.server.v1.ListClusterTimescaleDBsRequest
+	70,  // 306: chalk.server.v1.BuilderService.GetClusterGateway:input_type -> chalk.server.v1.GetClusterGatewayRequest
+	295, // 307: chalk.server.v1.BuilderService.DiffClusterGateway:input_type -> chalk.server.v1.DiffClusterGatewayRequest
+	72,  // 308: chalk.server.v1.BuilderService.ListClusterGateways:input_type -> chalk.server.v1.ListClusterGatewaysRequest
+	74,  // 309: chalk.server.v1.BuilderService.GetClusterGatewayDefault:input_type -> chalk.server.v1.GetClusterGatewayDefaultRequest
+	77,  // 310: chalk.server.v1.BuilderService.GetClusterBackgroundPersistence:input_type -> chalk.server.v1.GetClusterBackgroundPersistenceRequest
+	79,  // 311: chalk.server.v1.BuilderService.ListClusterBackgroundPersistenceDeployments:input_type -> chalk.server.v1.ListClusterBackgroundPersistenceDeploymentsRequest
+	81,  // 312: chalk.server.v1.BuilderService.CreateClusterTimescaleDB:input_type -> chalk.server.v1.CreateClusterTimescaleDBRequest
+	90,  // 313: chalk.server.v1.BuilderService.UpdateClusterTimescaleDB:input_type -> chalk.server.v1.UpdateClusterTimescaleDBRequest
+	84,  // 314: chalk.server.v1.BuilderService.GetClusterTimescaleDefault:input_type -> chalk.server.v1.GetClusterTimescaleDefaultRequest
+	82,  // 315: chalk.server.v1.BuilderService.DeleteClusterTimescaleDB:input_type -> chalk.server.v1.DeleteClusterTimescaleDBRequest
+	239, // 316: chalk.server.v1.BuilderService.CreateEnvironmentCloudResources:input_type -> chalk.server.v1.CreateEnvironmentCloudResourcesRequest
+	241, // 317: chalk.server.v1.BuilderService.DeleteEnvironmentCloudResources:input_type -> chalk.server.v1.DeleteEnvironmentCloudResourcesRequest
+	92,  // 318: chalk.server.v1.BuilderService.MigrateClusterTimescaleDB:input_type -> chalk.server.v1.MigrateClusterTimescaleDBRequest
+	96,  // 319: chalk.server.v1.BuilderService.GetClusterWorkflowOrchestrator:input_type -> chalk.server.v1.GetClusterWorkflowOrchestratorRequest
+	104, // 320: chalk.server.v1.BuilderService.GetClusterWorkflowOrchestratorDefault:input_type -> chalk.server.v1.GetClusterWorkflowOrchestratorDefaultRequest
+	98,  // 321: chalk.server.v1.BuilderService.CreateClusterWorkflowOrchestrator:input_type -> chalk.server.v1.CreateClusterWorkflowOrchestratorRequest
+	100, // 322: chalk.server.v1.BuilderService.UpdateClusterWorkflowOrchestrator:input_type -> chalk.server.v1.UpdateClusterWorkflowOrchestratorRequest
+	102, // 323: chalk.server.v1.BuilderService.DeleteClusterWorkflowOrchestrator:input_type -> chalk.server.v1.DeleteClusterWorkflowOrchestratorRequest
+	106, // 324: chalk.server.v1.BuilderService.MigrateClusterWorkflowOrchestrator:input_type -> chalk.server.v1.MigrateClusterWorkflowOrchestratorRequest
+	108, // 325: chalk.server.v1.BuilderService.CreateClusterGateway:input_type -> chalk.server.v1.CreateClusterGatewayRequest
+	120, // 326: chalk.server.v1.BuilderService.CreateClusterBackgroundPersistence:input_type -> chalk.server.v1.CreateClusterBackgroundPersistenceRequest
+	189, // 327: chalk.server.v1.BuilderService.StartBranch:input_type -> chalk.server.v1.StartBranchRequest
+	191, // 328: chalk.server.v1.BuilderService.ScaleBranch:input_type -> chalk.server.v1.ScaleBranchRequest
+	193, // 329: chalk.server.v1.BuilderService.GetBranchProfile:input_type -> chalk.server.v1.GetBranchProfileRequest
+	195, // 330: chalk.server.v1.BuilderService.GetBranchServerStatus:input_type -> chalk.server.v1.GetBranchServerStatusRequest
+	202, // 331: chalk.server.v1.BuilderService.GetNodepools:input_type -> chalk.server.v1.GetNodepoolsRequest
+	285, // 332: chalk.server.v1.BuilderService.GetServiceProbeDefaults:input_type -> chalk.server.v1.GetServiceProbeDefaultsRequest
+	209, // 333: chalk.server.v1.BuilderService.ListSqlResourceGroups:input_type -> chalk.server.v1.ListSqlResourceGroupsRequest
+	213, // 334: chalk.server.v1.BuilderService.GetAvailableChalkMachineTypes:input_type -> chalk.server.v1.GetAvailableChalkMachineTypesRequest
+	216, // 335: chalk.server.v1.BuilderService.UpsertChalkMachineTypeOverride:input_type -> chalk.server.v1.UpsertChalkMachineTypeOverrideRequest
+	218, // 336: chalk.server.v1.BuilderService.DeleteChalkMachineTypeOverride:input_type -> chalk.server.v1.DeleteChalkMachineTypeOverrideRequest
+	221, // 337: chalk.server.v1.BuilderService.GetClusterChalkMachineTypes:input_type -> chalk.server.v1.GetClusterChalkMachineTypesRequest
+	223, // 338: chalk.server.v1.BuilderService.AddNodepool:input_type -> chalk.server.v1.AddNodepoolRequest
+	225, // 339: chalk.server.v1.BuilderService.UpdateNodepool:input_type -> chalk.server.v1.UpdateNodepoolRequest
+	227, // 340: chalk.server.v1.BuilderService.DeleteNodepool:input_type -> chalk.server.v1.DeleteNodepoolRequest
+	229, // 341: chalk.server.v1.BuilderService.GetKarpenterNodepools:input_type -> chalk.server.v1.GetKarpenterNodepoolsRequest
+	231, // 342: chalk.server.v1.BuilderService.AddKarpenterNodepool:input_type -> chalk.server.v1.AddKarpenterNodepoolRequest
+	233, // 343: chalk.server.v1.BuilderService.UpdateKarpenterNodepool:input_type -> chalk.server.v1.UpdateKarpenterNodepoolRequest
+	235, // 344: chalk.server.v1.BuilderService.DeleteKarpenterNodepool:input_type -> chalk.server.v1.DeleteKarpenterNodepoolRequest
+	237, // 345: chalk.server.v1.BuilderService.GetKarpenterInstallationMetadata:input_type -> chalk.server.v1.GetKarpenterInstallationMetadataRequest
+	244, // 346: chalk.server.v1.BuilderService.GetTagWeights:input_type -> chalk.server.v1.GetTagWeightsRequest
+	246, // 347: chalk.server.v1.BuilderService.SetTagWeights:input_type -> chalk.server.v1.SetTagWeightsRequest
+	249, // 348: chalk.server.v1.BuilderService.CreateDeployment:input_type -> chalk.server.v1.CreateDeploymentRequest
+	44,  // 349: chalk.server.v1.BuilderService.PrepareDeployment:input_type -> chalk.server.v1.PrepareDeploymentRequest
+	46,  // 350: chalk.server.v1.BuilderService.BuildImage:input_type -> chalk.server.v1.BuildImageRequest
+	175, // 351: chalk.server.v1.BuilderService.GetTelemetryDeployment:input_type -> chalk.server.v1.GetTelemetryDeploymentRequest
+	281, // 352: chalk.server.v1.BuilderService.GetTelemetryDeploymentAvailability:input_type -> chalk.server.v1.GetTelemetryDeploymentAvailabilityRequest
+	177, // 353: chalk.server.v1.BuilderService.ListTelemetryDeployments:input_type -> chalk.server.v1.ListTelemetryDeploymentsRequest
+	179, // 354: chalk.server.v1.BuilderService.CreateTelemetryDeployment:input_type -> chalk.server.v1.CreateTelemetryDeploymentRequest
+	183, // 355: chalk.server.v1.BuilderService.UpdateTelemetryDeployment:input_type -> chalk.server.v1.UpdateTelemetryDeploymentRequest
+	181, // 356: chalk.server.v1.BuilderService.DeleteTelemetryDeployment:input_type -> chalk.server.v1.DeleteTelemetryDeploymentRequest
+	300, // 357: chalk.server.v1.BuilderService.SetTelemetryDeploymentManagementMode:input_type -> chalk.server.v1.SetTelemetryDeploymentManagementModeRequest
+	185, // 358: chalk.server.v1.BuilderService.MigrateTelemetryDeployment:input_type -> chalk.server.v1.MigrateTelemetryDeploymentRequest
+	252, // 359: chalk.server.v1.BuilderService.GetEnvironmentKubeClusters:input_type -> chalk.server.v1.GetEnvironmentKubeClustersRequest
+	254, // 360: chalk.server.v1.BuilderService.SuspendEnvironment:input_type -> chalk.server.v1.SuspendEnvironmentRequest
+	256, // 361: chalk.server.v1.BuilderService.ResumeEnvironment:input_type -> chalk.server.v1.ResumeEnvironmentRequest
+	258, // 362: chalk.server.v1.BuilderService.SuspendClusterGateway:input_type -> chalk.server.v1.SuspendClusterGatewayRequest
+	260, // 363: chalk.server.v1.BuilderService.ResumeClusterGateway:input_type -> chalk.server.v1.ResumeClusterGatewayRequest
+	262, // 364: chalk.server.v1.BuilderService.SuspendClusterBackgroundPersistence:input_type -> chalk.server.v1.SuspendClusterBackgroundPersistenceRequest
+	264, // 365: chalk.server.v1.BuilderService.ResumeClusterBackgroundPersistence:input_type -> chalk.server.v1.ResumeClusterBackgroundPersistenceRequest
+	266, // 366: chalk.server.v1.BuilderService.DeleteClusterGateway:input_type -> chalk.server.v1.DeleteClusterGatewayRequest
+	268, // 367: chalk.server.v1.BuilderService.DeleteClusterBackgroundPersistence:input_type -> chalk.server.v1.DeleteClusterBackgroundPersistenceRequest
+	204, // 368: chalk.server.v1.BuilderService.GetClusterNodepools:input_type -> chalk.server.v1.GetClusterNodepoolsRequest
+	302, // 369: chalk.server.v1.BuilderService.StartClickhouseSystemLogCleanup:input_type -> chalk.server.v1.StartClickhouseSystemLogCleanupRequest
+	304, // 370: chalk.server.v1.BuilderService.GetClickhouseSystemLogCleanup:input_type -> chalk.server.v1.GetClickhouseSystemLogCleanupRequest
+	198, // 371: chalk.server.v1.ClusterBuilderService.CreateKafkaTopics:input_type -> chalk.server.v1.CreateKafkaTopicsRequest
+	200, // 372: chalk.server.v1.ClusterBuilderService.GetKafkaTopics:input_type -> chalk.server.v1.GetKafkaTopicsRequest
+	188, // 373: chalk.server.v1.BuilderService.GetSearchConfig:output_type -> chalk.server.v1.GetSearchConfigResponse
+	26,  // 374: chalk.server.v1.BuilderService.ActivateDeployment:output_type -> chalk.server.v1.ActivateDeploymentResponse
+	28,  // 375: chalk.server.v1.BuilderService.IndexDeployment:output_type -> chalk.server.v1.IndexDeploymentResponse
+	30,  // 376: chalk.server.v1.BuilderService.ValidateNamedQueries:output_type -> chalk.server.v1.ValidateNamedQueriesResponse
+	32,  // 377: chalk.server.v1.BuilderService.RunPostIndexValidation:output_type -> chalk.server.v1.RunPostIndexValidationResponse
+	274, // 378: chalk.server.v1.BuilderService.PopulateNamedQueryPlans:output_type -> chalk.server.v1.PopulateNamedQueryPlansResponse
+	276, // 379: chalk.server.v1.BuilderService.PrepareGraphSupplement:output_type -> chalk.server.v1.PrepareGraphSupplementResponse
+	34,  // 380: chalk.server.v1.BuilderService.StartShadowBuildFromDeployment:output_type -> chalk.server.v1.StartShadowBuildFromDeploymentResponse
+	36,  // 381: chalk.server.v1.BuilderService.DeployKubeComponents:output_type -> chalk.server.v1.DeployKubeComponentsResponse
+	38,  // 382: chalk.server.v1.BuilderService.RebuildDeployment:output_type -> chalk.server.v1.RebuildDeploymentResponse
+	40,  // 383: chalk.server.v1.BuilderService.RedeployDeployment:output_type -> chalk.server.v1.RedeployDeploymentResponse
+	43,  // 384: chalk.server.v1.BuilderService.UploadSource:output_type -> chalk.server.v1.UploadSourceResponse
+	49,  // 385: chalk.server.v1.BuilderService.LintSource:output_type -> chalk.server.v1.LintSourceResponse
+	55,  // 386: chalk.server.v1.BuilderService.GetDeploymentSteps:output_type -> chalk.server.v1.GetDeploymentStepsResponse
+	53,  // 387: chalk.server.v1.BuilderService.GetMaterializedAggregateDiff:output_type -> chalk.server.v1.GetMaterializedAggregateDiffResponse
+	57,  // 388: chalk.server.v1.BuilderService.GetDeploymentLogs:output_type -> chalk.server.v1.GetDeploymentLogsResponse
+	59,  // 389: chalk.server.v1.BuilderService.GetDeploymentDependencies:output_type -> chalk.server.v1.GetDeploymentDependenciesResponse
+	61,  // 390: chalk.server.v1.BuilderService.ResolveEngineBaseImage:output_type -> chalk.server.v1.ResolveEngineBaseImageResponse
+	65,  // 391: chalk.server.v1.BuilderService.ListEngineBaseImages:output_type -> chalk.server.v1.ListEngineBaseImagesResponse
+	279, // 392: chalk.server.v1.BuilderService.ValidateProjectSettings:output_type -> chalk.server.v1.ValidateProjectSettingsResponse
+	67,  // 393: chalk.server.v1.BuilderService.GetClusterTimescaleDB:output_type -> chalk.server.v1.GetClusterTimescaleDBResponse
+	69,  // 394: chalk.server.v1.BuilderService.ListClusterTimescaleDBs:output_type -> chalk.server.v1.ListClusterTimescaleDBsResponse
+	71,  // 395: chalk.server.v1.BuilderService.GetClusterGateway:output_type -> chalk.server.v1.GetClusterGatewayResponse
+	296, // 396: chalk.server.v1.BuilderService.DiffClusterGateway:output_type -> chalk.server.v1.DiffClusterGatewayResponse
+	73,  // 397: chalk.server.v1.BuilderService.ListClusterGateways:output_type -> chalk.server.v1.ListClusterGatewaysResponse
+	75,  // 398: chalk.server.v1.BuilderService.GetClusterGatewayDefault:output_type -> chalk.server.v1.GetClusterGatewayDefaultResponse
+	78,  // 399: chalk.server.v1.BuilderService.GetClusterBackgroundPersistence:output_type -> chalk.server.v1.GetClusterBackgroundPersistenceResponse
+	80,  // 400: chalk.server.v1.BuilderService.ListClusterBackgroundPersistenceDeployments:output_type -> chalk.server.v1.ListClusterBackgroundPersistenceDeploymentsResponse
+	89,  // 401: chalk.server.v1.BuilderService.CreateClusterTimescaleDB:output_type -> chalk.server.v1.CreateClusterTimescaleDBResponse
+	91,  // 402: chalk.server.v1.BuilderService.UpdateClusterTimescaleDB:output_type -> chalk.server.v1.UpdateClusterTimescaleDBResponse
+	85,  // 403: chalk.server.v1.BuilderService.GetClusterTimescaleDefault:output_type -> chalk.server.v1.GetClusterTimescaleDefaultResponse
+	83,  // 404: chalk.server.v1.BuilderService.DeleteClusterTimescaleDB:output_type -> chalk.server.v1.DeleteClusterTimescaleDBResponse
+	240, // 405: chalk.server.v1.BuilderService.CreateEnvironmentCloudResources:output_type -> chalk.server.v1.CreateEnvironmentCloudResourcesResponse
+	242, // 406: chalk.server.v1.BuilderService.DeleteEnvironmentCloudResources:output_type -> chalk.server.v1.DeleteEnvironmentCloudResourcesResponse
+	93,  // 407: chalk.server.v1.BuilderService.MigrateClusterTimescaleDB:output_type -> chalk.server.v1.MigrateClusterTimescaleDBResponse
+	97,  // 408: chalk.server.v1.BuilderService.GetClusterWorkflowOrchestrator:output_type -> chalk.server.v1.GetClusterWorkflowOrchestratorResponse
+	105, // 409: chalk.server.v1.BuilderService.GetClusterWorkflowOrchestratorDefault:output_type -> chalk.server.v1.GetClusterWorkflowOrchestratorDefaultResponse
+	99,  // 410: chalk.server.v1.BuilderService.CreateClusterWorkflowOrchestrator:output_type -> chalk.server.v1.CreateClusterWorkflowOrchestratorResponse
+	101, // 411: chalk.server.v1.BuilderService.UpdateClusterWorkflowOrchestrator:output_type -> chalk.server.v1.UpdateClusterWorkflowOrchestratorResponse
+	103, // 412: chalk.server.v1.BuilderService.DeleteClusterWorkflowOrchestrator:output_type -> chalk.server.v1.DeleteClusterWorkflowOrchestratorResponse
+	107, // 413: chalk.server.v1.BuilderService.MigrateClusterWorkflowOrchestrator:output_type -> chalk.server.v1.MigrateClusterWorkflowOrchestratorResponse
+	119, // 414: chalk.server.v1.BuilderService.CreateClusterGateway:output_type -> chalk.server.v1.CreateClusterGatewayResponse
+	127, // 415: chalk.server.v1.BuilderService.CreateClusterBackgroundPersistence:output_type -> chalk.server.v1.CreateClusterBackgroundPersistenceResponse
+	190, // 416: chalk.server.v1.BuilderService.StartBranch:output_type -> chalk.server.v1.StartBranchResponse
+	192, // 417: chalk.server.v1.BuilderService.ScaleBranch:output_type -> chalk.server.v1.ScaleBranchResponse
+	194, // 418: chalk.server.v1.BuilderService.GetBranchProfile:output_type -> chalk.server.v1.GetBranchProfileResponse
+	196, // 419: chalk.server.v1.BuilderService.GetBranchServerStatus:output_type -> chalk.server.v1.GetBranchServerStatusResponse
+	203, // 420: chalk.server.v1.BuilderService.GetNodepools:output_type -> chalk.server.v1.GetNodepoolsResponse
+	286, // 421: chalk.server.v1.BuilderService.GetServiceProbeDefaults:output_type -> chalk.server.v1.GetServiceProbeDefaultsResponse
+	212, // 422: chalk.server.v1.BuilderService.ListSqlResourceGroups:output_type -> chalk.server.v1.ListSqlResourceGroupsResponse
+	214, // 423: chalk.server.v1.BuilderService.GetAvailableChalkMachineTypes:output_type -> chalk.server.v1.GetAvailableChalkMachineTypesResponse
+	217, // 424: chalk.server.v1.BuilderService.UpsertChalkMachineTypeOverride:output_type -> chalk.server.v1.UpsertChalkMachineTypeOverrideResponse
+	219, // 425: chalk.server.v1.BuilderService.DeleteChalkMachineTypeOverride:output_type -> chalk.server.v1.DeleteChalkMachineTypeOverrideResponse
+	222, // 426: chalk.server.v1.BuilderService.GetClusterChalkMachineTypes:output_type -> chalk.server.v1.GetClusterChalkMachineTypesResponse
+	224, // 427: chalk.server.v1.BuilderService.AddNodepool:output_type -> chalk.server.v1.AddNodepoolResponse
+	226, // 428: chalk.server.v1.BuilderService.UpdateNodepool:output_type -> chalk.server.v1.UpdateNodepoolResponse
+	228, // 429: chalk.server.v1.BuilderService.DeleteNodepool:output_type -> chalk.server.v1.DeleteNodepoolResponse
+	230, // 430: chalk.server.v1.BuilderService.GetKarpenterNodepools:output_type -> chalk.server.v1.GetKarpenterNodepoolsResponse
+	232, // 431: chalk.server.v1.BuilderService.AddKarpenterNodepool:output_type -> chalk.server.v1.AddKarpenterNodepoolResponse
+	234, // 432: chalk.server.v1.BuilderService.UpdateKarpenterNodepool:output_type -> chalk.server.v1.UpdateKarpenterNodepoolResponse
+	236, // 433: chalk.server.v1.BuilderService.DeleteKarpenterNodepool:output_type -> chalk.server.v1.DeleteKarpenterNodepoolResponse
+	238, // 434: chalk.server.v1.BuilderService.GetKarpenterInstallationMetadata:output_type -> chalk.server.v1.GetKarpenterInstallationMetadataResponse
+	245, // 435: chalk.server.v1.BuilderService.GetTagWeights:output_type -> chalk.server.v1.GetTagWeightsResponse
+	247, // 436: chalk.server.v1.BuilderService.SetTagWeights:output_type -> chalk.server.v1.SetTagWeightsResponse
+	250, // 437: chalk.server.v1.BuilderService.CreateDeployment:output_type -> chalk.server.v1.CreateDeploymentResponse
+	45,  // 438: chalk.server.v1.BuilderService.PrepareDeployment:output_type -> chalk.server.v1.PrepareDeploymentResponse
+	47,  // 439: chalk.server.v1.BuilderService.BuildImage:output_type -> chalk.server.v1.BuildImageResponse
+	176, // 440: chalk.server.v1.BuilderService.GetTelemetryDeployment:output_type -> chalk.server.v1.GetTelemetryDeploymentResponse
+	282, // 441: chalk.server.v1.BuilderService.GetTelemetryDeploymentAvailability:output_type -> chalk.server.v1.GetTelemetryDeploymentAvailabilityResponse
+	178, // 442: chalk.server.v1.BuilderService.ListTelemetryDeployments:output_type -> chalk.server.v1.ListTelemetryDeploymentsResponse
+	180, // 443: chalk.server.v1.BuilderService.CreateTelemetryDeployment:output_type -> chalk.server.v1.CreateTelemetryDeploymentResponse
+	184, // 444: chalk.server.v1.BuilderService.UpdateTelemetryDeployment:output_type -> chalk.server.v1.UpdateTelemetryDeploymentResponse
+	182, // 445: chalk.server.v1.BuilderService.DeleteTelemetryDeployment:output_type -> chalk.server.v1.DeleteTelemetryDeploymentResponse
+	301, // 446: chalk.server.v1.BuilderService.SetTelemetryDeploymentManagementMode:output_type -> chalk.server.v1.SetTelemetryDeploymentManagementModeResponse
+	186, // 447: chalk.server.v1.BuilderService.MigrateTelemetryDeployment:output_type -> chalk.server.v1.MigrateTelemetryDeploymentResponse
+	253, // 448: chalk.server.v1.BuilderService.GetEnvironmentKubeClusters:output_type -> chalk.server.v1.GetEnvironmentKubeClustersResponse
+	255, // 449: chalk.server.v1.BuilderService.SuspendEnvironment:output_type -> chalk.server.v1.SuspendEnvironmentResponse
+	257, // 450: chalk.server.v1.BuilderService.ResumeEnvironment:output_type -> chalk.server.v1.ResumeEnvironmentResponse
+	259, // 451: chalk.server.v1.BuilderService.SuspendClusterGateway:output_type -> chalk.server.v1.SuspendClusterGatewayResponse
+	261, // 452: chalk.server.v1.BuilderService.ResumeClusterGateway:output_type -> chalk.server.v1.ResumeClusterGatewayResponse
+	263, // 453: chalk.server.v1.BuilderService.SuspendClusterBackgroundPersistence:output_type -> chalk.server.v1.SuspendClusterBackgroundPersistenceResponse
+	265, // 454: chalk.server.v1.BuilderService.ResumeClusterBackgroundPersistence:output_type -> chalk.server.v1.ResumeClusterBackgroundPersistenceResponse
+	267, // 455: chalk.server.v1.BuilderService.DeleteClusterGateway:output_type -> chalk.server.v1.DeleteClusterGatewayResponse
+	269, // 456: chalk.server.v1.BuilderService.DeleteClusterBackgroundPersistence:output_type -> chalk.server.v1.DeleteClusterBackgroundPersistenceResponse
+	205, // 457: chalk.server.v1.BuilderService.GetClusterNodepools:output_type -> chalk.server.v1.GetClusterNodepoolsResponse
+	303, // 458: chalk.server.v1.BuilderService.StartClickhouseSystemLogCleanup:output_type -> chalk.server.v1.StartClickhouseSystemLogCleanupResponse
+	305, // 459: chalk.server.v1.BuilderService.GetClickhouseSystemLogCleanup:output_type -> chalk.server.v1.GetClickhouseSystemLogCleanupResponse
+	199, // 460: chalk.server.v1.ClusterBuilderService.CreateKafkaTopics:output_type -> chalk.server.v1.CreateKafkaTopicsResponse
+	201, // 461: chalk.server.v1.ClusterBuilderService.GetKafkaTopics:output_type -> chalk.server.v1.GetKafkaTopicsResponse
+	373, // [373:462] is the sub-list for method output_type
+	284, // [284:373] is the sub-list for method input_type
+	284, // [284:284] is the sub-list for extension type_name
+	284, // [284:284] is the sub-list for extension extendee
+	0,   // [0:284] is the sub-list for field type_name
 }
 
 func init() { file_chalk_server_v1_builder_proto_init() }
@@ -24339,18 +24571,19 @@ func file_chalk_server_v1_builder_proto_init() {
 	file_chalk_server_v1_builder_proto_msgTypes[260].OneofWrappers = []any{}
 	file_chalk_server_v1_builder_proto_msgTypes[263].OneofWrappers = []any{}
 	file_chalk_server_v1_builder_proto_msgTypes[264].OneofWrappers = []any{}
-	file_chalk_server_v1_builder_proto_msgTypes[267].OneofWrappers = []any{
+	file_chalk_server_v1_builder_proto_msgTypes[265].OneofWrappers = []any{}
+	file_chalk_server_v1_builder_proto_msgTypes[268].OneofWrappers = []any{
 		(*StreamingSink_Kafka)(nil),
 		(*StreamingSink_Pubsub)(nil),
 	}
-	file_chalk_server_v1_builder_proto_msgTypes[269].OneofWrappers = []any{}
+	file_chalk_server_v1_builder_proto_msgTypes[270].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chalk_server_v1_builder_proto_rawDesc), len(file_chalk_server_v1_builder_proto_rawDesc)),
 			NumEnums:      24,
-			NumMessages:   298,
+			NumMessages:   299,
 			NumExtensions: 0,
 			NumServices:   2,
 		},
