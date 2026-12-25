@@ -486,9 +486,11 @@ func (c *volumeClientImpl) GetVolume(ctx context.Context, volume VolumeRef, sele
 
 func (c *volumeClientImpl) ListVolumes(ctx context.Context, params ListVolumesParams) (*volumev2.ListVolumesResponse, error) {
 	return rpcMsg(c.rpc.ListVolumes(ctx, connect.NewRequest(&volumev2.ListVolumesRequest{
-		Limit:      params.Limit,
-		Cursor:     params.Cursor,
+		Limit:  params.Limit,
+		Cursor: params.Cursor,
+		//lint:ignore SA1019 this client's public API still exposes the deprecated field
 		NamePrefix: params.NamePrefix,
+		//lint:ignore SA1019 ditto
 		VolumeKind: params.Kind,
 	})))
 }

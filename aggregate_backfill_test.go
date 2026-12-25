@@ -6,10 +6,12 @@ import (
 
 	"connectrpc.com/connect"
 	aggregatev1 "github.com/chalk-ai/chalk-go/gen/chalk/aggregate/v1"
+	"github.com/chalk-ai/chalk-go/gen/chalk/aggregate/v1/aggregatev1connect"
 	"github.com/stretchr/testify/require"
 )
 
 type aggregateBackfillService struct {
+	aggregatev1connect.AggregateServiceClient
 	planRequests   int
 	createRequests []*aggregatev1.CreateAggregateBackfillJobRequest
 }

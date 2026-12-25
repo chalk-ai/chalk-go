@@ -5,7 +5,10 @@ on: push
 jobs:
   test_integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # Exchanged for a Tailscale auth key.
     steps:
       - name: Check out repository code
         uses: actions/checkout@v5
@@ -15,6 +18,18 @@ jobs:
         with:
           cache: true
           go-version-file: ./go.mod
+
+      # The staging API server and its Envoy gateway only accept tailnet traffic. The client ID is
+      # public: Tailscale trusts this repository's GitHub OIDC token, so no secret is stored. The
+      # identity and the two addresses its tag can reach are in chalk-terraform, infra/shared.
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          version: "1.106.4"
+          oauth-client-id: ${{ vars.TAILSCALE_CLIENT_ID }}
+          audience: api.tailscale.com/chalk-go-ci
+          tags: tag:chalk-go-ci
+          args: --accept-dns=false
 
       - name: Run integration tests
         run: |

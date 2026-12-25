@@ -25,6 +25,7 @@ import (
 	aggregatev1 "github.com/chalk-ai/chalk-go/gen/chalk/aggregate/v1"
 	"github.com/chalk-ai/chalk-go/gen/chalk/aggregate/v1/aggregatev1connect"
 	"github.com/chalk-ai/chalk-go/gen/chalk/container/v1/containerv1connect"
+	"github.com/chalk-ai/chalk-go/gen/chalk/directvm/v1/directvmv1connect"
 	"github.com/chalk-ai/chalk-go/gen/chalk/sandbox/v1/sandboxv1connect"
 	serverv1 "github.com/chalk-ai/chalk-go/gen/chalk/server/v1"
 	"github.com/chalk-ai/chalk-go/gen/chalk/server/v1/serverv1connect"
@@ -54,6 +55,7 @@ type clientImpl struct {
 	customImageClient     sandboxv1connect.CustomImageServiceClient
 	containerClient       containerv1connect.ContainerServiceClient
 	aggregateClient       aggregatev1connect.AggregateServiceClient
+	virtualMachineClient  directvmv1connect.DirectVmServiceClient
 }
 
 type HTTPClient interface {
@@ -776,6 +778,7 @@ func (c *clientImpl) ListDatasets(ctx context.Context, params ListDatasetsParams
 	res, err := c.datasetMetadataClient.ListDatasets(ctx, connect.NewRequest(&serverv1.ListDatasetsRequest{
 		Cursor: ptr.OrNil(params.Cursor),
 		Limit:  ptr.OrNil(params.Limit),
+		//lint:ignore SA1019 this client's public API still exposes the deprecated field
 		Search: ptr.OrNil(params.Search),
 	}))
 	if err != nil {
@@ -883,6 +886,16 @@ func newClientImpl(ctx context.Context, cfg *ClientConfig) (*clientImpl, error) 
 		connect.WithInterceptors(connect.UnaryInterceptorFunc(authedInterceptor)),
 		connect.WithGRPC(),
 	)
+	virtualMachineClient := directvmv1connect.NewDirectVmServiceClient(
+		httpClient,
+		apiServerURL,
+		// Retry outside auth so every attempt carries a fresh token. Every RPC is
+		// safe to repeat: a launch carries a request ID.
+		connect.WithInterceptors(
+			volumeRetryInterceptor(),
+			connect.UnaryInterceptorFunc(authedInterceptor),
+		),
+	)
 
 	return &clientImpl{
 		Branch:                cfg.Branch,
@@ -899,6 +912,7 @@ func newClientImpl(ctx context.Context, cfg *ClientConfig) (*clientImpl, error) 
 		customImageClient:     customImageClient,
 		containerClient:       containerClient,
 		aggregateClient:       aggregateClient,
+		virtualMachineClient:  virtualMachineClient,
 	}, nil
 }
 
