@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798089493505,
+  "lastUpdate": 1798174466590,
   "repoUrl": "https://github.com/chalk-ai/chalk-go",
   "entries": {
     "Benchmark": [
@@ -59742,6 +59742,228 @@ window.BENCHMARK_DATA = {
             "value": 192.7,
             "unit": "ms/op",
             "extra": "8 times\n4 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "andy@andymo.org",
+            "name": "Andrew Moreland",
+            "username": "AndyMoreland"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ab9071ff213ec6714c9978384f6f135dd6b0f1b5",
+          "message": "Add a private-preview client for Direct VMs (#808)\n\n* Generate Go bindings for chalk.directvm.v1\n\nClaude-Session: https://claude.ai/code/session_01N5K5RTYwzktLqpw5YV4hN8\n\n* Update the root module to the current gen module\n\nThe root module still required gen v1.2.295. Embed the service interfaces in the test fakes so new RPCs don't break them, and annotate uses that the newer modules mark as deprecated. No behavior changes.\n\nClaude-Session: https://claude.ai/code/session_01N5K5RTYwzktLqpw5YV4hN8\n\n* Add VirtualMachineClient for Direct VMs\n\nLaunch, get, list, wait for, set ports on, and delete whole virtual machines on dedicated hosts. The API is a private preview.\n\nClaude-Session: https://claude.ai/code/session_01N5K5RTYwzktLqpw5YV4hN8\n\n* Update the Go bindings for chalk.directvm.v1\n\nClaude-Session: https://claude.ai/code/session_01N5K5RTYwzktLqpw5YV4hN8\n\n* Page Direct VM lists and allow closing SSH\n\nListVirtualMachines now returns one page, ordered by ID, like the other paged lists. SetVirtualMachinePorts takes a params struct with an optional SSHClosed, which defaults to leaving SSH open.\n\nClaude-Session: https://claude.ai/code/session_01N5K5RTYwzktLqpw5YV4hN8\n\n* Update the Go bindings for chalk.directvm.v1\n\nAdds custom images, port status, and stopping and starting VMs.\n\nClaude-Session: https://claude.ai/code/session_01N5K5RTYwzktLqpw5YV4hN8\n\n* Stop and start Direct VMs\n\nWaitForVirtualMachine also waits for a stop or start to finish.\n\nClaude-Session: https://claude.ai/code/session_01N5K5RTYwzktLqpw5YV4hN8\n\n* Run the integration tests over Tailscale\n\nThe staging API server and its Envoy gateway only accept tailnet traffic, so\nevery run timed out. Join the tailnet with the workflow's GitHub OIDC token.",
+          "timestamp": "2026-12-24T20:51:05-08:00",
+          "tree_id": "755f8bbfcad68d5eafc3f67dcc7219fcf409d211",
+          "url": "https://github.com/chalk-ai/chalk-go/commit/ab9071ff213ec6714c9978384f6f135dd6b0f1b5"
+        },
+        "date": 1798174466421,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkTracingOff (github.com/chalk-ai/chalk-go)",
+            "value": 46.36,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "25606786 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTracingOff (github.com/chalk-ai/chalk-go) - ns/op",
+            "value": 46.36,
+            "unit": "ns/op",
+            "extra": "25606786 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTracingOff (github.com/chalk-ai/chalk-go) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "25606786 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTracingOff (github.com/chalk-ai/chalk-go) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "25606786 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTracingDropped (github.com/chalk-ai/chalk-go)",
+            "value": 2084,
+            "unit": "ns/op\t    2072 B/op\t      35 allocs/op",
+            "extra": "512402 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTracingDropped (github.com/chalk-ai/chalk-go) - ns/op",
+            "value": 2084,
+            "unit": "ns/op",
+            "extra": "512402 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTracingDropped (github.com/chalk-ai/chalk-go) - B/op",
+            "value": 2072,
+            "unit": "B/op",
+            "extra": "512402 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTracingDropped (github.com/chalk-ai/chalk-go) - allocs/op",
+            "value": 35,
+            "unit": "allocs/op",
+            "extra": "512402 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTracingSampled (github.com/chalk-ai/chalk-go)",
+            "value": 8165,
+            "unit": "ns/op\t   10653 B/op\t      58 allocs/op",
+            "extra": "139826 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTracingSampled (github.com/chalk-ai/chalk-go) - ns/op",
+            "value": 8165,
+            "unit": "ns/op",
+            "extra": "139826 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTracingSampled (github.com/chalk-ai/chalk-go) - B/op",
+            "value": 10653,
+            "unit": "B/op",
+            "extra": "139826 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTracingSampled (github.com/chalk-ai/chalk-go) - allocs/op",
+            "value": 58,
+            "unit": "allocs/op",
+            "extra": "139826 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConvertBytesToTable (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 0.5136,
+            "unit": "ms/op",
+            "extra": "2942 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConvertBytesToTableParallel (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 51.48,
+            "unit": "ms/op",
+            "extra": "22 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMakeRecordSingleRowPrimitives (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 29.01,
+            "unit": "ms/op",
+            "extra": "55 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMakeRecordSingleRowAllTypes (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 192.9,
+            "unit": "ms/op",
+            "extra": "12 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMakeRecordManyRowsAllTypes (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 233.5,
+            "unit": "ms/op",
+            "extra": "8 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalSingleNsPrimitivesSingle (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 0.02416,
+            "unit": "ms/op",
+            "extra": "61650 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalMultiNsWindowedSingle (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 0.3132,
+            "unit": "ms/op",
+            "extra": "4986 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalMultiNsWindowedParallel (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 39.7,
+            "unit": "ms/op",
+            "extra": "61 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalMultiNsPrimitivesSingle (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 0.1518,
+            "unit": "ms/op",
+            "extra": "10000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalMultiNsPrimitivesParallel (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 18.91,
+            "unit": "ms/op",
+            "extra": "100 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalBulkSingleNsPrimitivesSingle (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 0.186,
+            "unit": "ms/op",
+            "extra": "8187 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalBulkSingleNsPrimitivesParallel (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 30.14,
+            "unit": "ms/op",
+            "extra": "81 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalBulkSingleNsAllTypesSingle (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 0.3345,
+            "unit": "ms/op",
+            "extra": "4978 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalBulkSingleNsAllTypesParallel (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 47.52,
+            "unit": "ms/op",
+            "extra": "50 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalBulkMultiNsPrimitivesSingle (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 1.149,
+            "unit": "ms/op",
+            "extra": "1416 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalBulkMultiNsPrimitivesParallel (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 147.6,
+            "unit": "ms/op",
+            "extra": "15 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalBulkLoneMultiNsPrimitivesSingle (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 0.1222,
+            "unit": "ms/op",
+            "extra": "10000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalBulkLoneMultiNsPrimitivesParallel (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 19.5,
+            "unit": "ms/op",
+            "extra": "100 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalHasOnes (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 24.54,
+            "unit": "ms/op",
+            "extra": "100 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalBulkLoneHasOnes (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 19.59,
+            "unit": "ms/op",
+            "extra": "100 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnmarshalBulkHasOnes (github.com/chalk-ai/chalk-go/internal/tests/benchmark)",
+            "value": 172.8,
+            "unit": "ms/op",
+            "extra": "10 times\n4 procs"
           }
         ]
       }
